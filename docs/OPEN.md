@@ -2,9 +2,9 @@
 
 A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
 
-- **Now:** version `1.0.0` on master, tag `v1.0.0`; `1.1.0-rc.8` on `kit/v0.17-adoption` (night
-  chains SC-N7 to SC-N16, kit v0.40.0, D94), not merged; the first show on a server is next after
-  it (docs/RELEASING.md).
+- **Now:** version `1.1.0` on master, tag `v1.1.0` (PR #5 merged and tagged 2026-12-01, D96;
+  kit v0.40.0). The next chain is SC-N17 (kit v0.41.0 to v0.44.1, `kit/v0.44-adoption`, not
+  merged); the first show on a server is next after it (docs/RELEASING.md).
   Built: website mode, the docked chat, PostgreSQL, standalone accounts with 2FA, roles, ranks,
   lobby, "My matches", the settings catalogue, the chronicle (BACKLOG 1, 2, 3, 5, 6, 8, 9, 17, 18,
   21, 28, closed).

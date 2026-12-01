@@ -11,11 +11,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 
 ## Where things stand
 
-- **Now (2026-11-27, night chain SC-N16):** `1.1.0-rc.8` on `kit/v0.17-adoption` (draft PR #5),
-  not merged, not tagged: the owner looks at it first. The kit is at v0.40.0 (D94) with its
-  rules about where a check may look and write; the development database was emptied (D95).
-  What to open, normal and website mode, is in
-  [NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md).
+- **Now (2026-12-01):** PR #5 is merged and tagged `v1.1.0` (D96); master is `1.1.0` with kit
+  v0.40.0. The next chain is SC-N17: kit v0.41.0 to v0.44.1 on `kit/v0.44-adoption`, not merged.
+- **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
+  a check may look and write; the development database was emptied (D95)
+  ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
 - **Night chain SC-N15 (2026-11-27):** `1.1.0-rc.7`, kit v0.39.1 (D93)
   ([NIGHT-2026-11-27-kit-0.39.md](NIGHT-2026-11-27-kit-0.39.md)).
 - **Night chain SC-N14 (2026-11-27):** `1.1.0-rc.6`, kit v0.38.0 (D89): "Admin" in
@@ -173,8 +173,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
 - **Kit:** `kit: pinned v0.40.0, newest v0.40.0, current` (`pnpm kit:check`,
-  2026-11-27, end of night chain SC-N16; master pins v0.11.1 until the merge). The pin moves only
-  on the owner's word.
+  2026-11-27, end of night chain SC-N16; master pins v0.40.0 since the merge of 2026-12-01). The
+  pin moves only on the owner's word.
 - **Morning sheets:** the newest chain's is
   [NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md), the ones before it
   [NIGHT-2026-11-27-kit-0.39.md](NIGHT-2026-11-27-kit-0.39.md),
@@ -230,7 +230,6 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 
 ## Needs the owner's word
 
-- The merge of `kit/v0.17-adoption` (PR #5) and its tag ([RELEASING.md](RELEASING.md)).
 - Decided 2026-11-22 and built: the limits, no bots in real shows, the asked trusted range
   (D34, D37), the ceremony and the motion as built (D30, D32), the website-mode rank (D31).
 

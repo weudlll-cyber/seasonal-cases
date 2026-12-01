@@ -3,7 +3,9 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
-## 1.1.0-rc.8 (not tagged; the tag follows the merge with the owner's word)
+## 1.1.0 (2026-12-01, tag `v1.1.0`)
+
+## 1.1.0-rc.8 (kit v0.40.0)
 
 Branch `kit/v0.17-adoption`, night chain SC-N16: kit v0.40.0 (DECISIONS D94). Nothing players
 see changes in the game itself.

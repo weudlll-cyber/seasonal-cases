@@ -413,3 +413,10 @@ the owner confirmed them on 2026-11-23 (D46).
 - **D95 — No development data has to be kept (owner, 2026-11-27).** Nothing in the development
   database has to be kept. Where tests, sweeps or measurements move to a database of their own,
   the development database may be emptied completely.
+
+## 2026-12-01, night chain SC-N17: the release
+
+- **D96 — PR #5 is merged and tagged v1.1.0 (owner, 2026-12-01).** The branch
+  `kit/v0.17-adoption` (night chains SC-N1 to SC-N16, kit v0.40.0) is merged into master with
+  a merge commit and tagged `v1.1.0`. The chain SC-N17 adopts kit v0.41.0 to v0.44.1 on a
+  fresh branch, `kit/v0.44-adoption`, and is not merged until the owner has looked at it.
