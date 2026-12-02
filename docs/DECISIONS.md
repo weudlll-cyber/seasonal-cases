@@ -431,3 +431,16 @@ the owner confirmed them on 2026-11-23 (D46).
   package, the override is reverted, the finding goes to the owner and the work stops there. Done
   on `kit/v0.17-adoption` before the merge: `ws` (GHSA-37g9-w4hg-h9qr) and `cross-spawn`
   (GHSA-ghv9-86vm-4v8m).
+
+## 2026-12-02, night chain SC-N18: the stage and the text sizes
+
+- **D98 — At a large root font the desktop stage scrolls (owner, 2026-12-02).** Below the floors
+  the screen itself is the named scroll area ("Stage") at every width, not only on a phone
+  (`.stage-screen { overflow-y: auto }`, `apps/web/src/stage/stageParts.css`); the studio keeps
+  `22rem` (`stage.css`), so a large root font leaves it room and the screen scrolls; the case at
+  the front has a floor of `9.375rem` instead of `150px` (`front.css`). At a 16 px root font
+  nothing moves.
+- **D99 — The kit resolves fitted text sizes for all games (owner, 2026-12-02).** The game's own
+  text sizes (`OWN_SIZES`, `e2e/screens.spec.ts`, BACKLOG 88) stay as built and no
+  `intendedTextSizes` is declared; the list goes when the kit's rule for fitted text sizes
+  arrives.

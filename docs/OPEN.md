@@ -4,7 +4,7 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
 
 - **Now:** version `1.1.0` on master, tag `v1.1.0` (PR #5 merged and tagged 2026-12-01, D96;
   kit v0.40.0). Night chain SC-N17 adopted kit v0.41.0 to v0.44.1 on `kit/v0.44-adoption`
-  (draft PR #8, `1.2.0-rc.6`, not merged; the sheet is docs/NIGHT-2026-12-02-kit-0.44.md); the first show on a server is next after it (docs/RELEASING.md).
+  (draft PR #8, `1.2.0-rc.7`, not merged; the sheet is docs/NIGHT-2026-12-02-kit-0.44.md); the first show on a server is next after it (docs/RELEASING.md).
   Built: website mode, the docked chat, PostgreSQL, standalone accounts with 2FA, roles, ranks,
   lobby, "My matches", the settings catalogue, the chronicle (BACKLOG 1, 2, 3, 5, 6, 8, 9, 17, 18,
   21, 28, closed).
@@ -29,6 +29,6 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
 - **Browsers:** all six projects passed all six journeys on `kit/v0.17-adoption` (the five nightly
   ones proven on 2026-11-25, run 45702753156); master has the Mailpit service since the merge of
   2026-12-02, its first green nightly run closes BACKLOG 74.
-- **The sweep (SC-N17):** 21 cut texts at a 32 px root font on 1024x600 and 900x800 (stage,
-  result) are open; the game's own text sizes outside the kit's tokens are kept as built until the
-  owner decides (sheet, "Needs the owner's word").
+- **The sweep:** the stage scrolls at a large root font (D98, BACKLOG 87 closed); the game's own
+  text sizes outside the kit's tokens are kept as built until the kit's rule for fitted text sizes
+  arrives (D99, BACKLOG 88).

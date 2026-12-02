@@ -34,7 +34,7 @@
 
 /* The case at the front; the room above it for the risen artifact is ./case.css's. */
 .centre .case-picture {
-  --cw: max(150px, calc(var(--fit, 1) * 230px));
+  --cw: max(9.375rem, calc(var(--fit, 1) * 230px));
   filter: drop-shadow(0 0 calc(var(--cw) * 0.12) color-mix(in srgb, var(--tint) 45%, transparent));
 }
 

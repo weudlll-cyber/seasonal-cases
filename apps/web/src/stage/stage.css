@@ -47,7 +47,10 @@
 .stage {
   position: relative;
   flex: 1;
-  min-height: 0;
+  /* The studio keeps 22 rem, so at a large root font it keeps room for the half circle and the
+     case at the front and the screen scrolls (./stageParts.css, D98). At 16 px it is 352 px,
+     less than the stage has on the smallest check size (1024x600). */
+  min-height: 22rem;
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius-card);
   background:

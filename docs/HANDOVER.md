@@ -13,9 +13,10 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 
 - **Now (2026-12-02):** PR #5 is merged (merge commit `30c3842`) and tagged `v1.1.0` (D96); master
   is `1.1.0` with kit v0.40.0. Night chain SC-N17 adopted kit v0.41.0 to v0.44.1 on
-  `kit/v0.44-adoption` (draft PR #8, `1.2.0-rc.6`, not merged): the chain's sheet is
-  [NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md). The sweep still reports 21 cut
-  texts at a 32 px root font on 1024x600 and 900x800 (stage, result), open for the owner's word.
+  `kit/v0.44-adoption` (draft PR #8, `1.2.0-rc.7`, not merged): the chain's sheet is
+  [NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md). Night chain SC-N18 continues on
+  that branch: the stage scrolls at a large root font (D98, BACKLOG 87 closed), the game's text
+  sizes wait for the kit's rule (D99, BACKLOG 88); the sweep is checked once at the end.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).

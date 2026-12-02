@@ -172,6 +172,12 @@
   color: var(--sk-color-danger);
 }
 
+/* Below the floors the screen itself is the named scroll area ("Stage"), at every width: at a
+   large root font the desktop stage scrolls as the phone one does (DECISIONS D98). */
+.stage-screen {
+  overflow-y: auto;
+}
+
 /* Phone widths: two rows of cases in their scroll area, the centre stage below them. */
 @media (max-width: 699px) {
   .stage {
@@ -233,11 +239,6 @@
 
   .spotlight {
     inset: 0 5%;
-  }
-
-  /* Below the floors the screen itself is the named scroll area ("Stage"). */
-  .stage-screen {
-    overflow-y: auto;
   }
 
   .stage {

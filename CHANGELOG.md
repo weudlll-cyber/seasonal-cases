@@ -3,6 +3,15 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.7 (kit v0.44.1)
+
+- **The stage at a large root font (SC-N18 piece 1, D98):** the desktop stage scrolls as the phone
+  one does (`.stage-screen { overflow-y: auto }` at every width, `stageParts.css`), the studio
+  keeps `22rem` (`stage.css`) and the case at the front has a floor of `9.375rem` (`front.css`).
+  At 16 px the stage's pictures on 1024x600, 1280x720 and 1536x768 are byte-identical before and
+  after; at 32 px on 1024x600 and 900x800 the studio and its cases are whole and the screen
+  scrolls. Closes BACKLOG 87. The text sizes of the game stay (D99, BACKLOG 88).
+
 ## 1.2.0-rc.6 (kit v0.44.1)
 
 - **Kit v0.44.1 (SC-N17 piece 6):** the pin moves from v0.44.0; no code change in the kit. Its

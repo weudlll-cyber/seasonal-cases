@@ -78,9 +78,10 @@ const EDGES = [
 
 // The game's own text sizes (the case numbers, names, hints and labels of its stage, board,
 // result and forms: each `max(var(--sk-floor-text), calc(var(--fit, 1) * Npx))` or the like) are
-// not the kit's four tokens. Kept as built until the owner decides whether they take the tokens'
-// sizes or are declared as intended text sizes: SC-N17's sheet (docs/NIGHT-2026-12-02-kit-0.44.md,
-// "Needs the owner's word", 1). Named by element, so a new size outside the tokens is still found.
+// not the kit's four tokens. Kept as built until the kit's rule for fitted text sizes arrives (the
+// owner decided on 2026-12-02 that the kit resolves them for all games, BACKLOG 88); then this
+// list goes. No `intendedTextSizes` is declared. Named by element, so a new size outside the
+// tokens is still found.
 const OWN_SIZES = [
   'h2',
   'h2.opening-title.show-font',
