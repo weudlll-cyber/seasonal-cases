@@ -121,6 +121,11 @@ const KNOWN = [
   // The kit's own result frame: its reveal box scrolls (overflow-y: auto) but cannot be focused,
   // seasonal-kit css/frames.css:127 with src/react/ResultFrame.tsx:99 (kit finding, SC-N17 sheet).
   'axe: scrollable-region-focusable: .sk-result-reveal',
+  // The kit's result head at a 32 px root font on 1024x600: the proof's column (max-width 24rem)
+  // leaves the headline 77 px, which its two-line clamp cuts ("The w..."); the container query
+  // that lifts the clamp asks the head's width, not the headline's column, seasonal-kit
+  // css/frames.css:104-125 with :170-182 (kit finding, SC-N18 sheet).
+  'cut text: [result-first] h1 "The winners"',
   ...OWN_SIZES.flatMap((element) =>
     FITTED.map((root) => `text size outside the tokens: [${root}] ${element} "`),
   ),

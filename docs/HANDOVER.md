@@ -11,12 +11,14 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 
 ## Where things stand
 
-- **Now (2026-12-02):** PR #5 is merged (merge commit `30c3842`) and tagged `v1.1.0` (D96); master
+- **Now (2026-12-03):** PR #5 is merged (merge commit `30c3842`) and tagged `v1.1.0` (D96); master
   is `1.1.0` with kit v0.40.0. Night chain SC-N17 adopted kit v0.41.0 to v0.44.1 on
-  `kit/v0.44-adoption` (draft PR #8, `1.2.0-rc.11`, not merged): the chain's sheet is
-  [NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md). Night chain SC-N18 continues on
-  that branch: the stage scrolls at a large root font (D98, BACKLOG 87 closed), the game's text
-  sizes wait for the kit's rule (D99, BACKLOG 88); the sweep is checked once at the end.
+  `kit/v0.44-adoption` ([NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md)); night chain
+  SC-N18 built the owner's stage decision (the stage scrolls at a large root font, D98, BACKLOG 87
+  closed) and adopted kit v0.45.0 to v0.48.0 on the same branch (draft PR #8, `1.2.0-rc.12`, not
+  merged): its sheet is [NIGHT-2026-12-03-kit-0.48.md](NIGHT-2026-12-03-kit-0.48.md). The game's
+  text sizes wait for the kit's rule (D99, BACKLOG 88); the sweep has one finding left, in a kit
+  part (BACKLOG 90).
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -176,11 +178,12 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.44.1, newest v0.47.0, 3 releases behind` (`pnpm kit:check`,
-  2026-12-02, end of night chain SC-N17, branch `kit/v0.44-adoption`; master pins v0.40.0). The
-  pin moves only on the owner's word.
+- **Kit:** `kit: pinned v0.48.0, newest v0.48.1, 1 release behind` (`pnpm kit:check`,
+  2026-12-03, end of night chain SC-N18, branch `kit/v0.44-adoption`; master pins v0.40.0). The
+  pin moves only on the owner's word; v0.48.1 fixes the result reveal's focus (BACKLOG 89).
 - **Morning sheets:** the newest chain's is
-  [NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md), the ones before it
+  [NIGHT-2026-12-03-kit-0.48.md](NIGHT-2026-12-03-kit-0.48.md), the ones before it
+  [NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md),
   [NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md),
   [NIGHT-2026-11-27-kit-0.39.md](NIGHT-2026-11-27-kit-0.39.md),
   [NIGHT-2026-11-27-kit-0.38.md](NIGHT-2026-11-27-kit-0.38.md),
@@ -203,7 +206,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   writes its database (K125); it was emptied on 2026-11-27 (D95) and then given one ended show.
   Quick Test seed `sc-n1-01`. What is left running after the newest chain is in its sheet.
 - The local website-mode preview (`sk-preview`, README, port 4420) runs the game in website mode
-  on a database of its own.
+  on a database of its own, with the kit's default pair, "Preview Host" and "Preview Player".
 - The development services: `docker compose --env-file ops/compose.dev.env -f
 ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   http://localhost:8570); they restart by themselves. `pnpm dev:reset-db` empties the database.

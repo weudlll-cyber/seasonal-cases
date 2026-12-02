@@ -3,6 +3,14 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.12 (kit v0.48.0)
+
+- **The checks of SC-N18 (piece 6), on the final tree:** the audit is clean; journeys and
+  accessibility in Chromium 8 of 8; the sweep once: one finding, the kit's result headline cut at
+  32 px on 1024x600 (BACKLOG 90), now allowed by name in `e2e/screens.spec.ts` with the kit's
+  `file:line`; the stage has none. The preview as host and as player and the development server
+  were walked once in a fresh browser: no console error. Nothing else changed in the game.
+
 ## 1.2.0-rc.11 (kit v0.48.0)
 
 - **Kit v0.48.0 (SC-N18 piece 5):** the pin moves from v0.47.0. The Renovate rule for the kit is

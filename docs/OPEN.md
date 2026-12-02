@@ -3,8 +3,9 @@
 A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
 
 - **Now:** version `1.1.0` on master, tag `v1.1.0` (PR #5 merged and tagged 2026-12-01, D96;
-  kit v0.40.0). Night chain SC-N17 adopted kit v0.41.0 to v0.44.1 on `kit/v0.44-adoption`
-  (draft PR #8, `1.2.0-rc.11`, not merged; the sheet is docs/NIGHT-2026-12-02-kit-0.44.md); the first show on a server is next after it (docs/RELEASING.md).
+  kit v0.40.0). Night chains SC-N17 and SC-N18 adopted kit v0.41.0 to v0.48.0 on `kit/v0.44-adoption`
+  (draft PR #8, `1.2.0-rc.12`, not merged; the sheets are docs/NIGHT-2026-12-02-kit-0.44.md and
+  docs/NIGHT-2026-12-03-kit-0.48.md); the first show on a server is next after it (docs/RELEASING.md).
   Built: website mode, the docked chat, PostgreSQL, standalone accounts with 2FA, roles, ranks,
   lobby, "My matches", the settings catalogue, the chronicle (BACKLOG 1, 2, 3, 5, 6, 8, 9, 17, 18,
   21, 28, closed).
@@ -19,7 +20,7 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
   first run on a real VPS (BACKLOG 34). The open-rounds listing
   and the member summary are built (BACKLOG 25, 26, closed); the website wires the card's origin
   (BACKLOG 33).
-- **Kit:** v0.44.1 on `kit/v0.44-adoption` (D56, D79, D86, D89, D93, D94, D96, D97; v0.40.0 on master). Nothing is pending:
+- **Kit:** v0.48.0 on `kit/v0.44-adoption` (D56, D79, D86, D89, D93, D94, D96, D97; v0.40.0 on master; v0.48.1 is out). Nothing is pending:
   `packages/ui/src/pending/` is gone; the load check comes before production (D79, BACKLOG 64).
 - **The kit's handbook (v0.17.0), read against the game on 2026-11-24:** the owner's hand is needed for
   the GitHub settings (59, RELEASING.md); the steps before production (64, waits for the VPS; coverage (63) is decided: no target, D64). Replaced without a visible change: the season
@@ -29,6 +30,6 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
 - **Browsers:** all six projects passed all six journeys on `kit/v0.17-adoption` (the five nightly
   ones proven on 2026-11-25, run 45702753156); master has the Mailpit service since the merge of
   2026-12-02, its first green nightly run closes BACKLOG 74.
-- **The sweep:** the stage scrolls at a large root font (D98, BACKLOG 87 closed); the game's own
-  text sizes outside the kit's tokens are kept as built until the kit's rule for fitted text sizes
-  arrives (D99, BACKLOG 88).
+- **The sweep:** the stage scrolls at a large root font (D98, BACKLOG 87 closed); one finding is
+  left, in the kit's result headline (BACKLOG 90); the game's own text sizes outside the kit's
+  tokens are kept as built until the kit's rule for fitted text sizes arrives (D99, BACKLOG 88).
