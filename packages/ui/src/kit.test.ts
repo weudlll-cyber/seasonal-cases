@@ -32,9 +32,9 @@ describe('@seasonal/kit (pinned tag)', () => {
     // A stored choice wins over the system setting (jsdom has no matchMedia).
     storeTheme('dark');
     expect(resolveTheme()).toBe('dark');
-    // The dock's height the stage keeps free (DECISIONS D7).
+    // The dock's height the stage keeps free (DECISIONS D7); the low strip is 100 px since kit v0.41.0.
     expect(CALL_SLOT.height).toBe(190);
-    expect(CALL_SLOT.lowHeight).toBe(150);
+    expect(CALL_SLOT.lowHeight).toBe(100);
     expect(clockText(65_000)).toBe('1:05');
     const pieces = [
       DockedScreen,

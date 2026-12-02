@@ -27,7 +27,7 @@ owner confirms them.
   organiser knows it. A commitment is published at sealing and the secret revealed after the show
   (CONCEPT §3.3, §8).
 - **D7 — The dock's height stays free.** At PC sizes the stage screens (registration board,
-  stage, result) keep the kit's dock height free at the bottom (190 px, 150 px under 760 px high;
+  stage, result) keep the kit's dock height free at the bottom (190 px, 100 px under 760 px high since kit v0.41.0, 150 px before;
   the kit's `CALL_SLOT` constants), so the chat dock fits later without a re-layout (night chain
   SC-N1, piece 3).
 - **D8 — The moderator ends the show.** "End show" is offered once the last prize has been

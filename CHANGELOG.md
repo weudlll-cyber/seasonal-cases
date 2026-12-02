@@ -3,6 +3,16 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.1 (kit v0.41.0)
+
+- **Kit v0.41.0 (SC-N17 piece 1):** the pin moves from v0.40.0. Migration "Seasonal Cases" (1 and 3
+  to 6): the 100 px strip and the call slot reach the game through `useDockReserve`, which
+  answers 100 (the game has no number of its own: `apps/web/src/board/RegistrationBoard.tsx:137`,
+  `apps/web/src/stage/Stage.tsx:141`); the sweep walks the kit's default five sizes plus `EDGES`
+  at the widths and heights where a layout switches (`e2e/screens.spec.ts`); no screen has
+  `floors`, so `first: true` has no place. The text-size findings (5) come with the sweep at the
+  end of the chain.
+
 ## 1.1.0 (2026-12-01, tag `v1.1.0`)
 
 - **Security:** `ws` 8.23.0 or newer (8.23.1 resolved) by a pnpm override (`pnpm-workspace.yaml`),

@@ -11,9 +11,12 @@
  *                 the main prize (and the phone's direction panel), the early-end question, the
  *                 result, the ceremony of a show nobody claimed a case in (every prize "not
  *                 won"), the admin's settings and each role's header. Each screen is also walked
- *                 by the kit's `sweep`: seven sizes, 100 % and 200 % root font, both themes, the
+ *                 by the kit's `sweep`: its default walk of five sizes (K128) plus `EDGES`, the
+ *                 two sizes either side of each width or height where a layout of this game
+ *                 switches, at 100 % and 200 % root font, light and (at two sizes) dark, the
  *                 kit's probe (sideways scroll, boxes past the window, cut text, controls under
- *                 44 px, a cut fitted screen) and axe, with the game's own checks beside them
+ *                 44 px, text outside the size tokens, a cut fitted screen) and axe, with the
+ *                 game's own checks beside them
  *                 (./measure.ts). All findings are written to `findings.txt` and fail the run.
  *                 No screen has a `setup`: the game limits no page read per session, so no walk
  *                 needs a fresh sign-in; and no `floors`: no owner decision names a least number
@@ -61,6 +64,22 @@ const onStage =
     await expect(shown).toBeVisible();
   };
 
+// Where a layout of this game switches, the sizes just either side of each switch: width 700 (the phone layout of the board, scoreboard and stage parts,
+// board.css:165, scoreboard.css:80, stageParts.css:176), widths 640 and 480 (moments.css:19 and
+// :180), and width 900 with height 800 (front.css:70, the case front's compact form).
+const EDGES = [
+  { width: 699, height: 844 },
+  { width: 700, height: 844 },
+  { width: 640, height: 844 },
+  { width: 641, height: 844 },
+  { width: 480, height: 844 },
+  { width: 481, height: 844 },
+  { width: 899, height: 720 },
+  { width: 900, height: 720 },
+  { width: 900, height: 801 },
+  { width: 900, height: 800 },
+];
+
 // What the sweep may report and the game accepts, by part of the finding's text:
 const KNOWN = [
   // Confetti falls past the stage's edge, the motion as built (D30); it is decoration.
@@ -71,7 +90,7 @@ const KNOWN = [
 async function walk(page: Page, name: string, open: SweepScreen['open'] = async () => {}) {
   const finder = async (at: Page) => [...(await axe(at)), ...(await ownFindings(at))];
   try {
-    await sweep(page, [{ name, open, allow: KNOWN }], { axe: finder });
+    await sweep(page, [{ name, open, allow: KNOWN }], { axe: finder, edges: EDGES });
   } catch (error) {
     const found = error instanceof Error ? error.message : String(error);
     findings.push(found);
