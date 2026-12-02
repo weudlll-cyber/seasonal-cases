@@ -34,3 +34,6 @@ overrides:
   # socket.io's dependency chain (engine.io, engine.io-client, socket.io-adapter) pulls ws 8.21.3
   # (GHSA-37g9-w4hg-h9qr, memory exhaustion DoS via automatic pongs); 8.23.0 is the first fix.
   ws: '>=8.23.0 <9'
+  # eslint 10.13.0 and its plugins pull cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m, command injection
+  # on Windows when spawning batch files; dev dependency only); 7.1.0 is the first fix.
+  cross-spawn: '>=7.1.0 <8'

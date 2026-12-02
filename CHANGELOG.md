@@ -8,6 +8,9 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 - **Security:** `ws` 8.23.0 or newer (8.23.1 resolved) by a pnpm override (`pnpm-workspace.yaml`),
   for GHSA-37g9-w4hg-h9qr (memory exhaustion by automatic pongs). The advisory is in socket.io's
   dependency chain, not in the game's own code.
+- **Security:** `cross-spawn` 7.1.0 or newer by a pnpm override (`pnpm-workspace.yaml`), for
+  GHSA-ghv9-86vm-4v8m (command injection on Windows when spawning batch files). It is eslint's
+  dependency: a dev dependency, not in the production image.
 
 ## 1.1.0-rc.8 (kit v0.40.0)
 
