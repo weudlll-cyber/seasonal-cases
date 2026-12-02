@@ -3,6 +3,13 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.8 (kit v0.45.0)
+
+- **Kit v0.45.0 (SC-N18 piece 2):** the pin moves from v0.44.1. The kit's PC backup standard (K133)
+  and its shared Windows pull script (`ops/pull-backups.ps1`: `-LocalDir`, `-KeyFile`, `-Keep` 30,
+  `-LogFile`) are for "every game on its way to the server": nothing is built here, it is noted in
+  BACKLOG 86 (waits for the server). No change to the game's code.
+
 ## 1.2.0-rc.7 (kit v0.44.1)
 
 - **The stage at a large root font (SC-N18 piece 1, D98):** the desktop stage scrolls as the phone
