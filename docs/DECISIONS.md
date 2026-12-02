@@ -420,3 +420,14 @@ the owner confirmed them on 2026-11-23 (D46).
   `kit/v0.17-adoption` (night chains SC-N1 to SC-N16, kit v0.40.0) is merged into master with
   a merge commit and tagged `v1.1.0`. The chain SC-N17 adopts kit v0.41.0 to v0.44.1 on a
   fresh branch, `kit/v0.44-adoption`, and is not merged until the owner has looked at it.
+
+## 2026-12-02, night chain SC-N17: advisories
+
+- **D97 — A high or critical advisory is fixed by a pnpm override (owner, 2026-12-02).** Every
+  high or critical finding that the `security` job reports (`pnpm audit --prod`, osv-scanner on
+  the lockfile) is fixed by a pnpm override to the first patched version in
+  `pnpm-workspace.yaml`, development dependencies included, one commit per finding. If no patched
+  version exists, or the override breaks the typecheck, the lint or the unit tests of the touched
+  package, the override is reverted, the finding goes to the owner and the work stops there. Done
+  on `kit/v0.17-adoption` before the merge: `ws` (GHSA-37g9-w4hg-h9qr) and `cross-spawn`
+  (GHSA-ghv9-86vm-4v8m).

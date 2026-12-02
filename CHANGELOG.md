@@ -3,6 +3,14 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.6 (kit v0.44.1)
+
+- **Kit v0.44.1 (SC-N17 piece 6):** the pin moves from v0.44.0; no code change in the kit. Its
+  rule, a local audit before a task's first push and after every red security job (K132), is in
+  `CLAUDE.md` "How we check": `pnpm audit --audit-level high`, no hook. Run once on this tree
+  (all dependencies, development included): no known vulnerabilities. Owner decision D97
+  (2026-12-02) on overrides for advisories is in `docs/DECISIONS.md`.
+
 ## 1.2.0-rc.5 (kit v0.44.0)
 
 - **Kit v0.44.0 (SC-N17 piece 5):** the pin moves from v0.43.0. Migration "every game": the
