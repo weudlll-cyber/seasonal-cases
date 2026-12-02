@@ -3,6 +3,18 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.11 (kit v0.48.0)
+
+- **Kit v0.48.0 (SC-N18 piece 5):** the pin moves from v0.47.0. The Renovate rule for the kit is
+  the one in ADOPTION.md, "Renovate and the kit", after the group rule; it replaces the game's own
+  rule, which differed (a group of its own, "seasonal kit", on its own schedule): the kit is now in
+  no group and never automerged, and its PR follows the weekly schedule and the three days' wait of
+  the other updates. The game has no bar of its own for the back link (`FocusBar` gives the kit's
+  `GameBar`), so `inBar` is not needed. `dry_run` of the release image and the ops bundle wait with
+  BACKLOG 86 (the way to the server). The sweep's allowance for `.sk-result-reveal` stays (kit,
+  unfixed at v0.48.0: `src/react/ResultFrame.tsx:99`; v0.48.1 fixes it, not taken without the
+  owner's word).
+
 ## 1.2.0-rc.10 (kit v0.47.0)
 
 - **Kit v0.47.0 (SC-N18 piece 4):** the pin moves from v0.46.0. The call slot is now the dock's

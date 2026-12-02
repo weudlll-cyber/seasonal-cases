@@ -17,12 +17,9 @@
       "groupName": "minor and patch updates"
     },
     {
-      "description": "The kit's tags (github:weudlll-cyber/seasonal-kit#vX.Y.Z, datasource github-tags): one PR of their own as a second notice beside pnpm kit:check (DECISIONS D41), never merged without the owner's word.",
-      "matchDatasources": ["github-tags"],
-      "matchPackageNames": ["weudlll-cyber/seasonal-kit", "@seasonal/kit"],
-      "groupName": "seasonal kit",
-      "schedule": ["at any time"],
-      "minimumReleaseAge": null,
+      "description": "The kit is never grouped and never automerged: a kit move is its own task with migration lines (kit ADOPTION.md, K1).",
+      "matchPackageNames": ["@seasonal/kit", "weudlll-cyber/seasonal-kit"],
+      "groupName": null,
       "automerge": false
     }
   ],
