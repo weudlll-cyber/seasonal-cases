@@ -3,6 +3,20 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.4 (kit v0.43.0)
+
+- **Kit v0.43.0 (SC-N17 piece 4):** the pin moves from v0.42.1. Migration "every game": the
+  kit's template is `.github/workflows/sweep.yml` (by hand on a branch and nightly on master,
+  03:17 UTC, never for a push or a pull request; Mailpit beside it, as the sweep's registration
+  page reads a mail) with the new script `pnpm sweep` (`package.json`: the screens spec alone). The
+  sweep was in no push or pull-request run before either (`ci.yml` runs the project `chromium`,
+  `browsers.yml` the other browsers), so nothing was taken out. `EDGES` in `e2e/screens.spec.ts`
+  keep one size just below each layout switch (699, 640, 480 wide and 900 × 800), four instead of
+  ten (K129). The preview port is 4420 (`README.md`, "The local website-mode preview", now with
+  `--port 4420`). The open chat sheet on 320 × 568: the sweep has no allowance for a target under
+  it (its `KNOWN` list holds the confetti only); `setupPerSize` has no use, as no screen has a
+  `setup`. The sweep's pictures go under `.local/screens/sc-n17/` from now on.
+
 ## 1.2.0-rc.3 (kit v0.42.1)
 
 - **Kit v0.42.1 (SC-N17 piece 3):** the pin moves from v0.42.0; `--sk-floor-target` is a fixed

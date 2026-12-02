@@ -107,16 +107,17 @@ of 32 letters or more and set it as `SC_PROXY_SECRET` in each shell below.
 docker exec sc-dev-postgres-1 createdb -U sc sc_preview
 # server (apps/server): the development settings, then these over them
 SC_MODE=website SC_PORT=3991 SC_DEV=0 SC_CHAT_ORIGIN= \
-  SC_WEBSITE_ORIGIN=http://127.0.0.1:4400 SC_TRUSTED_PROXIES=127.0.0.1 \
+  SC_WEBSITE_ORIGIN=http://127.0.0.1:4420 SC_TRUSTED_PROXIES=127.0.0.1 \
   DATABASE_URL=<the development address with /sc_preview at its end> pnpm dev
 # client (apps/web)
 SC_MODE=website SC_WEB_PORT=5486 SC_SERVER=http://127.0.0.1:3991 pnpm dev
 # the preview (the repository root); open the address it prints
 pnpm exec sk-preview --slug cases --app http://127.0.0.1:5486 \
-  --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET --can-host
+  --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET --can-host --port 4420
 ```
 
-`--can-host` signs in a member who may run a show. Throw the database away afterwards:
+`--can-host` signs in a member who may run a show. `--port 4420` is this game's preview port (the
+kit's default, 4400, belongs to no game; each has its own, K129). Throw the database away afterwards:
 `docker exec sc-dev-postgres-1 dropdb -U sc sc_preview`.
 
 ## Docs

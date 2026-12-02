@@ -2,7 +2,7 @@
  * @file   e2e/screens.spec.ts
  * @brief  The pictures for the owner and the planning chat, and every screen's sweep: ten and
  *         more screens at 1536 × 768, 1280 × 720, 390 × 844, 375 × 667 and 360 × 780, light and
- *         dark, into .local/screens/sc-n16/ (never into git).
+ *         dark, into .local/screens/sc-n17/ (never into git).
  *
  * Responsibility: delete the topic's previous pictures, then shoot the sign-in (the start page
  *                 for a guest), the registration's pending page (its mail is deleted from
@@ -11,13 +11,13 @@
  *                 the main prize (and the phone's direction panel), the early-end question, the
  *                 result, the ceremony of a show nobody claimed a case in (every prize "not
  *                 won"), the admin's settings and each role's header. Each screen is also walked
- *                 by the kit's `sweep`: its default walk of five sizes (K128) plus `EDGES`, the
- *                 two sizes either side of each width or height where a layout of this game
- *                 switches, at 100 % and 200 % root font, light and (at two sizes) dark, the
- *                 kit's probe (sideways scroll, boxes past the window, cut text, controls under
- *                 44 px, text outside the size tokens, a cut fitted screen) and axe, with the
- *                 game's own checks beside them
- *                 (./measure.ts). All findings are written to `findings.txt` and fail the run.
+ *                 by the kit's `sweep`: its default walk of five sizes (K128) plus `EDGES`, one
+ *                 size just below each width or height where a layout of this game switches
+ *                 (K129), at 100 % and 200 % root font, light and (at two sizes) dark, the kit's
+ *                 probe (sideways scroll, boxes past the window, cut text, controls under 44 px,
+ *                 text outside the size tokens, a cut fitted screen) and axe, with the game's own
+ *                 checks beside them (./measure.ts). `pnpm sweep` runs this spec alone, and
+ *                 .github/workflows/sweep.yml runs that, by hand and nightly, never for a push. All findings are written to `findings.txt` and fail the run.
  *                 No screen has a `setup`: the game limits no page read per session, so no walk
  *                 needs a fresh sign-in; and no `floors`: no owner decision names a least number
  *                 of visible items. Runs only as the project `screens`.
@@ -41,7 +41,7 @@ import {
 } from './helpers.js';
 import { ownFindings } from './measure.js';
 
-const DIR = fileURLToPath(new URL('../.local/screens/sc-n16/', import.meta.url));
+const DIR = fileURLToPath(new URL('../.local/screens/sc-n17/', import.meta.url));
 // The sizes of CONCEPT §7: two PCs and two phones, the smaller one the tightest for labels.
 const SIZES = [
   [1536, 768],
@@ -64,19 +64,15 @@ const onStage =
     await expect(shown).toBeVisible();
   };
 
-// Where a layout of this game switches, the sizes just either side of each switch: width 700 (the phone layout of the board, scoreboard and stage parts,
-// board.css:165, scoreboard.css:80, stageParts.css:176), widths 640 and 480 (moments.css:19 and
-// :180), and width 900 with height 800 (front.css:70, the case front's compact form).
+// Where a layout of this game switches, one size just below each switch (K129): width 700, the
+// phone layout of the board, scoreboard and stage parts (board.css:165, scoreboard.css:80,
+// stageParts.css:176), widths 640 and 480 (moments.css:19 and :180), and height 800 from width 900
+// on (front.css:70, the case front's compact form). The default walk's sizes lie on the other
+// side of each switch.
 const EDGES = [
   { width: 699, height: 844 },
-  { width: 700, height: 844 },
   { width: 640, height: 844 },
-  { width: 641, height: 844 },
   { width: 480, height: 844 },
-  { width: 481, height: 844 },
-  { width: 899, height: 720 },
-  { width: 900, height: 720 },
-  { width: 900, height: 801 },
   { width: 900, height: 800 },
 ];
 

@@ -1,6 +1,6 @@
 {
   "name": "@sc/web",
-  "version": "1.2.0-rc.3",
+  "version": "1.2.0-rc.4",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -12,7 +12,7 @@
   "dependencies": {
     "@sc/contracts": "workspace:*",
     "@sc/ui": "workspace:*",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.42.1",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.43.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "socket.io-client": "4.8.4"
