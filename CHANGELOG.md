@@ -3,6 +3,16 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.10 (kit v0.47.0)
+
+- **Kit v0.47.0 (SC-N18 piece 4):** the pin moves from v0.46.0. The call slot is now the dock's
+  last child and the view is kept across layout and theme: the game styles neither
+  `.sk-chat-dock-row` nor `.sk-call-slot` (no match in `apps/`), so there is none to fix and
+  nothing to change. The offers `ScrollBox`, `checks` and `sharedSetup` are taken by none. The
+  frame's own fix for `.sk-result-first` at large text needs nothing: the game has no rule for
+  it and lays out no `.sk-result` of its own. The sweep's axe now waits where a fade runs; any new
+  finding there is fixed in piece 6.
+
 ## 1.2.0-rc.9 (kit v0.46.0)
 
 - **Kit v0.46.0 (SC-N18 piece 3):** the pin moves from v0.45.0. `sk-preview` signs in two members
