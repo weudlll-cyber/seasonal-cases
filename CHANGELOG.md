@@ -5,6 +5,10 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
 ## 1.1.0 (2026-12-01, tag `v1.1.0`)
 
+- **Security:** `ws` 8.23.0 or newer (8.23.1 resolved) by a pnpm override (`pnpm-workspace.yaml`),
+  for GHSA-37g9-w4hg-h9qr (memory exhaustion by automatic pongs). The advisory is in socket.io's
+  dependency chain, not in the game's own code.
+
 ## 1.1.0-rc.8 (kit v0.40.0)
 
 Branch `kit/v0.17-adoption`, night chain SC-N16: kit v0.40.0 (DECISIONS D94). Nothing players
