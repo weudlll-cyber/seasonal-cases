@@ -3,6 +3,17 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.5 (kit v0.44.0)
+
+- **Kit v0.44.0 (SC-N17 piece 5):** the pin moves from v0.43.0. Migration "every game": the
+  header's brand on 320 × 568 (the kit's compact brand below 360 px) is a size in the sweep's
+  default walk, so the sweep at the end of the chain looks at it, light and dark; the game sets
+  no big button of its own (`.sk-btn--big` is in no file of `apps/web/src`), and the kit's now
+  grows only as far as its words need at a 32 px root font, which the sweep walks too; the
+  sweep's `KNOWN` list holds no allowance for a small link at a scroll edge, so none goes. Also
+  in this kit: `cross-spawn` 7.1.2 in the kit's own lockfile, which a game does not inherit: this
+  game has the same fix since 1.1.0 by its pnpm override (`pnpm-workspace.yaml`), which stays.
+
 ## 1.2.0-rc.4 (kit v0.43.0)
 
 - **Kit v0.43.0 (SC-N17 piece 4):** the pin moves from v0.42.1. Migration "every game": the
