@@ -11,8 +11,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 
 ## Where things stand
 
-- **Now (2026-12-01):** PR #5 is merged and tagged `v1.1.0` (D96); master is `1.1.0` with kit
-  v0.40.0. The next chain is SC-N17: kit v0.41.0 to v0.44.1 on `kit/v0.44-adoption`, not merged.
+- **Now (2026-12-02):** PR #5 is merged (merge commit `30c3842`) and tagged `v1.1.0` (D96); master
+  is `1.1.0` with kit v0.40.0. Night chain SC-N17 adopted kit v0.41.0 to v0.44.1 on
+  `kit/v0.44-adoption` (draft PR #8, `1.2.0-rc.6`, not merged): the chain's sheet is
+  [NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md). The sweep still reports 21 cut
+  texts at a 32 px root font on 1024x600 and 900x800 (stage, result), open for the owner's word.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -172,11 +175,12 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.40.0, newest v0.40.0, current` (`pnpm kit:check`,
-  2026-11-27, end of night chain SC-N16; master pins v0.40.0 since the merge of 2026-12-01). The
+- **Kit:** `kit: pinned v0.44.1, newest v0.47.0, 3 releases behind` (`pnpm kit:check`,
+  2026-12-02, end of night chain SC-N17, branch `kit/v0.44-adoption`; master pins v0.40.0). The
   pin moves only on the owner's word.
 - **Morning sheets:** the newest chain's is
-  [NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md), the ones before it
+  [NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md), the ones before it
+  [NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md),
   [NIGHT-2026-11-27-kit-0.39.md](NIGHT-2026-11-27-kit-0.39.md),
   [NIGHT-2026-11-27-kit-0.38.md](NIGHT-2026-11-27-kit-0.38.md),
   [NIGHT-2026-11-26-kit-0.34.md](NIGHT-2026-11-26-kit-0.34.md) and
@@ -197,8 +201,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   http://192.168.0.66:5470 on the home Wi-Fi), on PostgreSQL. No test, sweep or measurement
   writes its database (K125); it was emptied on 2026-11-27 (D95) and then given one ended show.
   Quick Test seed `sc-n1-01`. What is left running after the newest chain is in its sheet.
-- The local website-mode preview (`sk-preview`, README) runs the game in website mode on a
-  database of its own.
+- The local website-mode preview (`sk-preview`, README, port 4420) runs the game in website mode
+  on a database of its own.
 - The development services: `docker compose --env-file ops/compose.dev.env -f
 ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   http://localhost:8570); they restart by themselves. `pnpm dev:reset-db` empties the database.
@@ -206,9 +210,10 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   their events on start. Without `DATABASE_URL` the server uses `.local/data/*.jsonl` and memory.
 - `pnpm e2e --project=chromium`: the journeys on their own stack (3980/5480; 3990/5485 for
   website mode), without a database.
-- `pnpm e2e --project=screens`: every screen at CONCEPT §7's sizes in both themes into
-  `.local/screens/sc-n16/`, and each walked by the kit's `sweep` (about half an hour); the
-  website-mode header's run beside it.
+- `pnpm sweep`: every screen at CONCEPT §7's sizes in both themes into `.local/screens/sc-n17/`,
+  and each walked by the kit's `sweep` (about 20 minutes; the findings are in `findings.txt`).
+  `.github/workflows/sweep.yml` runs it by hand and nightly on master, never for a push.
+  `pnpm e2e --project=screens` runs the website-mode header's spec beside it.
 - `pnpm e2e --project=<p>` for `chromium-mobile`, `firefox`, `firefox-mobile`, `webkit` and
   `webkit-mobile`: the journeys in every browser and size (nightly on master); all 36 passed on
   2026-11-23, one project per run.

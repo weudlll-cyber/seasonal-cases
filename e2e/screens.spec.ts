@@ -76,10 +76,53 @@ const EDGES = [
   { width: 900, height: 800 },
 ];
 
+// The game's own text sizes (the case numbers, names, hints and labels of its stage, board,
+// result and forms: each `max(var(--sk-floor-text), calc(var(--fit, 1) * Npx))` or the like) are
+// not the kit's four tokens. Kept as built until the owner decides whether they take the tokens'
+// sizes or are declared as intended text sizes: SC-N17's sheet (docs/NIGHT-2026-12-02-kit-0.44.md,
+// "Needs the owner's word", 1). Named by element, so a new size outside the tokens is still found.
+const OWN_SIZES = [
+  'h2',
+  'h2.opening-title.show-font',
+  'label',
+  'label.setting-check',
+  'p.centre-meaning',
+  'p.opening-facts',
+  'span.artifact-meaning',
+  'span.artifact-name.show-font',
+  'span.board-free',
+  'span.board-hint.hint-equal',
+  'span.board-hint.hint-free',
+  'span.board-hint.hint-higher',
+  'span.board-hint.hint-lower',
+  'span.board-holder',
+  'span.board-number.show-font',
+  'span.board-others',
+  'span.board-rank',
+  'span.case-owner',
+  'span.ceremony-slot',
+  'span.cp-number.show-font',
+  'span.lower-third-name',
+  'span.result-case',
+  'span.result-case-owner',
+  'span.result-number.show-font',
+  'span.result-owner',
+  'span.result-slot',
+  'span.score-meaning',
+  'span.score-owner',
+];
+const FITTED = ['docked-screen', 'result', 'result-first'];
+
 // What the sweep may report and the game accepts, by part of the finding's text:
 const KNOWN = [
   // Confetti falls past the stage's edge, the motion as built (D30); it is decoration.
   'span.confetti-piece',
+  // The kit's own result frame: its reveal box scrolls (overflow-y: auto) but cannot be focused,
+  // seasonal-kit css/frames.css:127 with src/react/ResultFrame.tsx:99 (kit finding, SC-N17 sheet).
+  'axe: scrollable-region-focusable: .sk-result-reveal',
+  ...OWN_SIZES.flatMap((element) =>
+    FITTED.map((root) => `text size outside the tokens: [${root}] ${element} "`),
+  ),
 ];
 
 /** One screen through the kit's sweep; what it finds is kept, so the run goes on. */
