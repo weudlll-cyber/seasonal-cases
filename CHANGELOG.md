@@ -3,6 +3,18 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.2 (kit v0.42.0)
+
+- **Kit v0.42.0 (SC-N17 piece 2):** the pin moves from v0.41.0. Migration "Seasonal Cases" (1 to 7):
+  the game has no floors, workarounds or text-size allowances of its own, so there is nothing to
+  drop: every size is `max(var(--sk-floor-*), …)` of the kit's tokens, which now follow the root
+  font (2); no screen-reader text workaround (3) and no padding for a first line's ascent (4) is
+  in the code (searched in `apps/web/src`); the sweep's `KNOWN` list holds only the confetti
+  (decision D30), so no `intendedTextSizes` or `intendedTargets` replaces an allowance (5, 6); the
+  root font's event (7) needs no listener, the shell height already watches with a
+  `ResizeObserver` (`apps/web/src/shell/useShellHeight.ts:32`) and none is added. The screens at
+  a 32 px root font are looked at by the sweep at the end of the chain.
+
 ## 1.2.0-rc.1 (kit v0.41.0)
 
 - **Kit v0.41.0 (SC-N17 piece 1):** the pin moves from v0.40.0. Migration "Seasonal Cases" (1 and 3
