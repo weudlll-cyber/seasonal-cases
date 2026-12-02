@@ -3,6 +3,16 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.9 (kit v0.46.0)
+
+- **Kit v0.46.0 (SC-N18 piece 3):** the pin moves from v0.45.0. `sk-preview` signs in two members
+  by default, "Preview Host" and "Preview Player", at `/preview/` with a bar to change member; the
+  game had no `--role` argument, and its `--can-host` is gone from the command so the pair comes
+  (a host cannot pick a case, only a player can). `README.md` "The local website-mode preview"
+  matches the kit's ADOPTION.md, "The local preview" for Cases (the variables, the pair, the
+  address per member, how a show reaches its result, `startPreview`). The wait page and the empty
+  account feed need nothing; the game has no account-feed workaround to drop.
+
 ## 1.2.0-rc.8 (kit v0.45.0)
 
 - **Kit v0.45.0 (SC-N18 piece 2):** the pin moves from v0.44.1. The kit's PC backup standard (K133)

@@ -1,6 +1,6 @@
 {
   "name": "@sc/ui",
-  "version": "1.2.0-rc.8",
+  "version": "1.2.0-rc.9",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@sc/contracts": "workspace:*",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.45.0",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.46.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

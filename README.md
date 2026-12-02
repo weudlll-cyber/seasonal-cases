@@ -113,12 +113,22 @@ SC_MODE=website SC_PORT=3991 SC_DEV=0 SC_CHAT_ORIGIN= \
 SC_MODE=website SC_WEB_PORT=5486 SC_SERVER=http://127.0.0.1:3991 pnpm dev
 # the preview (the repository root); open the address it prints
 pnpm exec sk-preview --slug cases --app http://127.0.0.1:5486 \
-  --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET --can-host --port 4420
+  --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET --port 4420
 ```
 
-`--can-host` signs in a member who may run a show. `--port 4420` is this game's preview port (the
-kit's default, 4400, belongs to no game; each has its own, K129). Throw the database away afterwards:
-`docker exec sc-dev-postgres-1 dropdb -U sc sc_preview`.
+The preview signs in the kit's default pair, "Preview Host" (may run a show) and "Preview Player",
+and opens at `http://127.0.0.1:4420/preview/`: a bar of its own above the game with a link for each
+member changes the member without a restart (each browser window keeps its own; the command also
+prints an address per member, `/login?...&as=<id>`, for a second window). A host cannot pick a
+case, only a player can, so one member never showed both sides. `--port 4420` is this game's
+preview port (the kit's default, 4400, belongs to no game; each has its own, K129). Throw the
+database away afterwards: `docker exec sc-dev-postgres-1 dropdb -U sc sc_preview`.
+
+A show that has reached its result: website mode has no "Fill with bots" and no Quick Test. Play
+one with the host (Admin: Create show, Open registration; then Close, Seal, Start show, Stage,
+Begin; open the cases; End show, End now) and the player in a window of their own, or make one
+first in development mode on the same database (the admin area's Quick Test, seed `sc-n1-01`). A
+script of its own uses `startPreview` from `@seasonal/kit/testing`.
 
 ## Docs
 
