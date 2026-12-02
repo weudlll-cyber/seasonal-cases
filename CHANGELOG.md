@@ -3,6 +3,15 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.3 (kit v0.42.1)
+
+- **Kit v0.42.1 (SC-N17 piece 3):** the pin moves from v0.42.0; `--sk-floor-target` is a fixed
+  44 px again. The game sizes with it in two places, both `min-height`, never `height`
+  (`apps/web/src/board/board.css:69`, `apps/web/src/stage/stage.css:170`), so a button grows with
+  its own text at a 32 px root font; no other rule sets a height of 44 px. Piece 2 noted no
+  break, so there is nothing to fix; each button's text at 32 px is judged by the sweep at the
+  end of the chain.
+
 ## 1.2.0-rc.2 (kit v0.42.0)
 
 - **Kit v0.42.0 (SC-N17 piece 2):** the pin moves from v0.41.0. Migration "Seasonal Cases" (1 to 7):
