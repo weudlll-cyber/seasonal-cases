@@ -7,9 +7,9 @@
  *                 stays within its line limit. `SK_SWEEP_CHECKS` is a comma list of probe, floors,
  *                 axe, contrast (the sweep workflow's input `checks`); `SK_SWEEP_ONLY` a comma list
  *                 of screen names; both empty or unset mean the full run, which the nightly run is.
- * Depends on:     @seasonal/kit/testing (types and `SWEEP_SIZES`)
+ * Depends on:     @seasonal/kit/testing (the `Check` type)
  */
-import { SWEEP_SIZES, type Check, type Size } from '@seasonal/kit/testing';
+import type { Check } from '@seasonal/kit/testing';
 
 // Where a layout of this game switches, one size just below each switch (K129): width 700, the
 // phone layout of the board, scoreboard and stage parts (board.css:165, scoreboard.css:80,
@@ -24,27 +24,12 @@ export const EDGES = [
 ];
 
 // The result's first three placings are wholly in view at every size and at both root fonts, with
-// and without the docked chat (kit K138, CHANGELOG 0.49.3, "Migration, per game"): the kit's rule
-// for every game, so the decision is the kit's number and no owner decision of this game's own.
-// At 16 px every size is floored. At 32 px the kit says three sizes do not fit (320x568, and the
-// docked 320x568 and 1024x600) and the result scrolls to its rows there by design; the rows here
-// (a label, a gem with its name, the owner and the case, in two lines or more) also do not fit at
-// the sizes of NOT_WHOLE_AT_32, which the kit's floor of four rows of 44 px (css/frames.css:273-276)
-// does not allow for: they are named, not floored, and reported (SC-N22 sheet).
-export const NOT_WHOLE_AT_32 = ['1024x600', '390x844', '320x568', '699x844', '640x844', '480x844'];
-const AT_32: Size[] = [...SWEEP_SIZES, ...EDGES].filter(
-  (size) => !NOT_WHOLE_AT_32.includes(`${String(size.width)}x${String(size.height)}`),
-);
+// and without the docked chat (kit K138 as amended: the kit measures their real row height, v0.50.1,
+// and its sweep checks it itself): the kit's rule for every game, so the decision is the kit's
+// number and no owner decision of this game's own. The placings are `li`, which the kit's default
+// rows selector matches; the game names no size and no font.
 export const RESULT_FLOORS = [
-  { selector: '.result-winners li', least: 3, first: true, decision: 'K138', fonts: [16] },
-  {
-    selector: '.result-winners li',
-    least: 3,
-    first: true,
-    decision: 'K138',
-    fonts: [32],
-    sizes: AT_32,
-  },
+  { selector: '.result-winners li', least: 3, first: true, decision: 'K138' },
 ];
 
 // What the run checks (kit ADOPTION "The sweep's checks"); empty or unset, the full run.

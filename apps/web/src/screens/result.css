@@ -44,23 +44,6 @@
   font-size: var(--sk-font-size-lead);
 }
 
-/* Where the kit's result is one column (below 42 rem, the form that floors the first three placings
-   at a header and three rows of the larger of the target floor and 1.5 rem, K138, CHANGELOG 0.49.3)
-   a placing is as compact as such a row can be: the small text, tight padding and lines, so that
-   two lines of it still fit the row the kit leaves it. Wider, the rows keep their full size. */
-@container sk-result (max-width: 42rem) {
-  .result-winners {
-    gap: 4px;
-  }
-
-  .result-winners li {
-    gap: 0 var(--sk-space-1);
-    padding: 1px var(--sk-space-1);
-    font-size: var(--sk-font-size-small);
-    line-height: 1.1;
-  }
-}
-
 .result-slot,
 .result-owner {
   font-weight: var(--sk-font-weight-strong);

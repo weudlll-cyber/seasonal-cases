@@ -221,7 +221,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   writes its database (K125); it was emptied on 2026-11-27 (D95) and then given one ended show.
   Quick Test seed `sc-n1-01`. What is left running after the newest chain is in its sheet.
 - The local website-mode preview (`sk-preview`, README, port 4420) runs the game in website mode
-  on a database of its own, with the kit's default pair, "Preview Host" and "Preview Player".
+  on a database of its own, with the kit's three default members, "Preview Host", "Preview Player" and "Preview Tester".
 - The development services: `docker compose --env-file ops/compose.dev.env -f
 ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   http://localhost:8570); they restart by themselves. `pnpm dev:reset-db` empties the database.

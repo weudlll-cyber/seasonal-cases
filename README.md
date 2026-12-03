@@ -116,8 +116,9 @@ pnpm exec sk-preview --slug cases --app http://127.0.0.1:5486 \
   --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET --port 4420
 ```
 
-The preview signs in the kit's default pair, "Preview Host" (may run a show) and "Preview Player",
-and opens at `http://127.0.0.1:4420/preview/`: a bar of its own above the game with a link for each
+The preview signs in the kit's three default members (since kit v0.50.0): "Preview Host" (may run
+a show), "Preview Player" and "Preview Tester" (the game has no test rounds yet, so the tester
+plays like the player), and opens at `http://127.0.0.1:4420/preview/`: a bar of its own above the game with a link for each
 member changes the member without a restart (each browser window keeps its own; the command also
 prints an address per member, `/login?...&as=<id>`, for a second window). A host cannot pick a
 case, only a player can, so one member never showed both sides. `--port 4420` is this game's
