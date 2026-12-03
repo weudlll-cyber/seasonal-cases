@@ -3,7 +3,18 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
-## 1.2.0-rc.16 (kit v0.49.0, pin moves in piece 1)
+## 1.2.0-rc.17 (kit v0.49.2)
+
+- **Kit v0.49.2 (SC-N20 piece 1; the tag was there at 07:07 UTC on 2026-12-03, v0.49.1 and v0.49.2
+  in one pin):** the result's headline is never cut (v0.49.1) and the result is one column below
+  42 rem, so the reveal never gets 0 px (v0.49.2, K137). Both named allowances in
+  `e2e/screens.spec.ts` are gone (`cut text: [result-first] h1 "The winners"` and `axe:
+scrollable-region-focusable: .sk-result-reveal`); the sweep of piece 6 is what answers. No
+  `@container` rule in the game, no ops bundle pinned: nothing else to take. Neither release
+  declares the scaled text tokens outside a fitted root, so the fallback form
+  `var(--sk-fit-font-size-X, var(--sk-font-size-X))` stays.
+
+## 1.2.0-rc.16 (kit v0.49.0)
 
 - **The sweep's `checks` input (SC-N20 piece 2, kit v0.49.1 template):** `.github/workflows/sweep.yml`
   has the `workflow_dispatch` input `checks` (a comma list of probe, floors, axe, contrast; the

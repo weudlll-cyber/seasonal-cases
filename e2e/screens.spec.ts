@@ -95,17 +95,6 @@ const CHECKS: { checks?: Check[] } =
 const KNOWN = [
   // Confetti falls past the stage's edge, the motion as built (D30); it is decoration.
   'span.confetti-piece',
-  // The kit's result frame at a 32 px root font on 900x800 and 1024x600: the placings' column
-  // (`minmax(20rem, 28rem)`) takes all the room and the reveal's column is 0 px wide, so its box
-  // scrolls sideways (scrollWidth 86 over clientWidth 0), which `useScrollTabStop` does not look at
-  // (it asks scrollHeight only), seasonal-kit css/frames.css:158-166 with :127 and
-  // src/react/useScrollTabStop.ts `watch` (kit finding, SC-N19 sheet).
-  'axe: scrollable-region-focusable: .sk-result-reveal',
-  // The kit's result head at a 32 px root font on 1024x600: the proof's column (max-width 24rem)
-  // leaves the headline 77 px, which its two-line clamp cuts ("The w..."); the container query
-  // that lifts the clamp asks the head's width, not the headline's column, seasonal-kit
-  // css/frames.css:104-125 with :170-182 (kit finding, SC-N18 sheet).
-  'cut text: [result-first] h1 "The winners"',
 ];
 
 /** One screen through the kit's sweep; what it finds is kept, so the run goes on. */
