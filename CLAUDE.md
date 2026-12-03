@@ -115,7 +115,9 @@ A big move (a kit adoption, a migration, many known changes):
    fault is fixed and only what the fix can have changed is checked again.
 2. The sweep runs once, at the end. What it finds is fixed together and only that is checked
    again (a colour: the contrast of the screens concerned; a shared part's size or spacing: the
-   screens that show it; anything else: the one screen). No further full run.
+   screens that show it; anything else: the one screen). No further full run. A narrowed
+   re-check on GitHub is `gh workflow run sweep.yml -f checks=<kind>` (probe, floors, axe or
+   contrast); locally `SK_SWEEP_CHECKS=<kind> pnpm sweep`.
 3. No walks or measurements between the pieces; a walk of its own only for what the sweep cannot
    check, named with its reason.
 4. The report says how many full runs there were and why. An exemption names its reason: a kit

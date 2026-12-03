@@ -17,7 +17,9 @@
  *                 probe (sideways scroll, boxes past the window, cut text, controls under 44 px,
  *                 text outside the size tokens, a cut fitted screen) and axe, with the game's own
  *                 checks beside them (./measure.ts). `pnpm sweep` runs this spec alone, and
- *                 .github/workflows/sweep.yml runs that, by hand and nightly, never for a push. All findings are written to `findings.txt` and fail the run.
+ *                 .github/workflows/sweep.yml runs that, by hand and nightly, never for a push
+ *                 (`SK_SWEEP_CHECKS` narrows what a by-hand run checks). All findings are
+ *                 written to `findings.txt` and fail the run.
  *                 No screen has a `setup`: the game limits no page read per session, so no walk
  *                 needs a fresh sign-in; and no `floors`: no owner decision names a least number
  *                 of visible items. Runs only as the project `screens`.
@@ -29,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { axeFinder, setTheme, sweep, type SweepScreen } from '@seasonal/kit/testing';
+import { axeFinder, setTheme, sweep, type Check, type SweepScreen } from '@seasonal/kit/testing';
 
 import {
   boardCase,
@@ -80,6 +82,15 @@ const EDGES = [
 // (DECISIONS D100), declared once for the whole sweep as the kit's `intendedTextSizes` provides.
 const INTENDED_TEXT_SIZES = [{ selector: '.cp-number', decision: 'D100' }];
 
+// What the run checks: `SK_SWEEP_CHECKS`, a comma list of probe, floors, axe, contrast, which the
+// sweep workflow's input `checks` hands over (kit ADOPTION "The sweep's checks"); empty or unset,
+// the full run, which the nightly run is.
+const NAMED_CHECKS = process.env['SK_SWEEP_CHECKS'];
+const CHECKS: { checks?: Check[] } =
+  NAMED_CHECKS === undefined || NAMED_CHECKS === ''
+    ? {}
+    : { checks: NAMED_CHECKS.split(',') as Check[] };
+
 // What the sweep may report and the game accepts, by part of the finding's text:
 const KNOWN = [
   // Confetti falls past the stage's edge, the motion as built (D30); it is decoration.
@@ -105,6 +116,7 @@ async function walk(page: Page, name: string, open: SweepScreen['open'] = async 
       axe: finder,
       edges: EDGES,
       intendedTextSizes: INTENDED_TEXT_SIZES,
+      ...CHECKS,
     });
   } catch (error) {
     const found = error instanceof Error ? error.message : String(error);

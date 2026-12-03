@@ -1,6 +1,7 @@
 # @file   .github/workflows/sweep.yml
 # @brief  The sweep's own workflow: by hand on a branch at the end of a big move, and nightly on
-#         master (kit K130). Copied from the kit's docs/templates/sweep.yml (kit v0.43.0).
+#         master (kit K130). Copied from the kit's docs/templates/sweep.yml (kit v0.43.0), with the
+#         input `checks` of v0.49.1.
 #
 # Responsibility: check out the branch asked for (without one, the branch the run was started on:
 #                 master on a schedule), install, run the game's sweep (`pnpm sweep`: the screens
@@ -21,6 +22,12 @@ on:
     inputs:
       branch:
         description: The branch to sweep (empty, the branch chosen above)
+        type: string
+        default: ''
+      checks:
+        description: >-
+          What the run checks, a comma list of probe, floors, axe, contrast (empty, the full run).
+          A narrowed re-check after a fix is one command: gh workflow run sweep.yml -f checks=probe
         type: string
         default: ''
   schedule:
@@ -65,9 +72,17 @@ jobs:
       - name: Playwright browser (Chromium)
         run: pnpm exec playwright install --with-deps chromium
       # One script that runs the sweep's spec alone; the HTML reporter writes the report kept below.
+      # `checks` reaches e2e/screens.spec.ts as SK_SWEEP_CHECKS (through env, never into the command
+      # line); a scheduled run has no input, so the nightly run is always the full one.
       - name: The sweep
-        run: pnpm sweep --reporter=list,html
+        run: |
+          if [[ -n $SK_SWEEP_CHECKS && ! $SK_SWEEP_CHECKS =~ ^(probe|floors|axe|contrast)(,(probe|floors|axe|contrast))*$ ]]; then
+            echo 'checks is a comma list of probe, floors, axe, contrast.' >&2
+            exit 1
+          fi
+          pnpm sweep --reporter=list,html
         env:
+          SK_SWEEP_CHECKS: ${{ inputs.checks }}
           # The report's folder is named here, so it does not depend on where the config sits.
           PLAYWRIGHT_HTML_REPORT: ${{ github.workspace }}/playwright-report
           PLAYWRIGHT_HTML_OPEN: never

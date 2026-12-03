@@ -3,6 +3,16 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.16 (kit v0.49.0, pin moves in piece 1)
+
+- **The sweep's `checks` input (SC-N20 piece 2, kit v0.49.1 template):** `.github/workflows/sweep.yml`
+  has the `workflow_dispatch` input `checks` (a comma list of probe, floors, axe, contrast; the
+  nightly run has none and stays full), refuses anything else and hands it over as
+  `SK_SWEEP_CHECKS`; `e2e/screens.spec.ts` passes it to the kit's `checks`. A narrowed re-check is
+  `gh workflow run sweep.yml -f checks=<kind>` (CLAUDE.md "How we check"). The report line "Test
+  timeout of 90000ms exceeded" came from the game's own `timeout: 90_000` in
+  `e2e/playwright.config.ts`: the project `screens` has the hour its spec means now.
+
 ## 1.2.0-rc.15 (kit v0.49.0)
 
 - **The checks of SC-N19 (piece 3):** the sweep found 97 + 109 + 31 + 140 + 578 texts off the
