@@ -3,6 +3,15 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.13 (kit v0.48.1)
+
+- **Kit v0.48.1 (SC-N19 piece 1):** the pin moves from v0.48.0. The result's reveal box is a Tab
+  stop and a named region ("The reveal") while it scrolls, which answers the finding of SC-N17
+  (BACKLOG 89): the sweep's allowance for `axe: scrollable-region-focusable: .sk-result-reveal`
+  is gone. The game sets no `tabIndex` on the reveal (the `tabIndex` in `RegistrationBoard.tsx`,
+  `Scoreboard.tsx` and `Stage.tsx` are its own scroll areas), and its reveal list has an
+  `aria-label` but no heading, so `revealLabel` is not passed and the default stays.
+
 ## 1.2.0-rc.12 (kit v0.48.0)
 
 - **The checks of SC-N18 (piece 6), on the final tree:** the audit is clean; journeys and
