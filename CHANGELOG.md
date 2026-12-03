@@ -3,6 +3,15 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## Unreleased
+
+- **A command guard for Claude Code sessions (SC-G1, D102):** `.claude/hooks/command-guard.mjs`, a
+  PreToolUse hook registered in `.claude/settings.json`, blocks a command with `&&`, `||`, `;`, a
+  pipe or a second line outside quotes, `git worktree`, a forced push, `git filter-branch`,
+  `git filter-repo`, `git replace`, an agent with `isolation: "worktree"` and unbalanced quotes.
+  Tests in `tools/command-guard.test.ts`; ESLint lints the hooks without type information.
+  A session loads the hook at its start.
+
 ## 1.1.0 (2026-12-01, tag `v1.1.0`)
 
 - **Security:** `ws` 8.23.0 or newer (8.23.1 resolved) by a pnpm override (`pnpm-workspace.yaml`),

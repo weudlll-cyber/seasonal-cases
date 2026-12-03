@@ -420,3 +420,14 @@ the owner confirmed them on 2026-11-23 (D46).
   `kit/v0.17-adoption` (night chains SC-N1 to SC-N16, kit v0.40.0) is merged into master with
   a merge commit and tagged `v1.1.0`. The chain SC-N17 adopts kit v0.41.0 to v0.44.1 on a
   fresh branch, `kit/v0.44-adoption`, and is not merged until the owner has looked at it.
+
+## 2026-12-03, task SC-G1: the command rules are enforced
+
+- **D102 — The command rules are enforced by a hook (owner, 2026-12-03, every project).** "One
+  command per tool call", "no worktrees" and "no force-push, no history rewrite" are enforced by
+  a project-level PreToolUse hook, `.claude/hooks/command-guard.mjs`, registered in
+  `.claude/settings.json` for the Bash, PowerShell, Agent and Task tools, not only written in
+  CLAUDE.md. It blocks `&&`, `||`, `;`, a pipe and a second command line outside quotes, `git
+worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git replace` and an
+  agent with `isolation: "worktree"`. The `deny` rules of the settings stay. The number follows
+  D101, which stands on `kit/v0.44-adoption` (D97 to D101 reach master with that branch).
