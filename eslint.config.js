@@ -111,6 +111,13 @@ export default defineConfig(
     },
   },
   {
+    // The Claude Code hooks are plain Node scripts outside every tsconfig: linted with the same
+    // size limits, without the rules that need type information.
+    files: ['.claude/hooks/*.mjs'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { parserOptions: { projectService: false } },
+  },
+  {
     // Tool config files must default-export their configuration (Vite, Vitest, Playwright).
     files: ['*.config.js', '*.config.ts', '**/*.config.js', '**/*.config.ts'],
     rules: { 'no-restricted-syntax': 'off' },
