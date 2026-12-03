@@ -15,7 +15,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   is `1.1.0` with kit v0.40.0. Night chain SC-N17 adopted kit v0.41.0 to v0.44.1 on
   `kit/v0.44-adoption` ([NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md)); night chain
   SC-N18 built the owner's stage decision (the stage scrolls at a large root font, D98, BACKLOG 87
-  closed) and adopted kit v0.45.0 to v0.48.0 on the same branch (draft PR #8, `1.2.0-rc.14`, not
+  closed) and adopted kit v0.45.0 to v0.48.0 on the same branch (draft PR #8, `1.2.0-rc.15`, not
   merged): its sheet is [NIGHT-2026-12-03-kit-0.48.md](NIGHT-2026-12-03-kit-0.48.md). Night chain
   SC-N19 adopted kit v0.48.1 and v0.49.0: the reveal box is the kit's tab stop and the game's text
   sizes are the kit's scaled tokens (D100, BACKLOG 88 and 89 closed); its sheet is

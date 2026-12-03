@@ -160,7 +160,7 @@ html[data-sk-focus] {
 
 .ceremony-slot {
   font-weight: var(--sk-font-weight-strong);
-  font-size: max(var(--sk-floor-text), 15px);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 .ceremony-end {

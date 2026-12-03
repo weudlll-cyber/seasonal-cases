@@ -4,7 +4,7 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
 
 - **Now:** version `1.1.0` on master, tag `v1.1.0` (PR #5 merged and tagged 2026-12-01, D96;
   kit v0.40.0). Night chains SC-N17 and SC-N18 adopted kit v0.41.0 to v0.49.0 on `kit/v0.44-adoption`
-  (draft PR #8, `1.2.0-rc.14`, not merged; the sheets are docs/NIGHT-2026-12-02-kit-0.44.md and
+  (draft PR #8, `1.2.0-rc.15`, not merged; the sheets are docs/NIGHT-2026-12-02-kit-0.44.md and
   docs/NIGHT-2026-12-03-kit-0.48.md); the first show on a server is next after it (docs/RELEASING.md).
   Built: website mode, the docked chat, PostgreSQL, standalone accounts with 2FA, roles, ranks,
   lobby, "My matches", the settings catalogue, the chronicle (BACKLOG 1, 2, 3, 5, 6, 8, 9, 17, 18,

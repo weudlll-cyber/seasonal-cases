@@ -3,6 +3,21 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.15 (kit v0.49.0)
+
+- **The checks of SC-N19 (piece 3):** the sweep found 97 + 109 + 31 + 140 + 578 texts off the
+  tokens, all of one kind: the scaled tokens `--sk-fit-font-size-*` exist only inside a fitted
+  root (`data-sk-fit-scale`: the stage and the board), so on the result, the admin and the other
+  docked screens the sizes of piece 2 fell back to the inherited one. Fixed in the form: `result.css`
+  uses the plain tokens (`--sk-font-size-*`; the result is no fitted root), and the declarations that
+  a screen outside a fitted root can reach (`shell.css` h2, `artifact.css`, `board.css`, `case.css`,
+  `.ceremony-slot`) read `var(--sk-fit-font-size-X, var(--sk-font-size-X))`, both the kit's tokens,
+  no formula of the game's own. Three sizes outside the form joined them: `.sign-in label,
+.admin-setup label` (0.95rem), `.result-reveal` (15px) and `.ceremony-slot` (15px) are the body
+  token. The one allowance for the reveal box (`axe: scrollable-region-focusable`) is back: the
+  kit's v0.48.1 fix looks at the box's height only, and at a 32 px root font on 900x800 and 1024x600
+  the reveal's column is 0 px wide (BACKLOG 91).
+
 ## 1.2.0-rc.14 (kit v0.49.0)
 
 - **Kit v0.49.0 (SC-N19 piece 2, D100):** the pin moves from v0.48.1. All 19 scaled font sizes of

@@ -41,7 +41,7 @@
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);
   background: var(--sk-color-card);
-  font-size: var(--sk-fit-font-size-lead);
+  font-size: var(--sk-font-size-lead);
 }
 
 .result-slot,
@@ -120,7 +120,7 @@
   padding: 6px var(--sk-space-1);
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface);
-  font-size: max(var(--sk-floor-text), 15px);
+  font-size: var(--sk-font-size-body);
 }
 
 .result-cases .artifact {
@@ -128,5 +128,5 @@
 }
 
 .result-number {
-  font-size: var(--sk-fit-font-size-lead);
+  font-size: var(--sk-font-size-lead);
 }
