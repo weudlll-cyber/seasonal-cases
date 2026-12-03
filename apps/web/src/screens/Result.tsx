@@ -88,7 +88,7 @@ export function ResultView({ result, call }: { result: ShowResult; call: number 
   return (
     <main className="page result-page" data-sk-game="cases">
       <ResultFrame
-        game="mini-games"
+        game="cases"
         headline="The winners"
         lines={<BackToCall callId={call} className="sk-btn result-call" />}
         proof={<Proof result={result} />}

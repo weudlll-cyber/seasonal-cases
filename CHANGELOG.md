@@ -3,6 +3,18 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.19 (kit v0.49.2)
+
+- **"Back to the call" ends the stage ceremony too (SC-N21, D101):** the kit's `BackToCall` stands
+  in the ceremony's end paragraph after "See the result", with the call id the result page gets
+  (`App.tsx` → `Routes` → `Stage` → `Ceremony`, prop `call`); nothing is drawn without a live call.
+  The two buttons sit side by side with a gap (`moments.css`). `Stage.tsx` gave its case arena to a
+  small `Arena` part (the function limits). Two tests in `moments.test.tsx` (with and without a call).
+- **The game's name for the kit's frames:** `ResultFrame` and `StartCard` were given
+  `game="mini-games"`, the kit's name for another game; both say `cases`.
+- **A test made steady:** `ShellBar.test.tsx` waits up to 5 s for the lazily loaded dev tools (it was
+  red once in a full parallel run, green alone).
+
 ## 1.2.0-rc.18 (kit v0.49.2)
 
 - **The checks and the documents of SC-N20 (pieces 3 to 6):** the preview's and the dev server's

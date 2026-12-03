@@ -187,7 +187,9 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   result's headline and reveal (BACKLOG 90 and 91 closed). Left for the kit: the scaled text
   tokens exist only inside a fitted root, so the game's shared parts keep the fallback form
   `var(--sk-fit-font-size-X, var(--sk-font-size-X))`. Waits for the owner: the look of the four
-  size steps (D100) and "Back to the call" on the stage ceremony.
+  size steps (D100). "Back to the call" stands at the end of the stage ceremony too (D101,
+  SC-N21, `1.2.0-rc.19`); the game's name for the kit's frames is `cases` on the result and the
+  start card.
 - **Morning sheets:** the newest chain's is
   [NIGHT-2026-12-03-kit-0.49.2.md](NIGHT-2026-12-03-kit-0.49.2.md), the ones before it
   [NIGHT-2026-12-03-kit-0.49.md](NIGHT-2026-12-03-kit-0.49.md),

@@ -210,6 +210,7 @@ function Routes({ route, me, mode, feed, current, session, phone, call }: Routes
         direct={feed.direct}
         barInline={!phone}
         applause={feed.applause}
+        call={call}
       />
     );
   }

@@ -453,3 +453,11 @@ the owner confirmed them on 2026-11-23 (D46).
   a tie goes to the larger); the game keeps no scaled base of its own, and `OWN_SIZES` is gone from
   `e2e/screens.spec.ts`. The case number (`.cp-number`, 22 % of the case's width) keeps its size and
   is declared once as `intendedTextSizes` with this decision's number. Supersedes D99.
+
+## 2026-12-03, night chain SC-N21: the way back to the call
+
+- **D101 — "Back to the call" also ends the stage ceremony (owner, 2026-12-03; extends D91).** While
+  the website's shared call is live, the kit's `BackToCall` stands in the ceremony's end paragraph
+  beside "See the result" (second, `sk-btn`), as on the result page. The call id is the value the
+  result page gets (`App.tsx` passes it through `Routes` and `Stage` to `Ceremony`); without a live
+  call (normal mode, or website mode without one) nothing is drawn.

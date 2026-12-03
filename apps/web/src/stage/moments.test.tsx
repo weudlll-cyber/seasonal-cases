@@ -1,7 +1,8 @@
 /**
  * @file   apps/web/src/stage/moments.test.tsx
  * @brief  Tests the stage's moments: the opening (Begin for the holder only, no click on a case
- *         before it) and the ceremony's sequence with faked timers.
+ *         before it) and the ceremony's sequence with faked timers, its end with and without a
+ *         live shared call (D101).
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -61,6 +62,30 @@ describe('the ceremony', () => {
     });
     expect(screen.getByRole('link', { name: 'See the result' })).toBeDefined();
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('ends with "Back to the call" beside "See the result" while the call is live (D101)', () => {
+    vi.useFakeTimers();
+    render(<Ceremony showId="show-1" result={resultOf(true)} call={7} />);
+    expect(screen.queryByTestId('back-to-call')).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(2 * CEREMONY_STEP_MS);
+    });
+    const end = screen.getByRole('link', { name: 'See the result' }).parentElement;
+    const back = screen.getByTestId('back-to-call');
+    expect(back.getAttribute('href')).toBe('/calls/7');
+    expect(back.parentElement).toBe(end);
+    expect(end?.lastElementChild).toBe(back);
+  });
+
+  it('ends with the result link alone without a live call', () => {
+    vi.useFakeTimers();
+    render(<Ceremony showId="show-1" result={resultOf(true)} call={null} />);
+    act(() => {
+      vi.advanceTimersByTime(2 * CEREMONY_STEP_MS);
+    });
+    expect(screen.getByRole('link', { name: 'See the result' })).toBeDefined();
+    expect(screen.queryByTestId('back-to-call')).toBeNull();
   });
 
   it('takes the stage after the end, without the direction bar', () => {

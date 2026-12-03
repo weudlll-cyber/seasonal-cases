@@ -83,7 +83,7 @@ function ShowCard({ show }: { show: PublicShowView }) {
   const onStage = show.state === 'sealed' || show.state === 'live';
   return (
     <StartCard
-      game="mini-games"
+      game="cases"
       season={show.season}
       title="The next show"
       icon={<BrandLogo />}

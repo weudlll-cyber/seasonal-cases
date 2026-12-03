@@ -12,6 +12,7 @@
  *                 (DECISIONS D7); the cases sit in a named scroll area that takes what does not
  *                 fit. On a phone the bar lives in the game bar's direction panel (`barInline`).
  *                 The applause count shows once someone claps, and the confetti grows with it.
+ *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./arc.js,
  *                 ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./Scoreboard.js, ./travel.js
@@ -50,6 +51,9 @@ export interface StageProps {
   readonly barInline?: boolean;
   // The show's latest applause count (D39); the stage shows it and the confetti grows with it.
   readonly applause?: Applause | null;
+  // The shared call's id in website mode while the call is live (the value the result page gets,
+  // D101); the ceremony's end offers "Back to the call" with it. Null: no call.
+  readonly call?: number | null;
 }
 
 function ApplauseCount({ applause }: { applause: Applause | null }) {
@@ -89,9 +93,10 @@ function Middle(props: {
   show: PublicShowView;
   returning: number | null;
   step: ApplauseStep;
+  call: number | null | undefined;
   begin?: () => Promise<Ack>;
 }) {
-  const { show, returning, step, begin } = props;
+  const { show, returning, step, call, begin } = props;
   if (show.state === 'ended' && show.result !== null) {
     return (
       <Ceremony
@@ -99,6 +104,7 @@ function Middle(props: {
         result={show.result}
         confetti={show.presentation.confetti}
         applause={step}
+        call={call}
       />
     );
   }
@@ -136,6 +142,32 @@ function useStageFit(caseCount: number, step: string) {
   });
 }
 
+/** Every case on the half circle in its named scroll area; the holder's click selects one. */
+function Arena(props: {
+  show: PublicShowView;
+  returning: number | null;
+  onSelect: ((caseNumber: number) => void) | undefined;
+}) {
+  const { show, returning, onSelect } = props;
+  const spots = arcSpots(show.caseCount);
+  const arenaStyle = { '--token': `${String(tokenSize(show.caseCount))}px` } as CSSProperties;
+  return (
+    <div className="arena-scroll" role="region" aria-label="Cases" tabIndex={0}>
+      <ol className="arena" style={arenaStyle}>
+        {show.cases.map((c, i) => (
+          <CaseToken
+            key={c.number}
+            view={c}
+            spot={spots[i] ?? { x: 50, y: 50 }}
+            away={c.number === show.live.selected || c.number === returning}
+            {...(onSelect === undefined ? {} : { onSelect })}
+          />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export function Stage(props: StageProps) {
   const { show, organiser, me, direct, barInline = true, applause = null } = props;
   const reserve = useDockReserve();
@@ -144,12 +176,10 @@ export function Stage(props: StageProps) {
   const fitRef = useStageFit(show.caseCount, step);
   // The bar exists only while the show is live: after the end only "See the result" stays.
   const holder = holderView(show, organiser, me);
-  const spots = arcSpots(show.caseCount);
   const { onSelect, begin } = holderActions(show, holder !== null, direct);
   const motion = motionOf(show.presentation);
   const returning = useReturn(selected, motion.travelMs);
   const style = stageStyle(motion, reserve);
-  const arenaStyle = { '--token': `${String(tokenSize(show.caseCount))}px` } as CSSProperties;
   const opening = show.state === 'live' && !begun;
   return (
     <main
@@ -169,23 +199,12 @@ export function Stage(props: StageProps) {
       <ApplauseCount applause={applause} />
       <div className="stage" data-sk-fit-fixed>
         <div className="spotlight" aria-hidden="true" />
-        <div className="arena-scroll" role="region" aria-label="Cases" tabIndex={0}>
-          <ol className="arena" style={arenaStyle}>
-            {show.cases.map((c, i) => (
-              <CaseToken
-                key={c.number}
-                view={c}
-                spot={spots[i] ?? { x: 50, y: 50 }}
-                away={c.number === selected || c.number === returning}
-                {...(onSelect === undefined ? {} : { onSelect })}
-              />
-            ))}
-          </ol>
-        </div>
+        <Arena show={show} returning={returning} onSelect={onSelect} />
         <Middle
           show={show}
           returning={returning}
           step={cheer}
+          call={props.call}
           {...(begin === undefined ? {} : { begin })}
         />
       </div>

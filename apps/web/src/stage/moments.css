@@ -163,7 +163,12 @@ html[data-sk-focus] {
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
+/* "See the result" and, while the shared call is live, "Back to the call" (D101) side by side. */
 .ceremony-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sk-space-1);
   margin: 0;
 }
 
