@@ -15,12 +15,14 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   is `1.1.0` with kit v0.40.0. Night chain SC-N17 adopted kit v0.41.0 to v0.44.1 on
   `kit/v0.44-adoption` ([NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md)); night chain
   SC-N18 built the owner's stage decision (the stage scrolls at a large root font, D98, BACKLOG 87
-  closed) and adopted kit v0.45.0 to v0.48.0 on the same branch (draft PR #8, `1.2.0-rc.15`, not
+  closed) and adopted kit v0.45.0 to v0.48.0 on the same branch (draft PR #8, `1.2.0-rc.18` at its head, not
   merged): its sheet is [NIGHT-2026-12-03-kit-0.48.md](NIGHT-2026-12-03-kit-0.48.md). Night chain
   SC-N19 adopted kit v0.48.1 and v0.49.0: the reveal box is the kit's tab stop and the game's text
   sizes are the kit's scaled tokens (D100, BACKLOG 88 and 89 closed); its sheet is
-  [NIGHT-2026-12-03-kit-0.49.md](NIGHT-2026-12-03-kit-0.49.md). The sweep had one finding left, in
-  a kit part (BACKLOG 90).
+  [NIGHT-2026-12-03-kit-0.49.md](NIGHT-2026-12-03-kit-0.49.md). Night chain SC-N20 (`1.2.0-rc.18`)
+  adopted kit v0.49.1 and v0.49.2: the sweep is green with no named allowance but the confetti
+  (BACKLOG 74, 90 and 91 closed), the sweep workflow takes the input `checks`; its sheet is
+  [NIGHT-2026-12-03-kit-0.49.2.md](NIGHT-2026-12-03-kit-0.49.2.md).
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -180,11 +182,15 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.49.0, newest v0.49.1, 1 release behind` (`pnpm kit:check`,
-  2026-12-03, end of night chain SC-N19, branch `kit/v0.44-adoption`; master pins v0.40.0). The
-  pin moves only on the owner's word; v0.49.1 fixes the result headline's cut (BACKLOG 90).
+- **Kit:** `kit: pinned v0.49.2, newest v0.49.2, current` (`pnpm kit:check`, 2026-12-03, end of
+  night chain SC-N20, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+  result's headline and reveal (BACKLOG 90 and 91 closed). Left for the kit: the scaled text
+  tokens exist only inside a fitted root, so the game's shared parts keep the fallback form
+  `var(--sk-fit-font-size-X, var(--sk-font-size-X))`. Waits for the owner: the look of the four
+  size steps (D100) and "Back to the call" on the stage ceremony.
 - **Morning sheets:** the newest chain's is
-  [NIGHT-2026-12-03-kit-0.49.md](NIGHT-2026-12-03-kit-0.49.md), the ones before it
+  [NIGHT-2026-12-03-kit-0.49.2.md](NIGHT-2026-12-03-kit-0.49.2.md), the ones before it
+  [NIGHT-2026-12-03-kit-0.49.md](NIGHT-2026-12-03-kit-0.49.md),
   [NIGHT-2026-12-03-kit-0.48.md](NIGHT-2026-12-03-kit-0.48.md),
   [NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md),
   [NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md),

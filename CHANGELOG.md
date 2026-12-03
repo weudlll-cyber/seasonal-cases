@@ -3,6 +3,15 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.18 (kit v0.49.2)
+
+- **The checks and the documents of SC-N20 (pieces 3 to 6):** the preview's and the dev server's
+  WebSocket measured (no `WebSocket connection ... failed`, socket.io stays on its WebSocket; the dev
+  server logs a `postMessage` origin error of its chat frame, 5380 against 5470); BACKLOG 74, 90
+  and 91 closed (the nightly Browsers run of 2026-12-03 on master green; the kit's v0.49.1 and
+  v0.49.2); the sweep once on the pin: no finding and no named allowance but the confetti. The sheet
+  is docs/NIGHT-2026-12-03-kit-0.49.2.md. No code changed.
+
 ## 1.2.0-rc.17 (kit v0.49.2)
 
 - **Kit v0.49.2 (SC-N20 piece 1; the tag was there at 07:07 UTC on 2026-12-03, v0.49.1 and v0.49.2
