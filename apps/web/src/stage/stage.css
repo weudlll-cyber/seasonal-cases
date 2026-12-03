@@ -194,7 +194,7 @@ button.case-body:focus-visible {
      (88 px, as the phone's columns). */
   width: max-content;
   max-width: max(100%, 5.5rem);
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
+  font-size: var(--sk-fit-font-size-body);
   /* A long owner's name wraps to a second line; it is never cut with an ellipsis (D60). */
   overflow-wrap: anywhere;
   text-align: center;
@@ -219,7 +219,7 @@ button.case-body:focus-visible {
 
 /* An opened case: the lid stands open, the artifact's gem sits inside. */
 .case-token .cp-content .artifact {
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
+  font-size: var(--sk-fit-font-size-body);
 }
 
 /* The rest dims while a case is at the front. The case at the front (or on its way back) is

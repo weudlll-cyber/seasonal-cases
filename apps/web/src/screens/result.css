@@ -41,7 +41,7 @@
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);
   background: var(--sk-color-card);
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 18px));
+  font-size: var(--sk-fit-font-size-lead);
 }
 
 .result-slot,
@@ -128,5 +128,5 @@
 }
 
 .result-number {
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * 26px));
+  font-size: var(--sk-fit-font-size-lead);
 }

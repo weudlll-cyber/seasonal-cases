@@ -18,7 +18,7 @@
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);
   background: var(--sk-sidebar-background);
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
+  font-size: var(--sk-fit-font-size-body);
 }
 
 .scoreboard-rows {

@@ -72,12 +72,12 @@ html[data-sk-focus] {
 
 .opening-title {
   margin: 0;
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * 44px));
+  font-size: var(--sk-fit-font-size-title);
 }
 
 .opening-facts {
   margin: 0;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 18px));
+  font-size: var(--sk-fit-font-size-lead);
 }
 
 .opening-table {

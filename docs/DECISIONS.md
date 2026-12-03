@@ -444,3 +444,12 @@ the owner confirmed them on 2026-11-23 (D46).
   text sizes (`OWN_SIZES`, `e2e/screens.spec.ts`, BACKLOG 88) stay as built and no
   `intendedTextSizes` is declared; the list goes when the kit's rule for fitted text sizes
   arrives.
+
+## 2026-12-03, night chain SC-N19: the scaled text tokens
+
+- **D100 — Fitted text uses the kit's scaled text tokens (owner, 2026-12-03).** Every font size of
+  the form `max(var(--sk-floor-*), calc(var(--fit, 1) * Npx))` in `apps/web/src` is the scaled
+  token nearest to N at a 16 px root font (`--sk-fit-font-size-small`, `-body`, `-lead`, `-title`;
+  a tie goes to the larger); the game keeps no scaled base of its own, and `OWN_SIZES` is gone from
+  `e2e/screens.spec.ts`. The case number (`.cp-number`, 22 % of the case's width) keeps its size and
+  is declared once as `intendedTextSizes` with this decision's number. Supersedes D99.

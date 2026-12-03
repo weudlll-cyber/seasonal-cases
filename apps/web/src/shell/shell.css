@@ -47,7 +47,7 @@ h1 {
 }
 
 h2 {
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 22px));
+  font-size: var(--sk-fit-font-size-lead);
 }
 
 a {

@@ -20,7 +20,7 @@
 .stage-note {
   margin: 0;
   text-align: center;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 17px));
+  font-size: var(--sk-fit-font-size-body);
 }
 
 /* The applause count (./Stage.tsx, D39): a small pill at the right, once someone claps. */
@@ -63,12 +63,12 @@
 
 .lower-third-case {
   grid-column: 1 / -1;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 14px));
+  font-size: var(--sk-fit-font-size-small);
   opacity: 0.85;
 }
 
 .lower-third-name {
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * 32px));
+  font-size: var(--sk-fit-font-size-title);
   font-weight: var(--sk-font-weight-heading);
   /* A long name wraps to a second line; it is never cut with an ellipsis (D60). */
   overflow-wrap: anywhere;

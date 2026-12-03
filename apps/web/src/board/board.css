@@ -28,7 +28,7 @@
 .board-pick,
 .board-error {
   margin: 0;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 16px));
+  font-size: var(--sk-fit-font-size-body);
 }
 
 .board-pick.is-holding {
@@ -73,7 +73,7 @@
   background: var(--sk-color-surface);
   color: var(--sk-color-text);
   font: inherit;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
+  font-size: var(--sk-fit-font-size-body);
   text-align: start;
 }
 
@@ -90,7 +90,7 @@ button.board-case-body:hover {
 }
 
 .board-number {
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * 28px));
+  font-size: var(--sk-fit-font-size-lead);
   line-height: 1;
 }
 
@@ -129,7 +129,7 @@ button.board-case-body:hover {
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);
   background: var(--sk-color-card);
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
+  font-size: var(--sk-fit-font-size-body);
 }
 
 .artifact-table ul {

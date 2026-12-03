@@ -18,7 +18,7 @@
   align-items: center;
   gap: 0.4em;
   min-width: 0;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
+  font-size: var(--sk-fit-font-size-body);
 }
 
 .season-winter {
@@ -101,7 +101,7 @@
 .artifact-large {
   flex-direction: column;
   gap: 0.3em;
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * 34px));
+  font-size: var(--sk-fit-font-size-title);
 }
 
 .artifact-large .artifact-gem {

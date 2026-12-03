@@ -132,10 +132,7 @@
 /* Risen: room above for the large emblem (its size as in ./artifact.css, `.artifact-large`:
    a 2.2em gem and its name, about 3.9em in all). */
 .case-picture.is-risen {
-  --above: max(
-    calc(var(--cw) * 0.56),
-    calc(max(var(--sk-floor-display), calc(var(--fit, 1) * 34px)) * 3.9)
-  );
+  --above: max(calc(var(--cw) * 0.56), calc(var(--sk-fit-font-size-title) * 3.9));
 }
 
 .is-risen .cp-content {

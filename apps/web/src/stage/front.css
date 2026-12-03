@@ -47,7 +47,7 @@
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-solid);
   color: var(--sk-color-on-solid);
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 20px));
+  font-size: var(--sk-fit-font-size-lead);
   font-weight: var(--sk-font-weight-strong);
   animation: sc-fade-in var(--meaning-ms, 240ms) var(--sk-ease-out) var(--meaning-delay, 1360ms)
     backwards;

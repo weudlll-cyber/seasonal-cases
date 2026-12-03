@@ -3,6 +3,17 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.14 (kit v0.49.0)
+
+- **Kit v0.49.0 (SC-N19 piece 2, D100):** the pin moves from v0.48.1. All 19 scaled font sizes of
+  the form `max(var(--sk-floor-*), calc(var(--fit, 1) * Npx))` (board, result, shell, artifact,
+  front, moments, scoreboard, stage, stageParts, and the room above a risen case in `case.css`)
+  are now the kit's scaled tokens `--sk-fit-font-size-small`, `-body`, `-lead` or `-title`,
+  whichever is nearest to N at a 16 px root font (the sheet `docs/NIGHT-2026-12-03-kit-0.49.md`
+  has the table). The case number (`.cp-number`) keeps its size and is declared as
+  `intendedTextSizes` with D100. `OWN_SIZES`, `FITTED` and their allow lines are gone from
+  `e2e/screens.spec.ts`. Closes BACKLOG 88.
+
 ## 1.2.0-rc.13 (kit v0.48.1)
 
 - **Kit v0.48.1 (SC-N19 piece 1):** the pin moves from v0.48.0. The result's reveal box is a Tab

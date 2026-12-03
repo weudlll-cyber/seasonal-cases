@@ -76,43 +76,9 @@ const EDGES = [
   { width: 900, height: 800 },
 ];
 
-// The game's own text sizes (the case numbers, names, hints and labels of its stage, board,
-// result and forms: each `max(var(--sk-floor-text), calc(var(--fit, 1) * Npx))` or the like) are
-// not the kit's four tokens. Kept as built until the kit's rule for fitted text sizes arrives (the
-// owner decided on 2026-12-02 that the kit resolves them for all games, BACKLOG 88); then this
-// list goes. No `intendedTextSizes` is declared. Named by element, so a new size outside the
-// tokens is still found.
-const OWN_SIZES = [
-  'h2',
-  'h2.opening-title.show-font',
-  'label',
-  'label.setting-check',
-  'p.centre-meaning',
-  'p.opening-facts',
-  'span.artifact-meaning',
-  'span.artifact-name.show-font',
-  'span.board-free',
-  'span.board-hint.hint-equal',
-  'span.board-hint.hint-free',
-  'span.board-hint.hint-higher',
-  'span.board-hint.hint-lower',
-  'span.board-holder',
-  'span.board-number.show-font',
-  'span.board-others',
-  'span.board-rank',
-  'span.case-owner',
-  'span.ceremony-slot',
-  'span.cp-number.show-font',
-  'span.lower-third-name',
-  'span.result-case',
-  'span.result-case-owner',
-  'span.result-number.show-font',
-  'span.result-owner',
-  'span.result-slot',
-  'span.score-meaning',
-  'span.score-owner',
-];
-const FITTED = ['docked-screen', 'result', 'result-first'];
+// The case number's size follows its case (22 % of the case's width, `case.css`): an owner decision
+// (DECISIONS D100), declared once for the whole sweep as the kit's `intendedTextSizes` provides.
+const INTENDED_TEXT_SIZES = [{ selector: '.cp-number', decision: 'D100' }];
 
 // What the sweep may report and the game accepts, by part of the finding's text:
 const KNOWN = [
@@ -123,16 +89,17 @@ const KNOWN = [
   // that lifts the clamp asks the head's width, not the headline's column, seasonal-kit
   // css/frames.css:104-125 with :170-182 (kit finding, SC-N18 sheet).
   'cut text: [result-first] h1 "The winners"',
-  ...OWN_SIZES.flatMap((element) =>
-    FITTED.map((root) => `text size outside the tokens: [${root}] ${element} "`),
-  ),
 ];
 
 /** One screen through the kit's sweep; what it finds is kept, so the run goes on. */
 async function walk(page: Page, name: string, open: SweepScreen['open'] = async () => {}) {
   const finder = async (at: Page) => [...(await axe(at)), ...(await ownFindings(at))];
   try {
-    await sweep(page, [{ name, open, allow: KNOWN }], { axe: finder, edges: EDGES });
+    await sweep(page, [{ name, open, allow: KNOWN }], {
+      axe: finder,
+      edges: EDGES,
+      intendedTextSizes: INTENDED_TEXT_SIZES,
+    });
   } catch (error) {
     const found = error instanceof Error ? error.message : String(error);
     findings.push(found);
