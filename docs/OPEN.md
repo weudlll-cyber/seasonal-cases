@@ -3,8 +3,8 @@
 A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
 
 - **Now:** version `1.1.0` on master, tag `v1.1.0` (PR #5 merged and tagged 2026-12-01, D96;
-  kit v0.40.0). Night chains SC-N17 to SC-N20 adopted kit v0.41.0 to v0.49.2 on `kit/v0.44-adoption`
-  (draft PR #8, `1.2.0-rc.18`, not merged; the sheets are docs/NIGHT-2026-12-02-kit-0.44.md,
+  kit v0.40.0). Night chains SC-N17 to SC-N22 adopted kit v0.41.0 to v0.49.3 on `kit/v0.44-adoption`
+  (draft PR #8, `1.2.0-rc.20`, not merged; the sheets are docs/NIGHT-2026-12-02-kit-0.44.md,
   docs/NIGHT-2026-12-03-kit-0.48.md, docs/NIGHT-2026-12-03-kit-0.49.md and
   docs/NIGHT-2026-12-03-kit-0.49.2.md); the first show on a server is next after it (docs/RELEASING.md).
   Built: website mode, the docked chat, PostgreSQL, standalone accounts with 2FA, roles, ranks,
@@ -21,7 +21,7 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
   first run on a real VPS (BACKLOG 34). The open-rounds listing
   and the member summary are built (BACKLOG 25, 26, closed); the website wires the card's origin
   (BACKLOG 33).
-- **Kit:** v0.49.2 on `kit/v0.44-adoption` (D56, D79, D86, D89, D93, D94, D96, D97; v0.40.0 on master). Nothing is pending:
+- **Kit:** v0.49.3 (v0.50.0 is out, not adopted) on `kit/v0.44-adoption` (D56, D79, D86, D89, D93, D94, D96, D97; v0.40.0 on master). Nothing is pending:
   `packages/ui/src/pending/` is gone; the load check comes before production (D79, BACKLOG 64).
 - **The kit's handbook (v0.17.0), read against the game on 2026-11-24:** the owner's hand is needed for
   the GitHub settings (59, RELEASING.md); the steps before production (64, waits for the VPS; coverage (63) is decided: no target, D64). Replaced without a visible change: the season
@@ -34,5 +34,6 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
 - **The sweep:** the stage scrolls at a large root font (D98, BACKLOG 87 closed); the game's text
   sizes are the kit's scaled tokens since SC-N19 (D100, BACKLOG 88 closed); kit v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed): the sweep has no finding and no named
-  allowance left but the confetti (D30). By hand, `gh workflow run sweep.yml -f checks=<kind>`
+  allowance left but the confetti (D30). Kit v0.49.3 (K138) floors the result's first three
+  placings: they hold at 16 px at every size, at 32 px six sizes do not yet (SC-N22 sheet). By hand, `gh workflow run sweep.yml -f checks=<kind>`
   narrows a re-check.

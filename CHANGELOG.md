@@ -3,6 +3,16 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.20 (kit v0.49.3)
+
+- **Kit v0.49.3 (K138):** the result keeps its first three placings wholly in view. The sweep floors
+  them (`e2e/sweepSettings.ts`, `RESULT_FLOORS`: `first: true`, least 3, at 16 px at every size and
+  at 32 px at the sizes where the rows hold). The placings' rows are compact where the kit's result
+  is one column (`result.css`, a container query on the kit's `sk-result`): the small text, tight
+  padding and lines. The sizes at 32 px where they still do not hold are named in the spec and
+  reported (SC-N22 sheet). The sweep takes `SK_SWEEP_ONLY` (a comma list of screen names) beside
+  `SK_SWEEP_CHECKS`, for a narrowed re-check of one screen.
+
 ## 1.2.0-rc.19 (kit v0.49.2)
 
 - **"Back to the call" ends the stage ceremony too (SC-N21, D101):** the kit's `BackToCall` stands

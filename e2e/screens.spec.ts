@@ -18,20 +18,22 @@
  *                 text outside the size tokens, a cut fitted screen) and axe, with the game's own
  *                 checks beside them (./measure.ts). `pnpm sweep` runs this spec alone, and
  *                 .github/workflows/sweep.yml runs that, by hand and nightly, never for a push
- *                 (`SK_SWEEP_CHECKS` narrows what a by-hand run checks). All findings are
- *                 written to `findings.txt` and fail the run.
+ *                 (`SK_SWEEP_CHECKS` narrows what a by-hand run checks, `SK_SWEEP_ONLY` which
+ *                 screens it walks). All findings are written to `findings.txt` and fail the run.
  *                 No screen has a `setup`: the game limits no page read per session, so no walk
- *                 needs a fresh sign-in; and no `floors`: no owner decision names a least number
- *                 of visible items. Runs only as the project `screens`.
+ *                 needs a fresh sign-in. The result has one floor: its first three placings
+ *                 wholly in view at every size, at 16 px and 32 px, with and without the docked
+ *                 chat (K138 for every game, 2026-12-03; no owner decision of the game's own).
+ *                 Runs only as the project `screens`.
  * Depends on:     @playwright/test, @axe-core/playwright, @seasonal/kit/testing, node:fs,
- *                 ./helpers.ts, ./measure.ts
+ *                 ./helpers.ts, ./measure.ts, ./sweepSettings.ts
  */
 import { appendFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { axeFinder, setTheme, sweep, type Check, type SweepScreen } from '@seasonal/kit/testing';
+import { axeFinder, setTheme, sweep, type SweepScreen } from '@seasonal/kit/testing';
 
 import {
   boardCase,
@@ -42,6 +44,7 @@ import {
   OWN_PAGE,
 } from './helpers.js';
 import { ownFindings } from './measure.js';
+import { CHECKS, EDGES, ONLY, RESULT_FLOORS } from './sweepSettings.js';
 
 const DIR = fileURLToPath(new URL('../.local/screens/sc-n17/', import.meta.url));
 // The sizes of CONCEPT §7: two PCs and two phones, the smaller one the tightest for labels.
@@ -66,30 +69,9 @@ const onStage =
     await expect(shown).toBeVisible();
   };
 
-// Where a layout of this game switches, one size just below each switch (K129): width 700, the
-// phone layout of the board, scoreboard and stage parts (board.css:165, scoreboard.css:80,
-// stageParts.css:176), widths 640 and 480 (moments.css:19 and :180), and height 800 from width 900
-// on (front.css:70, the case front's compact form). The default walk's sizes lie on the other
-// side of each switch.
-const EDGES = [
-  { width: 699, height: 844 },
-  { width: 640, height: 844 },
-  { width: 480, height: 844 },
-  { width: 900, height: 800 },
-];
-
 // The case number's size follows its case (22 % of the case's width, `case.css`): an owner decision
 // (DECISIONS D100), declared once for the whole sweep as the kit's `intendedTextSizes` provides.
 const INTENDED_TEXT_SIZES = [{ selector: '.cp-number', decision: 'D100' }];
-
-// What the run checks: `SK_SWEEP_CHECKS`, a comma list of probe, floors, axe, contrast, which the
-// sweep workflow's input `checks` hands over (kit ADOPTION "The sweep's checks"); empty or unset,
-// the full run, which the nightly run is.
-const NAMED_CHECKS = process.env['SK_SWEEP_CHECKS'];
-const CHECKS: { checks?: Check[] } =
-  NAMED_CHECKS === undefined || NAMED_CHECKS === ''
-    ? {}
-    : { checks: NAMED_CHECKS.split(',') as Check[] };
 
 // What the sweep may report and the game accepts, by part of the finding's text:
 const KNOWN = [
@@ -98,10 +80,16 @@ const KNOWN = [
 ];
 
 /** One screen through the kit's sweep; what it finds is kept, so the run goes on. */
-async function walk(page: Page, name: string, open: SweepScreen['open'] = async () => {}) {
+async function walk(
+  page: Page,
+  name: string,
+  open: SweepScreen['open'] = async () => {},
+  floors: SweepScreen['floors'] = [],
+) {
+  if (ONLY.length > 0 && !ONLY.includes(name)) return;
   const finder = async (at: Page) => [...(await axe(at)), ...(await ownFindings(at))];
   try {
-    await sweep(page, [{ name, open, allow: KNOWN }], {
+    await sweep(page, [{ name, open, allow: KNOWN, floors }], {
       axe: finder,
       edges: EDGES,
       intendedTextSizes: INTENDED_TEXT_SIZES,
@@ -311,10 +299,15 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
   await page.goto(`/results/${id}`);
   await expect(page.locator('.result-seal')).toContainText('verified');
   await shoot(page, 'result');
-  await walk(page, 'result', async (at) => {
-    await at.goto(`/results/${id}`);
-    await expect(at.locator('.result-seal')).toContainText('verified');
-  });
+  await walk(
+    page,
+    'result',
+    async (at) => {
+      await at.goto(`/results/${id}`);
+      await expect(at.locator('.result-seal')).toContainText('verified');
+    },
+    RESULT_FLOORS,
+  );
 
   // The ceremony of a real show nobody claimed a case in: every prize "not won" (D34).
   const empty = await openShow(page.request, 6, 3);
