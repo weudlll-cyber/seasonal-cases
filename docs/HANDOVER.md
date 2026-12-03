@@ -180,11 +180,12 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.48.0, newest v0.48.1, 1 release behind` (`pnpm kit:check`,
-  2026-12-03, end of night chain SC-N18, branch `kit/v0.44-adoption`; master pins v0.40.0). The
-  pin moves only on the owner's word; v0.48.1 fixes the result reveal's focus (BACKLOG 89).
+- **Kit:** `kit: pinned v0.49.0, newest v0.49.1, 1 release behind` (`pnpm kit:check`,
+  2026-12-03, end of night chain SC-N19, branch `kit/v0.44-adoption`; master pins v0.40.0). The
+  pin moves only on the owner's word; v0.49.1 fixes the result headline's cut (BACKLOG 90).
 - **Morning sheets:** the newest chain's is
-  [NIGHT-2026-12-03-kit-0.48.md](NIGHT-2026-12-03-kit-0.48.md), the ones before it
+  [NIGHT-2026-12-03-kit-0.49.md](NIGHT-2026-12-03-kit-0.49.md), the ones before it
+  [NIGHT-2026-12-03-kit-0.48.md](NIGHT-2026-12-03-kit-0.48.md),
   [NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md),
   [NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md),
   [NIGHT-2026-11-27-kit-0.39.md](NIGHT-2026-11-27-kit-0.39.md),
