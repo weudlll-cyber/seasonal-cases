@@ -461,3 +461,14 @@ the owner confirmed them on 2026-11-23 (D46).
   beside "See the result" (second, `sk-btn`), as on the result page. The call id is the value the
   result page gets (`App.tsx` passes it through `Routes` and `Stage` to `Ceremony`); without a live
   call (normal mode, or website mode without one) nothing is drawn.
+
+## 2026-12-03, task SC-G1: the command rules are enforced
+
+- **D102 — The command rules are enforced by a hook (owner, 2026-12-03, every project).** "One
+  command per tool call", "no worktrees" and "no force-push, no history rewrite" are enforced by
+  a project-level PreToolUse hook, `.claude/hooks/command-guard.mjs`, registered in
+  `.claude/settings.json` for the Bash, PowerShell, Agent and Task tools, not only written in
+  CLAUDE.md. It blocks `&&`, `||`, `;`, a pipe and a second command line outside quotes, `git
+worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git replace` and an
+  agent with `isolation: "worktree"`. The `deny` rules of the settings stay. The number follows
+  D101, which stands on `kit/v0.44-adoption` (D97 to D101 reach master with that branch).

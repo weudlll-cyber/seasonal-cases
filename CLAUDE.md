@@ -74,8 +74,17 @@ The owner is addressed in German by the planning chat, never by files in this re
   an annotated tag, registered in `docs/TAGS.md`.
 - Never disable a trigger, constraint or protection. If a task needs that, list it under the
   owner's questions and continue without it.
-- Run commands one at a time. Do not chain them with `&&`, `;` or `|` unless a single tool needs a
-  pipe; chained commands do not match the permission rules and make the owner approve them by hand.
+- One command per tool call: no `&&`, `||`, `;`, pipe or second line, enforced by
+  `.claude/hooks/command-guard.mjs`; chained commands do not match the permission rules and make
+  the owner approve them by hand.
+
+  The guard is a project-level PreToolUse hook (`.claude/settings.json`, DECISIONS D102) and it
+  blocks, with one line saying what to do instead: a Bash or PowerShell command with `&&`, `||`,
+  `;`, a pipe or a second command line outside quotes (a heredoc is one command only if it is the
+  only one; quoted text is never judged); `git worktree`; a `git push` with `--force`, `-f`,
+  `--force-with-lease` or a `+refspec`; `git filter-branch`, `git filter-repo`, `git replace`; the
+  Agent (or Task) tool with `isolation: "worktree"`; a command with an unbalanced quote. A session
+  loads the hook at its start: restart it once after this lands.
 - Servers run hidden in the background, never in a window the owner has to keep open.
 
 ## Tests and checks
