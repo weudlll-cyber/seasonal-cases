@@ -3,6 +3,21 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.21 (kit v0.51.0)
+
+- **Kit v0.51.0 (with v0.49.3, v0.50.0, v0.50.1):** the pin moves in all packages and the lockfile.
+  v0.50.1 (K138 amended): the kit measures the first three placings by their real row height, so
+  `NOT_WHOLE_AT_32` and the floors by size and font are gone from `e2e/sweepSettings.ts` (one floor
+  with `first: true`, least 3), and the compact placings of SC-N22 are gone from `result.css`.
+  v0.50.0: the preview signs in three members ("Preview Tester" too; the README and HANDOVER say
+  three). v0.49.3: the game's own scrolling boxes stay as they are.
+- **The kit's before/after capture (K140):** `e2e/compare.spec.ts` calls `captureScreens` with ten
+  screens of the sweep that stand on their own, each building its state again; it does nothing
+  without `SK_COMPARE_OUT`. `sk-compare` has to be told to put the spec into the base clone (the
+  old kit has no `captureScreens`), see the SC-N20 sheet's SC-N23 section.
+- **Open:** the sweep finds the result's first part 8 px past the docked screen at six sizes at 16 px
+  (a kit finding, SC-N20 sheet).
+
 ## 1.2.0-rc.20 (kit v0.49.3)
 
 - **Kit v0.49.3 (K138):** the result keeps its first three placings wholly in view. The sweep floors
