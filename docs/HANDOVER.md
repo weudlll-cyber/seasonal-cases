@@ -34,7 +34,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   "Yours" and "Your case N" for the owner (D103, D104), the start card's emblem inside its circle,
   the stage's cases without overlaps (207 pairs before, none after), no focus-bar Chat button and a
   standalone dev server (D105, D106, BACKLOG 94 closed); the sheet's SC-N25 section lists what needs
-  the owner's word.
+  the owner's word. SC-N26 (`1.2.0-rc.24`) took the straight rows back: the stage is the half circle
+  again, fitted to the stage by measured boxes without overlaps (idle 0, at the front 47 pairs
+  where the stage is low, BACKLOG 95 closed, 96 open), the game's emblem is in the focus bar, and
+  a failed read of the signed-in user is retried so the organiser's direction bar returns after a
+  server restart (D107 to D109); the sheet's SC-N26 section lists what needs the owner's word.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -195,7 +199,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
 - **Kit:** `kit: pinned v0.52.1, newest v0.52.1, current` (`pnpm kit:check`, 2026-12-04,
-  end of task SC-N25, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+  end of task SC-N26, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139) are not used yet and wait for the owner's word
   (BACKLOG 93). Left for the kit: the scaled text

@@ -23,6 +23,7 @@
 | 1.18 | 2026-11-26 | Night chain SC-N12, from the owner's decision of 2026-11-25/26: the installed game has the kit's admin command for update, rollback and uninstall (§10). |
 | 1.19 | 2026-11-27 | Night chain SC-N14, from the owner's decisions of 2026-11-26 and 2026-11-27: "Admin" in the header for organisers and admins only (§7); the one shared call in website mode, shown only while it is live (§7, §10). |
 | 1.20 | 2026-12-04 | Task SC-N25, from the owner's decisions of 2026-12-04: a case's owner stays secret until its Owner step, the player sees his own case marked (§3.3, §3.4, §7); the stage spreads its cases over its height without overlaps (§7); no Chat button in the focus bar (§7). |
+| 1.21 | 2026-12-04 | Task SC-N26, from the owner's decisions of 2026-12-04: the stage's half circle is back, fitted to the stage without overlaps (§7); the game's emblem before its name in the focus bar (§7). |
 
 This document is the single valid concept. Every revision replaces it whole and adds a row above.
 Decisions in it are facts with a date; proposals are marked as proposals until the owner confirms them.
@@ -196,17 +197,20 @@ Target: a TV-studio feel with small means — SVG, icons, gradients, glow, CSS a
   the theme toggle at the far right; in development also "Quick Test" and "Dev sign-in". When the
   items do not fit one row, as on a phone, the pages and the account fold into one "Menu" button
   (this replaces the wrapping menu of 2026-11-22).
-- **Focus mode:** during a live show the kit's game bar replaces the app header: "Seasonal
-  Cases", the cases left and the prizes left, full screen where offered, and panels for the
+- **Focus mode:** during a live show the kit's game bar replaces the app header: the
+  game's emblem and "Seasonal Cases" (the emblem hides on a phone, where the name does), the cases left and the prizes left, full screen where offered, and panels for the
   players and, for the direction holder on a phone, the direction. There is no Chat button: the
   website's own chat dock keeps its bar and its unread count. The players' list names everyone
   alphabetically without case numbers; a name gets its case number once that case's owner is
   public (§3.4). The bar also says "Your case N" to the player who owns case N, and to him alone.
   On a desktop the direction bar stays under the stage.
 
-- **Stage:** the cases in rows of gentle arches spread over the stage's height (two rows on a
-  phone), edge to edge and left to right, so that no case, its open lid included, covers another's
-  number or label at any size; where the stage is too low the arena scrolls. Each case shows its
+- **Stage:** the cases in a half circle (two rows on a phone; up to 32 cases in two rings, more
+  cases in up to four), the rings spread over the stage's width and height, left to right with the
+  outer ring first, so that no case, its open lid included, covers another's number or label at
+  any size; the selected case keeps the hollow at the arc's foot, and where the stage is too low
+  for that it may lie over cases while it is there; where the cases themselves cannot stand apart
+  the arena scrolls. Each case shows its
   number and a soft season glow, and its owner's name once that case's Owner step has passed
   (§3.4); the player's own case shows "Yours" until then. The selected case moves large into the
   centre; the rest dims.

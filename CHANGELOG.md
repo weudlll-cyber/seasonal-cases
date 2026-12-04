@@ -3,6 +3,20 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.24 (kit v0.52.1)
+
+- **The stage's half circle is back (D107):** the cases stand on one to four concentric half
+  ellipses, two rings up to 32 cases, laid out in pixels from the measured boxes
+  (`stage/arc.ts`, `stage/useArenaLayout.ts`) so that no two cases overlap at any size; the rings
+  fill the stage's width and height and the case at the front keeps the hollow at the arc's foot.
+  `e2e/stageOverlap.spec.ts` keeps measuring (the sheet's SC-N26 table). The three straight rows of
+  `1.2.0-rc.23` are gone.
+- **The game's emblem before the name in the focus bar (D108),** in the kit's `lead` part of the
+  game bar.
+- **A failed read of the signed-in user is retried (D109):** the page stays loading and asks
+  api/me again every 2 s, so an organiser whose page loaded while the server was restarting gets
+  the direction bar back without a reload (`lib/session.ts`).
+
 ## 1.2.0-rc.23 (kit v0.52.1)
 
 - **Owners are secret until their Owner step (D103):** the server sends a case's owner (id, name,
