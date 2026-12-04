@@ -85,7 +85,8 @@ function watchingOf(shows: () => ShowService, people: People): Watching {
       socket.emit('show:organiser', organiserView(model, organisersOf(model.id), people));
       return;
     }
-    socket.emit('show:public', publicView(model, people));
+    // A viewer's own case is whole to them; every other owner is secret until their Owner step.
+    socket.emit('show:public', publicView(model, people, { id: me?.id ?? null, direction: false }));
     if (me?.role === 'player') socket.emit('show:personal', personalView(model, me));
   };
 

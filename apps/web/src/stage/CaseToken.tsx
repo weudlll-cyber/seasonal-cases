@@ -1,25 +1,29 @@
 /**
  * @file   apps/web/src/stage/CaseToken.tsx
- * @brief  One case on the stage: the case's picture with its number, its owner's name and a
- *         soft season glow.
+ * @brief  One case on the stage: the case's picture with its number, its owner's name (once the
+ *         case reached its Owner step; "Yours" for the viewer's own case) and a soft season glow.
  *
  * Responsibility: render a case as the view says: closed, selected (it is on the centre
  *                 stage), or opened (the lid standing open, the artifact's small emblem inside;
  *                 ./CasePicture.tsx). For the direction holder it is a
  *                 button that selects the case; for everyone else plain content.
  * Depends on:     react, @seasonal/kit/react, @sc/contracts, ./ArtifactEmblem.js,
- *                 ./CasePicture.js, ./arc.js
+ *                 ./CasePicture.js, ./arc.js, ./ownerRule.js (type)
  */
 import { StepBadges } from '@seasonal/kit/react';
-import { ownerText, type CaseView } from '@sc/contracts';
+import type { CaseView } from '@sc/contracts';
 import type { CSSProperties } from 'react';
 
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
 import type { Spot } from './arc.js';
+import type { OwnerLabel } from './ownerRule.js';
 
 export interface CaseTokenProps {
   readonly view: CaseView;
+  // What stands under the case: the owner's name once the case reached its Owner step, "Yours" for
+  // the viewer's own case before that, else nothing but the number (./ownerRule.ts).
+  readonly owner: OwnerLabel | null;
   readonly spot: Spot;
   // At the front now, or on its way back: its place stays, the case itself is away.
   readonly away: boolean;
@@ -27,9 +31,8 @@ export interface CaseTokenProps {
   readonly onSelect?: (caseNumber: number) => void;
 }
 
-export function CaseToken({ view, spot, away, onSelect }: CaseTokenProps) {
-  const owner = ownerText(view.ownerName);
-  const label = `Case ${String(view.number)}, ${owner}${view.opened ? ', opened' : ''}`;
+export function CaseToken({ view, owner, spot, away, onSelect }: CaseTokenProps) {
+  const label = `Case ${String(view.number)}${owner === null ? '' : `, ${owner.text}`}${view.opened ? ', opened' : ''}`;
   // --roll-index staggers the cases rolling in during the opening (./moments.css).
   const style = {
     '--x': `${String(spot.x)}%`,
@@ -45,10 +48,12 @@ export function CaseToken({ view, spot, away, onSelect }: CaseTokenProps) {
       </CasePicture>
       {/* A space between the number and the owner: the visible text reads "3 Ana", which the button's
           name "Select Case 3, Ana" then contains (WCAG 2.5.3, axe `label-content-name-mismatch`). */}{' '}
-      <span className="case-owner" title={owner}>
-        {owner}
-        <StepBadges steps={view.ownerSteps} />
-      </span>
+      {owner !== null && (
+        <span className="case-owner" title={owner.text}>
+          {owner.text}
+          <StepBadges steps={owner.steps} />
+        </span>
+      )}
     </>
   );
   const className = `case-token${away ? ' is-away' : ''}${view.opened ? ' is-opened' : ''}`;

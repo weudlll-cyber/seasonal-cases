@@ -107,10 +107,11 @@ describe('deleting the account (D61)', () => {
     expect(text).not.toContain(ANA.name);
     expect(text).not.toContain(ANA.email);
     // The shows show it, and the case, the sealing and the commitment are as they were.
+    // (The owners are secret until their Owner step, so the roster of names tells it, D103.)
     const view = (await call(h, 'GET', `/api/shows/${showId}`)).json<{
-      cases: { number: number; ownerName: string | null }[];
+      players: { name: string }[];
     }>();
-    expect(view.cases.find((c) => c.number === 3)?.ownerName).toBe(gone);
+    expect(view.players.map((p) => p.name)).toContain(gone);
     expect(h.server.shows.get(showId)?.sealing?.commitment).toBe(commitment);
     expect(
       (await call(h, 'POST', '/api/auth/sign-in', '', { login: ANA.name, password: PASSWORD }))
@@ -235,12 +236,11 @@ describe('what the security pass 6 found', () => {
     expect(JSON.stringify([...stores.events.loadAll()])).toContain(ANA.name);
     harness = await startHarness(false, {}, stores);
     expect(JSON.stringify([...stores.events.loadAll()])).not.toContain(ANA.name);
+    // The owners are secret until their Owner step, so the roster of names tells it (D103).
     const view = (await call(harness, 'GET', `/api/shows/${showId}`)).json<{
-      cases: { number: number; ownerName: string | null }[];
+      players: { name: string }[];
     }>();
-    expect(view.cases.find((c) => c.number === 3)?.ownerName).toBe(
-      `deleted player ${ana.id.slice(0, 6)}`,
-    );
+    expect(view.players.map((p) => p.name)).toContain(`deleted player ${ana.id.slice(0, 6)}`);
   });
 });
 

@@ -58,7 +58,13 @@ async function exportOf(ctx: Ctx, local: LocalAccounts, me: Me): Promise<Account
   const credential = await local.credentials.byAccount(account.id);
   const matches = shows
     .list()
-    .map((model) => matchOf(model, publicView(model, auth.directory.lookup), account.id))
+    .map((model) =>
+      matchOf(
+        model,
+        publicView(model, auth.directory.lookup, { id: account.id, direction: false }),
+        account.id,
+      ),
+    )
     .filter((m): m is Match => m !== null);
   return {
     exportedAt: new Date(auth.now()).toISOString(),

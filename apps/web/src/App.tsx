@@ -17,8 +17,9 @@
  *                 page above the phone's keyboard (D62). In website mode only, the dock's slot
  *                 holds the website's one shared call, shown while it is live (D91), and its id
  *                 goes to the result's way back; standalone frames no call. The
- *                 dock's unread count (the kit's `onUnread`) is the game bar's chat badge. The kit's
- *                 theme hook sets <html data-theme> and follows the system while nothing is stored.
+ *                 game bar has no chat button: the dock's own bar shows the unread count (D106).
+ *                 The development server has no chat origin (D105), so it runs as a standalone
+ *                 install. The kit's theme hook sets <html data-theme> and follows the system while nothing is stored.
  * Depends on:     react, @seasonal/kit/react, ./account/*, ./lib/*, ./screens/*, ./shell/*,
  *                 ./stage/Stage.js
  */
@@ -46,7 +47,6 @@ import { PrivacyPage } from './screens/PrivacyPage.js';
 import { Result } from './screens/Result.js';
 import { StartPage } from './screens/StartPage.js';
 import { DevBoundary } from './shell/DevBoundary.js';
-import { DockChatBridge, useDockChat } from './shell/DockChatBridge.js';
 import { FocusBar } from './shell/FocusBar.js';
 import { ShellBar } from './shell/ShellBar.js';
 import { useSound } from './stage/sound.js';
@@ -65,22 +65,15 @@ function chatOf(mode: ServerMode): ReactNode {
  */
 function Screen(props: {
   chat: ReactNode;
-  dock: ReturnType<typeof useDockChat>;
   // Website mode: hears the live shared call's id; absent, the dock frames no shared call.
   onSharedCall: ((callId: number | null) => void) | undefined;
   children: ReactNode;
 }) {
-  const { chat, dock, onSharedCall, children } = props;
+  const { chat, onSharedCall, children } = props;
   if (chat === null) return <DockedScreen withoutChat>{children}</DockedScreen>;
+  // The dock's own bar ("line") shows the unread count; the game bar has no chat button (D106).
   return (
-    <DockedScreen
-      chat={chat}
-      bar="line"
-      callId={null}
-      onUnread={dock.onUnread}
-      onSharedCall={onSharedCall}
-    >
-      <DockChatBridge into={dock.into} />
+    <DockedScreen chat={chat} bar="line" callId={null} onSharedCall={onSharedCall}>
       {children}
     </DockedScreen>
   );
@@ -100,7 +93,6 @@ export function App() {
   const view = useDockView();
   const show = feed.show;
   const focus = route.name === 'stage' && show?.state === 'live';
-  const dock = useDockChat();
   const chat = chatOf(mode);
   // The live shared call's id, or null (website mode only).
   const [call, setCall] = useState<number | null>(null);
@@ -127,7 +119,6 @@ export function App() {
           target={shellRef}
           sound={sound}
           website={mode.mode === 'website'}
-          chat={chat === null ? undefined : dock.chat}
         />
       ) : (
         <ShellBar
@@ -139,7 +130,7 @@ export function App() {
           onDevSignIn={devSignInOf(session.enter)}
         />
       )}
-      <Screen chat={chat} dock={dock} onSharedCall={mode.mode === 'website' ? setCall : undefined}>
+      <Screen chat={chat} onSharedCall={mode.mode === 'website' ? setCall : undefined}>
         {content}
       </Screen>
     </div>

@@ -52,10 +52,16 @@ test('journey 2: the higher rank holds, the lower re-picks, the earlier of equal
   await expect(boardCase(ivy, 7)).toContainText('also: Ivy (rank 4');
 
   expect((await page.request.post(`/api/shows/${id}/close`, OWN_PAGE)).ok()).toBe(true);
-  await expect(boardCase(lena, 7)).toContainText('Hugo');
+  // After the close an owner stays secret until their case's Owner step (D103): Lena sees her own.
   await expect(boardCase(lena, 8)).toContainText('Lena');
+  await expect(boardCase(lena, 7)).not.toContainText('Hugo');
+  const seen = (await (await lena.request.get(`/api/shows/${id}`)).json()) as {
+    cases: { number: number; ownerName: string | null }[];
+  };
+  expect(seen.cases.filter((c) => c.ownerName !== null).map((c) => c.number)).toEqual([8]);
   await expect(lena.locator('.board-screen h2')).toHaveText('The cases and their owners');
   await expect(lena.locator('.start-badge')).toHaveText('Registration closed');
+  // The direction (the organiser's session) still sees every owner.
   const view = (await (await page.request.get(`/api/shows/${id}`)).json()) as {
     cases: { number: number; ownerName: string | null }[];
   };

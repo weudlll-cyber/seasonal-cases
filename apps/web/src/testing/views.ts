@@ -41,7 +41,7 @@ function cases(count: number, opened: Record<number, Artifact>): CaseView[] {
     const artifact = opened[i + 1] ?? null;
     return {
       number: i + 1,
-      ownerId: `p${String(i + 1)}`,
+      ownerId: i + 1 === 7 ? ANA.id : `p${String(i + 1)}`,
       ownerName: i + 1 === 7 ? 'Ana' : `bot-${String(i + 1)}`,
       ownerSteps: [],
       ownerRank: i + 1 === 7 ? 3 : 1,
@@ -61,6 +61,7 @@ export function liveView(
   taken: Record<number, Artifact> = {},
 ): PublicShowView {
   const open = step === 'open' || step === 'owner';
+  const all = cases(12, open ? { ...taken, 7: artifact } : taken);
   return {
     id: 'show-1',
     state: 'live',
@@ -73,7 +74,14 @@ export function liveView(
       { slot: 2, label: '' },
     ],
     artifactTable: [STONE, KEY, LEAF],
-    cases: cases(12, open ? { ...taken, 7: artifact } : taken),
+    cases: all,
+    // The roster as the server sends it: names in order, a number only for a revealed case.
+    players: all
+      .map((c) => ({
+        name: c.ownerName ?? '',
+        caseNumber: c.number === 7 && step === 'owner' ? 7 : null,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'en')),
     board: null,
     commitment: 'c0ffee'.repeat(10) + 'beef',
     sealedAt: '2026-11-21T20:01:00.000Z',
@@ -106,6 +114,7 @@ export function registrationView(): PublicShowView {
     commitment: null,
     sealedAt: null,
     cases: show.cases.map((c) => ({ ...c, ownerId: null, ownerName: null, ownerRank: null })),
+    players: [],
     board: show.cases.map((c) => ({
       number: c.number,
       holder:

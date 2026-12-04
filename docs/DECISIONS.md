@@ -472,3 +472,27 @@ the owner confirmed them on 2026-11-23 (D46).
 worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git replace` and an
   agent with `isolation: "worktree"`. The `deny` rules of the settings stay. The number follows
   D101, which stands on `kit/v0.44-adoption` (D97 to D101 reach master with that branch).
+
+## 2026-12-04, night chain SC-N25: the owners stay secret, the player's own case, the chat
+
+- **D103 — An owner stays secret until their case's Owner step (owner, 2026-12-04).** The public
+  view tells nothing about a case's owner (`ownerId`, `ownerName`, `ownerSteps`, `ownerRank` are
+  empty) until that case has reached its Owner step, the way `artifact` is held back until Open;
+  from the Owner step on the owner is public and stays public, the result included. The stage shows
+  the case number alone under a closed or unrevealed case and the owner's name under a revealed one.
+  The Players panel lists the players' names in alphabetical order without case numbers, a name
+  getting its number once its case is revealed (the view's `players` roster). The registration
+  board after the close shows no owner beside any case but the viewer's own. The direction holder's
+  view and the claimants list during registration stay as they were. The admin pages are not
+  touched.
+- **D104 — A player sees which case is theirs (owner, 2026-12-04).** A signed-in player who owns a
+  case sees "Yours" under it on the stage instead of a name, and one more fact "Your case N" in the
+  focus bar beside "23 cases left" and "3 prizes left". Only the owner sees it; no one else sees
+  "Yours". The viewer always receives their own case in full. From the case's Owner step on it shows
+  as for everyone.
+- **D105 — The development server runs as a standalone install (owner, 2026-12-04).**
+  `SC_CHAT_ORIGIN` is no longer set in `apps/server/dev.env`, so localhost:5470 shows no docked
+  chat (`DockedScreen withoutChat`). The website's dev server is the way to see the chat while developing
+  (README). The preview (127.0.0.1:4420) keeps its stand-in chat.
+- **D106 — The focus bar has no "Chat" button (owner, 2026-12-04).** The dock's own bar stays and
+  shows the unread count; the bar's "Chat" button, its hand-over and the dock bridge are gone.

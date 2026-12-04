@@ -76,7 +76,8 @@ export function takenText(show: PublicShowView): string {
   if (show.board !== null) {
     return `${String(show.board.filter((c) => c.holder !== null).length)} picked`;
   }
-  return counted(show.cases.filter((c) => c.ownerName !== null).length, 'owner');
+  // The roster lists every owner by name; the cases tell only the revealed ones (D103).
+  return counted(show.players.length, 'owner');
 }
 
 function ShowCard({ show }: { show: PublicShowView }) {
@@ -142,6 +143,7 @@ export function StartPage({ me, mode, feed, showId, onSignIn, onEnter }: StartPa
           {show.state === 'registration' && (
             <RegistrationBoard
               show={show}
+              me={me}
               personal={feed.personal}
               error={error}
               {...(onClaim === undefined ? {} : { onClaim })}

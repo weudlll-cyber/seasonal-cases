@@ -4,7 +4,9 @@
  *         front with the lower third, the ceremony after the end, and the direction bar for the
  *         direction holder only (CONCEPT §3.4, §7).
  *
- * Responsibility: a `main` with a hidden heading (axe: one landmark, one h1); render the show's view; the stage is the same for everyone, and only the
+ * Responsibility: a `main` with a hidden heading (axe: one landmark, one h1); render the show's view; the stage is the same for everyone (an owner's name under
+ *                 a case only from its Owner step on, D103; the viewer's own case reads "Yours",
+ *                 D104), and only the
  *                 direction holder gets the bar, "Begin" and clickable cases (once begun). The
  *                 screen scales down evenly where there is no room (the kit's `useFitScale`, the
  *                 cases' floors of `data-sk-game="cases"`, fitted again once the show font has
@@ -15,7 +17,8 @@
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./arc.js,
  *                 ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
- *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./Scoreboard.js, ./travel.js
+ *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Scoreboard.js,
+ *                 ./travel.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
 import type {
@@ -37,6 +40,7 @@ import { DirectionBar } from './DirectionBar.js';
 import { Confetti, LowerThird } from './LowerThird.js';
 import { motionOf, motionVars } from './motion.js';
 import { Opening } from './Opening.js';
+import { ownerLabel } from './ownerRule.js';
 import { Scoreboard } from './Scoreboard.js';
 import { useReturn } from './travel.js';
 
@@ -145,10 +149,11 @@ function useStageFit(caseCount: number, step: string) {
 /** Every case on the half circle in its named scroll area; the holder's click selects one. */
 function Arena(props: {
   show: PublicShowView;
+  me: Me | null;
   returning: number | null;
   onSelect: ((caseNumber: number) => void) | undefined;
 }) {
-  const { show, returning, onSelect } = props;
+  const { show, me, returning, onSelect } = props;
   const spots = arcSpots(show.caseCount);
   const arenaStyle = { '--token': `${String(tokenSize(show.caseCount))}px` } as CSSProperties;
   return (
@@ -158,6 +163,7 @@ function Arena(props: {
           <CaseToken
             key={c.number}
             view={c}
+            owner={ownerLabel(show, c, me)}
             spot={spots[i] ?? { x: 50, y: 50 }}
             away={c.number === show.live.selected || c.number === returning}
             {...(onSelect === undefined ? {} : { onSelect })}
@@ -199,7 +205,7 @@ export function Stage(props: StageProps) {
       <ApplauseCount applause={applause} />
       <div className="stage" data-sk-fit-fixed>
         <div className="spotlight" aria-hidden="true" />
-        <Arena show={show} returning={returning} onSelect={onSelect} />
+        <Arena show={show} me={me} returning={returning} onSelect={onSelect} />
         <Middle
           show={show}
           returning={returning}

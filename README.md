@@ -88,13 +88,15 @@ list, the installer's question, the feed's denial in its proxy, and the catalogu
 
 ## The website's chat while developing
 
-`apps/server/dev.env` sets `SC_CHAT_ORIGIN=http://localhost:5380`. With the website's development
-server running on this PC, the website's chat appears docked under the stage, in the room
-`cases`. The website frames its chat only for sites it approves. Approve the game's origin once:
+`apps/server/dev.env` sets no `SC_CHAT_ORIGIN`: localhost:5470 runs as a standalone install, with no
+docked chat (D105). When the website's development server runs on this PC, start the game's server
+with `SC_CHAT_ORIGIN=http://localhost:5380` in the shell (a shell value wins over `dev.env`); the
+website's chat then appears docked under the stage, in the room `cases`. The website frames its chat only for sites it approves. Approve the game's origin once:
 on the website, as an admin, open **Admin → Embedding** (`/admin/embedding`) and add
 `http://localhost:5470`. In development the website accepts `http://` on `localhost`
 (its docs/EMBED.md, "Approving a site"). Without the website running, the docked frame stays
-empty.
+empty, so set the variable only while it runs. The focus bar has no chat button (D106): the
+dock's own bar shows the unread count. The preview below keeps its stand-in chat.
 
 ## The local website-mode preview
 

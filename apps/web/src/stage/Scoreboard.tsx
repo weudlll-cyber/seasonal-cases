@@ -11,18 +11,21 @@
  *                 a case nobody claimed, D34). The blank
  *                 row lights up while a blank is at the front and is never taken: there are many.
  *                 Visible from sealing on, to everyone; the commitment stays beside it.
- * Depends on:     @sc/contracts, @sc/ui, ./ArtifactEmblem.js
+ *                 The owner's name is written by the one rule of ./ownerRule.ts (D103).
+ * Depends on:     @sc/contracts, @sc/ui, ./ArtifactEmblem.js, ./ownerRule.js
  */
 import {
   ownerText,
   prizeTitle,
   winnerText,
   type Artifact,
+  type CaseView,
   type PublicShowView,
 } from '@sc/contracts';
 import { shortCommitment } from '@sc/ui';
 
 import { ArtifactEmblem } from './ArtifactEmblem.js';
+import { ownerRevealed } from './ownerRule.js';
 
 export type RowState = 'open' | 'lit' | 'taken';
 
@@ -39,7 +42,9 @@ const OPEN_AT_FRONT = new Set(['open', 'owner']);
 export function scoreRows(show: PublicShowView): ScoreRow[] {
   const front = show.cases.find((c) => c.number === show.live.selected);
   const frontOpen = front !== undefined && OPEN_AT_FRONT.has(show.live.step);
-  const ownerShown = show.live.step === 'owner';
+  // The owner's name is written only where the case's owner is public (./ownerRule.ts).
+  const named = (c: CaseView, text: (name: string | null) => string): string | null =>
+    ownerRevealed(show, c) ? text(c.ownerName) : null;
   return show.artifactTable.map((artifact): ScoreRow => {
     const slot = show.prizeSlots.find((s) => s.slot === artifact.prizeSlot);
     const meaning = slot === undefined ? 'no prize' : prizeTitle(slot);
@@ -49,20 +54,15 @@ export function scoreRows(show: PublicShowView): ScoreRow[] {
         artifact,
         meaning,
         state: lit ? 'lit' : 'open',
-        owner: lit && ownerShown ? ownerText(front.ownerName) : null,
+        owner: lit ? named(front, ownerText) : null,
       };
     }
     const holder = show.cases.find((c) => c.artifact?.id === artifact.id);
     if (holder === undefined) return { artifact, meaning, state: 'open', owner: null };
     if (frontOpen && holder.number === front.number) {
-      return {
-        artifact,
-        meaning,
-        state: 'lit',
-        owner: ownerShown ? winnerText(holder.ownerName) : null,
-      };
+      return { artifact, meaning, state: 'lit', owner: named(holder, winnerText) };
     }
-    return { artifact, meaning, state: 'taken', owner: winnerText(holder.ownerName) };
+    return { artifact, meaning, state: 'taken', owner: named(holder, winnerText) };
   });
 }
 

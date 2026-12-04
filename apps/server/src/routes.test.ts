@@ -124,12 +124,16 @@ describe('the session and the roles', () => {
     for (const step of ['bots', 'close', 'seal', 'start']) {
       expect((await post(`/api/shows/${id}/${step}`, admin.cookie)).statusCode).toBe(200);
     }
-    const view = (await app.inject({ method: 'GET', url: `/api/shows/${id}` })).json<{
-      state: string;
-      cases: { ownerName: string | null; artifact: unknown }[];
-    }>();
+    const get = async (headers: Record<string, string>) =>
+      (await app.inject({ method: 'GET', url: `/api/shows/${id}`, headers })).json<{
+        state: string;
+        cases: { ownerName: string | null; artifact: unknown }[];
+      }>();
+    const view = await get({ cookie: player.cookie });
     expect(view.state).toBe('live');
+    // The owner's own case is whole to them; to a guest every owner is secret (D103).
     expect(view.cases[1]?.ownerName).toBe('Ana');
+    expect((await get({})).cases.every((c) => c.ownerName === null)).toBe(true);
     expect(view.cases.every((c) => c.artifact === null)).toBe(true);
     const current = (await app.inject({ method: 'GET', url: '/api/shows/current' })).json<{
       show: { id: string };

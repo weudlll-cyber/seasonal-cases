@@ -21,7 +21,13 @@ const STEPS = ['Open', 'Owner', 'Back to stage'] as const;
 async function revealCase(page: Page, caseNumber: number): Promise<void> {
   const stage = page.locator('.stage-screen');
   const place = page.locator(`.case-token[data-case="${String(caseNumber)}"] .case-body`);
-  const owner = await place.locator('.case-owner').innerText();
+  // The stage shows no name under a case before its Owner step (D103); the direction's own view
+  // still carries it, so the lower third can be checked against it.
+  await expect(place.locator('.case-owner')).toHaveCount(0);
+  const current = (await (await page.request.get('/api/shows/current')).json()) as {
+    show: { cases: { number: number; ownerName: string | null }[] };
+  };
+  const owner = current.show.cases.find((c) => c.number === caseNumber)?.ownerName ?? '';
   const atPlace = await place.boundingBox();
   await place.click();
   await expect(stage).toHaveAttribute('data-step', 'selected');
@@ -147,7 +153,8 @@ async function unclaimedShow(page: Page): Promise<void> {
   }
   await page.goto('/show');
   await page.getByRole('button', { name: 'Begin' }).click();
-  await expect(page.getByLabel('Case 1, Unclaimed')).toBeVisible();
+  // Nothing says it is unclaimed before its Owner step (D103).
+  await expect(page.getByLabel('Select Case 1', { exact: true })).toBeVisible();
   await page.locator('.case-token[data-case="1"] .case-body').click();
   await direct(page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
   const prizeFound = (await page.locator('.centre-meaning').innerText()) !== 'No prize';

@@ -65,10 +65,12 @@ describe('"End show"', () => {
 
 describe('an unclaimed case', () => {
   it('says "Unclaimed" on the stage and at the owner step', () => {
-    const show = unclaimed(liveView('owner'), [2]);
+    const show = unclaimed(liveView('owner', STONE, { 2: KEY }), [2, 3]);
     const direct = vi.fn(() => Promise.resolve({ ok: true as const }));
     render(<Stage show={show} organiser={null} me={ANA} direct={direct} />);
-    expect(screen.getByLabelText('Case 2, Unclaimed')).toBeDefined();
+    expect(screen.getByLabelText('Case 2, Unclaimed, opened')).toBeDefined();
+    // Not opened yet: nothing says it is unclaimed (D103).
+    expect(screen.getByLabelText('Case 3')).toBeDefined();
     cleanup();
     render(<LowerThird show={show} />);
     const third = screen.getByRole('status');
