@@ -26,8 +26,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   followed on the same branch: "Back to the call" at the end of the ceremony (D101) and kit v0.49.3
   (K138: the result's first three placings floored in the sweep). SC-N23 (`1.2.0-rc.21`) adopted
   kit v0.51.0: the SC-N22 work-arounds are gone, the kit's before/after capture is wired
-  (`e2e/compare.spec.ts`), and the sweep's one open finding is the result's first part 8 px past
-  the docked screen at six sizes (a kit finding; sheet's SC-N23 section).
+  (`e2e/compare.spec.ts`), and the sweep's one open finding was the result's first part 8 px past
+  the docked screen at six sizes (a kit finding). SC-N24 (`1.2.0-rc.22`) adopted kit v0.52.0 and
+  v0.52.1: that finding is fixed by the kit (BACKLOG 92), the sweep is green, the capture test has
+  fixed data, and the test rounds (K139) are not built (BACKLOG 93, the owner's word); sheet's
+  SC-N24 section.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -187,11 +190,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.51.0, newest v0.52.0, 1 release behind` (`pnpm kit:check`, 2026-12-04,
-  end of night chain SC-N23, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+- **Kit:** `kit: pinned v0.52.1, newest v0.52.1, current` (`pnpm kit:check`, 2026-12-04,
+  end of night chain SC-N24, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
-  placings (K138). v0.50.0's test rounds (K139) are not used yet and wait for the owner's word;
-  v0.52.0 is not adopted. Left for the kit: the scaled text
+  placings (K138). v0.50.0's test rounds (K139) are not used yet and wait for the owner's word
+  (BACKLOG 93). Left for the kit: the scaled text
   tokens exist only inside a fitted root, so the game's shared parts keep the fallback form
   `var(--sk-fit-font-size-X, var(--sk-font-size-X))`. Waits for the owner: the look of the four
   size steps (D100). "Back to the call" stands at the end of the stage ceremony too (D101,

@@ -3,6 +3,15 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.22 (kit v0.52.1)
+
+- **Kit v0.52.1 (with v0.52.0):** the pin moves in all packages and the lockfile. The result's first
+  part follows the box it scrolls in, so the 8 px finding of SC-N23 is gone with the game's
+  `<main>` wrapper as it is (BACKLOG 92). `mappedRoles(who)` is called without options, so the
+  `tester` role stays off (v0.52.1); the test rounds (K139) are not built (BACKLOG 93).
+- **The capture test's data is fixed:** the server's times and show ids carry `data-sk-volatile`
+  (`Result.tsx`, `ArtifactTable.tsx`, `Lobby.tsx`, `Admin.tsx`); no visible change.
+
 ## 1.2.0-rc.21 (kit v0.51.0)
 
 - **Kit v0.51.0 (with v0.49.3, v0.50.0, v0.50.1):** the pin moves in all packages and the lockfile.
