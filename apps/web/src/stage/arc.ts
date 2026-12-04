@@ -2,12 +2,13 @@
  * @file   apps/web/src/stage/arc.ts
  * @brief  Where each case sits on the stage: pure layout geometry, in pixels of the arena.
  *
- * Responsibility: lay N cases in rows that spread over the stage's whole height, each row a gentle
- *                 arch, left to right and top row first, so that no case (open lid and name
- *                 included) covers another and none lies under the case at the front or the lower
- *                 third, which keep their places (CONCEPT §7). The fewest rows that hold every case
- *                 are used; when the stage is too low for them the arena grows and scrolls. A
- *                 presentation helper only; it knows nothing of the show's rules.
+ * Responsibility: lay N cases in rows that spread edge to edge over the stage's height, each row a
+ *                 gentle arch, as many cases in each as the room allows, left to right and top row
+ *                 first, so that no case (open lid and name included) covers another and none lies
+ *                 under the case at the front, which keeps its place (CONCEPT §7). Rows are as many
+ *                 as keep the spacing even across and down; when the stage is too low for the rows
+ *                 the cases need, the arena grows and scrolls. A presentation helper only; it knows
+ *                 nothing of the show's rules.
  * Depends on:     nothing
  */
 
@@ -17,7 +18,7 @@ export interface Spot {
   readonly y: number;
 }
 
-/** A part of the arena that stays free of cases: the case at the front, the lower third. */
+/** A part of the arena that stays free of cases: the one the case at the front takes. */
 export interface Block {
   readonly x0: number;
   readonly x1: number;
@@ -34,8 +35,7 @@ export interface Geometry {
   // The widest case token and the tallest (its picture with the room for the lid, and its name).
   readonly tokenW: number;
   readonly rowH: number;
-  // The first block is the case at the front (a whole column where the arena scrolls), the rest
-  // are captions.
+  // The first block is the case at the front (a whole column where the arena scrolls).
   readonly blocks: readonly Block[];
 }
 
@@ -68,16 +68,30 @@ interface Segment {
   readonly cap: number;
 }
 
+// The margin above the top row and below the bottom one.
+const MARGIN = 8;
+
+/** The height of one row's box: a case's, and the rise of the arch. */
+const boxOf = (g: Geometry): number => g.rowH * (1 + SAG);
+
+/** The arena height r rows need. */
+const needOf = (r: number, g: Geometry): number => 2 * MARGIN + r * boxOf(g) + (r - 1) * GAP_Y;
+
+/** The centre of row k of r: the rows spread edge to edge over the height. */
+function rowY(k: number, r: number, g: Geometry, height: number): number {
+  if (r === 1) return height / 2;
+  const pitch = (height - 2 * MARGIN - boxOf(g)) / (r - 1);
+  return MARGIN + boxOf(g) / 2 + k * pitch;
+}
+
 /** The runs of x (case centres) one row may use: the width less the blocks its band touches. */
-function segmentsOf(row: number, pitchY: number, g: Geometry, height: number): Segment[] {
-  const half = g.rowH / 2 + (SAG * g.rowH) / 2;
-  const top = (row + 0.5) * pitchY - half;
-  const low = (row + 0.5) * pitchY + half;
+function segmentsOf(row: number, y: number, g: Geometry, height: number): Segment[] {
+  const half = boxOf(g) / 2;
   const reach = g.tokenW / 2 + GAP_X;
   let runs: [number, number][] = [[g.tokenW / 2, g.width - g.tokenW / 2]];
   for (const b of g.blocks) {
     const y1 = height - b.bottom;
-    if (low < y1 - b.height || top > y1) continue;
+    if (y + half < y1 - b.height || y - half > y1) continue;
     runs = runs.flatMap(([a, z]): [number, number][] => {
       const cut: [number, number][] = [];
       if (b.x0 - reach > a) cut.push([a, Math.min(z, b.x0 - reach)]);
@@ -93,65 +107,81 @@ function segmentsOf(row: number, pitchY: number, g: Geometry, height: number): S
   }));
 }
 
-/** The segments of r rows spread over the stage, and the arena's height they need. */
-function rowsOf(r: number, g: Geometry): { segments: Segment[]; height: number; pitch: number } {
-  const need = g.rowH * (1 + SAG) + GAP_Y;
-  const height = Math.max(g.height, r * need);
-  const pitch = height / r;
-  // Where the arena scrolls, the case at the front stays at the stage's bottom whatever part of the
-  // arena shows, so no row may use its column; the lower third is a brief caption and keeps its
-  // place at the arena's foot.
-  const scrolls = height > g.height;
-  const blocks = scrolls
-    ? g.blocks.map((b, i) => (i === 0 ? { ...b, bottom: 0, height } : b))
-    : g.blocks;
-  const open = { ...g, blocks };
-  const segments = Array.from({ length: r }, (_, k) => segmentsOf(k, pitch, open, height)).flat();
-  return { segments, height, pitch };
+interface Rows {
+  readonly segments: Segment[];
+  readonly height: number;
+  readonly ys: number[];
 }
 
-/** n shared among the segments in proportion to their room, never more than a segment holds. */
-function shares(n: number, segments: readonly Segment[]): number[] {
-  const total = segments.reduce((a, s) => a + s.cap, 0);
-  const exact = segments.map((s) => (n * s.cap) / total);
-  const given = exact.map((e, i) => Math.min(Math.floor(e), segments[i]?.cap ?? 0));
-  let left = n - given.reduce((a, b) => a + b, 0);
-  const order = exact
-    .map((e, i) => ({ i, rest: e - Math.floor(e) }))
-    .sort((a, b) => b.rest - a.rest || a.i - b.i);
-  for (let pass = 0; left > 0 && pass < n; pass += 1) {
-    for (const { i } of order) {
-      if (left > 0 && (given[i] ?? 0) < (segments[i]?.cap ?? 0)) {
+/** The segments of r rows spread over the stage, and the arena's height they need. */
+function rowsOf(r: number, g: Geometry): Rows {
+  const height = Math.max(g.height, needOf(r, g));
+  // Where the arena scrolls, the case at the front stays at the stage's bottom whatever part of the
+  // arena shows, so no row may use its column.
+  const blocks =
+    height > g.height
+      ? g.blocks.map((b, i) => (i === 0 ? { ...b, bottom: 0, height } : b))
+      : g.blocks;
+  const open = { ...g, blocks };
+  const ys = Array.from({ length: r }, (_, k) => rowY(k, r, g, height));
+  const segments = ys.flatMap((y, k) => segmentsOf(k, y, open, height));
+  return { segments, height, ys };
+}
+
+/** Total shared out one by one in turn, none past its cap: as even as the caps allow. */
+function evenly(total: number, caps: readonly number[]): number[] {
+  const given = caps.map(() => 0);
+  let left = total;
+  while (left > 0 && given.some((g, i) => g < (caps[i] ?? 0))) {
+    caps.forEach((cap, i) => {
+      if (left > 0 && (given[i] ?? 0) < cap) {
         given[i] = (given[i] ?? 0) + 1;
         left -= 1;
       }
-    }
+    });
   }
   return given;
 }
 
 /** The spots of every case, in case order: top row first, left to right. */
 export function layoutCases(n: number, g: Geometry): Layout {
-  const first = Math.max(Math.ceil(n / PER_ROW), n > MIN_ROWS_FROM ? 2 : 1);
-  let rows = first;
+  const holds = (laid: Rows): boolean => laid.segments.reduce((a, s) => a + s.cap, 0) >= n;
+  // The fewest rows that hold every case; fewer cases than that and the rows spread.
+  let rows = Math.max(Math.ceil(n / PER_ROW), n > MIN_ROWS_FROM ? 2 : 1);
+  while (rows < n && !holds(rowsOf(rows, g))) rows += 1;
+  // As many rows as keep the spacing between cases about the same across as down, as long as they
+  // fit the stage's height: the rows then fill the stage instead of hugging its edges.
+  const even = Math.round(Math.sqrt((n * g.height) / Math.max(1, g.width)));
+  const fit = Math.floor((g.height - 2 * MARGIN + GAP_Y) / (boxOf(g) + GAP_Y));
+  rows = Math.max(rows, Math.min(even, fit));
   let laid = rowsOf(rows, g);
-  while (rows < n && laid.segments.reduce((a, s) => a + s.cap, 0) < n) {
+  while (rows < n && !holds(laid)) {
     rows += 1;
     laid = rowsOf(rows, g);
   }
-  const counts = shares(n, laid.segments);
+  const rowCaps = laid.ys.map((_, k) =>
+    laid.segments.filter((s) => s.row === k).reduce((a, s) => a + s.cap, 0),
+  );
+  const perRow = evenly(n, rowCaps);
   const spots: Spot[] = [];
-  laid.segments.forEach((s, i) => {
-    const m = counts[i] ?? 0;
-    const length = s.x1 - s.x0;
-    // Evenly across the run, but never further apart than a case and a half, centred in it.
-    const step = m > 1 ? Math.min(length / (m - 1), (g.tokenW + GAP_X) * 1.5) : 0;
-    const start = s.x0 + (length - step * (m - 1)) / 2;
-    for (let c = 0; c < m; c += 1) {
-      const x = start + c * step;
-      const arch = Math.sin((Math.PI * x) / Math.max(1, g.width));
-      spots.push({ x, y: (s.row + 0.5) * laid.pitch - SAG * g.rowH * (arch - 0.5) });
-    }
+  laid.ys.forEach((y, k) => {
+    const segments = laid.segments.filter((s) => s.row === k);
+    const counts = evenly(
+      perRow[k] ?? 0,
+      segments.map((s) => s.cap),
+    );
+    segments.forEach((s, i) => {
+      const m = counts[i] ?? 0;
+      const length = s.x1 - s.x0;
+      // Evenly across the run, but never further apart than a case and a half, centred in it.
+      const step = m > 1 ? Math.min(length / (m - 1), (g.tokenW + GAP_X) * 1.5) : 0;
+      const start = s.x0 + (length - step * (m - 1)) / 2;
+      for (let c = 0; c < m; c += 1) {
+        const x = start + c * step;
+        const arch = Math.sin((Math.PI * x) / Math.max(1, g.width));
+        spots.push({ x, y: y - SAG * g.rowH * (arch - 0.5) });
+      }
+    });
   });
   return { spots, height: laid.height, rows };
 }

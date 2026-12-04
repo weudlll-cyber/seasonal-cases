@@ -15,8 +15,7 @@ function geometry(width: number, height: number, tokenW = 80, rowH = 120): Geome
     bottom: height * 0.06,
     height: 330,
   };
-  const third: Block = { x0: 0, x1: width * 0.04 + 544, bottom: height * 0.06, height: 90 };
-  return { width, height, tokenW, rowH, blocks: [centre, third] };
+  return { width, height, tokenW, rowH, blocks: [centre] };
 }
 
 const overlap = (a: { x: number; y: number }, b: { x: number; y: number }, g: Geometry) =>
@@ -62,7 +61,8 @@ describe('layoutCases', () => {
     const g = geometry(1904, 800);
     const { spots, height, rows } = layoutCases(24, g);
     expect(height).toBe(800);
-    expect(rows).toBe(2);
+    // Spacing about the same across as down: 24 cases in 3 rows of 8 on this stage.
+    expect(rows).toBe(3);
     const ys = spots.map((s) => s.y);
     expect(Math.min(...ys)).toBeLessThan(800 * 0.35);
     expect(Math.max(...ys)).toBeGreaterThan(800 * 0.55);

@@ -79,8 +79,9 @@ async function overlapsOf(page: Page): Promise<Overlap[]> {
       number: token.querySelector('.cp-number'),
       name: token.querySelector('.case-owner'),
     }));
-    // The case at the front (open lid, risen artifact, meaning) and the lower third are painted
-    // over the arena too: "case 0" and "case -1", which no number or name may lie under.
+    // The case at the front (open lid, risen artifact, meaning) is painted over the
+    // arena too: it counts as "case 0", which no number or name may lie under. (The lower third,
+    // a brief caption at the Owner step over the dimmed stage, is not a case and is not counted.)
     const paintedBy = (selectors: string[]): Box[] =>
       selectors.flatMap((s) => Array.from(document.querySelectorAll(s))).map(box);
     const front = {
@@ -94,23 +95,13 @@ async function overlapsOf(page: Page): Promise<Overlap[]> {
       number: null,
       name: null,
     };
-    // Where the arena scrolls, the caption stays at the stage's foot whatever part shows; it is
-    // a brief overlay there and not counted (the case at the front is: its column is kept free).
-    const scroller = document.querySelector('.arena-scroll');
-    const scrolls = scroller !== null && scroller.scrollHeight > scroller.clientHeight + 1;
-    const third = {
-      n: -1,
-      painted: scrolls ? [] : paintedBy(['.lower-third']),
-      number: null,
-      name: null,
-    };
     const area = (a: Box, b: Box): number => {
       const w = Math.min(a.r, b.r) - Math.max(a.l, b.l);
       const h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
       return w > 1 && h > 1 ? w * h : 0;
     };
     const found: { cover: number; covered: number; what: 'number' | 'name'; area: number }[] = [];
-    for (const a of [...cases, front, third]) {
+    for (const a of [...cases, front]) {
       for (const b of cases) {
         if (a.n === b.n) continue;
         for (const [what, el] of [

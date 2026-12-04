@@ -3,9 +3,8 @@
  * @brief  Measures the stage's arena and returns where each case sits (./arc.ts).
  *
  * Responsibility: read the arena's visible box, the widest and tallest case token, the root font
- *                 and the screen's fit scale, work out the parts the case at the front and the
- *                 lower third will take (their sizes follow ./front.css and ./stageParts.css), and
- *                 lay the cases out again whenever any of it changes (a resize, the fit scale, a
+ *                 and the screen's fit scale, work out the part the case at the front will take
+ *                 (its size follows ./front.css), and lay the cases out again whenever any of it changes (a resize, the fit scale, a
  *                 name appearing under a case). Returns the spots in px and the arena's height; null
  *                 where nothing can be measured (a test's DOM has no size), so the cases then stand
  *                 in the middle. On a phone the cases are a grid in CSS and ignore the spots.
@@ -18,7 +17,7 @@ import { layoutCases, type Block, type Geometry, type Layout } from './arc.js';
 // The scrollbar's width is always kept free, so the layout does not flip when one appears.
 const SCROLLBAR = 17;
 
-/** The front case's and the lower third's parts of the arena, in px (./front.css, ./stageParts.css). */
+/** The part of the arena the case at the front takes, in px (./front.css). */
 function blocksOf(width: number, height: number, fontPx: number, fit: number): Block[] {
   // front.css: the case is 230 px wide (at least 9.375 rem), or 160 px (at least 130 px) on a
   // wide but short stage; it stands 6 % (2 %) above the bottom, its picture 1.15 widths high with
@@ -33,14 +32,9 @@ function blocksOf(width: number, height: number, fontPx: number, fit: number): B
     bottom: height * (short ? 0.02 : 0.06),
     height: cw * 1.3 + fontPx * 4.5,
   };
-  // stageParts.css: left 4 %, at most 34 rem wide, 6 % above the bottom, about 7.5 rem high (its name, its rank badge).
-  const third: Block = {
-    x0: 0,
-    x1: width * 0.04 + Math.min(width * 0.92, 34 * fontPx),
-    bottom: height * 0.06,
-    height: 7.5 * fontPx,
-  };
-  return [centre, third];
+  // The lower third (./stageParts.css, bottom left) is a brief caption at the "Owner" step over the
+  // dimmed stage; it is not kept free, which would empty the lower left of the arena.
+  return [centre];
 }
 
 interface Reading {
