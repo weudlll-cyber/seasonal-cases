@@ -496,3 +496,16 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   (README). The preview (127.0.0.1:4420) keeps its stand-in chat.
 - **D106 — The focus bar has no "Chat" button (owner, 2026-12-04).** The dock's own bar stays and
   shows the unread count; the bar's "Chat" button, its hand-over and the dock bridge are gone.
+
+## 2026-12-04, task SC-N26: the arc back, the emblem in the focus bar
+
+- **D107 — The stage shows its cases on the half circle, as before SC-N25 (owner, 2026-12-04).**
+  The three straight rows with a hole in the middle are withdrawn. The cases stand on one to four
+  concentric half ellipses in two rows up to 32 cases (CONCEPT §7), laid out in pixels from the
+  measured boxes (`stage/arc.ts`, `stage/useArenaLayout.ts`) so that no two cases' boxes overlap
+  at any size; the arc fills the stage's width and height, the case at the front keeps the hollow at
+  its foot, and the arena grows and scrolls only where no ring count keeps the cases themselves
+  apart. Where the stage is too low for the hollow, the front case may lie over cases while it is
+  there (the rest is dimmed).
+- **D108 — The focus bar's lead shows the game's emblem before the name (owner, 2026-12-04).** As the
+  app header does, in the kit's part of the game bar; it hides with the lead on a phone.

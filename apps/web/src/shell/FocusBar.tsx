@@ -4,18 +4,21 @@
  *         panels (CONCEPT §7).
  *
  * Responsibility: the way back to Seasonal Entertainment in website mode (the kit's `back`, so the
- *                 focus mode does not lose it), the bar's lead "Seasonal Cases", its facts "cases left" and "prizes left"
+ *                 focus mode does not lose it), the bar's lead (the game's emblem before
+ *                 "Seasonal Cases", as the app header has it, in the kit's `lead` part), its facts
+ *                 "cases left" and "prizes left"
  *                 (counted from the received view), full screen where the browser offers it, and
  *                 the panel buttons: players (their names in alphabetical order, a case number
  *                 only once that case reached its Owner step, D103), and for the direction holder
  *                 on a phone the direction panel, so the bar's buttons are never below the fold. A
  *                 player who owns a case also gets the fact "Your case N" (D104). There is no chat
- *                 button: the dock's own bar keeps the chat and its unread count (D106). The sound is the kit's toggle (v0.11.0); "Applaud" for
+ *                 button: the dock's own bar keeps the chat and its unread count (D106). The sound is the kit's
+ *                 toggle (v0.11.0); "Applaud" for
  *                 everyone watching (D39, sent as `show:applaud`) is the kit's press button
  *                 (`presses`, v0.13.0). One panel at a time (`usePanels`);
  *                 Escape closes the open one from anywhere on the page, as Mini Games' focus
  *                 shell does from its bar (the kit's hook leaves the key to the game).
- * Depends on:     react, @seasonal/kit/react, @sc/contracts, ../stage/DirectionBar.js,
+ * Depends on:     react, @seasonal/kit/react, @sc/contracts, assets/brand/emblem.webp, ../stage/DirectionBar.js,
  *                 ../stage/facts.js, ../stage/Stage.js
  */
 import {
@@ -28,6 +31,8 @@ import {
 } from '@seasonal/kit/react';
 import { counted, type Me, type OrganiserView, type PublicShowView } from '@sc/contracts';
 import { useEffect, type RefObject } from 'react';
+
+import emblem from '../../../../assets/brand/emblem.webp';
 
 import { DirectionBar } from '../stage/DirectionBar.js';
 import { showFacts } from '../stage/facts.js';
@@ -111,7 +116,12 @@ export function FocusBar({ show, organiser, me, direct, target, sound, website }
     <>
       <GameBar
         back={{ websiteMode: website }}
-        lead={<span className="focus-lead">Seasonal Cases</span>}
+        lead={
+          <span className="focus-lead">
+            <img src={emblem} alt="" width="31" height="28" />
+            Seasonal Cases
+          </span>
+        }
         facts={[
           { text: `${counted(casesLeft, 'case')} left` },
           // Read out on a phone: the scoreboard above the stage shows the prizes there.

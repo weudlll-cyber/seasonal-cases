@@ -23,7 +23,16 @@ html[data-sk-focus] {
 }
 
 .focus-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-weight: var(--sk-font-weight-heading);
+}
+
+/* The game bar is 44 px high at most: the emblem stays well inside it. */
+.focus-lead img {
+  height: 28px;
+  width: auto;
 }
 
 .focus-panel {

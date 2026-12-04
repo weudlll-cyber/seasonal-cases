@@ -91,6 +91,13 @@ describe('the focus bar panels', () => {
     render(bar());
     expect(screen.queryByRole('button', { name: /Chat/ })).toBeNull();
   });
+
+  it('puts the game’s emblem before its name in the bar’s lead (D108)', () => {
+    const { container } = render(bar());
+    const lead = container.querySelector('.focus-lead');
+    expect(lead?.textContent).toBe('Seasonal Cases');
+    expect(lead?.firstElementChild?.tagName).toBe('IMG');
+  });
 });
 
 describe('the way back', () => {
