@@ -1,6 +1,6 @@
 /**
  * @file   apps/web/src/stage/Stage.tsx
- * @brief  The stage: every case on the half circle, the scoreboard, the opening, the case at the
+ * @brief  The stage: every case in rows over the stage's height, the scoreboard, the opening, the case at the
  *         front with the lower third, the ceremony after the end, and the direction bar for the
  *         direction holder only (CONCEPT §3.4, §7).
  *
@@ -18,7 +18,7 @@
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./arc.js,
  *                 ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Scoreboard.js,
- *                 ./travel.js
+ *                 ./travel.js, ./useArenaLayout.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
 import type {
@@ -32,7 +32,7 @@ import type {
 import type { CSSProperties } from 'react';
 
 import { useApplauseStep, type ApplauseStep } from './applause.js';
-import { arcSpots, tokenSize } from './arc.js';
+import { tokenSize } from './arc.js';
 import { CaseToken } from './CaseToken.js';
 import { CentreStage } from './CentreStage.js';
 import { Ceremony } from './Ceremony.js';
@@ -43,6 +43,7 @@ import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
 import { Scoreboard } from './Scoreboard.js';
 import { useReturn } from './travel.js';
+import { useArenaLayout } from './useArenaLayout.js';
 
 export type Direct = (event: keyof ClientToServerEvents, payload: object) => Promise<Ack>;
 
@@ -146,7 +147,7 @@ function useStageFit(caseCount: number, step: string) {
   });
 }
 
-/** Every case on the half circle in its named scroll area; the holder's click selects one. */
+/** Every case in its row of the arena, in its named scroll area; the holder's click selects one. */
 function Arena(props: {
   show: PublicShowView;
   me: Me | null;
@@ -154,17 +155,20 @@ function Arena(props: {
   onSelect: ((caseNumber: number) => void) | undefined;
 }) {
   const { show, me, returning, onSelect } = props;
-  const spots = arcSpots(show.caseCount);
-  const arenaStyle = { '--token': `${String(tokenSize(show.caseCount))}px` } as CSSProperties;
+  const { scroller, layout } = useArenaLayout(show.caseCount);
+  const arenaStyle = {
+    '--token': `${String(tokenSize(show.caseCount))}px`,
+    ...(layout === null ? {} : { '--arena-min': `${String(layout.height)}px` }),
+  } as CSSProperties;
   return (
-    <div className="arena-scroll" role="region" aria-label="Cases" tabIndex={0}>
+    <div className="arena-scroll" role="region" aria-label="Cases" tabIndex={0} ref={scroller}>
       <ol className="arena" style={arenaStyle}>
         {show.cases.map((c, i) => (
           <CaseToken
             key={c.number}
             view={c}
             owner={ownerLabel(show, c, me)}
-            spot={spots[i] ?? { x: 50, y: 50 }}
+            spot={layout?.spots[i] ?? null}
             away={c.number === show.live.selected || c.number === returning}
             {...(onSelect === undefined ? {} : { onSelect })}
           />

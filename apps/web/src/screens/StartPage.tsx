@@ -87,7 +87,7 @@ function ShowCard({ show }: { show: PublicShowView }) {
       game="cases"
       season={show.season}
       title="The next show"
-      icon={<BrandLogo />}
+      icon={<BrandLogo emblemOnly />}
       badge={<span className="start-badge">{stateText(show)}</span>}
       special={
         <p className="start-links">

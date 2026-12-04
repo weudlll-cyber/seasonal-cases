@@ -13,7 +13,8 @@
  *                 `screens` takes the pictures of CONCEPT §7's check sizes into
  *                 .local/screens/proto-v5/ and the opening's frames into
  *                 .local/screens/opening-frames/, and runs only when named. The same project runs
- *                 `compare.spec.ts`, the capture test of the kit's `sk-compare` (K140).
+ *                 `compare.spec.ts`, the capture test of the kit's `sk-compare` (K140), and
+ *                 `stageOverlap.spec.ts`, which measures whether a case covers another's number.
  * Depends on:     @playwright/test, ./server.ts, ./websiteServer.ts, apps/web
  */
 import { defineConfig, devices } from '@playwright/test';
@@ -102,7 +103,7 @@ export default defineConfig({
     },
     {
       name: 'screens',
-      testMatch: /(screens|openingFrames|headerSteps|compare)\.spec\.ts/,
+      testMatch: /(screens|openingFrames|headerSteps|compare|stageOverlap)\.spec\.ts/,
       // The sweep walks ten screens at many sizes and takes about half an hour: the hour its spec
       // means. Without it the report said "Test timeout of 90000ms exceeded" (the file's 90 s
       // default) after the findings, although the spec sets one hour for the test itself.

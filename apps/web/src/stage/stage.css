@@ -134,13 +134,14 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 260px;
+  /* The rows' height where the stage is too low for them (./useArenaLayout.ts): the area scrolls. */
+  min-height: var(--arena-min, 260px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* One case on the half circle; --x, --y from src/stage/arc.ts, --token from the count. */
+/* One case in its row; --x, --y (px) from src/stage/arc.ts, --token from the count. */
 .case-token {
   --glow: var(--sk-color-winter);
   position: absolute;

@@ -24,7 +24,8 @@ export interface CaseTokenProps {
   // What stands under the case: the owner's name once the case reached its Owner step, "Yours" for
   // the viewer's own case before that, else nothing but the number (./ownerRule.ts).
   readonly owner: OwnerLabel | null;
-  readonly spot: Spot;
+  // Where it stands, in px (./arc.ts); null before the arena is measured: the middle.
+  readonly spot: Spot | null;
   // At the front now, or on its way back: its place stays, the case itself is away.
   readonly away: boolean;
   // Present only for the direction holder while a case may be selected.
@@ -35,8 +36,8 @@ export function CaseToken({ view, owner, spot, away, onSelect }: CaseTokenProps)
   const label = `Case ${String(view.number)}${owner === null ? '' : `, ${owner.text}`}${view.opened ? ', opened' : ''}`;
   // --roll-index staggers the cases rolling in during the opening (./moments.css).
   const style = {
-    '--x': `${String(spot.x)}%`,
-    '--y': `${String(spot.y)}%`,
+    '--x': spot === null ? '50%' : `${String(spot.x)}px`,
+    '--y': spot === null ? '50%' : `${String(spot.y)}px`,
     '--roll-index': view.number,
   } as CSSProperties;
   const body = (
