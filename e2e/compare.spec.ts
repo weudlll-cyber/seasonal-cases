@@ -7,7 +7,9 @@
  *                 own, each with a `setup` that builds its state again (a fresh show driven to its
  *                 step, with a fixed seed) and an `open` that only looks at it, so a screen may be
  *                 opened twice. It does nothing unless `SK_COMPARE_OUT` names the folder, which
- *                 `sk-compare` sets; every normal run skips it. The ceremony (a timer) and the
+ *                 `sk-compare` sets; every normal run skips it. The data is fixed (names, the Quick
+ *                 Test seed `sc-n1-01`); what no data pins, a show's id and the times the server
+ *                 writes, carries `data-sk-volatile` in the app (HANDBOOK K140). The ceremony (a timer) and the
  *                 registration's mail page are not taken: the first would be "not comparable", the
  *                 second needs the mail server.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./helpers.ts. Runs only as the project
