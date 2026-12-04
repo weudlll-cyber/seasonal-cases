@@ -22,6 +22,7 @@
 | 1.17 | 2026-11-25 | Night chain SC-N11, from the owner's decision of 2026-11-25: on a server the game runs in Docker only (§10, §11). |
 | 1.18 | 2026-11-26 | Night chain SC-N12, from the owner's decision of 2026-11-25/26: the installed game has the kit's admin command for update, rollback and uninstall (§10). |
 | 1.19 | 2026-11-27 | Night chain SC-N14, from the owner's decisions of 2026-11-26 and 2026-11-27: "Admin" in the header for organisers and admins only (§7); the one shared call in website mode, shown only while it is live (§7, §10). |
+| 1.20 | 2026-12-04 | Task SC-N25, from the owner's decisions of 2026-12-04: a case's owner stays secret until its Owner step, the player sees his own case marked (§3.3, §3.4, §7); the stage spreads its cases over its height without overlaps (§7); no Chat button in the focus bar (§7). |
 
 This document is the single valid concept. Every revision replaces it whole and adds a row above.
 Decisions in it are facts with a date; proposals are marked as proposals until the owner confirms them.
@@ -95,13 +96,15 @@ SETUP → REGISTRATION → SEALED → LIVE → ENDED
 - The server publishes a **commitment**: a hash over the sealed assignment and a server secret.
   After the show the secret is revealed, so anyone can check that no case was changed during the
   show (fairness, §8).
-- From sealing on, the stage shows: all cases with their owners' names and badges, the artifact
-  table, and the scoreboard (§7).
+- From sealing on, the stage shows: all cases, the artifact table, and the scoreboard (§7). A
+  case's owner stays secret until that case's **Owner** step (§3.4): the server sends no owner of
+  a case to a player or a guest before then, and the direction holder's stage hides it too. A
+  player always knows his own case (§7).
 
 ### 3.4 Live (moderator)
 **The opening** (decided 2026-11-21): after "Start show" the stage shows the opening for everyone:
 the show's title, the number of cases and prizes, the artifact table, and the cases with their
-owners rolling in. Only the direction holder sees **Begin**; until then no case can be selected.
+cases standing ready (no owner is shown). Only the direction holder sees **Begin**; until then no case can be selected.
 
 The moderator opens cases one at a time, in any order. Only the moderator moves the show; no
 timer does (decided 2026-11-21). A case takes a click and three steps:
@@ -110,8 +113,9 @@ timer does (decided 2026-11-21). A case takes a click and three steps:
   dim. The moderator talks as long as they want.
 - **Open** — the case opens; the artifact appears in its season colour, and its meaning with it:
   "Prize 1 · <label>", "Prize 1" when the slot has no label, or "No prize".
-- **Owner** — the lower third shows the owner's name and Discord badge, or "Unclaimed"; confetti
-  on the main prize. A prize in an unclaimed case is **not won** (decided 2026-11-22).
+- **Owner** — the owner becomes public here, for every case on its own step: the lower third
+  shows the owner's name and Discord badge, or "Unclaimed", and from then on the name stands under
+  the case, in the scoreboard and in the players' list; confetti on the main prize. A prize in an unclaimed case is **not won** (decided 2026-11-22).
 - **Back to stage** — the case returns to the stage as "opened".
 
 Between any two steps the moderator can talk as long as they want. A choice can be changed only
@@ -194,11 +198,18 @@ Target: a TV-studio feel with small means — SVG, icons, gradients, glow, CSS a
   (this replaces the wrapping menu of 2026-11-22).
 - **Focus mode:** during a live show the kit's game bar replaces the app header: "Seasonal
   Cases", the cases left and the prizes left, full screen where offered, and panels for the
-  players (the owners), the chat (website mode) and, for the direction holder on a phone, the
-  direction. On a desktop the direction bar stays under the stage.
+  players and, for the direction holder on a phone, the direction. There is no Chat button: the
+  website's own chat dock keeps its bar and its unread count. The players' list names everyone
+  alphabetically without case numbers; a name gets its case number once that case's owner is
+  public (§3.4). The bar also says "Your case N" to the player who owns case N, and to him alone.
+  On a desktop the direction bar stays under the stage.
 
-- **Stage:** the cases in a half circle (two rows on a phone), each with its number, its owner's name
-  and a soft season glow. The selected case moves large into the centre; the rest dims.
+- **Stage:** the cases in rows of gentle arches spread over the stage's height (two rows on a
+  phone), edge to edge and left to right, so that no case, its open lid included, covers another's
+  number or label at any size; where the stage is too low the arena scrolls. Each case shows its
+  number and a soft season glow, and its owner's name once that case's Owner step has passed
+  (§3.4); the player's own case shows "Yours" until then. The selected case moves large into the
+  centre; the rest dims.
 - **Light:** a spotlight cone and glow on the selected case; the background keeps the website's
   night blue (dark) or cream white (light) with the four season shimmers, never flat black or white.
 - **Scoreboard** (decided 2026-11-21): above the stage, every artifact with its prize, visible to
@@ -215,7 +226,7 @@ Target: a TV-studio feel with small means — SVG, icons, gradients, glow, CSS a
   meaning appears last, over the opening's duration (a setting,
   §9). On the stage an opened case stands with its lid open and the artifact's small gem inside.
 - **The moving case** (decided 2026-11-21): after the click the closed case travels from its place
-  on the half circle to the front in one continuous motion while the others dim, and opens there
+  in its row to the front in one continuous motion while the others dim, and opens there
   at Open. After Back to stage it travels home with its lid open and stays there opened
   (decided 2026-11-23; durations: settings, §9).
 - **Lower third:** owner's name and Discord badge at the "Owner" step.

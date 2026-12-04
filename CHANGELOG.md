@@ -3,6 +3,27 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.23 (kit v0.52.1)
+
+- **Owners are secret until their Owner step (D103):** the server sends a case's owner (id, name,
+  steps, rank) to a player or a guest only once that case reached its Owner step, the result
+  included; a player always gets his own case. The show view carries a new `players` roster (names
+  sorted alphabetically, a case number only for a revealed case). The stage, the scoreboard and the
+  players' panel read the same rule (`stage/ownerRule.ts`); the registration board after the close
+  shows no owner but the viewer's own. The direction holder's view and the claimants during
+  registration are unchanged.
+- **The player's own case (D104):** "Yours" under it on the stage until its Owner step, and the fact
+  "Your case N" in the focus bar.
+- **The start card's emblem lies inside its circle (both themes)**, no new asset (`BrandLogo`
+  `emblemOnly`).
+- **The stage's cases do not overlap (piece 3):** rows spread edge to edge over the stage's height,
+  laid out from measured boxes (`stage/arc.ts`, `stage/useArenaLayout.ts`); the case at the front
+  keeps its column free. `e2e/stageOverlap.spec.ts` measures overlaps by element boxes: 207
+  overlapping pairs over 54 size and state rows before, none after.
+- **No Chat button in the focus bar (D106)**; the dock's own bar stays and shows the unread count.
+  `apps/server/dev.env` no longer sets `SC_CHAT_ORIGIN`, so the dev server runs standalone (D105);
+  the README says how to set it when the website's dev server runs.
+
 ## 1.2.0-rc.22 (kit v0.52.1)
 
 - **Kit v0.52.1 (with v0.52.0):** the pin moves in all packages and the lockfile. The result's first

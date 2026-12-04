@@ -30,7 +30,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   the docked screen at six sizes (a kit finding). SC-N24 (`1.2.0-rc.22`) adopted kit v0.52.0 and
   v0.52.1: that finding is fixed by the kit (BACKLOG 92), the sweep is green, the capture test has
   fixed data, and the test rounds (K139) are not built (BACKLOG 93, the owner's word); sheet's
-  SC-N24 section.
+  SC-N24 section. SC-N25 (`1.2.0-rc.23`, no kit move): owners are secret until their Owner step with
+  "Yours" and "Your case N" for the owner (D103, D104), the start card's emblem inside its circle,
+  the stage's cases without overlaps (207 pairs before, none after), no focus-bar Chat button and a
+  standalone dev server (D105, D106, BACKLOG 94 closed); the sheet's SC-N25 section lists what needs
+  the owner's word.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -191,7 +195,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
 - **Kit:** `kit: pinned v0.52.1, newest v0.52.1, current` (`pnpm kit:check`, 2026-12-04,
-  end of night chain SC-N24, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+  end of task SC-N25, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139) are not used yet and wait for the owner's word
   (BACKLOG 93). Left for the kit: the scaled text
