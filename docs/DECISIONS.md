@@ -508,4 +508,13 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   apart. Where the stage is too low for the hollow, the front case may lie over cases while it is
   there (the rest is dimmed).
 - **D108 — The focus bar's lead shows the game's emblem before the name (owner, 2026-12-04).** As the
-  app header does, in the kit's part of the game bar; it hides with the lead on a phone.
+  app header does, in the kit's `lead` part of the game bar; it hides with the lead on a phone.
+- **D109 — A failed read of the signed-in user is not "signed out" (SC-N26 piece 3, 2026-12-04).** The
+  measurement: on a PostgreSQL-backed server the session, the show and its direction holder survive
+  a restart (they are in the database), and an organiser who reloads gets the direction bar. A page
+  that loaded while the server was still starting read api/me, failed, took that for "nobody" and
+  never asked again, so the socket delivered the organiser view to a page that believed it was a
+  guest and the bar stayed away until the next reload. The page now stays loading and asks again
+  every 2 s until the server answers (`lib/session.ts`). A server without a database keeps shows
+  and sessions in memory only, so a restart there ends them: that is the development stand-in, not
+  a fault of the game.
