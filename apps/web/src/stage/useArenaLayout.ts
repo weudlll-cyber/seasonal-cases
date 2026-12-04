@@ -33,7 +33,7 @@ function blocksOf(width: number, height: number, fontPx: number, fit: number): B
     height: cw * 1.3 + fontPx * 4.5,
   };
   // The lower third (./stageParts.css, bottom left) is a brief caption at the "Owner" step over the
-  // dimmed stage; it is not kept free, which would empty the lower left of the arena.
+  // dimmed stage; it is not kept free: the arc's ends stay clear of the corner instead (./arc.ts).
   return [centre];
 }
 
@@ -49,9 +49,13 @@ function read(scroller: HTMLElement): Reading | null {
   const height = scroller.offsetHeight;
   if (tokens.length === 0 || width <= 0 || height <= 0) return null;
   const tokenW = Math.max(...tokens.map((t) => t.offsetWidth));
-  const rowH = Math.max(...tokens.map((t) => t.offsetHeight));
-  if (tokenW <= 0 || rowH <= 0) return null;
   const fontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  // A case's name appears under it only from its Owner step on: the room for one line is always
+  // kept, so the cases do not move when the first name shows.
+  const named = scroller.querySelector('.case-owner') !== null;
+  const rowH =
+    Math.max(...tokens.map((t) => t.offsetHeight)) + (named ? 0 : Math.ceil(fontPx * 1.4));
+  if (tokenW <= 0 || rowH <= 0) return null;
   const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
   const geometry = { width, height, tokenW, rowH, blocks: blocksOf(width, height, fontPx, fit) };
   return { geometry, key: [tokens.length, width, height, tokenW, rowH, fontPx, fit].join(':') };

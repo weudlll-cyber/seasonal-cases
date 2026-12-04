@@ -1,14 +1,15 @@
 /**
  * @file   apps/web/src/stage/arc.ts
- * @brief  Where each case sits on the stage: pure layout geometry, in pixels of the arena.
+ * @brief  Where each case sits on the stage's half circle: pure layout geometry, in pixels.
  *
- * Responsibility: lay N cases in rows that spread edge to edge over the stage's height, each row a
- *                 gentle arch, as many cases in each as the room allows, left to right and top row
- *                 first, so that no case (open lid and name included) covers another and none lies
- *                 under the case at the front, which keeps its place (CONCEPT §7). Rows are as many
- *                 as keep the spacing even across and down; when the stage is too low for the rows
- *                 the cases need, the arena grows and scrolls. A presentation helper only; it knows
- *                 nothing of the show's rules.
+ * Responsibility: lay N cases on concentric half ellipses (CONCEPT §7), about 16 to a ring, left to
+ *                 right and the outer ring first, each ring holding a share in proportion to its
+ *                 length. The rings fill the stage's height and width: the outer one reaches the
+ *                 stage's edges, the inner ones step in by the most the boxes allow, and the case
+ *                 at the front keeps the hollow at the arc's foot. The fewest rings that keep every
+ *                 case's box (number, label and open lid) clear of every other's are used; when no
+ *                 ring count fits the stage's height the arena grows and scrolls. A presentation
+ *                 helper only; it knows nothing of the show's rules.
  * Depends on:     nothing
  */
 
@@ -35,24 +36,34 @@ export interface Geometry {
   // The widest case token and the tallest (its picture with the room for the lid, and its name).
   readonly tokenW: number;
   readonly rowH: number;
-  // The first block is the case at the front (a whole column where the arena scrolls).
+  // The first block is the case at the front, at the arc's foot.
   readonly blocks: readonly Block[];
 }
 
 export interface Layout {
   readonly spots: readonly Spot[];
-  // The arena's height: the visible height, or more when the rows need it.
+  // The arena's height: the visible height, or more when the rings need it.
   readonly height: number;
-  readonly rows: number;
+  readonly rings: number;
 }
 
+const PER_RING = 16;
+const MAX_RINGS = 4;
+// More rings than that only where four cannot keep the boxes apart.
+const RING_LIMIT = 8;
+// The arc runs from 8 % to 92 % of the half turn, so its ends stay clear of the bottom corners,
+// where the lower third appears at the "Owner" step.
+const FROM = 0.08;
+const SPAN = 0.84;
 const GAP_X = 10;
 const GAP_Y = 6;
-// An arch's rise in rows' heights: gentle, so the rows still read as rows.
-const SAG = 0.12;
-// Rows hold about this many cases at most; few cases still use two rows, so they form an arch.
-const PER_ROW = 14;
-const MIN_ROWS_FROM = 6;
+const MARGIN = 8;
+// How many inner-ring steps are tried, and how far the arena may grow (in rows' heights).
+const STEPS = 14;
+const GROWTH = 0.5;
+const GROWTH_STEPS = 80;
+// The inner ring keeps at least this share of the outer one's size.
+const INNER_LEAST = 0.3;
 
 /** A case's width on the stage before scaling: fewer cases, larger cases. */
 export function tokenSize(n: number): number {
@@ -61,127 +72,169 @@ export function tokenSize(n: number): number {
   return n <= 48 ? 64 : 52;
 }
 
-interface Segment {
-  readonly row: number;
-  readonly x0: number;
-  readonly x1: number;
-  readonly cap: number;
+interface Ring {
+  readonly rx: number;
+  readonly ry: number;
 }
 
-// The margin above the top row and below the bottom one.
-const MARGIN = 8;
+/** The angle of the point u (0 to 1) along the arc, from its left end to its right end. */
+const angleAt = (u: number): number => Math.PI * (1 - FROM - u * SPAN);
 
-/** The height of one row's box: a case's, and the rise of the arch. */
-const boxOf = (g: Geometry): number => g.rowH * (1 + SAG);
+const SAMPLES = 240;
 
-/** The arena height r rows need. */
-const needOf = (r: number, g: Geometry): number => 2 * MARGIN + r * boxOf(g) + (r - 1) * GAP_Y;
-
-/** The centre of row k of r: the rows spread edge to edge over the height. */
-function rowY(k: number, r: number, g: Geometry, height: number): number {
-  if (r === 1) return height / 2;
-  const pitch = (height - 2 * MARGIN - boxOf(g)) / (r - 1);
-  return MARGIN + boxOf(g) / 2 + k * pitch;
-}
-
-/** The runs of x (case centres) one row may use: the width less the blocks its band touches. */
-function segmentsOf(row: number, y: number, g: Geometry, height: number): Segment[] {
-  const half = boxOf(g) / 2;
-  const reach = g.tokenW / 2 + GAP_X;
-  let runs: [number, number][] = [[g.tokenW / 2, g.width - g.tokenW / 2]];
-  for (const b of g.blocks) {
-    const y1 = height - b.bottom;
-    if (y + half < y1 - b.height || y - half > y1) continue;
-    runs = runs.flatMap(([a, z]): [number, number][] => {
-      const cut: [number, number][] = [];
-      if (b.x0 - reach > a) cut.push([a, Math.min(z, b.x0 - reach)]);
-      if (b.x1 + reach < z) cut.push([Math.max(a, b.x1 + reach), z]);
-      return cut;
-    });
-  }
-  return runs.map(([x0, x1]) => ({
-    row,
-    x0,
-    x1,
-    cap: Math.floor((x1 - x0) / (g.tokenW + GAP_X)) + 1,
-  }));
-}
-
-interface Rows {
-  readonly segments: Segment[];
-  readonly height: number;
-  readonly ys: number[];
-}
-
-/** The segments of r rows spread over the stage, and the arena's height they need. */
-function rowsOf(r: number, g: Geometry): Rows {
-  const height = Math.max(g.height, needOf(r, g));
-  // Where the arena scrolls, the case at the front stays at the stage's bottom whatever part of the
-  // arena shows, so no row may use its column.
-  const blocks =
-    height > g.height
-      ? g.blocks.map((b, i) => (i === 0 ? { ...b, bottom: 0, height } : b))
-      : g.blocks;
-  const open = { ...g, blocks };
-  const ys = Array.from({ length: r }, (_, k) => rowY(k, r, g, height));
-  const segments = ys.flatMap((y, k) => segmentsOf(k, y, open, height));
-  return { segments, height, ys };
-}
-
-/** Total shared out one by one in turn, none past its cap: as even as the caps allow. */
-function evenly(total: number, caps: readonly number[]): number[] {
-  const given = caps.map(() => 0);
-  let left = total;
-  while (left > 0 && given.some((g, i) => g < (caps[i] ?? 0))) {
-    caps.forEach((cap, i) => {
-      if (left > 0 && (given[i] ?? 0) < cap) {
-        given[i] = (given[i] ?? 0) + 1;
-        left -= 1;
-      }
-    });
-  }
-  return given;
-}
-
-/** The spots of every case, in case order: top row first, left to right. */
-export function layoutCases(n: number, g: Geometry): Layout {
-  const holds = (laid: Rows): boolean => laid.segments.reduce((a, s) => a + s.cap, 0) >= n;
-  // The fewest rows that hold every case; fewer cases than that and the rows spread.
-  let rows = Math.max(Math.ceil(n / PER_ROW), n > MIN_ROWS_FROM ? 2 : 1);
-  while (rows < n && !holds(rowsOf(rows, g))) rows += 1;
-  // As many rows as keep the spacing between cases about the same across as down, as long as they
-  // fit the stage's height: the rows then fill the stage instead of hugging its edges.
-  const even = Math.round(Math.sqrt((n * g.height) / Math.max(1, g.width)));
-  const fit = Math.floor((g.height - 2 * MARGIN + GAP_Y) / (boxOf(g) + GAP_Y));
-  rows = Math.max(rows, Math.min(even, fit));
-  let laid = rowsOf(rows, g);
-  while (rows < n && !holds(laid)) {
-    rows += 1;
-    laid = rowsOf(rows, g);
-  }
-  const rowCaps = laid.ys.map((_, k) =>
-    laid.segments.filter((s) => s.row === k).reduce((a, s) => a + s.cap, 0),
-  );
-  const perRow = evenly(n, rowCaps);
-  const spots: Spot[] = [];
-  laid.ys.forEach((y, k) => {
-    const segments = laid.segments.filter((s) => s.row === k);
-    const counts = evenly(
-      perRow[k] ?? 0,
-      segments.map((s) => s.cap),
+/**
+ * The ring's arc measured in boxes: how many case boxes (w by h) it takes to follow it, where a
+ * step counts as much as the box's larger relative move. Where the arc runs steep a case needs a
+ * box's height, where it runs flat its width. Entry i is the length up to sample i.
+ */
+function boxLength(ring: Ring, w: number, h: number): number[] {
+  const cumulative: number[] = [0];
+  for (let i = 1; i <= SAMPLES; i += 1) {
+    const a = angleAt((i - 0.5) / SAMPLES);
+    const step = Math.max(
+      (ring.rx * Math.abs(Math.sin(a))) / w,
+      (ring.ry * Math.abs(Math.cos(a))) / h,
     );
-    segments.forEach((s, i) => {
-      const m = counts[i] ?? 0;
-      const length = s.x1 - s.x0;
-      // Evenly across the run, but never further apart than a case and a half, centred in it.
-      const step = m > 1 ? Math.min(length / (m - 1), (g.tokenW + GAP_X) * 1.5) : 0;
-      const start = s.x0 + (length - step * (m - 1)) / 2;
-      for (let c = 0; c < m; c += 1) {
-        const x = start + c * step;
-        const arch = Math.sin((Math.PI * x) / Math.max(1, g.width));
-        spots.push({ x, y: y - SAG * g.rowH * (arch - 0.5) });
-      }
-    });
+    cumulative.push((cumulative[i - 1] ?? 0) + (step * Math.PI * SPAN) / SAMPLES);
+  }
+  return cumulative;
+}
+
+/** u at which each of `count` points lies, evenly along the arc in boxes. */
+function evenAlong(cumulative: readonly number[], count: number): number[] {
+  const length = cumulative[SAMPLES] ?? 1;
+  const out: number[] = [];
+  let at = 1;
+  for (let c = 0; c < count; c += 1) {
+    const want = ((c + 0.5) / count) * length;
+    while (at < SAMPLES && (cumulative[at] ?? 0) < want) at += 1;
+    const lo = cumulative[at - 1] ?? 0;
+    const hi = cumulative[at] ?? lo + 1;
+    out.push((at - 1 + (want - lo) / Math.max(1e-9, hi - lo)) / SAMPLES);
+  }
+  return out;
+}
+
+/** How many cases each ring holds, outer first: in proportion to the ring's length in boxes. */
+function sharesOf(n: number, lengths: readonly number[]): number[] {
+  const total = lengths.reduce((a, b) => a + b, 0);
+  const sizes = lengths.map((l) => Math.round((n * l) / total));
+  // Rounding may miss by a case or two; the outer ring takes the difference.
+  sizes[0] = (sizes[0] ?? 0) + n - sizes.reduce((a, b) => a + b, 0);
+  return sizes;
+}
+
+interface Frame {
+  readonly g: Geometry;
+  readonly height: number;
+  readonly blocks: readonly Block[];
+}
+
+/** The spots of n cases on rings stepping in by d of the outer one's size each. */
+function spotsOf(n: number, k: number, d: number, f: Frame): Spot[] | null {
+  const cx = f.g.width / 2;
+  const baseY = f.height - MARGIN - f.g.rowH / 2;
+  const rx = (f.g.width - f.g.tokenW) / 2;
+  const ry = baseY - MARGIN - f.g.rowH / 2;
+  const rings = Array.from({ length: k }, (_, r) => ({
+    rx: rx * (1 - r * d),
+    ry: ry * (1 - r * d),
+  }));
+  const tables = rings.map((ring) => boxLength(ring, f.g.tokenW + GAP_X, f.g.rowH + GAP_Y));
+  const shares = sharesOf(
+    n,
+    tables.map((c) => c[SAMPLES] ?? 0),
+  );
+  if (shares.some((s) => s < 1)) return null;
+  const spots: Spot[] = [];
+  rings.forEach((ring, r) => {
+    for (const u of evenAlong(tables[r] ?? [], shares[r] ?? 0)) {
+      const a = angleAt(u);
+      spots.push({ x: cx + Math.cos(a) * ring.rx, y: baseY - Math.sin(a) * ring.ry });
+    }
   });
-  return { spots, height: laid.height, rows };
+  return spots;
+}
+
+/** How far the nearest two cases are apart, in boxes (1 = just clear, with the gaps). */
+function clearance(spots: readonly Spot[], f: Frame): number {
+  const w = f.g.tokenW + GAP_X;
+  const h = f.g.rowH + GAP_Y;
+  let least = Infinity;
+  for (let i = 0; i < spots.length; i += 1) {
+    const a = spots[i] ?? { x: 0, y: 0 };
+    for (let j = i + 1; j < spots.length; j += 1) {
+      const b = spots[j] ?? a;
+      least = Math.min(least, Math.max(Math.abs(a.x - b.x) / w, Math.abs(a.y - b.y) / h));
+    }
+  }
+  return least;
+}
+
+/** How many cases lie under the case at the front (while it is there, the rest is dimmed). */
+function hitsOf(spots: readonly Spot[], f: Frame): number {
+  return spots.filter((s) =>
+    f.blocks.some((b) => {
+      const y1 = f.height - b.bottom;
+      return (
+        s.x + f.g.tokenW / 2 > b.x0 &&
+        s.x - f.g.tokenW / 2 < b.x1 &&
+        s.y + f.g.rowH / 2 > y1 - b.height &&
+        s.y - f.g.rowH / 2 < y1
+      );
+    }),
+  ).length;
+}
+
+interface Found {
+  readonly spots: Spot[];
+  readonly hits: number;
+  readonly score: number;
+}
+
+/** The roomiest spots on k rings with no two boxes touching, the fewest under the front case. */
+function bestOn(n: number, k: number, f: Frame): Found | null {
+  const ry = f.height - 2 * MARGIN - f.g.rowH;
+  const smallest = k === 1 ? 0 : Math.min((f.g.rowH + GAP_Y) / Math.max(1, ry), 1 / k);
+  const largest = k === 1 ? 0 : (1 - INNER_LEAST) / (k - 1);
+  let best: Found | null = null;
+  for (let s = 0; s < (k === 1 ? 1 : STEPS); s += 1) {
+    const d = smallest + ((largest - smallest) * s) / Math.max(1, STEPS - 1);
+    const spots = spotsOf(n, k, d, f);
+    const score = spots === null ? 0 : clearance(spots, f);
+    if (spots === null || score < 1) continue;
+    const hits = hitsOf(spots, f);
+    if (best === null || hits < best.hits || (hits === best.hits && score > best.score)) {
+      best = { spots, hits, score };
+    }
+  }
+  return best;
+}
+
+/**
+ * The spots of every case, in case order: the outer ring first, left to right. The fewest rings
+ * that leave the case at the front its hollow; where none does, the ring count with the fewest
+ * cases under it (the arena does not grow for that: the front case dims the rest while it is
+ * there). The arena grows only where no ring count keeps the cases themselves apart.
+ */
+export function layoutCases(n: number, g: Geometry): Layout {
+  const first = Math.min(MAX_RINGS, Math.max(1, Math.ceil(n / PER_RING)));
+  for (let grow = 0; grow <= GROWTH_STEPS; grow += 1) {
+    const height = g.height + grow * GROWTH * g.rowH;
+    const frame = { g, height, blocks: g.blocks };
+    let best: { found: Found; rings: number } | null = null;
+    for (let k = first; k <= Math.min(RING_LIMIT, n) && best?.found.hits !== 0; k += 1) {
+      const found = bestOn(n, k, frame);
+      if (found !== null && (best === null || found.hits < best.found.hits)) {
+        best = { found, rings: k };
+      }
+    }
+    if (best !== null) return { spots: best.found.spots, height, rings: best.rings };
+  }
+  // Nothing keeps every box apart (a stage far too small): the outer ring's even share, so the
+  // cases are at least in order and on the arc.
+  const height = g.height + GROWTH_STEPS * GROWTH * g.rowH;
+  const frame = { g, height, blocks: g.blocks };
+  const spots = spotsOf(n, first, 1 / (2 * first), frame) ?? spotsOf(n, 1, 0, frame) ?? [];
+  return { spots, height, rings: first };
 }

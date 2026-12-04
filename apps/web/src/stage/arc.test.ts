@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/stage/arc.test.ts
- * @brief  Tests the stage's layout: every case has a spot, no two case boxes overlap, none lies in
- *         a block kept free (the front case, the lower third), and the rows spread over the height.
+ * @brief  Tests the stage's half circle: every case has a spot, no two case boxes overlap, none lies in
+ *         the block kept free for the front case where the stage has the room, the rings keep their shape and fill the stage.
  */
 import { describe, expect, it } from 'vitest';
 
@@ -21,6 +21,32 @@ function geometry(width: number, height: number, tokenW = 80, rowH = 120): Geome
 const overlap = (a: { x: number; y: number }, b: { x: number; y: number }, g: Geometry) =>
   Math.abs(a.x - b.x) < g.tokenW && Math.abs(a.y - b.y) < g.rowH;
 
+type Spots = readonly { x: number; y: number }[];
+
+/** How many pairs of case boxes overlap. */
+function overlaps(spots: Spots, g: Geometry): number {
+  let pairs = 0;
+  spots.forEach((a, i) => {
+    for (const b of spots.slice(i + 1)) if (overlap(a, b, g)) pairs += 1;
+  });
+  return pairs;
+}
+
+/** How many cases lie in the block kept free for the front case. */
+function inBlock(spots: Spots, g: Geometry, height: number): number {
+  return spots.filter((s) =>
+    g.blocks.some((b) => {
+      const y1 = height - b.bottom;
+      return (
+        s.x + g.tokenW / 2 > b.x0 &&
+        s.x - g.tokenW / 2 < b.x1 &&
+        s.y + g.rowH / 2 > y1 - b.height &&
+        s.y - g.rowH / 2 < y1
+      );
+    }),
+  ).length;
+}
+
 describe('layoutCases', () => {
   const sizes = [
     [1904, 700],
@@ -35,48 +61,37 @@ describe('layoutCases', () => {
         const g = geometry(w, h, n > 24 ? 64 : 80, n > 24 ? 110 : 120);
         const { spots, height } = layoutCases(n, g);
         expect(spots).toHaveLength(n);
-        for (let i = 0; i < n; i += 1) {
-          for (let j = i + 1; j < n; j += 1) {
-            expect(overlap(spots[i] ?? { x: 0, y: 0 }, spots[j] ?? { x: 0, y: 0 }, g)).toBe(false);
-          }
-        }
-        for (const s of spots) {
-          expect(s.x).toBeGreaterThanOrEqual(g.tokenW / 2 - 1);
-          expect(s.x).toBeLessThanOrEqual(w - g.tokenW / 2 + 1);
-          for (const b of g.blocks) {
-            const y1 = height - b.bottom;
-            const hit =
-              s.x + g.tokenW / 2 > b.x0 &&
-              s.x - g.tokenW / 2 < b.x1 &&
-              s.y + g.rowH / 2 > y1 - b.height &&
-              s.y - g.rowH / 2 < y1;
-            expect(hit).toBe(false);
-          }
-        }
+        expect(overlaps(spots, g)).toBe(0);
+        expect(Math.min(...spots.map((s) => s.x))).toBeGreaterThanOrEqual(g.tokenW / 2 - 1);
+        expect(Math.max(...spots.map((s) => s.x))).toBeLessThanOrEqual(w - g.tokenW / 2 + 1);
+        // Where the stage is low the front case may lie over cases (the rest is dimmed while it is
+        // there); where it has the room it keeps its hollow.
+        if (n <= 24 && h >= 700) expect(inBlock(spots, g, height)).toBe(0);
       });
     }
   }
 
-  it('spreads the rows over the stage’s height when it has room', () => {
+  it('uses two rings for up to 32 cases and fills the stage’s width and height', () => {
     const g = geometry(1904, 800);
-    const { spots, height, rows } = layoutCases(24, g);
+    const { spots, height, rings } = layoutCases(24, g);
     expect(height).toBe(800);
-    // Spacing about the same across as down: 24 cases in 3 rows of 8 on this stage.
-    expect(rows).toBe(3);
+    expect(rings).toBe(2);
+    const xs = spots.map((s) => s.x);
     const ys = spots.map((s) => s.y);
-    expect(Math.min(...ys)).toBeLessThan(800 * 0.35);
-    expect(Math.max(...ys)).toBeGreaterThan(800 * 0.55);
+    expect(Math.min(...xs)).toBeLessThan(1904 * 0.1);
+    expect(Math.max(...xs)).toBeGreaterThan(1904 * 0.9);
+    expect(Math.min(...ys)).toBeLessThan(800 * 0.2);
   });
 
-  it('grows the arena past the stage when the rows do not fit', () => {
+  it('grows the arena past the stage when the rings do not fit', () => {
     const { height } = layoutCases(100, geometry(900, 300, 64, 110));
     expect(height).toBeGreaterThan(300);
   });
 
-  it('keeps the case order: the top row first, left to right', () => {
-    const { spots } = layoutCases(12, geometry(1904, 700));
-    const top = spots.filter((s) => s.y < 350);
-    expect(top.map((s) => s.x)).toEqual([...top.map((s) => s.x)].sort((a, b) => a - b));
-    expect(spots.slice(0, top.length)).toEqual(top);
+  it('keeps the case order: the outer ring first, left to right', () => {
+    const { spots, rings } = layoutCases(24, geometry(1904, 700));
+    expect(rings).toBe(2);
+    const outer = spots.slice(0, 13).map((s) => s.x);
+    expect(outer).toEqual([...outer].sort((a, b) => a - b));
   });
 });

@@ -1,6 +1,6 @@
 /**
  * @file   apps/web/src/stage/Stage.tsx
- * @brief  The stage: every case in rows over the stage's height, the scoreboard, the opening, the case at the
+ * @brief  The stage: every case on the half circle, the scoreboard, the opening, the case at the
  *         front with the lower third, the ceremony after the end, and the direction bar for the
  *         direction holder only (CONCEPT §3.4, §7).
  *
@@ -147,7 +147,7 @@ function useStageFit(caseCount: number, step: string) {
   });
 }
 
-/** Every case in its row of the arena, in its named scroll area; the holder's click selects one. */
+/** Every case on the half circle of the arena, in its named scroll area; the holder's click selects one. */
 function Arena(props: {
   show: PublicShowView;
   me: Me | null;
