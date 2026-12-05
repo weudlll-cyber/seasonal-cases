@@ -146,7 +146,11 @@ function Arena(props: {
   onSelect: ((caseNumber: number) => void) | undefined;
 }) {
   const { show, me, returning, onSelect } = props;
-  const { scroller, layout } = useArenaLayout(show.caseCount);
+  // While a case is at the front or on its way back, the others stand clear of its box (D119).
+  const { scroller, layout } = useArenaLayout(
+    show.caseCount,
+    show.live.selected !== null || returning !== null,
+  );
   // Before the first plan (and in a test's DOM) a case is 64 px wide and stands in the middle.
   const arenaStyle = {
     '--token': `${String(layout?.token ?? 64)}px`,

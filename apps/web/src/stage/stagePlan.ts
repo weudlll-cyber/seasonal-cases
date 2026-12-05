@@ -10,6 +10,9 @@
  *                 the front case is the widest of the offered widths at which the cases keep four
  *                 fifths of the size they have beside its narrowest width (never under `TOKEN_LEAST`),
  *                 so the cases shrink first and the front case after.
+ *                 While no case is selected `planIdle` plans the half circle over the whole arena, the
+ *                 front's hollow included (D119); with a case selected the other cases move to
+ *                 `planStage`'s plan, clear of the front case.
  *                 Where no width fits, the arena grows and scrolls. The answer for n is never smaller
  *                 than that for a larger count: it takes the best of every count up to `ceiling`,
  *                 and lays its n cases on that one's slots. On a phone the rows are straight, as
@@ -23,6 +26,7 @@ import {
   placeCases,
   GAP_X,
   GAP_Y,
+  NO_BLOCK,
   type Block,
   type Config,
   type Layout,
@@ -196,6 +200,18 @@ export function planStage(input: PlanInput, n: number, ceiling: number): Plan {
     front: pick.front,
     layout: { spots, height: input.height, rings },
   };
+}
+
+// A front width no real one equals, and wide enough that the cases may be the largest.
+const IDLE_FRONT = TOKEN_MOST * FRONT_OVER_TOKEN;
+
+/**
+ * The plan while no case is selected (D119): the half circle over the whole arena, the bottom centre
+ * included, because nothing is at the front. Its size is never smaller than that of `planStage` for
+ * the same box and count, since fewer parts of the arena are kept free.
+ */
+export function planIdle(input: PlanInput, n: number, ceiling: number): Plan {
+  return planStage({ ...input, fronts: [IDLE_FRONT], blockFor: () => NO_BLOCK }, n, ceiling);
 }
 
 /** What the phone's grid needs: the arena's width, the height it shows and the owner's plate. */

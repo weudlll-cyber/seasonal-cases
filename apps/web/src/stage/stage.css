@@ -147,9 +147,35 @@
   --stand-w: max(40px, calc(var(--fit, 1) * var(--token, 80px)));
   width: var(--stand-w);
   translate: -50% -50%;
+  /* The cases move to the other plan (D119) in the case's travel time: where a case is selected they
+     stand clear of the front case, and they return after "Back to stage". Instant under reduced
+     motion (below). */
   transition:
+    left var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out),
+    top var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out),
     opacity var(--sk-duration-base) var(--sk-ease-out),
     filter var(--sk-duration-base) var(--sk-ease-out);
+}
+
+/* The case size is a typed length so it can change smoothly with the move. */
+@property --token {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 64px;
+}
+
+.arena {
+  transition: --token var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena {
+    transition: none;
+  }
+
+  .case-token {
+    transition: none;
+  }
 }
 
 .case-token:nth-child(4n + 2) {

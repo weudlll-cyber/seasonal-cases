@@ -110,9 +110,13 @@ function evenAlong(cumulative: readonly number[], count: number): number[] {
   return out;
 }
 
+/** No case at the front: nothing is kept free (the plan while no case is selected, D119). */
+export const NO_BLOCK: Block = { x0: 0, x1: 0, bottom: 0, height: 0 };
+
 /** Whether the case's box at s lies in the part the case at the front takes. */
 function underFront(s: Spot, g: Geometry, height: number): boolean {
   const b = g.block;
+  if (b.height <= 0) return false;
   const y1 = height - b.bottom;
   return (
     s.x + g.tokenW / 2 > b.x0 &&

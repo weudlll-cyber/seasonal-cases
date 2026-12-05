@@ -7,7 +7,9 @@
  *                 font and the screen's fit scale, hand them to the plan, give the front case's width
  *                 to ./front.css as `--front-cw` on the stage, and plan again whenever any of it
  *                 changes (a resize, the fit scale, the root font). The plan needs no measuring of
- *                 the cases themselves: a case's box follows from its size. Returns the spots in px,
+ *                 the cases themselves: a case's box follows from its size. Plans twice, idle (the whole
+ *                 arena) and held (clear of the front case), and returns the one the stage's step
+ *                 asks for (D119). Returns the spots in px,
  *                 the arena's height, the size to set as `--token`, and on a phone the arena's visible
  *                 height; null where nothing can be measured (a test's DOM has no size), so the cases
  *                 then stand in the middle.
@@ -27,7 +29,7 @@ import {
   type FrontParts,
 } from './frontBox.js';
 import { measureFrontParts } from './frontGhost.js';
-import { planPhone, planStage, type PlanInput } from './stagePlan.js';
+import { planIdle, planPhone, planStage, type PlanInput } from './stagePlan.js';
 
 // The scrollbar's width is always kept free, so the layout does not flip when one appears.
 const SCROLLBAR = 17;
@@ -80,8 +82,15 @@ function read(scroller: HTMLElement, count: number): Reading | null {
   return { width, height, fontPx, fit, free, parts, key };
 }
 
-/** The plan for `count` cases: the layout, the stand width as `--token`, the front case's width. */
-function planFor(count: number, r: Reading): { laid: ArenaLayout; front: number } {
+/** The two plans (idle: nothing at the front; held: a case at the front, D119) and the front's width. */
+interface Plans {
+  readonly idle: ArenaLayout;
+  readonly held: ArenaLayout;
+  readonly front: number;
+}
+
+/** The plans for `count` cases: each layout, the stand width as `--token`, the front case's width. */
+function planFor(count: number, r: Reading): Plans {
   const short = isShort(window.innerWidth, window.innerHeight);
   const preferred = preferredFront(r.fontPx, r.fit, short);
   if (r.free !== null) {
@@ -90,10 +99,9 @@ function planFor(count: number, r: Reading): { laid: ArenaLayout; front: number 
       count,
     );
     const front = Math.min(preferred, Math.max(FRONT_LEAST, (r.free - PHONE_EXTRAS) / 1.25));
-    return {
-      laid: { ...phone.layout, token: phone.size / r.fit, visible: r.height },
-      front,
-    };
+    // On a phone the cases stand in rows beside no hollow: one plan serves both.
+    const laid = { ...phone.layout, token: phone.size / r.fit, visible: r.height };
+    return { idle: laid, held: laid, front };
   }
   const input: PlanInput = {
     width: r.width,
@@ -104,16 +112,35 @@ function planFor(count: number, r: Reading): { laid: ArenaLayout; front: number 
     blockFor: (front) =>
       frontBlock({ width: r.width, height: r.height, short, parts: r.parts }, front),
   };
-  const plan = planStage(input, count, CASES_RANGE.max);
-  return { laid: { ...plan.layout, token: plan.size / r.fit, visible: null }, front: plan.front };
+  const held = planStage(input, count, CASES_RANGE.max);
+  const idle = planIdle(input, count, CASES_RANGE.max);
+  const laid = (p: typeof held): ArenaLayout => ({
+    ...p.layout,
+    token: p.size / r.fit,
+    visible: null,
+  });
+  return { idle: laid(idle), held: laid(held), front: held.front };
 }
 
-export function useArenaLayout(count: number): {
+/** The spots are centres in the arena's width less the scrollbar's: shifted by half of it. */
+const shifted = (l: ArenaLayout): ArenaLayout => ({
+  ...l,
+  spots: l.spots.map((s) => ({ x: s.x + SCROLLBAR / 2, y: s.y })),
+});
+
+/**
+ * The layout for `count` cases: the idle plan, or while a case is at the front or on its way back
+ * (`held`) the plan that clears the front case's box.
+ */
+export function useArenaLayout(
+  count: number,
+  held: boolean,
+): {
   scroller: RefObject<HTMLDivElement | null>;
   layout: ArenaLayout | null;
 } {
   const scroller = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState<ArenaLayout | null>(null);
+  const [plans, setPlans] = useState<Pick<Plans, 'idle' | 'held'> | null>(null);
   const seen = useRef('');
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -122,16 +149,12 @@ export function useArenaLayout(count: number): {
       const reading = read(el, count);
       if (reading === null || reading.key === seen.current) return;
       seen.current = reading.key;
-      const { laid, front } = planFor(count, reading);
+      const { idle, held: heldPlan, front } = planFor(count, reading);
       el.closest<HTMLElement>('.stage')?.style.setProperty(
         '--front-cw',
         `${String(Math.round(front))}px`,
       );
-      // The spots are centres in the arena's width less the scrollbar's: shifted by half of it.
-      setLayout({
-        ...laid,
-        spots: laid.spots.map((s) => ({ x: s.x + SCROLLBAR / 2, y: s.y })),
-      });
+      setPlans({ idle: shifted(idle), held: shifted(heldPlan) });
     };
     lay();
     // A test's DOM has neither a size nor a ResizeObserver.
@@ -145,5 +168,5 @@ export function useArenaLayout(count: number): {
       observer.disconnect();
     };
   }, [count]);
-  return { scroller, layout };
+  return { scroller, layout: plans === null ? null : held ? plans.held : plans.idle };
 }

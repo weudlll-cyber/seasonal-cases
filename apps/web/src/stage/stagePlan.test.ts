@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_PARTS, frontBlock, frontWidths, isShort, preferredFront } from './frontBox.js';
 import {
   boxOf,
+  planIdle,
   planPhone,
   planStage,
   PHONE_LEAST,
@@ -101,6 +102,39 @@ describe.each(DESKTOP)('the plan at $name', (box) => {
   it('holds a size at least as large for fewer cases when the count ceiling is the same', () => {
     const sizes = plans.filter((_, i) => fits[i]).map((p) => p.size);
     expect([...sizes].sort((a, b) => b - a)).toEqual(sizes);
+  });
+});
+
+describe.each(DESKTOP)('the idle plan at $name (D119)', (box) => {
+  const input = inputOf(box);
+  const counts = Array.from({ length: CEILING - 1 }, (_, i) => i + 2);
+  const idle = counts.map((n) => planIdle(input, n, CEILING));
+  const held = counts.map((n) => planStage(input, n, CEILING));
+
+  it('is never smaller than the plan beside a front case, and monotone', () => {
+    idle.forEach((p, i) => {
+      const h = held[i];
+      if (h === undefined || h.layout.height > box.height) return;
+      expect(p.layout.height).toBeLessThanOrEqual(box.height);
+      expect(p.size).toBeGreaterThanOrEqual(h.size);
+      const next = idle[i + 1];
+      if (next !== undefined && next.layout.height <= box.height) {
+        expect(p.size).toBeGreaterThanOrEqual(next.size);
+      }
+    });
+  });
+
+  it('holds the cases clear of each other, the bottom centre included', () => {
+    idle.forEach((p, i) => {
+      if (p.layout.height > box.height) return;
+      const g = boxOf(p.size, 16, 1);
+      expect(p.layout.spots).toHaveLength(i + 2);
+      p.layout.spots.forEach((a, j) => {
+        for (const b of p.layout.spots.slice(j + 1)) {
+          expect(Math.abs(a.x - b.x) >= g.w || Math.abs(a.y - b.y) >= g.h).toBe(true);
+        }
+      });
+    });
   });
 });
 
