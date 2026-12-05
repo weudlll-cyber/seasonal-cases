@@ -38,6 +38,9 @@ const config = configFrom({
   SC_SMTP_HOST: '127.0.0.1',
   SC_SMTP_PORT: '1170',
   SC_PUBLIC_ORIGIN: 'http://127.0.0.1:5480',
+  // The docked chat and call place as production has them (D121): the e2e client starts the kit's
+  // stand-in website on this origin, so what a test measures has the dock's height.
+  SC_CHAT_ORIGIN: 'http://localhost:5380',
 });
 // The standalone admins of journey 6, one per browser project, as `pnpm sc admin promote` would
 // make them; they live in this server's memory and end with it.
