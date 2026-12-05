@@ -12,7 +12,9 @@
  *                 cases' floors of `data-sk-game="cases"`, fitted again once the show font has
  *                 loaded: `afterFonts`) and keeps the dock's height free
  *                 (DECISIONS D7); the cases sit in a named scroll area that takes what does not
- *                 fit. On a phone the bar lives in the game bar's direction panel (`barInline`).
+ *                 fit. On a phone the bar lives in the direction panel of the show's row above the stage
+ *                 (`barInline`, ../shell/FocusBar.tsx, D110). An organiser or admin who does not
+ *                 hold the direction gets the take-over line instead (./TakeOver.tsx, D111).
  *                 The applause count shows once someone claps, and the confetti grows with it.
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./arc.js,
@@ -21,44 +23,40 @@
  *                 ./travel.js, ./useArenaLayout.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
-import type {
-  Ack,
-  Applause,
-  ClientToServerEvents,
-  Me,
-  OrganiserView,
-  PublicShowView,
-} from '@sc/contracts';
-import type { CSSProperties } from 'react';
+import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
+import { useRef, type CSSProperties } from 'react';
 
 import { useApplauseStep, type ApplauseStep } from './applause.js';
 import { tokenSize } from './arc.js';
+import { FocusBar } from '../shell/FocusBar.js';
 import { CaseToken } from './CaseToken.js';
 import { CentreStage } from './CentreStage.js';
 import { Ceremony } from './Ceremony.js';
 import { DirectionBar } from './DirectionBar.js';
+import { holderView, takeOverOf, type Direct } from './holder.js';
 import { Confetti, LowerThird } from './LowerThird.js';
 import { motionOf, motionVars } from './motion.js';
 import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
 import { Scoreboard } from './Scoreboard.js';
+import { TakeOver, useLostDirection } from './TakeOver.js';
 import { useReturn } from './travel.js';
 import { useArenaLayout } from './useArenaLayout.js';
-
-export type Direct = (event: keyof ClientToServerEvents, payload: object) => Promise<Ack>;
 
 export interface StageProps {
   readonly show: PublicShowView;
   readonly organiser: OrganiserView | null;
   readonly me: Me | null;
   readonly direct: Direct;
-  // False on a phone, where the bar sits in the game bar's direction panel.
+  // False on a phone, where the bar sits in the direction panel of the show's row.
   readonly barInline?: boolean;
   // The show's latest applause count (D39); the stage shows it and the confetti grows with it.
   readonly applause?: Applause | null;
   // The shared call's id in website mode while the call is live (the value the result page gets,
   // D101); the ceremony's end offers "Back to the call" with it. Null: no call.
   readonly call?: number | null;
+  // The stage's sound; with it a live show gets its row of buttons above the stage (D110).
+  readonly sound?: { readonly on: boolean; readonly toggle: () => void };
 }
 
 function ApplauseCount({ applause }: { applause: Applause | null }) {
@@ -72,11 +70,6 @@ function ApplauseCount({ applause }: { applause: Applause | null }) {
 
 // Selecting another case is possible until the case is open (CONCEPT §3.4).
 const SELECTABLE = new Set(['idle', 'selected']);
-
-/** The direction holder's view while the show is live; null for everyone else. */
-export function holderView(show: PublicShowView, organiser: OrganiserView | null, me: Me | null) {
-  return show.state === 'live' && me !== null && organiser?.holder?.id === me.id ? organiser : null;
-}
 
 function StateNote({ show }: { show: PublicShowView }) {
   if (show.state !== 'sealed' && show.state !== 'registration' && show.state !== 'setup') {
@@ -178,50 +171,76 @@ function Arena(props: {
   );
 }
 
+/** What stands under the stage: the holder's bar, or the take-over line for another organiser. */
+function DirectionLine(props: StageProps & { lost: boolean }) {
+  const { show, organiser, me, direct, barInline = true, lost } = props;
+  const holder = holderView(show, organiser, me);
+  if (holder !== null && me !== null) {
+    return show.live.begun && barInline ? (
+      <DirectionBar view={holder} me={me} direct={direct} />
+    ) : null;
+  }
+  const taking = takeOverOf(show, organiser, me);
+  if (taking === null) return null;
+  return <TakeOver showId={show.id} holder={taking.name} lost={lost} direct={direct} />;
+}
+
 export function Stage(props: StageProps) {
-  const { show, organiser, me, direct, barInline = true, applause = null } = props;
+  const { show, organiser, me, direct, applause = null, sound } = props;
   const reserve = useDockReserve();
   const cheer = useApplauseStep(applause);
   const { selected, step, begun } = show.live;
   const fitRef = useStageFit(show.caseCount, step);
   // The bar exists only while the show is live: after the end only "See the result" stays.
-  const holder = holderView(show, organiser, me);
-  const { onSelect, begin } = holderActions(show, holder !== null, direct);
+  const holding = holderView(show, organiser, me) !== null;
+  const lost = useLostDirection(holding);
+  const column = useRef<HTMLDivElement>(null);
+  const { onSelect, begin } = holderActions(show, holding, direct);
   const motion = motionOf(show.presentation);
   const returning = useReturn(selected, motion.travelMs);
   const style = stageStyle(motion, reserve);
   const opening = show.state === 'live' && !begun;
   return (
-    <main
-      className="stage-screen"
-      data-sk-game="cases"
-      data-step={step}
-      data-season={show.season ?? undefined}
-      data-dimmed={selected !== null || opening || show.state === 'ended'}
-      data-opening={opening}
-      ref={fitRef}
-      style={style}
-      aria-label="Stage"
-    >
-      <h1 className="sk-visually-hidden">Seasonal Cases: the stage</h1>
-      <Scoreboard show={show} />
-      <StateNote show={show} />
-      <ApplauseCount applause={applause} />
-      <div className="stage" data-sk-fit-fixed>
-        <div className="spotlight" aria-hidden="true" />
-        <Arena show={show} me={me} returning={returning} onSelect={onSelect} />
-        <Middle
+    <div className="stage-column" ref={column}>
+      {show.state === 'live' && sound !== undefined && (
+        <FocusBar
           show={show}
-          returning={returning}
-          step={cheer}
-          call={props.call}
-          {...(begin === undefined ? {} : { begin })}
+          organiser={organiser}
+          me={me}
+          direct={direct}
+          target={column}
+          sound={sound}
         />
-      </div>
-      <Confetti show={show} step={cheer} />
-      {holder !== null && me !== null && begun && barInline && (
-        <DirectionBar view={holder} me={me} direct={direct} />
       )}
-    </main>
+      <main
+        className="stage-screen"
+        data-sk-game="cases"
+        data-step={step}
+        data-season={show.season ?? undefined}
+        data-dimmed={selected !== null || opening || show.state === 'ended'}
+        data-opening={opening}
+        ref={fitRef}
+        style={style}
+        aria-label="Stage"
+      >
+        <h1 className="sk-visually-hidden">Seasonal Cases: the stage</h1>
+        <Scoreboard show={show} />
+        <StateNote show={show} />
+        <ApplauseCount applause={applause} />
+        <div className="stage" data-sk-fit-fixed>
+          <div className="spotlight" aria-hidden="true" />
+          <Arena show={show} me={me} returning={returning} onSelect={onSelect} />
+          <Middle
+            show={show}
+            returning={returning}
+            step={cheer}
+            call={props.call}
+            {...(begin === undefined ? {} : { begin })}
+          />
+        </div>
+        <Confetti show={show} step={cheer} />
+        <DirectionLine {...props} lost={lost} />
+      </main>
+    </div>
   );
 }

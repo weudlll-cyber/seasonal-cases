@@ -1,30 +1,29 @@
 /**
  * @file   apps/web/src/shell/FocusBar.tsx
- * @brief  Focus mode during a live show: the kit's game bar in place of the app header, and its
- *         panels (CONCEPT §7).
+ * @brief  The show's row above the stage during a live show: the kit's game bar without its back
+ *         link and lead, and its panels (CONCEPT §7, D110).
  *
- * Responsibility: the way back to Seasonal Entertainment in website mode (the kit's `back`, so the
- *                 focus mode does not lose it), the bar's lead (the game's emblem before
- *                 "Seasonal Cases", as the app header has it, in the kit's `lead` part), its facts
- *                 "cases left" and "prizes left"
- *                 (counted from the received view), full screen where the browser offers it, and
- *                 the panel buttons: players (their names in alphabetical order, a case number
- *                 only once that case reached its Owner step, D103), and for the direction holder
- *                 on a phone the direction panel, so the bar's buttons are never below the fold. A
- *                 player who owns a case also gets the fact "Your case N" (D104). There is no chat
- *                 button: the dock's own bar keeps the chat and its unread count (D106). The sound is the kit's
- *                 toggle (v0.11.0); "Applaud" for
- *                 everyone watching (D39, sent as `show:applaud`) is the kit's press button
- *                 (`presses`, v0.13.0). One panel at a time (`usePanels`);
- *                 Escape closes the open one from anywhere on the page, as Mini Games' focus
- *                 shell does from its bar (the kit's hook leaves the key to the game).
- * Depends on:     react, @seasonal/kit/react, @sc/contracts, assets/brand/emblem.webp, ../stage/DirectionBar.js,
- *                 ../stage/facts.js, ../stage/Stage.js
+ * Responsibility: the one row of the show's buttons directly above the stage, under the app header
+ *                 (which stays: the header has the way back to Seasonal Entertainment in website
+ *                 mode, the emblem, the menu, the account and the theme). The row holds the facts
+ *                 "cases left" and "prizes left" (counted from the received view), full screen
+ *                 where the browser offers it (of the stage alone: `target`), and the panel
+ *                 buttons: players (their names in alphabetical order, a case number only once
+ *                 that case reached its Owner step, D103), and for the direction holder on a phone
+ *                 the direction panel, so the buttons are never below the fold. A player who owns
+ *                 a case also gets the fact "Your case N" (D104). There is no chat button: the
+ *                 dock's own bar keeps the chat and its unread count (D106). The sound is the
+ *                 kit's toggle (v0.11.0); "Applaud" for everyone watching (D39, sent as
+ *                 `show:applaud`) is the kit's press button (`presses`, v0.13.0). One panel at a
+ *                 time (`usePanels`), a sheet under the row; Escape closes the open one from
+ *                 anywhere on the page, as Mini Games' focus shell does from its bar (the kit's
+ *                 hook leaves the key to the game).
+ * Depends on:     react, @seasonal/kit/react, @sc/contracts, ../stage/DirectionBar.js,
+ *                 ../stage/facts.js, ../stage/holder.js, ../stage/ownerRule.js
  */
 import {
   GameBar,
   useDockView,
-  useFocusMode,
   useFullscreen,
   usePanels,
   type BarAction,
@@ -32,14 +31,12 @@ import {
 import { counted, type Me, type OrganiserView, type PublicShowView } from '@sc/contracts';
 import { useEffect, type RefObject } from 'react';
 
-import emblem from '../../../../assets/brand/emblem.webp';
-
 import { DirectionBar } from '../stage/DirectionBar.js';
 import { showFacts } from '../stage/facts.js';
 import { ownCaseOf } from '../stage/ownerRule.js';
-import { holderView, type Direct } from '../stage/Stage.js';
+import { holderView, type Direct } from '../stage/holder.js';
 
-// The panel the bar's buttons open (their `aria-controls`, kit v0.20.0).
+// The panel the row's buttons open (their `aria-controls`, kit v0.20.0).
 const PANEL_ID = 'focus-panel';
 
 export type PanelId = 'players' | 'direction';
@@ -49,9 +46,8 @@ export interface FocusBarProps {
   readonly organiser: OrganiserView | null;
   readonly me: Me | null;
   readonly direct: Direct;
+  // What full screen shows: the stage with this row, never the header.
   readonly target: RefObject<HTMLElement | null>;
-  // Website mode: the bar keeps the way back to Seasonal Entertainment (the kit's `back`).
-  readonly website: boolean;
   // The stage's sound, on or off for this viewer (../stage/sound.ts).
   readonly sound: { readonly on: boolean; readonly toggle: () => void };
 }
@@ -101,8 +97,7 @@ function actionsOf(direction: boolean): BarAction<PanelId>[] {
   ];
 }
 
-export function FocusBar({ show, organiser, me, direct, target, sound, website }: FocusBarProps) {
-  useFocusMode(true);
+export function FocusBar({ show, organiser, me, direct, target, sound }: FocusBarProps) {
   const panels = usePanels<PanelId>();
   useEscapeCloses(panels);
   const fullscreen = useFullscreen(target);
@@ -113,15 +108,8 @@ export function FocusBar({ show, organiser, me, direct, target, sound, website }
   // Only the owner sees which case is theirs (D104); it stays in the bar after its Owner step.
   const own = ownCaseOf(show, me);
   return (
-    <>
+    <div className="show-bar">
       <GameBar
-        back={{ websiteMode: website }}
-        lead={
-          <span className="focus-lead">
-            <img src={emblem} alt="" width="31" height="28" />
-            Seasonal Cases
-          </span>
-        }
         facts={[
           { text: `${counted(casesLeft, 'case')} left` },
           // Read out on a phone: the scoreboard above the stage shows the prizes there.
@@ -155,6 +143,6 @@ export function FocusBar({ show, organiser, me, direct, target, sound, website }
           )}
         </aside>
       )}
-    </>
+    </div>
   );
 }

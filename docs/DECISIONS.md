@@ -518,3 +518,24 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   every 2 s until the server answers (`lib/session.ts`). A server without a database keeps shows
   and sessions in memory only, so a restart there ends them: that is the development stand-in, not
   a fault of the game.
+- **D110 — The app header stays during a live show (owner, 2026-12-05).** As in Seasonal Bingo
+  Royale: the header (icon, the way back in website mode, menu, account, theme) is on every screen,
+  and the focus mode that swapped it for the kit's game bar is gone (`useFocusMode` is no longer
+  called, D56 and D62 changed in this respect, D108 is replaced). The show's buttons (Sound,
+  Applaud, Players, Full screen, for the direction holder on a phone the direction panel) and the
+  facts "cases left", "prizes left" and "Your case N" are one row directly above the stage, the
+  kit's `GameBar` without `back` and `lead` (`shell/FocusBar.tsx`, drawn by the stage); its panel
+  is a sheet under that row. Full screen shows the stage with its row, never the header.
+- **D111 — An organiser or admin can take the direction over (owner, 2026-12-05).** One who does
+  not hold the direction of a live show sees "Take over the direction" in the stage's direction
+  line; a click asks "Take over the direction?" and on "Yes, take over" the server moves the
+  direction to them whether or not the holder is connected: the command `takeOver`, the event
+  `tookOver`, the message `direction:takeOver` (naming the show only; the server takes the id and
+  name from the session). The former holder's screen says "You no longer direct this show." and
+  shows the stage as a viewer's, with the same button to take it back. Players and guests never
+  see it. The kit has no confirm part, so the question is the game's own, as "End show" asks.
+- **D112 — The development sign-in returns the same account for the same name and role (owner,
+  2026-12-05).** It replaces D24's fresh account per sign-in: a second tab with the same name and
+  role is the same person, another name or role another one, and a player's rank follows the
+  latest sign-in. Only `POST /api/dev/sign-in` changes; the real sign-in is untouched, and the
+  duplicate "Ada" accounts already in the development database are left as they are.

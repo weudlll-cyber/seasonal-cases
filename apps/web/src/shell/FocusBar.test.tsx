@@ -1,9 +1,9 @@
 /**
  * @file   apps/web/src/shell/FocusBar.test.tsx
- * @brief  Tests the focus bar's panels: a bar button opens its panel, Escape from anywhere on
+ * @brief  Tests the show's row above the stage and its panels: a bar button opens its panel, Escape from anywhere on
  *         the page closes it and hands the focus back to the button; the sound is the kit's
  *         toggle; the players' names with a case number only once revealed; "Your case N" for the
- *         owner alone; no chat button; in website mode the way back to Seasonal Entertainment stays in the bar (D62).
+ *         owner alone; no chat button; no back link and no lead in the row (the app header keeps both, D110).
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
@@ -22,12 +22,11 @@ const bar = (more: Partial<FocusBarProps> = {}) => (
     direct={vi.fn(() => Promise.resolve({ ok: true as const }))}
     target={createRef<HTMLElement>()}
     sound={{ on: false, toggle: vi.fn() }}
-    website={false}
     {...more}
   />
 );
 
-describe('the focus bar panels', () => {
+describe('the show’s row', () => {
   it('opens the players panel from the bar and closes it on Escape', () => {
     render(bar());
     const button = screen.getByRole('button', { name: 'Players' });
@@ -92,20 +91,12 @@ describe('the focus bar panels', () => {
     expect(screen.queryByRole('button', { name: /Chat/ })).toBeNull();
   });
 
-  it('puts the game’s emblem before its name in the bar’s lead (D108)', () => {
+  it('is the facts and buttons only: no back link and no game name (the header has them, D110)', () => {
     const { container } = render(bar());
-    const lead = container.querySelector('.focus-lead');
-    expect(lead?.textContent).toBe('Seasonal Cases');
-    expect(lead?.firstElementChild?.tagName).toBe('IMG');
-  });
-});
-
-describe('the way back', () => {
-  it('stays in the bar in website mode and is not there otherwise', () => {
-    const { unmount } = render(bar({ website: true }));
-    expect(screen.getByTestId('back-link').getAttribute('href')).toBe('/games');
-    unmount();
-    render(bar());
     expect(screen.queryByTestId('back-link')).toBeNull();
+    expect(container.textContent).not.toContain('Seasonal Cases');
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByText(/cases? left/)).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Applaud' })).toBeDefined();
   });
 });

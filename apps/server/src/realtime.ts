@@ -6,25 +6,22 @@
  *                 its request and ack is dropped unanswered. Organisers and admins
  *                 receive the organiser view, everyone else the public view, players also their
  *                 personal view; a client never receives more than its projection (CONCEPT §8).
- *                 Every direction message is checked against the session as it stands now and,
- *                 in the domain, against the direction holder, and acknowledged at once. A change of a show is pushed to its watchers,
+ *                 Every direction message (./directionHandlers.ts) is checked against the session as
+ *                 it stands now and, in the domain, against the direction holder, and acknowledged
+ *                 at once. A change of a show is pushed to its watchers,
  *                 with the players' current names and badges. A socket whose session ends (sign-out,
  *                 a new sign-in, the website's account feed) is disconnected at once. Anyone
  *                 watching a live show may applaud, guests too, limited per account or per
  *                 address (./applause.ts, ./socketAddress.ts); the count goes to the show's
  *                 watchers.
  * Depends on:     socket.io, fastify, @seasonal/kit/server, @sc/application (types),
- *                 @sc/contracts, @sc/domain, ./applause.js, ./session.js, ./socketAddress.js
+ *                 @sc/contracts, @sc/domain, ./applause.js, ./directionHandlers.js, ./session.js,
+ *                 ./socketAddress.js
  */
-import type { Outcome, ShowService } from '@sc/application';
+import type { ShowService } from '@sc/application';
 import {
   canDirect,
-  HandOverRequestSchema,
-  SelectRequestSchema,
-  ShowRequestSchema,
-  StepRequestSchema,
   WatchRequestSchema,
-  type Ack,
   type ClientToServerEvents,
   type Me,
   type OrganiserRef,
@@ -36,6 +33,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Server, Socket } from 'socket.io';
 
 import { applauseCounter } from './applause.js';
+import { directionHandlers, refused, type Current } from './directionHandlers.js';
 import { clappers } from './socketAddress.js';
 import { sessionFromHeader, type Auth } from './session.js';
 
@@ -53,9 +51,6 @@ export interface Realtime {
   /** Stops pending applause sends (the server closes). */
   stop(): void;
 }
-
-const refused = (error: string): Ack => ({ ok: false, error });
-const ackOf = (outcome: Outcome): Ack => (outcome.ok ? { ok: true } : refused(outcome.error));
 
 interface Watching {
   readonly organisersOf: (showId: string) => OrganiserRef[];
@@ -135,12 +130,6 @@ export interface RealtimeDeps {
   readonly shows: () => ShowService;
   // SC_TRUSTED_PROXIES, to find a guest's address behind the proxy (./socketAddress.ts).
   readonly proxies: readonly string[];
-}
-
-// The session as it stands now, and whether the one the socket connected with has ended.
-interface Current {
-  readonly me: Me | null;
-  readonly ended: boolean;
 }
 
 interface SocketData {
@@ -237,64 +226,4 @@ export function attachRealtime({ app, auth, io, shows, proxies }: RealtimeDeps):
   });
 
   return { push: watching.push, stop: applause.stop };
-}
-
-/** The direction holder's messages; each is answered with an ack before anything else. */
-function directionHandlers(
-  socket: IoSocket,
-  current: () => Promise<Current>,
-  shows: () => ShowService,
-  organisersOf: (showId: string) => OrganiserRef[],
-): void {
-  // Only a signed-in organiser or admin, as the session stands now, gets past this; the holder
-  // check is the domain's.
-  const guard = (ack: (a: Ack) => void, act: (me: Me) => Ack): void => {
-    current().then(
-      ({ me, ended }) => {
-        ack(me === null || !canDirect(me.role) ? refused('only an organiser can direct') : act(me));
-        // After the answer, so the client still learns why.
-        if (ended) socket.disconnect(true);
-      },
-      () => {
-        ack(refused('the session could not be checked, try again'));
-      },
-    );
-  };
-  socket.on('direction:select', (request, ack) => {
-    guard(ack, (m) => {
-      const p = SelectRequestSchema.safeParse(request);
-      return p.success
-        ? ackOf(shows().select(p.data.showId, m.id, p.data.caseNumber))
-        : refused('which case?');
-    });
-  });
-  socket.on('direction:step', (request, ack) => {
-    guard(ack, (m) => {
-      const p = StepRequestSchema.safeParse(request);
-      return p.success
-        ? ackOf(shows().step(p.data.showId, m.id, p.data.step))
-        : refused('which step?');
-    });
-  });
-  socket.on('direction:handOver', (request, ack) => {
-    guard(ack, (m) => {
-      const p = HandOverRequestSchema.safeParse(request);
-      if (!p.success) return refused('to whom?');
-      const to = organisersOf(p.data.showId).find((r) => r.id === p.data.toOrganiserId);
-      if (to === undefined) return refused('that organiser is not watching this show');
-      return ackOf(shows().handOver(p.data.showId, m.id, to));
-    });
-  });
-  socket.on('direction:begin', (request, ack) => {
-    guard(ack, (m) => {
-      const p = ShowRequestSchema.safeParse(request);
-      return p.success ? ackOf(shows().begin(p.data.showId, m.id)) : refused('which show?');
-    });
-  });
-  socket.on('direction:end', (request, ack) => {
-    guard(ack, (m) => {
-      const p = ShowRequestSchema.safeParse(request);
-      return p.success ? ackOf(shows().endShow(p.data.showId, m.id)) : refused('which show?');
-    });
-  });
 }

@@ -24,6 +24,7 @@
 | 1.19 | 2026-11-27 | Night chain SC-N14, from the owner's decisions of 2026-11-26 and 2026-11-27: "Admin" in the header for organisers and admins only (§7); the one shared call in website mode, shown only while it is live (§7, §10). |
 | 1.20 | 2026-12-04 | Task SC-N25, from the owner's decisions of 2026-12-04: a case's owner stays secret until its Owner step, the player sees his own case marked (§3.3, §3.4, §7); the stage spreads its cases over its height without overlaps (§7); no Chat button in the focus bar (§7). |
 | 1.21 | 2026-12-04 | Task SC-N26, from the owner's decisions of 2026-12-04: the stage's half circle is back, fitted to the stage without overlaps (§7); the game's emblem before its name in the focus bar (§7). |
+| 1.22 | 2026-12-05 | Task SC-N27, from the owner's decisions of 2026-12-05: the app header stays during a live show and the show's buttons are one row above the stage (§7); an organiser or admin can take the direction over (§3.4); the development sign-in returns the same account for the same name and role (§10). |
 
 This document is the single valid concept. Every revision replaces it whole and adds a row above.
 Decisions in it are facts with a date; proposals are marked as proposals until the owner confirms them.
@@ -123,7 +124,11 @@ Between any two steps the moderator can talk as long as they want. A choice can 
 before "Open" (click another case); after "Open" the content is public and stays public.
 
 The direction bar also offers **hand over direction** to another signed-in moderator and **end the
-show**.
+show**. Any signed-in organiser or admin who does not hold the direction of a live show can **take it
+over** (decided 2026-12-05): the stage's direction line offers "Take over the direction", a click asks
+"Take over the direction?", and on yes the direction is theirs whether or not the holder is connected;
+the former holder's screen says "You no longer direct this show" and shows the stage as a viewer. Players
+and guests are never offered it.
 
 ### 3.5 Ended
 - The show ends when the moderator ends it. The game offers "End show" once the last prize has been
@@ -197,13 +202,16 @@ Target: a TV-studio feel with small means — SVG, icons, gradients, glow, CSS a
   the theme toggle at the far right; in development also "Quick Test" and "Dev sign-in". When the
   items do not fit one row, as on a phone, the pages and the account fold into one "Menu" button
   (this replaces the wrapping menu of 2026-11-22).
-- **Focus mode:** during a live show the kit's game bar replaces the app header: the
-  game's emblem and "Seasonal Cases" (the emblem hides on a phone, where the name does), the cases left and the prizes left, full screen where offered, and panels for the
-  players and, for the direction holder on a phone, the direction. There is no Chat button: the
-  website's own chat dock keeps its bar and its unread count. The players' list names everyone
-  alphabetically without case numbers; a name gets its case number once that case's owner is
-  public (§3.4). The bar also says "Your case N" to the player who owns case N, and to him alone.
-  On a desktop the direction bar stays under the stage.
+- **During a live show** the app header stays, as in Seasonal Bingo Royale (decided 2026-12-05): the
+  emblem, the way back in website mode, the menu, the account and the theme. The show's buttons are
+  one row directly above the stage, built from the kit's game bar without its back link and its lead:
+  the cases left and the prizes left, full screen where offered (the stage with that row, never the
+  header), the sound, "Applaud", and panels for the players and, for the direction holder on a phone,
+  the direction. There is no Chat button: the website's own chat dock keeps its bar and its unread
+  count. The players' list names everyone alphabetically without case numbers; a name gets its case
+  number once that case's owner is public (§3.4). The row also says "Your case N" to the player who
+  owns case N, and to him alone. On a desktop the direction bar stays under the stage; an organiser
+  who does not hold the direction sees the take-over line there instead (§3.4).
 
 - **Stage:** the cases in a half circle (two rows on a phone; up to 32 cases in two rings, more
   cases in up to four), the rings spread over the stage's width and height, left to right with the
@@ -321,7 +329,8 @@ the direction and hand it to any signed-in organiser or admin.
 
 The **development sign-in** (name, role and rank, no password) stays in local mode with
 `NODE_ENV=development` and `SC_DEV=1`, so the owner can run the Quick Test and play as a player in
-one tab and hold the direction in another (decided 2026-11-21).
+one tab and hold the direction in another (decided 2026-11-21). The same name and role is the same
+account on every development sign-in; another name or role is another one (decided 2026-12-05).
 
 ## 11. Technology
 
