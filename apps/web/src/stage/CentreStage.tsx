@@ -23,6 +23,7 @@ import { useRef } from 'react';
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
 import { useArrival, useHomeward } from './travel.js';
+import { modelOf } from './variety.js';
 
 /** What a screen reader hears at "Open": the case, the artifact's name and its meaning. */
 export function openedText(show: PublicShowView, view: CaseView): string {
@@ -63,7 +64,7 @@ function FrontCase({ show, view, phase }: FrontCaseProps) {
         className={`centre-case${artifact !== null ? ' is-open' : ''}`}
         data-case={view.number}
       >
-        <CasePicture state={state} number={view.number} risen>
+        <CasePicture state={state} model={modelOf(show.id, view.number)} number={view.number} risen>
           {artifact !== null ? <ArtifactEmblem artifact={artifact} size="large" /> : undefined}
         </CasePicture>
       </div>

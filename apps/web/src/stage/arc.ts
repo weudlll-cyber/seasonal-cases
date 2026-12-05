@@ -72,6 +72,16 @@ export function tokenSize(n: number): number {
   return n <= 48 ? 64 : 52;
 }
 
+/**
+ * The token size for a stage of a measured box: at least the count's step, larger where the box has
+ * room (about a third of it goes to the cases), at most 128 px. Depends only on the box, never on the
+ * tokens' own size, so measuring it again settles at once.
+ */
+export function tokenSizeFor(n: number, width: number, height: number): number {
+  const roomy = Math.sqrt((width * height * 0.35) / Math.max(1, n)) / 1.35;
+  return Math.round(Math.min(128, Math.max(tokenSize(n), roomy)));
+}
+
 interface Ring {
   readonly rx: number;
   readonly ry: number;

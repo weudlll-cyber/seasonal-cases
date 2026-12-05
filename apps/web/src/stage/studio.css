@@ -1,0 +1,104 @@
+/**
+ * @file   apps/web/src/stage/studio.css
+ * @brief  The studio's own tones in both themes, the small tables the cases stand on and the owner's
+ *         name plate (D113, SC-N28 piece 1).
+ *
+ * Responsibility: the stage follows the app's theme: a dark studio in dark mode, a light one in light
+ *                 mode (`:root[data-theme='dark']`, as the kit sets it). The kit has no tokens for wood,
+ *                 wall or floor, so they are arena tokens here, each with a light and a dark value that
+ *                 passes the sweep's contrast check where text sits on it. A table is a top (an
+ *                 ellipse), one leg and a foot, drawn behind the case's picture (./CaseToken.tsx puts
+ *                 the picture after it), so the table never shows through the opaque case.
+ * Depends on:     @seasonal/kit/tokens.css, ./stage.css (`.stage`, `.case-token`), ./case.css (`--cw`)
+ */
+
+.stage-screen {
+  --studio-wall: #efe6d4;
+  --studio-floor: #d8c7a8;
+  --studio-spot: #fffaf0;
+  --wood: #b9854f;
+  --wood-edge: #7a5028;
+}
+
+:root[data-theme='dark'] .stage-screen {
+  --studio-wall: #161b33;
+  --studio-floor: #0c0f20;
+  --studio-spot: #cfd8ff;
+  --wood: #6e4a2a;
+  --wood-edge: #3b2512;
+}
+
+/* The case's stand: the picture over its table, the leg and the foot reaching below it. */
+.case-stand {
+  --cw: calc(var(--stand-w) - 8px);
+  position: relative;
+  display: block;
+  width: 100%;
+  padding-bottom: calc(var(--cw, 80px) * 0.26);
+}
+
+.case-stand .case-picture {
+  /* In front of the table's top: the case is opaque and drawn after the table. */
+  z-index: 1;
+  margin-inline: auto;
+}
+
+.case-table {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--stand-w);
+  height: calc(var(--cw, 80px) * 0.36);
+  translate: -50% 0;
+}
+
+.ct-top {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--cw, 80px) * 0.2);
+  border-radius: 50%;
+  background: var(--wood);
+  box-shadow: inset 0 -2px 0 var(--wood-edge);
+}
+
+.ct-leg {
+  position: absolute;
+  top: calc(var(--cw, 80px) * 0.1);
+  left: 50%;
+  width: calc(var(--cw, 80px) * 0.09);
+  height: calc(var(--cw, 80px) * 0.22);
+  translate: -50% 0;
+  background: var(--wood-edge);
+}
+
+.ct-foot {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--cw, 80px) * 0.36);
+  height: calc(var(--cw, 80px) * 0.07);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--wood-edge);
+}
+
+/* The owner's name plate under an opened case: a small card with the owner's colour dot. */
+.case-owner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  padding: 0 0.4em;
+  border: 1px solid var(--sk-color-border);
+  border-radius: var(--sk-radius);
+  background: var(--sk-color-card);
+  color: var(--sk-color-text);
+}
+
+.owner-dot {
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--glow);
+}

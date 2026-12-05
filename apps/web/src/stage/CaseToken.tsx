@@ -5,7 +5,9 @@
  *
  * Responsibility: render a case as the view says: closed, selected (it is on the centre
  *                 stage), or opened (the lid standing open, the artifact's small emblem inside;
- *                 ./CasePicture.tsx). For the direction holder it is a
+ *                 ./CasePicture.tsx), standing on its own small table, in the model the show and
+ *                 the case number fix (./variety.ts); the owner's name is a small plate with a
+ *                 colour dot. For the direction holder it is a
  *                 button that selects the case; for everyone else plain content.
  * Depends on:     react, @seasonal/kit/react, @sc/contracts, ./ArtifactEmblem.js,
  *                 ./CasePicture.js, ./arc.js, ./ownerRule.js (type)
@@ -16,10 +18,13 @@ import type { CSSProperties } from 'react';
 
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
+import { modelOf } from './variety.js';
 import type { Spot } from './arc.js';
 import type { OwnerLabel } from './ownerRule.js';
 
 export interface CaseTokenProps {
+  // The show's id: with the case's number it fixes the case's model (./variety.ts).
+  readonly showId: string;
   readonly view: CaseView;
   // What stands under the case: the owner's name once the case reached its Owner step, "Yours" for
   // the viewer's own case before that, else nothing but the number (./ownerRule.ts).
@@ -32,7 +37,18 @@ export interface CaseTokenProps {
   readonly onSelect?: (caseNumber: number) => void;
 }
 
-export function CaseToken({ view, owner, spot, away, onSelect }: CaseTokenProps) {
+/** The small table: a top, one leg and a foot (./studio.css). */
+function Table() {
+  return (
+    <span className="case-table" aria-hidden="true">
+      <span className="ct-top" />
+      <span className="ct-leg" />
+      <span className="ct-foot" />
+    </span>
+  );
+}
+
+export function CaseToken({ showId, view, owner, spot, away, onSelect }: CaseTokenProps) {
   const label = `Case ${String(view.number)}${owner === null ? '' : `, ${owner.text}`}${view.opened ? ', opened' : ''}`;
   // --roll-index staggers the cases rolling in during the opening (./moments.css).
   const style = {
@@ -42,15 +58,24 @@ export function CaseToken({ view, owner, spot, away, onSelect }: CaseTokenProps)
   } as CSSProperties;
   const body = (
     <>
-      <CasePicture state={view.opened ? 'open' : 'closed'} number={view.number}>
-        {view.artifact !== null ? (
-          <ArtifactEmblem artifact={view.artifact} nameHidden />
-        ) : undefined}
-      </CasePicture>
+      {/* The case stands on its own small table; the picture is drawn in front of the table's top. */}
+      <span className="case-stand">
+        <Table />
+        <CasePicture
+          state={view.opened ? 'open' : 'closed'}
+          model={modelOf(showId, view.number)}
+          number={view.number}
+        >
+          {view.artifact !== null ? (
+            <ArtifactEmblem artifact={view.artifact} nameHidden />
+          ) : undefined}
+        </CasePicture>
+      </span>
       {/* A space between the number and the owner: the visible text reads "3 Ana", which the button's
           name "Select Case 3, Ana" then contains (WCAG 2.5.3, axe `label-content-name-mismatch`). */}{' '}
       {owner !== null && (
         <span className="case-owner" title={owner.text}>
+          <span className="owner-dot" aria-hidden="true" />
           {owner.text}
           <StepBadges steps={owner.steps} />
         </span>

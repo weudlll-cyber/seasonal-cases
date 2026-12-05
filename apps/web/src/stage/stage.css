@@ -43,7 +43,8 @@
   --season-tint: var(--sk-color-summer);
 }
 
-/* The studio: a card over the page's season glows, never flat black or white (CONCEPT §7). */
+/* The studio: a room with a soft spotlight cone, the wall above the floor, the season's glow on
+   the floor; its tones follow the theme (./studio.css). Never flat black or white (CONCEPT §7). */
 .stage {
   position: relative;
   flex: 1;
@@ -55,21 +56,16 @@
   border-radius: var(--sk-radius-card);
   background:
     radial-gradient(
+      ellipse 42% 85% at 50% -5%,
+      color-mix(in srgb, var(--studio-spot) 38%, transparent),
+      transparent 75%
+    ),
+    radial-gradient(
       ellipse at 50% 105%,
       color-mix(in srgb, var(--season-tint) 30%, transparent),
       transparent 55%
     ),
-    radial-gradient(
-      ellipse at 10% 0%,
-      color-mix(in srgb, var(--sk-color-winter) 16%, transparent),
-      transparent 45%
-    ),
-    radial-gradient(
-      ellipse at 90% 0%,
-      color-mix(in srgb, var(--sk-color-summer) 14%, transparent),
-      transparent 45%
-    ),
-    var(--sk-color-card);
+    linear-gradient(var(--studio-wall) 0 56%, var(--studio-floor) 56% 100%);
   overflow: hidden;
 }
 
@@ -148,7 +144,8 @@
   left: var(--x);
   top: var(--y);
   /* 62 px at least: an owner name like "bot-24" stays whole at the 14 px floor. */
-  width: max(62px, calc(var(--fit, 1) * var(--token, 80px)));
+  --stand-w: max(62px, calc(var(--fit, 1) * var(--token, 80px)));
+  width: var(--stand-w);
   translate: -50% -50%;
   transition:
     opacity var(--sk-duration-base) var(--sk-ease-out),
@@ -206,7 +203,7 @@ button.case-body:focus-visible {
 /* The case's picture (./case.css) fills the token; its glow is the token's season colour. The
    room above is the same closed and open, so opening a case does not move it on the arc. */
 .case-token .case-picture {
-  --cw: calc(max(62px, calc(var(--fit, 1) * var(--token, 80px))) - 8px);
+  --cw: calc(var(--stand-w) - 8px);
   filter: drop-shadow(
     0 0 calc(var(--fit, 1) * 6px) color-mix(in srgb, var(--glow) 55%, transparent)
   );

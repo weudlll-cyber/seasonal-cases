@@ -12,7 +12,7 @@
  */
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-import { layoutCases, type Block, type Geometry, type Layout } from './arc.js';
+import { layoutCases, tokenSizeFor, type Block, type Geometry, type Layout } from './arc.js';
 
 // The scrollbar's width is always kept free, so the layout does not flip when one appears.
 const SCROLLBAR = 17;
@@ -39,6 +39,8 @@ function blocksOf(width: number, height: number, fontPx: number, fit: number): B
 
 interface Reading {
   readonly geometry: Geometry;
+  // The token size for this box (./arc.ts `tokenSizeFor`), set as `--token` by the stage.
+  readonly token: number;
   readonly key: string;
 }
 
@@ -58,15 +60,20 @@ function read(scroller: HTMLElement): Reading | null {
   if (tokenW <= 0 || rowH <= 0) return null;
   const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
   const geometry = { width, height, tokenW, rowH, blocks: blocksOf(width, height, fontPx, fit) };
-  return { geometry, key: [tokens.length, width, height, tokenW, rowH, fontPx, fit].join(':') };
+  const token = tokenSizeFor(tokens.length, width, height);
+  return {
+    geometry,
+    token,
+    key: [tokens.length, width, height, token, tokenW, rowH, fontPx, fit].join(':'),
+  };
 }
 
 export function useArenaLayout(count: number): {
   scroller: RefObject<HTMLDivElement | null>;
-  layout: Layout | null;
+  layout: (Layout & { token: number }) | null;
 } {
   const scroller = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState<Layout | null>(null);
+  const [layout, setLayout] = useState<(Layout & { token: number }) | null>(null);
   const seen = useRef('');
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -79,6 +86,7 @@ export function useArenaLayout(count: number): {
       const laid = layoutCases(count, reading.geometry);
       setLayout({
         ...laid,
+        token: reading.token,
         spots: laid.spots.map((s) => ({ x: s.x + SCROLLBAR / 2, y: s.y })),
       });
     };

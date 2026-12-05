@@ -150,7 +150,7 @@ function Arena(props: {
   const { show, me, returning, onSelect } = props;
   const { scroller, layout } = useArenaLayout(show.caseCount);
   const arenaStyle = {
-    '--token': `${String(tokenSize(show.caseCount))}px`,
+    '--token': `${String(layout?.token ?? tokenSize(show.caseCount))}px`,
     ...(layout === null ? {} : { '--arena-min': `${String(layout.height)}px` }),
   } as CSSProperties;
   return (
@@ -159,6 +159,7 @@ function Arena(props: {
         {show.cases.map((c, i) => (
           <CaseToken
             key={c.number}
+            showId={show.id}
             view={c}
             owner={ownerLabel(show, c, me)}
             spot={layout?.spots[i] ?? null}
