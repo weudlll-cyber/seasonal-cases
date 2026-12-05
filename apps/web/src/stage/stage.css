@@ -145,15 +145,21 @@
   /* --y is the centre of the case's box: its stand and a plate line (./stagePlan.ts `boxOf`), so
      the case does not move when its plate appears. */
   top: calc(
-    var(--y) - ((1.17 + var(--leg, 0.62)) * (var(--stand-w) - 8px) + 4px + var(--plate-h, 25px)) / 2
+    var(--y) - ((1.17 + var(--leg, 0.62)) * (var(--stand-w) - 8px) + 6px + var(--plate-h, 25px)) / 2
   );
   /* 40 px is the narrowest case on the half circle (./stagePlan.ts `TOKEN_LEAST`). */
   --stand-w: max(40px, calc(var(--fit, 1) * var(--token, 80px)));
   width: var(--stand-w);
   translate: -50% 0;
-  /* The cases move to the other plan (D119) in the case's travel time: where a case is selected they
-     stand clear of the front case, and they return after "Back to stage". Instant under reduced
-     motion (below). */
+  transition:
+    opacity var(--sk-duration-base) var(--sk-ease-out),
+    filter var(--sk-duration-base) var(--sk-ease-out);
+}
+
+/* The cases move to the other plan (D119) in the case's travel time while `data-glide` is set (./Stage.tsx):
+   where a case is selected they stand clear of the front case, and they return after "Back to
+   stage". A resize or the first plan puts them in place at once; so does reduced motion. */
+.arena[data-glide='true'] .case-token {
   transition:
     left var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out),
     top var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out),
@@ -174,18 +180,15 @@
   initial-value: 0.62;
 }
 
-.arena {
+.arena[data-glide='true'] {
   transition:
     --token var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out),
     --leg var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .arena {
-    transition: none;
-  }
-
-  .case-token {
+  .arena[data-glide='true'],
+  .arena[data-glide='true'] .case-token {
     transition: none;
   }
 }

@@ -24,6 +24,7 @@ import {
   configsOf,
   placeCases,
   NO_BLOCK,
+  ARC_FROM,
   type Block,
   type Config,
   type Layout,
@@ -60,6 +61,8 @@ export interface PlanInput {
   readonly fronts: readonly number[];
   // The part of the arena the front case takes, for its width.
   readonly blockFor: (front: number) => Block;
+  // Where the arc starts and ends (`ARC_FROM` unless given).
+  readonly from?: number;
 }
 
 export interface Plan {
@@ -101,11 +104,12 @@ export function boxOf(size: number, fontPx: number, fit: number, leg = LEG_FULL)
   const body = Math.max(14, fontPx * fit);
   // 4 px of the case body's padding, the plate's line and its border.
   const plate = Math.ceil(body * 1.4) + 2;
+  // The case body's padding (2 px above, 2 px below) and its 2 px gap between the stand and the plate.
   const stand = (PICTURE_HEIGHT + FOOT_HEIGHT + leg) * picture + 4;
   const w = Math.max(size, TABLE_WIDTH * picture);
   return {
     w,
-    h: stand + PLATE_LINES * plate,
+    h: stand + PLATE_LINES * plate + 2,
     picture,
     pictureH: PICTURE_HEIGHT * picture + 2,
     stand,
@@ -133,12 +137,13 @@ interface Try {
 
 function triedAt(input: PlanInput, at: Try): Tried {
   const { front, size, height, leg } = at;
-  const key = [input.width, height, input.fontPx, input.fit, front, size, leg].join(':');
+  const from = input.from ?? ARC_FROM;
+  const key = [input.width, height, input.fontPx, input.fit, front, size, leg, from].join(':');
   const known = TRIED.get(key);
   if (known !== undefined) return known;
   const box = boxOf(size, input.fontPx, input.fit, leg);
   const configs = configsOf(
-    { width: input.width, height, tokenW: box.w, rowH: box.h, block: input.blockFor(front) },
+    { width: input.width, height, tokenW: box.w, rowH: box.h, block: input.blockFor(front), from },
     height,
   );
   if (TRIED.size > TRIED_LIMIT) TRIED.clear();
@@ -194,9 +199,15 @@ function longestLeg(input: PlanInput, front: number, size: number, n: number): n
  * narrowest front case (and never under their floor), with the size they then have.
  */
 function pickFor(input: PlanInput, n: number): Pick | null {
-  const key = [input.width, input.height, input.fontPx, input.fit, input.fronts.join(','), n].join(
-    ':',
-  );
+  const key = [
+    input.width,
+    input.height,
+    input.fontPx,
+    input.fit,
+    input.from,
+    input.fronts.join(','),
+    n,
+  ].join(':');
   if (PICKS.has(key)) return PICKS.get(key) ?? null;
   const made = pickOf(input, n);
   if (PICKS.size > TRIED_LIMIT) PICKS.clear();
@@ -271,6 +282,8 @@ export function planStage(input: PlanInput, n: number, ceiling: number): Plan {
 
 // A front width no real one equals, and wide enough that the cases may be the largest.
 const IDLE_FRONT = TOKEN_MOST * FRONT_OVER_TOKEN;
+// Nothing is at the front and no lower third shows: the arc runs almost to the arena's floor.
+const IDLE_FROM = 0.01;
 
 /**
  * The plan while no case is selected (D119): the half circle over the whole arena, the bottom centre
@@ -278,5 +291,6 @@ const IDLE_FRONT = TOKEN_MOST * FRONT_OVER_TOKEN;
  * the same box and count, since fewer parts of the arena are kept free.
  */
 export function planIdle(input: PlanInput, n: number, ceiling: number): Plan {
-  return planStage({ ...input, fronts: [IDLE_FRONT], blockFor: () => NO_BLOCK }, n, ceiling);
+  const idle = { ...input, fronts: [IDLE_FRONT], blockFor: () => NO_BLOCK, from: IDLE_FROM };
+  return planStage(idle, n, ceiling);
 }

@@ -10,6 +10,7 @@ import {
   capacityOf,
   configsOf,
   GAP_X,
+  ARC_FROM,
   GAP_Y,
   placeCases,
   type Block,
@@ -24,7 +25,7 @@ function geometry(width: number, height: number, tokenW = 80, rowH = 120): Geome
     bottom: height * 0.06,
     height: 330,
   };
-  return { width, height, tokenW, rowH, block };
+  return { width, height, tokenW, rowH, block, from: ARC_FROM };
 }
 
 type Spots = readonly { x: number; y: number }[];

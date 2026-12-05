@@ -202,8 +202,18 @@ export function useArenaLayout(
     // The screen's own height changes the room a phone's arena and front case have.
     const screen = el.closest('.stage-screen');
     if (screen !== null) observer.observe(screen);
+    // The fit scale (`--fit`, the kit's `useFitScale`) is set on the screen's style and changes the
+    // cases' size without changing the arena's box: plan again when the style changes.
+    const styled =
+      typeof MutationObserver === 'undefined'
+        ? null
+        : new MutationObserver(() => {
+            lay();
+          });
+    if (screen !== null) styled?.observe(screen, { attributes: true, attributeFilter: ['style'] });
     return () => {
       observer.disconnect();
+      styled?.disconnect();
     };
   }, [count]);
   return { scroller, layout: plans === null ? null : held ? plans.held : plans.idle };

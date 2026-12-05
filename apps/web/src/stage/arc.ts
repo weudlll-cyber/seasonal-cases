@@ -9,7 +9,10 @@
  *                 two boxes of any rings touch. The capacity of a size is the most slots any k and d
  *                 give; it depends on the size, never on how many cases a show has, which is what
  *                 makes the layout monotone (SC-N29): where n cases fit, n - 1 fit at the same size.
- *                 `placeCases` then takes n of the slots of the fewest rings that hold n, in
+ *                 The points of a ring run from one end of its arc to the other, both ends included, so
+ *                 the arc's feet stand on the arena's floor (D119); `from` is how far from each foot
+ *                 the arc starts (`ARC_FROM`, or less while no case is at the front and no lower third
+ *                 shows). `placeCases` then takes n of the slots of the fewest rings that hold n, in
  *                 proportion to each ring's slots and evenly along each. A presentation helper
  *                 only; it knows nothing of the show's rules.
  * Depends on:     nothing
@@ -40,6 +43,8 @@ export interface Geometry {
   readonly rowH: number;
   // The case at the front, at the arc's foot.
   readonly block: Block;
+  // Where the arc starts and ends, as a share of the half turn from each foot (`ARC_FROM`).
+  readonly from: number;
 }
 
 export interface Layout {
@@ -58,10 +63,9 @@ export interface Config {
 const MAX_RINGS = 5;
 // The arc runs from 8 % to 92 % of the half turn, so its ends stay clear of the bottom corners,
 // where the lower third appears at the "Owner" step.
-const FROM = 0.08;
-const SPAN = 0.84;
-export const GAP_X = 10;
-export const GAP_Y = 6;
+export const ARC_FROM = 0.08;
+export const GAP_X = 6;
+export const GAP_Y = 4;
 const MARGIN = 8;
 // How many steps between the rings are tried.
 const STEPS = 6;
@@ -75,33 +79,34 @@ interface Ring {
 }
 
 /** The angle of the point u (0 to 1) along the arc, from its left end to its right end. */
-const angleAt = (u: number): number => Math.PI * (1 - FROM - u * SPAN);
+const angleAt = (u: number, from: number): number => Math.PI * (1 - from - u * (1 - 2 * from));
 
 /**
  * The ring's arc measured in boxes: how many case boxes (w by h) it takes to follow it, where a
  * step counts as much as the box's larger relative move. Where the arc runs steep a case needs a
  * box's height, where it runs flat its width. Entry i is the length up to sample i.
  */
-function boxLength(ring: Ring, w: number, h: number): number[] {
+function boxLength(ring: Ring, w: number, h: number, from: number): number[] {
   const cumulative: number[] = [0];
   for (let i = 1; i <= SAMPLES; i += 1) {
-    const a = angleAt((i - 0.5) / SAMPLES);
+    const a = angleAt((i - 0.5) / SAMPLES, from);
     const step = Math.max(
       (ring.rx * Math.abs(Math.sin(a))) / w,
       (ring.ry * Math.abs(Math.cos(a))) / h,
     );
-    cumulative.push((cumulative[i - 1] ?? 0) + (step * Math.PI * SPAN) / SAMPLES);
+    cumulative.push((cumulative[i - 1] ?? 0) + (step * Math.PI * (1 - 2 * from)) / SAMPLES);
   }
   return cumulative;
 }
 
-/** u at which each of `count` points lies, evenly along the arc in boxes. */
+/** u at which each of `count` points lies, evenly along the arc in boxes, the arc's ends included. */
 function evenAlong(cumulative: readonly number[], count: number): number[] {
   const length = cumulative[SAMPLES] ?? 1;
   const out: number[] = [];
   let at = 1;
   for (let c = 0; c < count; c += 1) {
-    const want = ((c + 0.5) / count) * length;
+    // From the first end to the other, both ends included (one point stands in the middle).
+    const want = count === 1 ? length / 2 : (c / (count - 1)) * length;
     while (at < SAMPLES && (cumulative[at] ?? 0) < want) at += 1;
     const lo = cumulative[at - 1] ?? 0;
     const hi = cumulative[at] ?? lo + 1;
@@ -156,12 +161,12 @@ function slotsOf(k: number, d: number, g: Geometry, height: number): Spot[][] | 
   const rings: Spot[][] = [];
   for (let r = 0; r < k; r += 1) {
     const ring = { rx: rx * (1 - r * d), ry: ry * (1 - r * d) };
-    const cumulative = boxLength(ring, g.tokenW + GAP_X, g.rowH + GAP_Y);
+    const cumulative = boxLength(ring, g.tokenW + GAP_X, g.rowH + GAP_Y, g.from);
     const spots = clearAlong(
       cumulative,
       Math.floor(cumulative[SAMPLES] ?? 0),
       (u) => {
-        const a = angleAt(u);
+        const a = angleAt(u, g.from);
         return { x: cx + Math.cos(a) * ring.rx, y: baseY - Math.sin(a) * ring.ry };
       },
       g,

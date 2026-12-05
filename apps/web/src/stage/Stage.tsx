@@ -23,7 +23,7 @@
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
-import { useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { useApplauseStep, type ApplauseStep } from './applause.js';
 import { FocusBar } from '../shell/FocusBar.js';
@@ -65,6 +65,9 @@ function ApplauseCount({ applause }: { applause: Applause | null }) {
     </p>
   );
 }
+
+// How long the cases may glide between their two plans: the slowest travel and a margin.
+const GLIDE_MS = 2400;
 
 // Selecting another case is possible until the case is open (CONCEPT §3.4).
 const SELECTABLE = new Set(['idle', 'selected']);
@@ -138,6 +141,29 @@ function useStageFit(caseCount: number, step: string) {
   });
 }
 
+/**
+ * True while the cases move between the idle plan and the plan beside the front case: only then do they
+ * glide (./stage.css); a resize or a first plan puts them in place at once.
+ */
+function useGlide(held: boolean): boolean {
+  const [glide, setGlide] = useState(false);
+  const last = useRef(held);
+  if (last.current !== held) {
+    last.current = held;
+    setGlide(true);
+  }
+  useEffect(() => {
+    if (!glide) return undefined;
+    const timer = window.setTimeout(() => {
+      setGlide(false);
+    }, GLIDE_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [glide]);
+  return glide;
+}
+
 /** Every case on the half circle of the arena, in its named scroll area; the holder's click selects one. */
 function Arena(props: {
   show: PublicShowView;
@@ -147,10 +173,9 @@ function Arena(props: {
 }) {
   const { show, me, returning, onSelect } = props;
   // While a case is at the front or on its way back, the others stand clear of its box (D119).
-  const { scroller, layout } = useArenaLayout(
-    show.caseCount,
-    show.live.selected !== null || returning !== null,
-  );
+  const held = show.live.selected !== null || returning !== null;
+  const { scroller, layout } = useArenaLayout(show.caseCount, held);
+  const glide = useGlide(held);
   // Before the first plan (and in a test's DOM) a case is 64 px wide and stands in the middle.
   const arenaStyle = {
     '--token': `${String(layout?.token ?? 64)}px`,
@@ -171,7 +196,7 @@ function Arena(props: {
       ref={scroller}
       style={scrollStyle}
     >
-      <ol className="arena" style={arenaStyle}>
+      <ol className="arena" style={arenaStyle} data-glide={glide}>
         {show.cases.map((c, i) => (
           <CaseToken
             key={c.number}

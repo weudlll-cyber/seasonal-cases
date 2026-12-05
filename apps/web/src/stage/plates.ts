@@ -24,8 +24,6 @@ export interface PlateSlot {
 }
 
 const SHRINK_STEP = 4;
-// A plate narrower than this share of the widest one counts as squeezed.
-const SQUEEZED = 0.6;
 // Where nothing else is free: a dot and its padding.
 const MIN_WIDTH = 16;
 
@@ -59,7 +57,7 @@ export function platesFor(
 ): PlateSlot[] {
   let out: PlateSlot[] = [];
   for (let cap = widest; cap >= MIN_WIDTH; cap -= SHRINK_STEP) {
-    const laid = layPlates(spots, box, room, { cap, widest });
+    const laid = layPlates(spots, box, room, cap);
     out = laid.slots;
     if (!laid.stuck) break;
   }
@@ -71,9 +69,8 @@ function layPlates(
   spots: readonly Spot[],
   box: Box,
   room: Room,
-  width: { cap: number; widest: number },
+  widest: number,
 ): { slots: PlateSlot[]; stuck: boolean } {
-  const { cap: widest, widest: widest0 } = width;
   let stuck = false;
   // What a plate must keep clear of is a case's picture (with its number); a plate may lie over a
   // neighbour's table, which is only drawn behind it.
@@ -103,8 +100,7 @@ function layPlates(
       !stands.some((c, j) => j !== i && meets(c, r)) &&
       !(room.block.height > 0 && meets(front, r));
     const best = bestPlate({ s, i, stands, box, widest, free, ends: placed.map((p) => p.y1) });
-    // Squeezed under 60 % of the widest (about six characters), or not placed at all: the pass is stuck.
-    if (best.stuck || best.slot.width < Math.min(widest, SQUEEZED * widest0)) stuck = true;
+    if (best.stuck) stuck = true;
     out[i] = best.slot;
     placed.push(best.rect);
   }
