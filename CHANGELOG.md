@@ -3,6 +3,22 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.27 (kit v0.52.1)
+
+- **The stage is repaired to match design C (D118):** each case's table has a visible top (at least
+  1.1 case widths), leg and foot behind the opaque case (`stage/studio.css`); the half circle is
+  planned from the arena's box alone, with up to five rings, and the case size is the largest at
+  which every case with its table and plate fits without overlap, monotone in the arena's size and
+  never in the count (`stage/arc.ts`, `stage/stagePlan.ts`); the front case's hollow is sized from
+  its measured parts (`stage/frontBox.ts`, `stage/frontGhost.ts`), so no case lies under it (BACKLOG
+  98 closed). `tokenSizeFor` is gone.
+- **The owner's plate always shows the name** (ellipsis to the room, the full name as accessible name
+  and title); the dot-only rule is gone.
+- **A phone shows straight rows** that fill the arena's height, as many columns as fit, scrolling
+  down, never sideways (`stagePlan.ts` `planPhone`).
+- **The most cases is 25 (D118, was 36):** measured again at the five sweep sizes in both themes;
+  the binding size is 1024x600. 1280x720 holds 40, 1920x950 99, the phones all.
+
 ## 1.2.0-rc.26 (kit v0.52.1)
 
 - **The stage is rebuilt as "design C" (D113, D117):** it follows the app's light and dark theme

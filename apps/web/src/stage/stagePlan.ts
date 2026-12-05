@@ -41,8 +41,9 @@ const STAND_HEIGHT = 1.79;
 const TABLE_WIDTH = 1.2;
 // The case's picture is its stand's width less this much (./stage.css `--cw`).
 const PICTURE_INSET = 8;
-// A phone's case is at least this wide (px): the kit's touch target (`--sk-floor-target`).
-export const PHONE_LEAST = 44;
+// A phone's case button (the picture, the stand less PICTURE_INSET) is at least 44 px wide: the
+// kit's touch target (`--sk-floor-target`).
+export const PHONE_LEAST = 44 + PICTURE_INSET;
 export const PHONE_MOST = 96;
 
 /** What the plan needs of the screen. */

@@ -46,7 +46,12 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   app's theme, ten case models each on its own table, five flights and three openings varied per
   case, twelve artifact images with an admin picker, prize plaques instead of the scoreboard, and
   the most cases measured at 36 (D113 to D117, BACKLOG 96 closed, 98 and 99 open); the sheet's
-  SC-N28 section lists what needs the owner's word.
+  SC-N28 section lists what needs the owner's word. SC-N29 (`1.2.0-rc.27`) repaired that stage to
+  match design C: visible tables, the half circle planned from the arena's box alone with cases as
+  large as it allows, the owner's name always on its plate (ellipsis), a phone grid of rows that
+  scrolls down, no case under the front case, and the most cases measured again at 25 (D118,
+  BACKLOG 98 closed; 99 and 100 open); the sheet's SC-N29 section has the table of the largest N
+  per size and what needs the owner's word.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).

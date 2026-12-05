@@ -113,7 +113,8 @@
 
 /* A name that is only read out (`nameHidden`) is the kit's 1 px box (css/shell.css:127). The rising
    artifact is scaled, which makes that box wider than 1 px and the sweep's probe judge its clipped
-   text as cut text (SC-N28); a box under a pixel stays one at any scale. */
+   text as cut text (SC-N28); a box under a pixel stays one at any scale. Waits for the kit to skip
+   elements with `clip-path: inset(50%)` in the probe (BACKLOG 100). */
 .artifact-name.sk-visually-hidden {
   width: 0.1px;
   height: 0.1px;
