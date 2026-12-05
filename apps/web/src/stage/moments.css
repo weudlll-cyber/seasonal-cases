@@ -233,7 +233,7 @@
 }
 
 /* The opening on a phone: in the stage's column under the cases, as the front case is there
-   (./stageParts.css), without the artifact table the scoreboard above already shows (SC-N2
+   (./stageParts.css), without the artifact table the plaques above already show (SC-N2
    piece 10: absolute in a stage as tall as its rows, the card was cut off). */
 @media (max-width: 699px) {
   .opening {

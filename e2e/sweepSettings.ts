@@ -12,9 +12,9 @@
 import type { Check } from '@seasonal/kit/testing';
 
 // Where a layout of this game switches, one size just below each switch (K129): width 700, the
-// phone layout of the board, scoreboard and stage parts (board.css:165, scoreboard.css:80,
-// stageParts.css:176), widths 640 and 480 (moments.css:19 and :180), and height 800 from width 900
-// on (front.css:70, the case front's compact form). The default walk's sizes lie on the other
+// phone layout of the board, plaques and stage parts (board.css:165, plaques.css:99,
+// stageParts.css:182), widths 640 and 480 (moments.css:19 and :180), and height 800 from width 900
+// on (front.css:97, the case front's compact form). The default walk's sizes lie on the other
 // side of each switch.
 export const EDGES = [
   { width: 699, height: 844 },

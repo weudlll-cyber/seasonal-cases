@@ -1,0 +1,107 @@
+/**
+ * @file   apps/web/src/stage/plaques.css
+ * @brief  The prize plaques above the stage: one row, one plaque per prize (./Plaques.tsx).
+ *
+ * Responsibility: the plaques side by side in one row that scrolls sideways where it does not fit
+ *                 (a phone, many prizes, a large root font), with "x of y found" and the commitment
+ *                 after it. A plaque in play is plain, a found one keeps its colours and stays
+ *                 readable (never struck through, never under the kit's text floor), the one open at
+ *                 the front glows in Autumn's colour. Colours only from the kit's tokens; text in the
+ *                 scaled tokens.
+ * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/fit.css (the cases floors), ./artifact.css
+ */
+
+.plaques {
+  display: flex;
+  align-items: center;
+  gap: 6px var(--sk-space-2);
+  padding: 6px var(--sk-space-2);
+  border: 1px solid var(--sk-color-border);
+  border-radius: var(--sk-radius);
+  background: var(--sk-sidebar-background);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+}
+
+/* The row takes the room there is and scrolls sideways in it; the count and the commitment keep
+   their size at its end. */
+.plaque-row {
+  display: flex;
+  flex: 1 1 0;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 2px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.plaque {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--sk-floor-row);
+  padding: 4px 12px 4px 8px;
+  border: 2px solid var(--sk-color-border);
+  border-radius: var(--sk-radius);
+  background: var(--sk-color-surface);
+  transition:
+    background var(--sk-duration-base) var(--sk-ease-out),
+    border-color var(--sk-duration-base) var(--sk-ease-out);
+}
+
+.plaque-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.plaque-name {
+  font-weight: var(--sk-font-weight-strong);
+  line-height: 1.2;
+}
+
+.plaque-title,
+.plaque-status {
+  color: var(--sk-color-text-muted);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Found: its case has been opened; the plaque keeps its colours and says where it went. */
+.plaque.is-found {
+  background: var(--sk-color-surface-2);
+}
+
+.plaque.is-found .plaque-status {
+  color: var(--sk-color-text);
+}
+
+/* Lit: its case is open at the front now. */
+.plaque.is-lit {
+  border-color: var(--sk-color-autumn);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--sk-color-autumn) 45%, transparent);
+}
+
+.plaque.is-lit .plaque-status {
+  color: var(--sk-color-text);
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.plaque-count {
+  flex: none;
+  font-weight: var(--sk-font-weight-strong);
+  white-space: nowrap;
+}
+
+/* A phone: the count and the commitment wrap under the row, so the row keeps the width. */
+@media (max-width: 699px) {
+  .plaques {
+    flex-wrap: wrap;
+  }
+
+  .plaque-row {
+    flex-basis: 100%;
+  }
+}

@@ -1,6 +1,6 @@
 /**
  * @file   apps/web/src/stage/Stage.tsx
- * @brief  The stage: every case on the half circle, the scoreboard, the opening, the case at the
+ * @brief  The stage: every case on the half circle, the prize plaques, the opening, the case at the
  *         front with the lower third, the ceremony after the end, and the direction bar for the
  *         direction holder only (CONCEPT §3.4, §7).
  *
@@ -19,7 +19,7 @@
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./arc.js,
  *                 ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
- *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Scoreboard.js,
+ *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
  *                 ./travel.js, ./useArenaLayout.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
@@ -38,7 +38,7 @@ import { Confetti, LowerThird } from './LowerThird.js';
 import { motionOf, motionVars } from './motion.js';
 import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
-import { Scoreboard } from './Scoreboard.js';
+import { Plaques } from './Plaques.js';
 import { TakeOver, useLostDirection } from './TakeOver.js';
 import { useReturn } from './travel.js';
 import { useArenaLayout } from './useArenaLayout.js';
@@ -225,7 +225,7 @@ export function Stage(props: StageProps) {
         aria-label="Stage"
       >
         <h1 className="sk-visually-hidden">Seasonal Cases: the stage</h1>
-        <Scoreboard show={show} />
+        <Plaques show={show} />
         <StateNote show={show} />
         <ApplauseCount applause={applause} />
         <div className="stage" data-sk-fit-fixed>

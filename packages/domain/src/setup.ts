@@ -51,7 +51,7 @@ export const prizeId = (slot: number): string => `prize-${String(slot)}`;
 
 /** The prize artifacts for slots 1…W and the blank, from the settings. */
 export function artifactTable(
-  settings: Pick<ShowSettings, 'prizeArtifacts' | 'relicName' | 'blankName'>,
+  settings: Pick<ShowSettings, 'prizeArtifacts' | 'relicName' | 'blankName' | 'blankImage'>,
   winners: number,
   season: Season,
 ): ArtifactTable {
@@ -60,8 +60,21 @@ export function artifactTable(
     const setting = settings.prizeArtifacts[i];
     const name = setting?.name ?? settings.relicName.replace('{n}', String(slot));
     const own = setting?.season ?? 'current';
-    return { id: prizeId(slot), name, season: own === 'current' ? season : own, prizeSlot: slot };
+    const image = setting?.image === undefined ? {} : { image: setting.image };
+    return {
+      id: prizeId(slot),
+      name,
+      season: own === 'current' ? season : own,
+      prizeSlot: slot,
+      ...image,
+    };
   });
-  const blank: Artifact = { id: BLANK_ID, name: settings.blankName, season, prizeSlot: null };
+  const blank: Artifact = {
+    id: BLANK_ID,
+    name: settings.blankName,
+    season,
+    prizeSlot: null,
+    ...(settings.blankImage === undefined ? {} : { image: settings.blankImage }),
+  };
   return { prizes, blank };
 }

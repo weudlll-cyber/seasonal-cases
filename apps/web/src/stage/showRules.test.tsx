@@ -2,7 +2,7 @@
  * @file   apps/web/src/stage/showRules.test.tsx
  * @brief  Tests the show rules of SC-N4 piece 2 on the client: "End show" asks before an early
  *         end, naming the hidden prizes, and ends at once with none (D33); a case nobody claimed
- *         says "Unclaimed" and its prize "not won" on the stage, the scoreboard, the lower third
+ *         says "Unclaimed" and its prize "not won" on the stage, the plaques, the lower third
  *         and the ceremony (D34).
  */
 import type { PublicShowView, ShowResult } from '@sc/contracts';
@@ -77,12 +77,11 @@ describe('an unclaimed case', () => {
     expect(third.textContent).toBe('Case 7Unclaimed');
   });
 
-  it('marks its prize "not won" on the scoreboard once taken, and in the ceremony', () => {
+  it('marks its prize "not won" on its plaque once found, and in the ceremony', () => {
     const show = unclaimed(liveView('idle', STONE, { 7: STONE }));
     const direct = vi.fn(() => Promise.resolve({ ok: true as const }));
     render(<Stage show={show} organiser={null} me={ANA} direct={direct} />);
-    const taken = screen.getByRole('listitem', { name: /Halving Stone.*taken/ });
-    expect(taken.textContent).toContain('not won');
+    expect(screen.getByText('case 7 · not won')).toBeDefined();
     cleanup();
     const base = resultOf(true);
     const result: ShowResult = {

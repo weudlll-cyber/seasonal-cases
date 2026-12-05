@@ -112,7 +112,7 @@ export function FocusBar({ show, organiser, me, direct, target, sound }: FocusBa
       <GameBar
         facts={[
           { text: `${counted(casesLeft, 'case')} left` },
-          // Read out on a phone: the scoreboard above the stage shows the prizes there.
+          // Read out on a phone: the plaques above the stage show the prizes there.
           { text: `${counted(prizesLeft, 'prize')} left`, desktopOnly: true },
           ...(own === undefined ? [] : [{ text: `Your case ${String(own.number)}` }]),
         ]}

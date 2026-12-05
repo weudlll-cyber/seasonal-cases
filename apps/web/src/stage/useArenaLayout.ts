@@ -59,7 +59,26 @@ interface Reading {
   readonly fit: number;
   // The token size for this box (./arc.ts `tokenSizeFor`), set as `--token` by the stage.
   readonly token: number;
+  // On a phone: the height left in the screen under the arena, for the front case; else null.
+  readonly free: number | null;
   readonly key: string;
+}
+
+// On a phone (CSS: under 700 px) the arena is two rows in a scroll area and the front case stands under
+// it in the page's flow: it takes what the screen has left, less the owner's caption, the label and the
+// meaning (about 150 px) and a margin.
+const PHONE_BELOW = 700;
+const PHONE_EXTRAS = 150;
+
+/** The height left in the screen under the arena on a phone, or null on a wider screen. */
+function phoneFree(scroller: HTMLElement): number | null {
+  if (window.innerWidth >= PHONE_BELOW) return null;
+  const screen = scroller.closest<HTMLElement>('.stage-screen');
+  const stage = scroller.closest<HTMLElement>('.stage');
+  if (screen === null || stage === null) return null;
+  return Math.round(
+    screen.clientHeight - (stage.offsetTop + scroller.offsetTop + scroller.offsetHeight) - 16,
+  );
 }
 
 /** What the screen is now, or null where there is nothing to measure. */
@@ -78,16 +97,20 @@ function read(scroller: HTMLElement): Reading | null {
   if (tokenW <= 0 || rowH <= 0) return null;
   const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
   const token = tokenSizeFor(tokens.length, width, height);
-  const key = [tokens.length, width, height, token, tokenW, rowH, fontPx, fit].join(':');
-  return { width, height, tokenW, rowH, fontPx, fit, token, key };
+  const free = phoneFree(scroller);
+  const key = [tokens.length, width, height, token, tokenW, rowH, fontPx, fit, free].join(':');
+  return { width, height, tokenW, rowH, fontPx, fit, token, free, key };
 }
 
 /** The layout with the largest front case that keeps the arc's hollow free, and that width. */
 function fitFront(count: number, r: Reading): { laid: Layout; front: number } {
   const preferred = preferredFront(r.fontPx, r.fit);
+  // A phone ignores the spots: one pass, the case as wide as the free height lets it (picture 1.25 wide).
+  const phone = r.free === null ? null : Math.max(FRONT_LEAST, (r.free - PHONE_EXTRAS) / 1.25);
   let found: { laid: Layout; front: number } | null = null;
   for (const share of FRONT_STEPS) {
-    const front = Math.max(FRONT_LEAST, preferred * share);
+    const front =
+      phone === null ? Math.max(FRONT_LEAST, preferred * share) : Math.min(preferred, phone);
     const blocks = [blockOf(r.width, r.height, r.fontPx, front)];
     const geometry: Geometry = {
       width: r.width,
@@ -97,7 +120,7 @@ function fitFront(count: number, r: Reading): { laid: Layout; front: number } {
       blocks,
     };
     found = { laid: layoutCases(count, geometry), front };
-    if (found.laid.hits === 0 || front === FRONT_LEAST) break;
+    if (phone !== null || found.laid.hits === 0 || front === FRONT_LEAST) break;
   }
   // FRONT_STEPS is not empty, so the loop ran at least once.
   return found ?? { laid: { spots: [], height: r.height, rings: 0, hits: 0 }, front: preferred };
@@ -134,6 +157,9 @@ export function useArenaLayout(count: number): {
     if (typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(lay);
     observer.observe(el);
+    // The screen's own height changes the room a phone's front case has under the arena.
+    const screen = el.closest('.stage-screen');
+    if (screen !== null) observer.observe(screen);
     for (const token of el.querySelectorAll('.case-token')) observer.observe(token);
     return () => {
       observer.disconnect();

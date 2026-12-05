@@ -77,4 +77,23 @@ describe('artifactTable', () => {
     ]);
     expect(blank.name).toBe('Dust');
   });
+
+  it("carries an artifact's own image into the table, and none where the setting has none (D115)", () => {
+    const settings = {
+      prizeArtifacts: [
+        { name: 'Moon', season: 'current' as const, image: 'moon' as const },
+        { name: 'Shard', season: 'current' as const },
+      ],
+      relicName: 'Shard {n}',
+      blankName: 'Dust',
+      blankImage: 'bell' as const,
+    };
+    const { prizes, blank } = artifactTable(settings, 3, 'spring');
+    expect(prizes.map((p) => p.image)).toEqual(['moon', undefined, undefined]);
+    expect('image' in (prizes[1] ?? {})).toBe(false);
+    expect(blank.image).toBe('bell');
+    expect(
+      'image' in artifactTable({ ...settings, blankImage: undefined }, 1, 'spring').blank,
+    ).toBe(false);
+  });
 });
