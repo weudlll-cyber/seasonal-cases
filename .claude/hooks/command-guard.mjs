@@ -8,10 +8,11 @@
  *                 heredoc is one command only if it is the only one); `git worktree`; a `git push`
  *                 with `--force`, `-f`, `--force-with-lease` or a `+refspec`; `git filter-branch`,
  *                 `git filter-repo`, `git replace`; the Agent (or Task) tool with
- *                 `isolation: "worktree"`; a command whose quotes do not balance (it fails closed).
+ *                 `isolation: "worktree"`; the EnterWorktree tool; a command whose quotes do not
+ *                 balance (it fails closed). The text of a `$(...)` or a pair of backticks is
+ *                 judged as a command line of its own (kit v0.53.0), also inside double quotes.
  *                 Everything else passes, an input that is no JSON too.
- *                 Quoted text is never judged, so `grep "a|b" file` passes; a quote inside a
- *                 `$(...)` in double quotes is scanned for its own balance. The rules are
+ *                 Other quoted text is never judged, so `grep "a|b" file` passes. The rules are
  *                 CLAUDE.md "Git" and DECISIONS D102; a session loads the hook at its start.
  * Depends on:     node (no dependencies); runs the same on Windows and Linux.
  */
@@ -39,6 +40,7 @@ const KINDS = [
   [(_scan, c) => c === "'" || c === '"', 'quoted'],
   [(scan, c) => c === '@' && scan.startsHereString(), 'hereString'],
   [(scan, c) => c === '$' && at(scan, 1) === '(', 'substitutionHere'],
+  [(scan, c) => c === '`' && !scan.powershell, 'backtick'],
   [(scan, c) => c === '#' && scan.cur === null, 'comment'],
   [(_scan, c) => c === '\n', 'newline'],
   [(_scan, c) => WORD_END.has(c), 'space'],
@@ -60,6 +62,8 @@ class Scanner {
     this.pending = [];
     this.enforce = true;
     this.found = null;
+    // The text of every `$(...)` and pair of backticks, each judged as a command line of its own.
+    this.inner = [];
   }
 
   flag(name) {
@@ -81,19 +85,20 @@ class Scanner {
     this.content = false;
   }
 
-  /** Scans to the end, or, inside `$(...)`, to its closing parenthesis. */
+  /** Scans to the end, or, inside `$(...)`, to its closing parenthesis (true when it was found). */
   run(inSub) {
     let depth = 0;
     while (this.i < this.cmd.length && this.found !== 'quotes') {
       const c = this.cmd[this.i];
       if (inSub && c === ')' && depth === 0) {
         this.i += 1;
-        return;
+        return true;
       }
       if (c === '(') depth += 1;
       if (c === ')') depth -= 1;
       this.step(c);
     }
+    return false;
   }
 
   step(c) {
@@ -149,6 +154,8 @@ class Scanner {
         this.i += 2;
       } else if (quote === '"' && c === '$' && this.cmd[this.i + 1] === '(') {
         this.substitution(false);
+      } else if (quote === '"' && c === '`' && !this.powershell) {
+        this.backtick();
       } else {
         text += c;
         this.i += 1;
@@ -161,8 +168,10 @@ class Scanner {
   substitution(enforce) {
     const { enforce: outer, cur, content } = this;
     this.i += 2;
+    const start = this.i;
     this.enforce = enforce && outer;
-    this.run(true);
+    const closed = this.run(true);
+    this.inner.push(this.cmd.slice(start, closed ? this.i - 1 : this.i));
     this.enforce = outer;
     this.cur = cur;
     this.content = content;
@@ -171,6 +180,19 @@ class Scanner {
 
   substitutionHere() {
     this.substitution(true);
+  }
+
+  /** A pair of backticks (bash): its text is a command line of its own; an open one is unbalanced. */
+  backtick() {
+    let j = this.i + 1;
+    while (j < this.cmd.length && this.cmd[j] !== '`') j += this.cmd[j] === '\\' ? 2 : 1;
+    if (j >= this.cmd.length) {
+      this.flag('quotes');
+      this.i = this.cmd.length;
+      return;
+    }
+    this.inner.push(this.cmd.slice(this.i + 1, j));
+    this.i = j + 1;
   }
 
   /** A PowerShell here-string, `@'` or `@"` and a line end: quoted up to its closing line. */
@@ -249,13 +271,18 @@ function gitRule({ sub, args }) {
 }
 
 /** The rule a shell command breaks, or null. */
-function shellRule(command, powershell) {
+function shellRule(command, powershell, depth = 0) {
   const scan = new Scanner(command, powershell);
   scan.run(false);
   scan.endWord();
   scan.endLine();
   if (scan.found !== null) return scan.found;
   if (scan.lines > 1) return 'lines';
+  // What a substitution runs is judged by the same rules (a chain, a worktree, a force-push in it).
+  for (const text of depth >= 3 ? [] : scan.inner) {
+    const rule = shellRule(text, powershell, depth + 1);
+    if (rule !== null) return rule;
+  }
   const git = gitCommand(scan.words);
   return git === null ? null : gitRule(git);
 }
@@ -264,6 +291,7 @@ function shellRule(command, powershell) {
 export function ruleOf(input) {
   const tool = input?.tool_name;
   const args = input?.tool_input ?? {};
+  if (tool === 'EnterWorktree') return 'worktree';
   if (tool === 'Bash' || tool === 'PowerShell') {
     return typeof args.command === 'string' ? shellRule(args.command, tool === 'PowerShell') : null;
   }
