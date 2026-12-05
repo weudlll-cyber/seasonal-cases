@@ -71,9 +71,28 @@ export interface Plan {
   readonly layout: Layout;
 }
 
-interface Box {
+export interface Box {
+  // The widest part (the table) and the whole height: stand, then `PLATE_LINES` line for the plate.
   readonly w: number;
   readonly h: number;
+  // The picture's width and height (the case itself, without its table), and the stand's height (picture, table and 4 px of padding) and one plate line's.
+  readonly picture: number;
+  readonly pictureH: number;
+  readonly stand: number;
+  readonly plate: number;
+}
+
+// Every case reserves one plate line under its stand; a plate that would meet another moves down
+// (D119, ./plates.ts), by at most this many lines, over whatever room is free there.
+export const PLATE_LINES = 1;
+export const PLATE_DROP_LINES = 2;
+
+// The widest an owner plate is, in em of the text: a dot, ten wide letters of a name and the padding.
+const WIDEST_EM = 7.6;
+
+/** The widest a plate may be, px, at the text size the plate has (the body font, never under 14 px). */
+export function widestPlate(fontPx: number, fit: number): number {
+  return Math.round(WIDEST_EM * Math.max(14, fontPx * fit));
 }
 
 /** The box one case takes at stand width `size`: its table, its stand and the owner's plate. */
@@ -82,8 +101,16 @@ export function boxOf(size: number, fontPx: number, fit: number, leg = LEG_FULL)
   const body = Math.max(14, fontPx * fit);
   // 4 px of the case body's padding, the plate's line and its border.
   const plate = Math.ceil(body * 1.4) + 2;
-  const stand = PICTURE_HEIGHT + FOOT_HEIGHT + leg;
-  return { w: Math.max(size, TABLE_WIDTH * picture), h: stand * picture + 4 + plate };
+  const stand = (PICTURE_HEIGHT + FOOT_HEIGHT + leg) * picture + 4;
+  const w = Math.max(size, TABLE_WIDTH * picture);
+  return {
+    w,
+    h: stand + PLATE_LINES * plate,
+    picture,
+    pictureH: PICTURE_HEIGHT * picture + 2,
+    stand,
+    plate,
+  };
 }
 
 interface Tried {

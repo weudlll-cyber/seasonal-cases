@@ -142,11 +142,15 @@
   --glow: var(--sk-color-winter);
   position: absolute;
   left: var(--x);
-  top: var(--y);
+  /* --y is the centre of the case's box: its stand and a plate line (./stagePlan.ts `boxOf`), so
+     the case does not move when its plate appears. */
+  top: calc(
+    var(--y) - ((1.17 + var(--leg, 0.62)) * (var(--stand-w) - 8px) + 4px + var(--plate-h, 25px)) / 2
+  );
   /* 40 px is the narrowest case on the half circle (./stagePlan.ts `TOKEN_LEAST`). */
   --stand-w: max(40px, calc(var(--fit, 1) * var(--token, 80px)));
   width: var(--stand-w);
-  translate: -50% -50%;
+  translate: -50% 0;
   /* The cases move to the other plan (D119) in the case's travel time: where a case is selected they
      stand clear of the front case, and they return after "Back to stage". Instant under reduced
      motion (below). */
@@ -222,13 +226,14 @@ button.case-body:focus-visible {
 }
 
 .case-owner {
-  /* The plate is as wide as the case's box (the wider of its stand and its table, ./stagePlan.ts
-     `boxOf`) and most of the gap beside it, the room between two neighbours, and no wider; its name is cut with an ellipsis where it
-     does not fit (D118; it replaces D60 for the plate), at the text floor or larger, never smaller. The
+  /* The plate is wide enough for ten characters at the text floor or larger, centred under its case
+     and wider than it where need be (D119); ./plates.ts sets how wide it may be (`--plate-w`: it
+     keeps clear of the cases, the other plates and the arena's walls) and whether it stands one
+     line lower (`--plate-dy`). Its name is cut with an ellipsis where it does not fit (D118); the
      whole name is the plate's accessible name and its title. */
   width: max-content;
-  /* The gap between two boxes is 10 px (./arc.ts `GAP_X`): the plate may use 8 of it. */
-  max-width: calc(max(var(--stand-w), (var(--stand-w) - 8px) * 1.2) + 8px);
+  max-width: var(--plate-w, calc(max(var(--stand-w), (var(--stand-w) - 8px) * 1.2) + 8px));
+  margin-top: var(--plate-dy, 0px);
   font-size: var(--sk-fit-font-size-body);
   text-align: center;
 }

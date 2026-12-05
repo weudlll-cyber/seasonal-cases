@@ -68,7 +68,12 @@ export function Plaques({ show }: { show: PublicShowView }) {
       <div className="plaque-row" ref={row}>
         <ol className="plaque-list" aria-label="Prizes">
           {list.map((p) => (
-            <li key={p.artifact.id} className={`plaque is-${p.state}`} data-state={p.state}>
+            <li
+              key={p.artifact.id}
+              className={`plaque is-${p.state}`}
+              data-state={p.state}
+              title={`${p.title}: ${p.artifact.name}, ${p.status}`}
+            >
               <ArtifactEmblem artifact={p.artifact} size="plaque" imageOnly />
               <span className="plaque-text">
                 <span className="plaque-name show-font">{p.artifact.name}</span>

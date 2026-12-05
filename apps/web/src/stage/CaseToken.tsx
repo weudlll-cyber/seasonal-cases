@@ -20,6 +20,7 @@ import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
 import { modelOf } from './variety.js';
 import type { Spot } from './arc.js';
+import type { PlateSlot } from './plates.js';
 import type { OwnerLabel } from './ownerRule.js';
 
 export interface CaseTokenProps {
@@ -31,6 +32,8 @@ export interface CaseTokenProps {
   readonly owner: OwnerLabel | null;
   // Where it stands, in px (./arc.ts); null before the arena is measured: the middle.
   readonly spot: Spot | null;
+  // How wide its owner plate may be and how far down it stands (./plates.ts); null before the plan.
+  readonly plate: PlateSlot | null;
   // At the front now, or on its way back: its place stays, the case itself is away.
   readonly away: boolean;
   // Present only for the direction holder while a case may be selected.
@@ -48,14 +51,22 @@ function Table() {
   );
 }
 
-export function CaseToken({ showId, view, owner, spot, away, onSelect }: CaseTokenProps) {
-  const label = `Case ${String(view.number)}${owner === null ? '' : `, ${owner.text}`}${view.opened ? ', opened' : ''}`;
-  // --roll-index staggers the cases rolling in during the opening (./moments.css).
-  const style = {
+/** The case's place in CSS: its centre, how wide its plate may be and how far down it stands. */
+function placeStyle(spot: Spot | null, plate: PlateSlot | null, roll: number): CSSProperties {
+  return {
     '--x': spot === null ? '50%' : `${String(spot.x)}px`,
     '--y': spot === null ? '50%' : `${String(spot.y)}px`,
-    '--roll-index': view.number,
+    '--roll-index': roll,
+    ...(plate === null
+      ? {}
+      : { '--plate-w': `${String(plate.width)}px`, '--plate-dy': `${String(plate.dy)}px` }),
   } as CSSProperties;
+}
+
+export function CaseToken({ showId, view, owner, spot, plate, away, onSelect }: CaseTokenProps) {
+  const label = `Case ${String(view.number)}${owner === null ? '' : `, ${owner.text}`}${view.opened ? ', opened' : ''}`;
+  // --roll-index staggers the cases rolling in during the opening (./moments.css).
+  const style = placeStyle(spot, plate, view.number);
   const body = (
     <>
       {/* The case stands on its own small table; the picture is drawn in front of the table's top. */}

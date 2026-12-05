@@ -18,7 +18,7 @@
 import { CASES_RANGE } from '@sc/contracts';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-import type { Layout } from './arc.js';
+import { NO_BLOCK, type Block, type Layout } from './arc.js';
 import {
   DEFAULT_PARTS,
   FRONT_LEAST,
@@ -30,7 +30,8 @@ import {
 } from './frontBox.js';
 import { measureFrontParts } from './frontGhost.js';
 import { planPhone } from './phonePlan.js';
-import { LEG_FULL, planIdle, planStage, type PlanInput } from './stagePlan.js';
+import { platesFor, type PlateSlot } from './plates.js';
+import { boxOf, LEG_FULL, planIdle, planStage, widestPlate, type PlanInput } from './stagePlan.js';
 
 // The scrollbar's width is always kept free, so the layout does not flip when one appears.
 const SCROLLBAR = 17;
@@ -61,6 +62,10 @@ export type ArenaLayout = Layout & {
   visible: number | null;
   // The value of `--leg`: the tables' legs in case widths (shorter where room is tight, D119).
   leg: number;
+  // Each case's owner plate: its widest width and its line (./plates.ts), in the cases' order.
+  plates: PlateSlot[];
+  // The value of `--plate-h`: one plate line's height in px (the cases' boxes reserve two).
+  plateH: number;
 };
 
 /** What the screen is now, or null where there is nothing to measure. */
@@ -92,6 +97,22 @@ interface Plans {
   readonly front: number;
 }
 
+/** The plates of a plan's cases: clear of the cases, each other, the front case and the walls. */
+function platesOf(
+  layout: Layout,
+  shape: { size: number; leg: number },
+  r: Reading,
+  block: Block,
+): PlateSlot[] {
+  const room = { width: r.width, height: layout.height, block };
+  return platesFor(
+    layout.spots,
+    boxOf(shape.size, r.fontPx, r.fit, shape.leg),
+    room,
+    widestPlate(r.fontPx, r.fit),
+  );
+}
+
 /** The plans for `count` cases: each layout, the stand width as `--token`, the front case's width. */
 function planFor(count: number, r: Reading): Plans {
   const short = isShort(window.innerWidth, window.innerHeight);
@@ -103,7 +124,14 @@ function planFor(count: number, r: Reading): Plans {
     );
     const front = Math.min(preferred, Math.max(FRONT_LEAST, (r.free - PHONE_EXTRAS) / 1.25));
     // On a phone the cases stand in rows beside no hollow: one plan serves both.
-    const laid = { ...phone.layout, token: phone.size / r.fit, visible: r.height, leg: LEG_FULL };
+    const laid: ArenaLayout = {
+      ...phone.layout,
+      token: phone.size / r.fit,
+      visible: r.height,
+      leg: LEG_FULL,
+      plates: platesOf(phone.layout, { size: phone.size, leg: LEG_FULL }, r, NO_BLOCK),
+      plateH: boxOf(phone.size, r.fontPx, r.fit).plate,
+    };
     return { idle: laid, held: laid, front };
   }
   const input: PlanInput = {
@@ -117,13 +145,19 @@ function planFor(count: number, r: Reading): Plans {
   };
   const held = planStage(input, count, CASES_RANGE.max);
   const idle = planIdle(input, count, CASES_RANGE.max);
-  const laid = (p: typeof held): ArenaLayout => ({
+  const blockOf = frontBlock(
+    { width: r.width, height: r.height, short, parts: r.parts },
+    held.front,
+  );
+  const laid = (p: typeof held, block: Block): ArenaLayout => ({
     ...p.layout,
     token: p.size / r.fit,
     visible: null,
     leg: p.leg,
+    plates: platesOf(p.layout, p, r, block),
+    plateH: boxOf(p.size, r.fontPx, r.fit, p.leg).plate,
   });
-  return { idle: laid(idle), held: laid(held), front: held.front };
+  return { idle: laid(idle, NO_BLOCK), held: laid(held, blockOf), front: held.front };
 }
 
 /** The spots are centres in the arena's width less the scrollbar's: shifted by half of it. */

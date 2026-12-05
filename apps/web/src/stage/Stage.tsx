@@ -155,6 +155,7 @@ function Arena(props: {
   const arenaStyle = {
     '--token': `${String(layout?.token ?? 64)}px`,
     '--leg': String(layout?.leg ?? 0.62),
+    '--plate-h': `${String(layout?.plateH ?? 25)}px`,
     ...(layout === null ? {} : { '--arena-min': `${String(layout.height)}px` }),
   } as CSSProperties;
   // On a phone the area has the height the plan gives it and scrolls down inside it (./stageParts.css).
@@ -178,6 +179,7 @@ function Arena(props: {
             view={c}
             owner={ownerLabel(show, c, me)}
             spot={layout?.spots[i] ?? null}
+            plate={layout?.plates[i] ?? null}
             away={c.number === show.live.selected || c.number === returning}
             {...(onSelect === undefined ? {} : { onSelect })}
           />
