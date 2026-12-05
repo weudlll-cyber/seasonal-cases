@@ -27,6 +27,7 @@
 | 1.22 | 2026-12-05 | Task SC-N27, from the owner's decisions of 2026-12-05: the app header stays during a live show and the show's buttons are one row above the stage (§7); an organiser or admin can take the direction over (§3.4); the development sign-in returns the same account for the same name and role (§10). |
 | 1.23 | 2026-12-05 | Task SC-N28, from the owner's decisions of 2026-12-05: the stage follows the app's theme, every case is one of ten models on its own table, flights and openings vary per case, every artifact has an image, the prize plaques replace the scoreboard, the most cases is 36 (§3.1, §6, §7, §9). |
 | 1.24 | 2026-12-05 | Task SC-N29, from the owner's decisions of 2026-12-05: the stage matches design C: tables with a visible top, leg and foot, cases as large as the arena allows in a half circle, the owner's name always on its plate, a phone grid of rows that scrolls down, the most cases is 25 (§3.1, §7, §9). |
+| 1.25 | 2026-12-05 | Task SC-N30, from the owner's decisions of 2026-12-05: the PC stage never scrolls; the empty centre holds cases while none is selected, tables get shorter legs where room is tight, the prize row slims on low windows, owner names show at least ten characters where the room allows, the most cases is 31 (§3.1, §7, §9). |
 
 This document is the single valid concept. Every revision replaces it whole and adds a row above.
 Decisions in it are facts with a date; proposals are marked as proposals until the owner confirms them.
@@ -74,8 +75,8 @@ SETUP → REGISTRATION → SEALED → LIVE → ENDED
 - Number of cases **N** and number of winners **W** (W ≤ N). Both are chosen per show before it
   starts (decided 2026-11-21). Defaults are settings (proposal: N = 24, W = 3). The largest N is
   the number of cases the stage shows in full, clear of each other, at every check size within the
-  kit's floors, measured, at most 99; it is **25** (decided 2026-12-05, D114, measured again for
-  the stage of D118; the binding size is 1024x600).
+  kit's floors, measured, at most 99; it is **31** (decided 2026-12-05, D114, measured again for
+  the stage of D119; the binding size is 1024x600).
 - Prize slots 1…W. Each slot has an optional label (free text, e.g. "Prize 1"). Prizes are managed
   outside the game; the game only shows the labels (decided 2026-11-21). Labels may be empty when
   the prizes are not yet known; the show then says "Prize 1", "Prize 2", …
@@ -224,13 +225,18 @@ case itself is built in CSS 3D (§7, "The case").
   owns case N, and to him alone. On a desktop the direction bar stays under the stage; an organiser
   who does not hold the direction sees the take-over line there instead (§3.4).
 
-- **Stage** (decided 2026-12-05, D118): on a PC the cases stand in a half circle of up to five
-  concentric rings that uses the arena's whole width and as much height as the selected case's
-  hollow leaves. The cases are as large as the arena allows: the size is the largest at which all
-  cases, each with its table and name plate, stand apart without overlap. The size follows the
-  arena's box alone, never the count of cases, so more cases never make the cases larger. The
-  selected case keeps its hollow at the arc's foot, sized from its real parts; no case lies under
-  it. Where even the least size (the kit's floor) does not hold the cases, the arena scrolls down,
+- **Stage** (decided 2026-12-05, D118, D119): on a PC the cases stand in a half circle of up to five
+  concentric rings that uses the arena's whole width. The PC stage does not scroll. While no case is
+  selected the half circle is planned over the whole arena, the hollow of the front case included;
+  when a case is selected the others move to a second plan that keeps clear of its box and return
+  after "Back to stage" (instant under reduced motion). The cases are as large as the arena
+  allows: the size is the largest at which all cases, each with its table and name plate, stand
+  apart without overlap. The size follows the arena's box alone, never the count of cases. Where
+  room is tight a table's leg shortens before its case shrinks (to a quarter of a case width at
+  least). On windows 800 px high or less the prize row is one line per prize. Owner names stand on
+  plates up to ten characters wide, clear of every case picture and other plate; where the room
+  cannot give a plate ten characters it is cut shorter (the full name stays in its title and
+  accessible name). Where even the least size does not hold the cases, the arena scrolls down,
   never sideways. On a phone (below 700 px) the cases fill the arena's height in straight rows of
   as many columns as fit, each case at least the kit's touch target wide; where more cases exist
   than fit, the arena scrolls down. Each case shows its number and a soft season glow, and its
@@ -307,7 +313,7 @@ case itself is built in CSS 3D (§7, "The case").
 Everything adjustable without touching code (ecosystem rule), each value with a description,
 min/max where technically needed and a warning on delicate values. Changes apply to new shows only.
 
-Proposed catalogue for the full build: default N and W; min/max N (the largest is 25, §3.1);
+Proposed catalogue for the full build: default N and W; min/max N (the largest is 31, §3.1);
 artifact names, images and order; the blank artifact's image; the
 blank artifact name; step animation durations; confetti on/off; whether registration shows the
 current claimants (default: yes, decided 2026-11-21); chronicle length; rank source (website /

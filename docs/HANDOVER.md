@@ -51,7 +51,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   large as it allows, the owner's name always on its plate (ellipsis), a phone grid of rows that
   scrolls down, no case under the front case, and the most cases measured again at 25 (D118,
   BACKLOG 98 closed; 99 and 100 open); the sheet's SC-N29 section has the table of the largest N
-  per size and what needs the owner's word.
+  per size and what needs the owner's word. SC-N30 (`1.2.0-rc.28`) made the PC stage hold more cases
+  without scrolling (D119): the hollow holds cases while none is selected, tables get shorter legs,
+  the prize row slims at 800 px height or less, owner plates reach ten characters where room allows,
+  and the most cases is 31 (BACKLOG 101 open: names versus count); the sheet's SC-N30 section has
+  the tables.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).

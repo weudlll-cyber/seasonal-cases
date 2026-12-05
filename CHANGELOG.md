@@ -3,6 +3,19 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.28 (kit v0.52.1)
+
+- **The PC stage holds more cases without scrolling (D119):** while no case is selected the half
+  circle is planned over the whole arena, the front's hollow included; with a case selected the
+  others move to a plan clear of its box and return after Back to stage (`stage/stagePlan.ts`
+  `planIdle`/`planStage`, `stage/useArenaLayout.ts`).
+- **Tables get shorter legs where room is tight** (0.62 down to 0.25 case widths) before a case
+  shrinks (`stage/studio.css`).
+- **The prize row slims** to one line per prize on windows 800 px high or less (`stage/plaques.css`).
+- **Owner plates up to ten characters wide,** clear of every case picture and other plate
+  (`stage/plates.ts`); the phone's rows moved to `stage/phonePlan.ts`.
+- **The most cases is 31 (D119, was 25):** binding size 1024x600; 1280x720 holds 50, 1920x950 99.
+
 ## 1.2.0-rc.27 (kit v0.52.1)
 
 - **The stage is repaired to match design C (D118):** each case's table has a visible top (at least
