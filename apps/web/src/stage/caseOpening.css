@@ -46,6 +46,23 @@
     backwards;
 }
 
+/* The ways of opening, one per case (./variety.ts `openingOf`, class `open-*` on the front case):
+   quick snap (the lid flies up and settles), slow (an even, heavy lift), stuck then springs (it
+   opens a crack, holds, then jumps). All keep the phases' times (`--lid-delay`, `--lid-ms`). */
+.open-snap .case-picture.is-opening .cp-lid {
+  animation-name: cp-lid-snap;
+  animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+}
+
+.open-slow .case-picture.is-opening .cp-lid {
+  animation-timing-function: ease-in-out;
+}
+
+.open-stuck .case-picture.is-opening .cp-lid {
+  animation-name: cp-lid-stuck;
+  animation-timing-function: ease-in-out;
+}
+
 @keyframes cp-latch {
   from {
     transform: none;
@@ -55,6 +72,30 @@
 @keyframes cp-lid-open {
   from {
     transform: translateZ(calc(var(--cd) / -2)) rotateX(90deg);
+  }
+}
+
+@keyframes cp-lid-snap {
+  from {
+    transform: translateZ(calc(var(--cd) / -2)) rotateX(90deg);
+  }
+  65% {
+    transform: translateZ(calc(var(--cd) / -2))
+      rotateX(calc(90deg + var(--lid-open-deg, 105deg) + 9deg));
+  }
+}
+
+@keyframes cp-lid-stuck {
+  from {
+    transform: translateZ(calc(var(--cd) / -2)) rotateX(90deg);
+  }
+  25%,
+  55% {
+    transform: translateZ(calc(var(--cd) / -2)) rotateX(100deg);
+  }
+  85% {
+    transform: translateZ(calc(var(--cd) / -2))
+      rotateX(calc(90deg + var(--lid-open-deg, 105deg) + 8deg));
   }
 }
 

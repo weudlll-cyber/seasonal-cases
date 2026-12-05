@@ -45,8 +45,12 @@ export const flightOf = (showId: string, caseNumber: number, leg: Leg): Flight =
 export const openingOf = (showId: string, caseNumber: number): Opening =>
   OPENINGS[hashOf(showId, caseNumber, 'opening') % OPENINGS.length] ?? 'snap';
 
+/** The factors' bounds: a duration varies from 0.65 to 1.35 times its average. */
+export const FLIGHT_FACTOR_MIN = 0.65;
+export const FLIGHT_FACTOR_MAX = 1.35;
+
 /** A factor from 0.65 to 1.35 for a duration, by the hash of the choice it is for. */
 export function factorOf(showId: string, caseNumber: number, salt: string): number {
   const share = (hashOf(showId, caseNumber, salt) % 1000) / 999;
-  return 0.65 + 0.7 * share;
+  return FLIGHT_FACTOR_MIN + (FLIGHT_FACTOR_MAX - FLIGHT_FACTOR_MIN) * share;
 }

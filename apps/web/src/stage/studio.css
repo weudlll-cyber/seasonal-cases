@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/stage/studio.css
- * @brief  The studio's own tones in both themes, the small tables the cases stand on and the owner's
- *         name plate (D113, SC-N28 piece 1).
+ * @brief  The studio's own tones in both themes, the small tables the cases stand on, the owner's
+ *         name plate and the flight's golden trail (D113, SC-N28).
  *
  * Responsibility: the stage follows the app's theme: a dark studio in dark mode, a light one in light
  *                 mode (`:root[data-theme='dark']`, as the kit sets it). The kit has no tokens for wood,
@@ -18,6 +18,8 @@
   --studio-spot: #fffaf0;
   --wood: #b9854f;
   --wood-edge: #7a5028;
+  --velvet: #8c2748;
+  --golden: #f2b630;
 }
 
 :root[data-theme='dark'] .stage-screen {
@@ -26,6 +28,8 @@
   --studio-spot: #cfd8ff;
   --wood: #6e4a2a;
   --wood-edge: #3b2512;
+  --velvet: #6b1d38;
+  --golden: #ffd466;
 }
 
 /* The case's stand: the picture over its table, the leg and the foot reaching below it. */
@@ -101,4 +105,22 @@
   height: 0.7em;
   border-radius: 50%;
   background: var(--glow);
+}
+
+/* The golden dots that follow a flying case (./travel.ts `emitTrail`): soft, small, gone at the end. */
+.flight-trail {
+  position: absolute;
+  z-index: 3;
+  width: calc(var(--dot, 1) * 14px + 4px);
+  height: calc(var(--dot, 1) * 14px + 4px);
+  margin: calc(var(--dot, 1) * -7px - 2px) 0 0 calc(var(--dot, 1) * -7px - 2px);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--golden) 95%, transparent),
+    color-mix(in srgb, var(--golden) 35%, transparent) 65%,
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
 }

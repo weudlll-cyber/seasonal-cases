@@ -86,10 +86,13 @@ export function motionVars(motion: StageMotion = STAGE_MOTION): CSSProperties {
   } as CSSProperties;
 }
 
+/** Whether the person asked for reduced motion. */
+export const reducedMotion = (): boolean =>
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** A duration as the page will play it: 0 under reduced motion. */
-export function motionMs(ms: number): number {
-  const reduce =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return reduce ? 0 : ms;
-}
+export const motionMs = (ms: number): number => (reducedMotion() ? 0 : ms);
+
+/** Under reduced motion a flight is a short straight move of this length (./flight.ts). */
+export const REDUCED_FLIGHT_MS = 200;

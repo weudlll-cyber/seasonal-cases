@@ -45,6 +45,9 @@ export interface Layout {
   // The arena's height: the visible height, or more when the rings need it.
   readonly height: number;
   readonly rings: number;
+  // How many cases lie under the case at the front; 0 when the hollow is kept free (the front
+  // case's size is chosen on it, ./useArenaLayout.ts).
+  readonly hits: number;
 }
 
 const PER_RING = 16;
@@ -74,12 +77,16 @@ export function tokenSize(n: number): number {
 
 /**
  * The token size for a stage of a measured box: at least the count's step, larger where the box has
- * room (about a third of it goes to the cases), at most 128 px. Depends only on the box, never on the
+ * room and is high enough (about a third of it goes to the cases), at most 128 px. Depends only on the box, never on the
  * tokens' own size, so measuring it again settles at once.
  */
 export function tokenSizeFor(n: number, width: number, height: number): number {
+  const base = tokenSize(n);
   const roomy = Math.sqrt((width * height * 0.35) / Math.max(1, n)) / 1.35;
-  return Math.round(Math.min(128, Math.max(tokenSize(n), roomy)));
+  // A low stage keeps the count's step: its hollow for the front case is tight already; the growth
+  // comes in fully from an arena of 700 px (measured, SC-N28).
+  const grown = Math.min(1, Math.max(0, (height - 480) / 220));
+  return Math.round(Math.min(128, Math.max(base, base + (roomy - base) * grown)));
 }
 
 interface Ring {
@@ -239,12 +246,13 @@ export function layoutCases(n: number, g: Geometry): Layout {
         best = { found, rings: k };
       }
     }
-    if (best !== null) return { spots: best.found.spots, height, rings: best.rings };
+    if (best !== null)
+      return { spots: best.found.spots, height, rings: best.rings, hits: best.found.hits };
   }
   // Nothing keeps every box apart (a stage far too small): the outer ring's even share, so the
   // cases are at least in order and on the arc.
   const height = g.height + GROWTH_STEPS * GROWTH * g.rowH;
   const frame = { g, height, blocks: g.blocks };
   const spots = spotsOf(n, first, 1 / (2 * first), frame) ?? spotsOf(n, 1, 0, frame) ?? [];
-  return { spots, height, rings: first };
+  return { spots, height, rings: first, hits: n };
 }

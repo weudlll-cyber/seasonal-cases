@@ -18,12 +18,13 @@
  *                 ./travel.js
  */
 import { prizeTitle, type CaseView, type PublicShowView } from '@sc/contracts';
-import { useRef } from 'react';
+import { useRef, type CSSProperties } from 'react';
 
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
-import { useArrival, useHomeward } from './travel.js';
-import { modelOf } from './variety.js';
+import { motionOf, phaseVars } from './motion.js';
+import { useArrival, useHomeward, type FlightPlan } from './travel.js';
+import { factorOf, flightOf, modelOf, openingOf } from './variety.js';
 
 /** What a screen reader hears at "Open": the case, the artifact's name and its meaning. */
 export function openedText(show: PublicShowView, view: CaseView): string {
@@ -44,15 +45,38 @@ interface FrontCaseProps {
   readonly phase: 'front' | 'home';
 }
 
+/**
+ * How this case flies and opens: its flight and its length (the show's `travelMs` times the case's
+ * factor, D116), the opening's way and its phases stretched by the case's factor.
+ */
+function varietyOf(show: PublicShowView, number: number, phase: FrontCaseProps['phase']) {
+  const motion = motionOf(show.presentation);
+  const leg = phase === 'front' ? 'to' : 'home';
+  const plan: FlightPlan = {
+    flight: flightOf(show.id, number, leg),
+    ms: motion.travelMs * factorOf(show.id, number, `travel-${leg}`),
+  };
+  const opening = openingOf(show.id, number);
+  const style = phaseVars(motion.openMs * factorOf(show.id, number, 'open')) as CSSProperties;
+  return { plan, opening, style };
+}
+
+/** The prize label over the risen artifact: its name and its prize, or just its name. */
+function riseLabel(show: PublicShowView, artifact: NonNullable<CaseView['artifact']>): string {
+  const slot = show.prizeSlots.find((p) => p.slot === artifact.prizeSlot);
+  return slot === undefined ? artifact.name : `${artifact.name} · Prize ${String(slot.slot)}`;
+}
+
 function FrontCase({ show, view, phase }: FrontCaseProps) {
   const ref = useRef<HTMLDivElement>(null);
-  useArrival(ref, view.number, phase === 'front');
-  useHomeward(ref, view.number, phase === 'home');
+  const { plan, opening, style } = varietyOf(show, view.number, phase);
+  useArrival(ref, view.number, phase === 'front', plan);
+  useHomeward(ref, view.number, phase === 'home', plan);
   const { artifact } = view;
   // At the front the opening plays once the view carries the artifact; home, it stays open.
   const state = artifact === null ? 'closed' : phase === 'front' ? 'opening' : 'open';
   return (
-    <div className="centre" data-phase={phase}>
+    <div className={`centre open-${opening}`} data-phase={phase} style={style}>
       {/* Heard at once at "Open", whatever the picture's timing (D52). Mounted with the case
           at "selected", empty until the view carries the artifact, so the change is announced;
           a live region without the role "status", which stays the lower third's. */}
@@ -65,7 +89,14 @@ function FrontCase({ show, view, phase }: FrontCaseProps) {
         data-case={view.number}
       >
         <CasePicture state={state} model={modelOf(show.id, view.number)} number={view.number} risen>
-          {artifact !== null ? <ArtifactEmblem artifact={artifact} size="large" /> : undefined}
+          {artifact !== null ? (
+            <span className="rise">
+              <span className="rise-label" aria-hidden="true">
+                {riseLabel(show, artifact)}
+              </span>
+              <ArtifactEmblem artifact={artifact} size="large" nameHidden />
+            </span>
+          ) : undefined}
         </CasePicture>
       </div>
       {artifact !== null && phase === 'front' && (

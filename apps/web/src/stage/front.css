@@ -34,12 +34,39 @@
 
 /* The case at the front; the room above it for the risen artifact is ./case.css's. */
 .centre .case-picture {
-  --cw: max(9.375rem, calc(var(--fit, 1) * 230px));
+  /* --front-cw: ./useArenaLayout.ts chooses it from the measured free box (BACKLOG 96); the
+     preferred width is the fallback before the first measure. */
+  --cw: var(--front-cw, max(9.375rem, calc(var(--fit, 1) * 230px)));
   filter: drop-shadow(0 0 calc(var(--cw) * 0.12) color-mix(in srgb, var(--tint) 45%, transparent));
+}
+
+/* The risen artifact's label: its name and prize, a pill above the gem, appearing with the meaning. */
+.rise {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sk-space-1);
+}
+
+.rise-label {
+  padding: 0 var(--sk-space-3);
+  border-radius: var(--sk-radius-pill);
+  background: var(--sk-color-solid);
+  color: var(--sk-color-on-solid);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+  font-weight: var(--sk-font-weight-strong);
+  /* Wraps at one and a half case widths, so a small front case keeps a narrow footprint (D60: never
+     cut with an ellipsis). */
+  max-width: calc(var(--cw) * 1.5);
+  text-align: center;
+  animation: sc-fade-in var(--meaning-ms, 240ms) var(--sk-ease-out) var(--meaning-delay, 1360ms)
+    backwards;
 }
 
 .centre-meaning {
   display: flex;
+  max-width: calc(var(--front-cw, 230px) * 1.5);
+  text-align: center;
   flex-direction: column;
   align-items: center;
   margin: 0;
@@ -73,6 +100,6 @@
   }
 
   .centre .case-picture {
-    --cw: max(130px, calc(var(--fit, 1) * 160px));
+    --cw: var(--front-cw, max(130px, calc(var(--fit, 1) * 160px)));
   }
 }
