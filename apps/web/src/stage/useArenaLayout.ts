@@ -6,7 +6,7 @@
  * Responsibility: read the arena's visible box, the widest and tallest case token, the root font
  *                 and the screen's fit scale; choose the front case's width from the measured free
  *                 box (the preferred width, made smaller step by step until the arc keeps its hollow
- *                 free, never below `FRONT_LEAST`; BACKLOG 96) and give it to ./front.css as
+ *                 free, never below `FRONT_LEAST` or 1.4 times a token; BACKLOG 96, 98) and give it to ./front.css as
  *                 `--front-cw` on the stage; lay the cases out again whenever any of it changes (a
  *                 resize, the fit scale, a name appearing under a case). Returns the spots in px, the
  *                 arena's height and the token size; null where nothing can be measured (a test's DOM
@@ -29,6 +29,8 @@ import {
 const SCROLLBAR = 17;
 // The front case is never narrower than this (px): its number, lid and artifact stay readable.
 const FRONT_LEAST = 96;
+// The front case is at least this many times as wide as a token on the arc.
+const FRONT_OVER_TOKEN = 1.4;
 // The shares of the preferred width tried, largest first.
 const FRONT_STEPS = [1, 0.88, 0.76, 0.66, 0.56] as const;
 
@@ -119,10 +121,12 @@ function fitFront(count: number, r: Reading): { laid: Layout; front: number } {
   const preferred = preferredFront(r.fontPx, r.fit);
   // A phone ignores the spots: one pass, the case as wide as the free height lets it (picture 1.25 wide).
   const phone = r.free === null ? null : Math.max(FRONT_LEAST, (r.free - PHONE_EXTRAS) / 1.25);
+  // With few cases the tokens are large; the case at the front stays clearly larger than one of them
+  // (1.4 times its width), lying over a dimmed neighbour where there is no room (BACKLOG 98).
+  const least = Math.min(preferred, Math.max(FRONT_LEAST, r.token * r.fit * FRONT_OVER_TOKEN));
   let found: { laid: Layout; front: number } | null = null;
   for (const share of FRONT_STEPS) {
-    const front =
-      phone === null ? Math.max(FRONT_LEAST, preferred * share) : Math.min(preferred, phone);
+    const front = phone === null ? Math.max(least, preferred * share) : Math.min(preferred, phone);
     const blocks = [blockOf(r.width, r.height, r.fontPx, front)];
     const geometry: Geometry = {
       width: r.width,
@@ -132,7 +136,7 @@ function fitFront(count: number, r: Reading): { laid: Layout; front: number } {
       blocks,
     };
     found = { laid: layoutCases(count, geometry), front };
-    if (phone !== null || found.laid.hits === 0 || front === FRONT_LEAST) break;
+    if (phone !== null || found.laid.hits === 0 || front === least) break;
   }
   // FRONT_STEPS is not empty, so the loop ran at least once.
   return found ?? { laid: { spots: [], height: r.height, rings: 0, hits: 0 }, front: preferred };
