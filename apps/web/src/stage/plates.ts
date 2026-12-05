@@ -24,6 +24,9 @@ export interface PlateSlot {
 }
 
 const SHRINK_STEP = 4;
+// How far an open lid or risen artifact reaches above a case's picture, in picture widths (a margin
+// found by e2e/stageOverlap.spec.ts at 31 cases, SC-N30).
+const LID_RISE = 0.08;
 // Where nothing else is free: a dot and its padding.
 const MIN_WIDTH = 16;
 
@@ -77,7 +80,8 @@ function layPlates(
   const stands: Rect[] = spots.map((s) => ({
     x0: s.x - box.picture / 2,
     x1: s.x + box.picture / 2,
-    y0: s.y - box.h / 2,
+    // An opened case's lid and risen artifact reach above its picture: keep that headroom clear too.
+    y0: s.y - box.h / 2 - LID_RISE * box.picture,
     y1: s.y - box.h / 2 + box.pictureH,
   }));
   const front: Rect = {

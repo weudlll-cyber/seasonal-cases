@@ -171,6 +171,10 @@ test('no case covers another case’s number or name on the stage', async ({ pag
         await expect(page.locator('.case-token')).toHaveCount(show.cases);
         // The fit scale and the layout settle after a resize.
         await page.waitForTimeout(600);
+        // The cases glide between the idle and the held plan (2.4 s): measure the settled stage.
+        await expect(page.locator('.arena')).toHaveAttribute('data-glide', 'false', {
+          timeout: 10_000,
+        });
         // The case that came back has left the front.
         if (when === 'idle') await expect(page.locator('.centre')).toHaveCount(0);
         const overlaps = await overlapsOf(page);
