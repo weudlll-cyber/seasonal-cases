@@ -164,8 +164,16 @@
   initial-value: 64px;
 }
 
+@property --leg {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.62;
+}
+
 .arena {
-  transition: --token var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out);
+  transition:
+    --token var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out),
+    --leg var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out);
 }
 
 @media (prefers-reduced-motion: reduce) {

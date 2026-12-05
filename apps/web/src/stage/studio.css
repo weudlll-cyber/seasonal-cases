@@ -42,8 +42,9 @@
   position: relative;
   display: block;
   width: 100%;
-  /* What of the table reaches below the picture's box: 0.95 high, 0.19 of it over the box's end. */
-  padding-bottom: calc(var(--cw, 80px) * 0.76);
+  /* What of the table reaches below the picture's box: the leg (--leg case widths, 0.62 at most, 0.25
+     at least where room is tight, D119) and the foot's 0.14; the table's top is 0.19 over the box's end. */
+  padding-bottom: calc(var(--cw, 80px) * (0.14 + var(--leg, 0.62)));
 }
 
 .case-stand .case-picture {
@@ -57,7 +58,8 @@
   bottom: 0;
   left: 50%;
   width: calc(var(--cw, 80px) * 1.2);
-  height: calc(var(--cw, 80px) * 0.95);
+  /* The top's 0.2 above the leg, the leg, and the foot's 0.13 below it: 0.95 at the full leg. */
+  height: calc(var(--cw, 80px) * (0.33 + var(--leg, 0.62)));
   translate: -50% 0;
 }
 
@@ -76,7 +78,7 @@
   top: calc(var(--cw, 80px) * 0.2);
   left: 50%;
   width: calc(var(--cw, 80px) * 0.12);
-  height: calc(var(--cw, 80px) * 0.62);
+  height: calc(var(--cw, 80px) * var(--leg, 0.62));
   translate: -50% 0;
   border-inline: 1px solid var(--wood-edge);
   background: var(--wood);

@@ -154,6 +154,7 @@ function Arena(props: {
   // Before the first plan (and in a test's DOM) a case is 64 px wide and stands in the middle.
   const arenaStyle = {
     '--token': `${String(layout?.token ?? 64)}px`,
+    '--leg': String(layout?.leg ?? 0.62),
     ...(layout === null ? {} : { '--arena-min': `${String(layout.height)}px` }),
   } as CSSProperties;
   // On a phone the area has the height the plan gives it and scrolls down inside it (./stageParts.css).

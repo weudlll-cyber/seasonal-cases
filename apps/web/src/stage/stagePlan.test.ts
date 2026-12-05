@@ -7,12 +7,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_PARTS, frontBlock, frontWidths, isShort, preferredFront } from './frontBox.js';
+import { planPhone, PHONE_LEAST } from './phonePlan.js';
 import {
   boxOf,
+  LEG_FULL,
+  LEG_LEAST,
   planIdle,
-  planPhone,
   planStage,
-  PHONE_LEAST,
   TOKEN_LEAST,
   type PlanInput,
 } from './stagePlan.js';
@@ -52,6 +53,12 @@ describe.each(DESKTOP)('the plan at $name', (box) => {
     expect(fits.filter(Boolean).length).toBeGreaterThanOrEqual(20);
   });
 
+  it('keeps full legs where there is room and shortens them where there is not (D119)', () => {
+    const legs = plans.filter((_, i) => fits[i]).map((p) => p.leg);
+    expect(legs[0]).toBe(LEG_FULL);
+    expect(Math.min(...legs)).toBeLessThan(LEG_FULL);
+  });
+
   it('is monotone: where n cases fit, n - 1 fit at a size at least as large', () => {
     for (let n = 3; n <= CEILING; n += 1) {
       const more = plans[n - 2];
@@ -65,8 +72,10 @@ describe.each(DESKTOP)('the plan at $name', (box) => {
   it('keeps the cases between their floor and the front case, clear of each other', () => {
     plans.forEach((p, i) => {
       if (!fits[i]) return;
-      const g = boxOf(p.size, 16, 1);
+      const g = boxOf(p.size, 16, 1, p.leg);
       expect(p.layout.spots).toHaveLength(i + 2);
+      expect(p.leg).toBeGreaterThanOrEqual(LEG_LEAST);
+      expect(p.leg).toBeLessThanOrEqual(LEG_FULL);
       expect(p.size).toBeGreaterThanOrEqual(TOKEN_LEAST);
       expect(p.size * 1.4).toBeLessThanOrEqual(p.front + 1);
       const spots = p.layout.spots;
@@ -82,7 +91,7 @@ describe.each(DESKTOP)('the plan at $name', (box) => {
     const short = isShort(box.window[0], box.window[1]);
     plans.forEach((p, i) => {
       if (!fits[i]) return;
-      const g = boxOf(p.size, 16, 1);
+      const g = boxOf(p.size, 16, 1, p.leg);
       const b = frontBlock(
         { width: box.width, height: box.height, short, parts: DEFAULT_PARTS },
         p.front,
@@ -127,7 +136,7 @@ describe.each(DESKTOP)('the idle plan at $name (D119)', (box) => {
   it('holds the cases clear of each other, the bottom centre included', () => {
     idle.forEach((p, i) => {
       if (p.layout.height > box.height) return;
-      const g = boxOf(p.size, 16, 1);
+      const g = boxOf(p.size, 16, 1, p.leg);
       expect(p.layout.spots).toHaveLength(i + 2);
       p.layout.spots.forEach((a, j) => {
         for (const b of p.layout.spots.slice(j + 1)) {
