@@ -63,18 +63,22 @@ export function Plaques({ show }: { show: PublicShowView }) {
   const found = list.filter((p) => p.state !== 'play').length;
   return (
     <header className="plaques" data-sk-fit-fixed>
-      <ol className="plaque-row" aria-label="Prizes" ref={row}>
-        {list.map((p) => (
-          <li key={p.artifact.id} className={`plaque is-${p.state}`} data-state={p.state}>
-            <ArtifactEmblem artifact={p.artifact} size="plaque" imageOnly />
-            <span className="plaque-text">
-              <span className="plaque-name show-font">{p.artifact.name}</span>
-              <span className="plaque-title">{p.title}</span>
-              <span className="plaque-status">{p.status}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
+      {/* The scrolling box is its own element: the kit's hook gives it role "region" while it
+          scrolls, which a list must not carry (axe `listitem`). */}
+      <div className="plaque-row" ref={row}>
+        <ol className="plaque-list" aria-label="Prizes">
+          {list.map((p) => (
+            <li key={p.artifact.id} className={`plaque is-${p.state}`} data-state={p.state}>
+              <ArtifactEmblem artifact={p.artifact} size="plaque" imageOnly />
+              <span className="plaque-text">
+                <span className="plaque-name show-font">{p.artifact.name}</span>
+                <span className="plaque-title">{p.title}</span>
+                <span className="plaque-status">{p.status}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
       <span className="plaque-count">
         {found} of {list.length} found
       </span>

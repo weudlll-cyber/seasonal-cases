@@ -25,15 +25,19 @@
 /* The row takes the room there is and scrolls sideways in it; the count and the commitment keep
    their size at its end. */
 .plaque-row {
-  display: flex;
   flex: 1 1 0;
-  gap: 8px;
   min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.plaque-list {
+  display: flex;
+  gap: 8px;
+  width: max-content;
   margin: 0;
   padding: 3px 2px;
-  overflow-x: auto;
   list-style: none;
-  scrollbar-width: thin;
 }
 
 .plaque {
