@@ -123,7 +123,9 @@
 .arena-scroll {
   position: absolute;
   inset: 0;
-  overflow: auto;
+  /* The PC arena never scrolls: the plan fits every case in its whole box (D120). A phone's scrolls down
+     (./stageParts.css). */
+  overflow: hidden;
 }
 
 .arena {

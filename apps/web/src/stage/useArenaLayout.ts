@@ -51,6 +51,8 @@ const PHONE_EXTRAS = 150;
 interface Reading {
   readonly width: number;
   readonly height: number;
+  // The scrollbar's width kept free: a phone's, else 0.
+  readonly reserve: number;
   readonly fontPx: number;
   readonly fit: number;
   // On a phone: the height left in the screen under the arena, for the front case; else null.
@@ -77,15 +79,19 @@ export type ArenaLayout = Layout & {
   ratio: number;
   bands: readonly RowBand[];
   span: number;
+  // The scrollbar's width kept free (the spots are shifted by half of it).
+  reserve: number;
 };
 
 /** What the screen is now, or null where there is nothing to measure. */
 function read(scroller: HTMLElement, count: number): Reading | null {
-  const width = scroller.offsetWidth - SCROLLBAR;
+  const phone = window.innerWidth < PHONE_BELOW;
+  // Only a phone's arena scrolls (down); the PC arena never does, so its whole box is planned (D120).
+  const reserve = phone ? SCROLLBAR : 0;
+  const width = scroller.offsetWidth - reserve;
   const screen = scroller.closest<HTMLElement>('.stage-screen');
   const stage = scroller.closest<HTMLElement>('.stage');
   if (width <= 0 || screen === null || stage === null) return null;
-  const phone = window.innerWidth < PHONE_BELOW;
   const left = screen.clientHeight - stage.offsetTop;
   const height = phone
     ? Math.max(PHONE_ARENA_LEAST, Math.round(left * PHONE_SHARE))
@@ -98,7 +104,7 @@ function read(scroller: HTMLElement, count: number): Reading | null {
   const key = [count, width, height, fontPx, fit, free, parts.gem, parts.label, parts.meaning].join(
     ':',
   );
-  return { width, height, fontPx, fit, free, parts, key };
+  return { width, height, reserve, fontPx, fit, free, parts, key };
 }
 
 /** The two plans (idle: nothing at the front; held: a case at the front, D119) and the front's width. */
@@ -145,7 +151,8 @@ function planFor(count: number, r: Reading, look: StageLook): Plans {
       look: 'tables',
       ratio: CASE_RATIO,
       bands: [],
-      span: r.width + SCROLLBAR,
+      span: r.width + r.reserve,
+      reserve: r.reserve,
     };
     return { idle: laid, held: laid, front };
   }
@@ -185,7 +192,8 @@ function rowsPlans(input: PlanInput, look: 'steps' | 'desk', count: number, r: R
     look,
     ratio: rowsInput.ratio,
     bands: p.rows,
-    span: r.width + SCROLLBAR,
+    span: r.width + r.reserve,
+    reserve: r.reserve,
   });
   return { idle: laid(idle, NO_BLOCK), held: laid(held, block), front: held.front };
 }
@@ -210,7 +218,8 @@ function tablePlans(input: PlanInput, count: number, r: Reading, short: boolean)
     look: 'tables',
     ratio,
     bands: [],
-    span: r.width + SCROLLBAR,
+    span: r.width + r.reserve,
+    reserve: r.reserve,
   });
   return { idle: laid(idle, NO_BLOCK), held: laid(held, blockOf), front: held.front };
 }
@@ -218,7 +227,7 @@ function tablePlans(input: PlanInput, count: number, r: Reading, short: boolean)
 /** The spots are centres in the arena's width less the scrollbar's: shifted by half of it. */
 const shifted = (l: ArenaLayout): ArenaLayout => ({
   ...l,
-  spots: l.spots.map((s) => ({ x: s.x + SCROLLBAR / 2, y: s.y })),
+  spots: l.spots.map((s) => ({ x: s.x + l.reserve / 2, y: s.y })),
 });
 
 /**

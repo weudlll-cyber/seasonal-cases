@@ -16,8 +16,6 @@ import type { CSSProperties } from 'react';
 import type { RowBand } from './rowsPlan.js';
 import type { ArenaLayout } from './useArenaLayout.js';
 
-// The scrollbar's half width the spots are shifted by (./useArenaLayout.ts).
-const SHIFT = 8.5;
 const SEGMENTS = 24;
 
 /** The path of a row's top edge: straight, or hanging `curve` px lower at both ends. */
@@ -25,7 +23,7 @@ function edge(band: RowBand, span: number): string {
   const points: string[] = [];
   for (let i = 0; i <= SEGMENTS; i += 1) {
     const x = (span * i) / SEGMENTS;
-    const t = (2 * (x - SHIFT)) / (span - 2 * SHIFT) - 1;
+    const t = (2 * x) / span - 1;
     points.push(`${x.toFixed(1)} ${(band.curve * t * t).toFixed(1)}`);
   }
   return points.join(' L');
