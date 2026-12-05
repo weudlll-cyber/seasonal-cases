@@ -2,9 +2,10 @@
  * @file   apps/server/src/devRoutes.ts
  * @brief  The development routes: sign-in by name, role and rank, and the Quick Test.
  *
- * Responsibility: the development sign-in (CONCEPT §10, DECISIONS D24): a fresh account of kind
- *                 `dev` per sign-in, so two tabs with one name are two people, and a session for
- *                 it; the Quick Test (CONCEPT §9). Registered only in local mode with
+ * Responsibility: the development sign-in (CONCEPT §10, DECISIONS D24, D112): an account of kind
+ *                 `dev` per name and role, found again on the next sign-in (a second tab with the
+ *                 same name and role is the same person; the other name or role is another one),
+ *                 and a session for it; the Quick Test (CONCEPT §9). Registered only in local mode with
  *                 NODE_ENV=development and SC_DEV=1 (./app.ts); otherwise these paths answer 404.
  * Depends on:     node:crypto, @sc/contracts, ./auth/accounts.js, ./http.js, ./session.js
  */
@@ -29,11 +30,16 @@ export function devRoutes(ctx: Ctx): void {
 
   app.post('/api/dev/sign-in', async (request, reply) => {
     const { name, role, rank } = parseBody(SignInRequestSchema, request.body);
+    const wanted: Account['role'] = ROLE_OF[role] ?? 'player';
+    // The same name and role is the same account (D112); a new rank is taken over.
+    const known = (await auth.accounts.all()).find(
+      (a) => a.kind === 'dev' && !a.deleted && a.name === name && a.role === wanted,
+    );
     const account: Account = {
-      id: randomUUID(),
+      id: known?.id ?? randomUUID(),
       kind: 'dev',
       name,
-      role: ROLE_OF[role] ?? 'player',
+      role: wanted,
       rank: role === 'viewer' ? 0 : rank,
       steps: [],
       websiteOrigin: null,
