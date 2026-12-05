@@ -150,6 +150,12 @@ label {
   height: 100%;
 }
 
+/* Full screen shows the column alone on the browser's black: it brings the page's own background,
+   or the row's facts would be dark text on black. */
+.shell .stage-column:fullscreen {
+  background: var(--sk-page-background);
+}
+
 .shell .stage-column .stage-screen {
   flex: 1;
   min-height: 0;
