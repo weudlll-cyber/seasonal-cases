@@ -143,8 +143,7 @@
   position: absolute;
   left: var(--x);
   top: var(--y);
-  /* 62 px at least: an owner name like "bot-24" stays whole at the 14 px floor. */
-  /* 40 px is the narrowest (./arc.ts `TOKEN_LEAST`); below 62 px the owner is a dot (./studio.css). */
+  /* 40 px is the narrowest case on the half circle (./stagePlan.ts `TOKEN_LEAST`). */
   --stand-w: max(40px, calc(var(--fit, 1) * var(--token, 80px)));
   width: var(--stand-w);
   translate: -50% -50%;
@@ -189,16 +188,15 @@ button.case-body:focus-visible {
 }
 
 .case-owner {
-  /* Wider than a small case where that is needed, so "Unclaimed" stays whole at the 14 px floor
-     (88 px, as the phone's columns). */
+  /* The plate is as wide as the case's box (the wider of its stand and its table, ./stagePlan.ts
+     `boxOf`) and most of the gap beside it, the room between two neighbours, and no wider; its name is cut with an ellipsis where it
+     does not fit (D118; it replaces D60 for the plate), at the text floor or larger, never smaller. The
+     whole name is the plate's accessible name and its title. */
   width: max-content;
-  max-width: max(100%, 5.5rem);
+  /* The gap between two boxes is 10 px (./arc.ts `GAP_X`): the plate may use 8 of it. */
+  max-width: calc(max(var(--stand-w), (var(--stand-w) - 8px) * 1.2) + 8px);
   font-size: var(--sk-fit-font-size-body);
-  /* A long owner's name wraps to a second line; it is never cut with an ellipsis (D60). */
-  overflow-wrap: anywhere;
   text-align: center;
-  /* Three step icons stay inside the narrowest case. */
-  --sk-step-icon: 1rem;
 }
 
 /* The case's picture (./case.css) fills the token; its glow is the token's season colour. The

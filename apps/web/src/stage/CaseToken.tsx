@@ -7,7 +7,7 @@
  *                 stage), or opened (the lid standing open, the artifact's small emblem inside;
  *                 ./CasePicture.tsx), standing on its own small table, in the model the show and
  *                 the case number fix (./variety.ts); the owner's name is a small plate with a
- *                 colour dot. For the direction holder it is a
+ *                 colour dot under it, always the name, cut with an ellipsis to the room (D118). For the direction holder it is a
  *                 button that selects the case; for everyone else plain content.
  * Depends on:     react, @seasonal/kit/react, @sc/contracts, ./ArtifactEmblem.js,
  *                 ./CasePicture.js, ./arc.js, ./ownerRule.js (type)

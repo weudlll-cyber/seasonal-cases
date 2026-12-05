@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/stage/studio.css
  * @brief  The studio's own tones in both themes, the small tables the cases stand on, the owner's
- *         name plate and the flight's golden trail (D113, SC-N28).
+ *         name plate and the flight's golden trail (D113, D118, SC-N28, SC-N29).
  *
  * Responsibility: the stage follows the app's theme: a dark studio in dark mode, a light one in light
  *                 mode (`:root[data-theme='dark']`, as the kit sets it). The kit has no tokens for wood,
@@ -97,11 +97,12 @@
 
 /* The owner's name plate under an opened case: a small card with the owner's colour dot. */
 .case-owner {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3em;
-  padding: 0 0.4em;
+  gap: 0.2em;
+  padding: 0 0.25em;
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);
   background: var(--sk-color-card);
@@ -110,10 +111,29 @@
 
 .owner-dot {
   flex: none;
-  width: 0.7em;
-  height: 0.7em;
+  width: 0.6em;
+  height: 0.6em;
   border-radius: 50%;
   background: var(--glow);
+}
+
+/* The name takes the room the plate has and ends in an ellipsis where it does not fit; the full name
+   stays in the text (a screen reader reads it all) and in the plate's title (D118). The step icons are
+   read out but not drawn: the name has the room. */
+.owner-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-badges {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* The golden dots that follow a flying case (./travel.ts `emitTrail`): soft, small, gone at the end. */
@@ -132,24 +152,4 @@
   );
   opacity: 0;
   pointer-events: none;
-}
-
-/* Where the cases are narrower than a name needs (./useArenaLayout.ts `compact`), the plate is the dot
-   alone: the name and the step icons stay for a screen reader and in the title, none is visible text
-   below the floor. The plate keeps its height, so the layout does not move. */
-.arena.is-compact .owner-name,
-.arena.is-compact .owner-badges {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.arena.is-compact .case-owner {
-  position: relative;
-  width: auto;
-  min-width: 1.4em;
-  min-height: 1.4em;
 }

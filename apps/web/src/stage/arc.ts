@@ -55,7 +55,7 @@ export interface Config {
   readonly count: number;
 }
 
-const MAX_RINGS = 8;
+const MAX_RINGS = 5;
 // The arc runs from 8 % to 92 % of the half turn, so its ends stay clear of the bottom corners,
 // where the lower third appears at the "Owner" step.
 const FROM = 0.08;
@@ -64,10 +64,10 @@ export const GAP_X = 10;
 export const GAP_Y = 6;
 const MARGIN = 8;
 // How many steps between the rings are tried.
-const STEPS = 10;
+const STEPS = 6;
 // The inner ring keeps at least this share of the outer one's size.
 const INNER_LEAST = 0.3;
-const SAMPLES = 240;
+const SAMPLES = 120;
 
 interface Ring {
   readonly rx: number;
