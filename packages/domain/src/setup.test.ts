@@ -10,12 +10,12 @@ import { artifactTable, prizeSlots, setupProblem } from './setup.js';
 describe('setupProblem', () => {
   it('accepts the edges of the limits', () => {
     expect(setupProblem({ cases: 2, winners: 1 })).toBeNull();
-    expect(setupProblem({ cases: 36, winners: 36, labels: ['a'] })).toBeNull();
+    expect(setupProblem({ cases: 25, winners: 25, labels: ['a'] })).toBeNull();
   });
 
   it('refuses too few or too many cases and fractions', () => {
     expect(setupProblem({ cases: 1, winners: 1 })).toMatch(/cases/);
-    expect(setupProblem({ cases: 37, winners: 1 })).toMatch(/cases/);
+    expect(setupProblem({ cases: 26, winners: 1 })).toMatch(/cases/);
     expect(setupProblem({ cases: 2.5, winners: 1 })).toMatch(/cases/);
   });
 

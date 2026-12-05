@@ -3,7 +3,7 @@
  * @brief  The admin area's setup form: N cases, W winners, one label per prize, a slot for the
  *         development-only Quick Test (./QuickTestParts.tsx), and the button Create show.
  *
- * Responsibility: collect a setup; the server checks its limits (2 ≤ N ≤ 36, 1 ≤ W ≤ N; `CASES_RANGE`). It
+ * Responsibility: collect a setup; the server checks its limits (2 ≤ N ≤ 25, 1 ≤ W ≤ N; `CASES_RANGE`). It
  *                 starts from the settings' defaults (D25; the catalogue's are the concept's
  *                 proposal N = 24, W = 3, CONCEPT §3.1, §14). "Show on the website" lists the
  *                 open registration among the website's open sign-ups (OPEN-ROUNDS.md). The Quick

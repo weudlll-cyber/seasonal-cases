@@ -17,7 +17,16 @@ import { CASES_RANGE } from '@sc/contracts';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 import type { Layout } from './arc.js';
-import { FRONT_LEAST, frontBlock, frontWidths, isShort, preferredFront } from './frontBox.js';
+import {
+  DEFAULT_PARTS,
+  FRONT_LEAST,
+  frontBlock,
+  frontWidths,
+  isShort,
+  preferredFront,
+  type FrontParts,
+} from './frontBox.js';
+import { measureFrontParts } from './frontGhost.js';
 import { planPhone, planStage, type PlanInput } from './stagePlan.js';
 
 // The scrollbar's width is always kept free, so the layout does not flip when one appears.
@@ -37,6 +46,8 @@ interface Reading {
   readonly fit: number;
   // On a phone: the height left in the screen under the arena, for the front case; else null.
   readonly free: number | null;
+  // The text parts of the front case, as the page's CSS sizes them.
+  readonly parts: FrontParts;
   readonly key: string;
 }
 
@@ -62,14 +73,11 @@ function read(scroller: HTMLElement, count: number): Reading | null {
   const fontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
   const free = phone ? Math.round(left - height - 16) : null;
-  return {
-    width,
-    height,
-    fontPx,
-    fit,
-    free,
-    key: [count, width, height, fontPx, fit, free].join(':'),
-  };
+  const parts = measureFrontParts(stage) ?? DEFAULT_PARTS;
+  const key = [count, width, height, fontPx, fit, free, parts.gem, parts.label, parts.meaning].join(
+    ':',
+  );
+  return { width, height, fontPx, fit, free, parts, key };
 }
 
 /** The plan for `count` cases: the layout, the stand width as `--token`, the front case's width. */
@@ -94,7 +102,7 @@ function planFor(count: number, r: Reading): { laid: ArenaLayout; front: number 
     fit: r.fit,
     fronts: frontWidths(preferred),
     blockFor: (front) =>
-      frontBlock({ width: r.width, height: r.height, fontPx: r.fontPx, short }, front),
+      frontBlock({ width: r.width, height: r.height, short, parts: r.parts }, front),
   };
   const plan = planStage(input, count, CASES_RANGE.max);
   return { laid: { ...plan.layout, token: plan.size / r.fit, visible: null }, front: plan.front };

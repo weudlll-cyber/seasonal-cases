@@ -29,21 +29,32 @@ export function frontWidths(preferred: number): number[] {
   return [...new Set(FRONT_STEPS.map((s) => Math.round(Math.max(FRONT_LEAST, preferred * s))))];
 }
 
-/** The arena the front case stands in: its box, the root font and whether the stage is short. */
+/** The heights of the front case's parts that follow the text (./frontGhost.ts measures them). */
+export interface FrontParts {
+  readonly gem: number;
+  readonly label: number;
+  readonly meaning: number;
+}
+
+/** What they are at the root font of 16 px and no fit scale, where nothing can be measured. */
+export const DEFAULT_PARTS: FrontParts = { gem: 129, label: 19, meaning: 40 };
+
+/** The arena the front case stands in: its box, whether the stage is short, and its text parts. */
 export interface Arena {
   readonly width: number;
   readonly height: number;
-  readonly fontPx: number;
   readonly short: boolean;
+  readonly parts: FrontParts;
 }
 
 /** The part of the arena the case at the front takes, in px, for a case width `cw` (./front.css). */
 export function frontBlock(arena: Arena, cw: number): Block {
-  const { width, height, fontPx, short } = arena;
-  // The case stands 6 % (2 % on a short stage) above the bottom. Its real box, measured at 1280x720
-  // with a front width of 160 px (SC-N29): from the label's top to the meaning's end 297 px: the body
-  // 0.43 widths, the risen gem 0.8 widths, the label 1.2 and the meaning 2.5 lines of the root font,
-  // and 39 px of gaps and tilt; the formula below takes 5 px more.
+  const { width, height, short, parts } = arena;
+  // The case stands 6 % (2 % on a short stage) above the bottom. Its real box runs from the label's top
+  // to the meaning's end: the body 0.443 widths, 0.16 widths and 2 px between it and the meaning
+  // (the front's room below the scene and the tilt), the three text parts (`parts`) and 11 px between
+  // them. Measured (SC-N29) at 1280x720 with 160 px: 297 px; at 1920x950 with 230 px: 344 px; at
+  // 1024x600 with 160 px: 234 px; the formula gives 298, 346 and 233.
   // The label and the meaning pill wrap at one and a half case widths (./front.css), so the block is
   // as wide as that and no wider.
   const half = cw * 0.8;
@@ -53,6 +64,6 @@ export function frontBlock(arena: Arena, cw: number): Block {
     x0: width / 2 - half,
     x1: width / 2 + half,
     bottom: height * (short ? 0.02 : 0.06),
-    height: cw * 1.23 + fontPx * 3.7 + 44,
+    height: cw * 0.603 + parts.gem + parts.label + parts.meaning + 13,
   };
 }

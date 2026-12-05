@@ -6,7 +6,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 
-import { frontBlock, frontWidths, isShort, preferredFront } from './frontBox.js';
+import { DEFAULT_PARTS, frontBlock, frontWidths, isShort, preferredFront } from './frontBox.js';
 import {
   boxOf,
   planPhone,
@@ -32,7 +32,7 @@ function inputOf(box: (typeof DESKTOP)[number]): PlanInput {
     fit: 1,
     fronts: frontWidths(preferredFront(16, 1, short)),
     blockFor: (front) =>
-      frontBlock({ width: box.width, height: box.height, fontPx: 16, short }, front),
+      frontBlock({ width: box.width, height: box.height, short, parts: DEFAULT_PARTS }, front),
   };
 }
 
@@ -82,7 +82,10 @@ describe.each(DESKTOP)('the plan at $name', (box) => {
     plans.forEach((p, i) => {
       if (!fits[i]) return;
       const g = boxOf(p.size, 16, 1);
-      const b = frontBlock({ width: box.width, height: box.height, fontPx: 16, short }, p.front);
+      const b = frontBlock(
+        { width: box.width, height: box.height, short, parts: DEFAULT_PARTS },
+        p.front,
+      );
       const y1 = box.height - b.bottom;
       for (const s of p.layout.spots) {
         const under =
