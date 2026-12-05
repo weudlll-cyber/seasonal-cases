@@ -3,6 +3,29 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.26 (kit v0.52.1)
+
+- **The stage is rebuilt as "design C" (D113, D117):** it follows the app's light and dark theme
+  (`stage/studio.css`: wall, floor, spotlight, wood and velvet tokens per theme); ten case models
+  (`stage/caseModels.css`) chosen per case from the show's id and the case number
+  (`stage/variety.ts`); each case stands on its own small table; the owner's name is a plate with
+  a colour dot, the dot alone where the cases are narrower than a name needs.
+- **Flights and openings vary per case (D116):** five flights with a golden trail (`stage/flight.ts`,
+  `stage/travel.ts`), three ways of opening (snap, slow, stuck, `stage/caseOpening.css`), a speed
+  factor of 0.65 to 1.35 per case around the settings' averages; velvet lid lining; the prize's name
+  and "Prize N" under the rising artifact; reduced motion moves the case straight in 200 ms. The
+  case at the front is sized from the measured box and from the free height on a phone
+  (`useArenaLayout.ts` `fitFront`); BACKLOG 96 is closed, what stays is BACKLOG 98.
+- **Artifact images (D115):** twelve silhouettes (`stage/artifactImages.ts`), a default per slot,
+  an optional `image` per artifact and `blankImage` in the settings (no migration), a picker in the
+  admin settings (`screens/ImagePicker.tsx`).
+- **Prize plaques replace the scoreboard** (`stage/Plaques.tsx`, `plaques.css`): image, name,
+  "Prize N" and the state of its case; `Scoreboard` is removed.
+- **The most cases is 36 (D114):** measured at the five sweep sizes (the binding one is 1024x600);
+  one source, `CASES_RANGE` in `packages/contracts`, for the setup limit and the form; stored
+  settings above it are clamped when read (`apps/server/src/settings.ts`). Tokens shrink down to 40
+  px where many cases need it (`arc.ts` `tokenSizeFor`). This lowers D3's 99; the default 24 stays.
+
 ## 1.2.0-rc.25 (kit v0.52.1)
 
 - **The app header stays during a live show (D110),** as in Seasonal Bingo Royale: the emblem, the

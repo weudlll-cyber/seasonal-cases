@@ -539,3 +539,26 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   role is the same person, another name or role another one, and a player's rank follows the
   latest sign-in. Only `POST /api/dev/sign-in` changes; the real sign-in is untouched, and the
   duplicate "Ada" accounts already in the development database are left as they are.
+- **D113 — The stage follows the app's theme (owner, 2026-12-05).** The stage is drawn in the
+  app's light or dark theme, not in one fixed look: a warm studio with a wooden floor in light, the
+  website's night blue in dark, each with its spotlight. The studio's colours are tokens with a
+  value per theme (`apps/web/src/stage/studio.css`).
+- **D114 — The most cases is measured (owner, 2026-12-05).** The largest number of cases is as many
+  as every sweep size shows within the kit's floors (all cases inside the arena, none over another,
+  numbers at the text floor, targets at least 24 px), measured, and at most 99. Measured at the
+  five sweep sizes, the binding one is 1024x600: it fits up to 36 cases and not 37 to 40. The
+  maximum is 36, one source in the settings catalogue (`CASES_RANGE` in `packages/contracts`); the
+  setup's limit and the setup form follow it, and stored settings above it are clamped when read.
+  This lowers D3's 99. The default of 24 cases stays.
+- **D115 — Every artifact has an image (owner, 2026-12-05).** An image from a fixed set of twelve
+  (stone, key, crystal, acorn, blossom, sun, star, crown, leaf, snowflake, moon, bell). Defaults:
+  the prize slots take stone, key, crystal, acorn, blossom, sun, star, crown in turn; the blank
+  artifact takes the leaf. An admin may pick another per artifact, and one for the blank artifact,
+  in the settings; a show copies them when it is created (D25).
+- **D116 — Flights and openings vary per case (owner, 2026-12-05).** The settings' travel and
+  opening durations stay the averages. Each case varies around them (0.65 to 1.35 times), with one
+  of five flight paths and one of three ways of opening, all drawn from the show's id and the case
+  number, so every viewer sees the same. Under reduced motion a case moves straight in 200 ms.
+- **D117 — At least eight case models (owner, 2026-12-05).** The cases come in at least eight
+  models, varied from case to case and fixed for a show. Ten are built (`stage/caseModels.css`,
+  chosen by `stage/variety.ts` from the show's id and the case number).
