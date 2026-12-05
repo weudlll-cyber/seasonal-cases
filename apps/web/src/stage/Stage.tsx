@@ -19,7 +19,7 @@
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
- *                 ./LookArt.js, ./StudioSet.js, ./travel.js, ./useArenaLayout.js
+ *                 ./flip.js, ./LookArt.js, ./StudioSet.js, ./travel.js, ./useArenaLayout.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
@@ -33,6 +33,7 @@ import { Ceremony } from './Ceremony.js';
 import { DirectionBar } from './DirectionBar.js';
 import { holderView, takeOverOf, type Direct } from './holder.js';
 import { Confetti, LowerThird } from './LowerThird.js';
+import { useFlip } from './flip.js';
 import { LookArt } from './LookArt.js';
 import { motionOf, motionVars } from './motion.js';
 import { Opening } from './Opening.js';
@@ -69,8 +70,8 @@ function ApplauseCount({ applause }: { applause: Applause | null }) {
   );
 }
 
-// How long the cases may glide between their two plans: the slowest travel and a margin.
-const GLIDE_MS = 2400;
+// The glide's mark outlasts the cases' glide (the show's travel time) by this much.
+const GLIDE_MARGIN_MS = 300;
 
 // Selecting another case is possible until the case is open (CONCEPT §3.4).
 const SELECTABLE = new Set(['idle', 'selected']);
@@ -148,7 +149,7 @@ function useStageFit(caseCount: number, step: string) {
  * True while the cases move between the idle plan and the plan beside the front case: only then do they
  * glide (./stage.css); a resize or a first plan puts them in place at once.
  */
-function useGlide(held: boolean): boolean {
+function useGlide(held: boolean, travelMs: number): boolean {
   const [glide, setGlide] = useState(false);
   const last = useRef(held);
   if (last.current !== held) {
@@ -159,11 +160,11 @@ function useGlide(held: boolean): boolean {
     if (!glide) return undefined;
     const timer = window.setTimeout(() => {
       setGlide(false);
-    }, GLIDE_MS);
+    }, travelMs + GLIDE_MARGIN_MS);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [glide]);
+  }, [glide, travelMs]);
   return glide;
 }
 
@@ -172,13 +173,15 @@ function Arena(props: {
   show: PublicShowView;
   me: Me | null;
   returning: number | null;
+  motion: ReturnType<typeof motionOf>;
   onSelect: ((caseNumber: number) => void) | undefined;
 }) {
-  const { show, me, returning, onSelect } = props;
+  const { show, me, returning, motion, onSelect } = props;
   // While a case is at the front or on its way back, the others stand clear of its box (D119).
   const held = show.live.selected !== null || returning !== null;
   const { scroller, layout } = useArenaLayout(show.caseCount, held, show.presentation.stageLook);
-  const glide = useGlide(held);
+  const glide = useGlide(held, motion.travelMs);
+  useFlip(scroller, layout, held, motion);
   const { arenaStyle, scrollStyle } = arenaStyles(layout);
   return (
     <div
@@ -274,7 +277,7 @@ export function Stage(props: StageProps) {
         <div className="stage" data-sk-fit-fixed>
           <StudioSet />
           <div className="spotlight" aria-hidden="true" />
-          <Arena show={show} me={me} returning={returning} onSelect={onSelect} />
+          <Arena show={show} me={me} returning={returning} motion={motion} onSelect={onSelect} />
           <Middle
             show={show}
             returning={returning}

@@ -162,41 +162,12 @@
     filter var(--sk-duration-base) var(--sk-ease-out);
 }
 
-/* The cases move to the other plan (D119) in the case's travel time while `data-glide` is set (./Stage.tsx):
-   where a case is selected they stand clear of the front case, and they return after "Back to
-   stage". A resize or the first plan puts them in place at once; so does reduced motion. */
-.arena[data-glide='true'] .case-token {
-  transition:
-    left var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out),
-    top var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out),
-    opacity var(--sk-duration-base) var(--sk-ease-out),
-    filter var(--sk-duration-base) var(--sk-ease-out);
-}
-
-/* The case size is a typed length so it can change smoothly with the move. */
-@property --token {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 64px;
-}
-
-@property --leg {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0.62;
-}
-
-.arena[data-glide='true'] {
-  transition:
-    --token var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out),
-    --leg var(--travel-ms, 0.9s) var(--travel-ease, ease-in-out);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .arena[data-glide='true'],
-  .arena[data-glide='true'] .case-token {
-    transition: none;
-  }
+/* The cases move to the other plan (D119) as a FLIP (./flip.ts): the plan is in place at once and each
+   case plays one animation of `transform` from its old box, about its top-left corner, in the show's
+   travel time. A resize or the first plan puts them in place at once; so does reduced motion. */
+.case-token {
+  transform-origin: 0 0;
+  will-change: transform;
 }
 
 .case-token:nth-child(4n + 2) {
