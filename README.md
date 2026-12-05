@@ -86,17 +86,19 @@ The server reads its trust settings from the environment and refuses to start wi
 The website side (its docs/GAME-INTEGRATION.md §6) still has to know the slug `cases`: the slug
 list, the installer's question, the feed's denial in its proxy, and the catalogue card.
 
-## The website's chat while developing
+## The website's chat and call place while developing
 
-`apps/server/dev.env` sets no `SC_CHAT_ORIGIN`: localhost:5470 runs as a standalone install, with no
-docked chat (D105). When the website's development server runs on this PC, start the game's server
-with `SC_CHAT_ORIGIN=http://localhost:5380` in the shell (a shell value wins over `dev.env`); the
-website's chat then appears docked under the stage, in the room `cases`. The website frames its chat only for sites it approves. Approve the game's origin once:
-on the website, as an admin, open **Admin → Embedding** (`/admin/embedding`) and add
-`http://localhost:5470`. In development the website accepts `http://` on `localhost`
-(its docs/EMBED.md, "Approving a site"). Without the website running, the docked frame stays
-empty, so set the variable only while it runs. The focus bar has no chat button (D106): the
-dock's own bar shows the unread count. The preview below keeps its stand-in chat.
+`pnpm dev` shows the docked chat and the call place as production does (D121, which replaces D105).
+`apps/server/dev.env` sets `SC_CHAT_ORIGIN=http://localhost:5380`, and the web client's dev server starts
+the kit's stand-in website on that port (`apps/web/devSite.ts`, the one `sk-preview` uses): it answers
+`/embed/chat` and the call views, and says a call is live, so the dock's call place shows. The client
+proxies `/embed` to it. When the real website's development server runs on this PC it answers on
+5380 instead and the stand-in stays out of its way; the website frames its chat only for sites it
+approves, so approve the game's origin once: on the website, as an admin, open **Admin → Embedding**
+(`/admin/embedding`) and add `http://localhost:5470` (its docs/EMBED.md, "Approving a site"). The
+focus bar has no chat button (D106): the dock's own bar shows the unread count. The development
+sign-in and the Quick Test stay local-mode features (they need the development server's own
+accounts); the website's back link and sign-in hop are shown by the preview below.
 
 ## The local website-mode preview
 

@@ -64,7 +64,8 @@ function chatOf(mode: ServerMode): ReactNode {
  */
 function Screen(props: {
   chat: ReactNode;
-  // Website mode: hears the live shared call's id; absent, the dock frames no shared call.
+  // Where a chat is docked (website mode, or development with a chat origin, D121): hears the live
+  // shared call's id; absent, the dock frames no shared call.
   onSharedCall: ((callId: number | null) => void) | undefined;
   children: ReactNode;
 }) {
@@ -115,7 +116,7 @@ export function App() {
         onSignOut={session.signOut}
         onDevSignIn={devSignInOf(session.enter)}
       />
-      <Screen chat={chat} onSharedCall={mode.mode === 'website' ? setCall : undefined}>
+      <Screen chat={chat} onSharedCall={chat === null ? undefined : setCall}>
         {content}
       </Screen>
     </div>
