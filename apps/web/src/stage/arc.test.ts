@@ -5,7 +5,14 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { layoutCases, type Block, type Geometry } from './arc.js';
+import {
+  layoutCases,
+  TOKEN_LEAST,
+  tokenSize,
+  tokenSizeFor,
+  type Block,
+  type Geometry,
+} from './arc.js';
 
 function geometry(width: number, height: number, tokenW = 80, rowH = 120): Geometry {
   // The case at the front: centred, 230 px wide and 330 px high, 6 % above the bottom.
@@ -93,5 +100,23 @@ describe('layoutCases', () => {
     expect(rings).toBe(2);
     const outer = spots.slice(0, 13).map((s) => s.x);
     expect(outer).toEqual([...outer].sort((a, b) => a - b));
+  });
+});
+
+describe('tokenSizeFor', () => {
+  it('keeps the count\x27s step where the stage is low and the cases few, and grows only on a high stage', () => {
+    expect(tokenSizeFor(12, 965, 350, 0.65)).toBe(tokenSize(12));
+    expect(tokenSizeFor(12, 1854, 706)).toBeGreaterThan(tokenSize(12));
+    expect(tokenSizeFor(12, 1854, 706)).toBeLessThanOrEqual(128);
+  });
+
+  it('shrinks as the cases get many, never below the least, and the fit scale takes its part', () => {
+    const sizes = [24, 48, 72, 99].map((n) => tokenSizeFor(n, 965, 350));
+    for (let i = 1; i < sizes.length; i += 1)
+      expect(sizes[i]).toBeLessThanOrEqual(sizes[i - 1] ?? 0);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(TOKEN_LEAST);
+    expect(tokenSizeFor(99, 965, 350)).toBe(TOKEN_LEAST);
+    // At a fit scale of 0.5 the same width on screen takes twice the token.
+    expect(tokenSizeFor(99, 965, 350, 0.5)).toBe(TOKEN_LEAST * 2);
   });
 });

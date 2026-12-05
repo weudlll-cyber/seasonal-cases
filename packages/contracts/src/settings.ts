@@ -15,7 +15,10 @@ import { z } from 'zod';
 
 import { ArtifactImageSchema, ArtifactSeasonSchema } from './artifact.js';
 
-export const CASES_RANGE = { min: 2, max: 99 } as const;
+// The most cases a show has: the largest N the stage shows in full, clear of each other, at the five
+// sweep sizes within the kit's floors (measured, D114; the binding size is 1024 x 600). The setup's
+// limit (packages/domain/src/setup.ts) and the setup form follow this one number.
+export const CASES_RANGE = { min: 2, max: 36 } as const;
 export const TRAVEL_RANGE = { min: 200, max: 3000 } as const;
 export const OPEN_RANGE = { min: 400, max: 5000 } as const;
 const NAME_MAX = 40;

@@ -144,7 +144,8 @@
   left: var(--x);
   top: var(--y);
   /* 62 px at least: an owner name like "bot-24" stays whole at the 14 px floor. */
-  --stand-w: max(62px, calc(var(--fit, 1) * var(--token, 80px)));
+  /* 40 px is the narrowest (./arc.ts `TOKEN_LEAST`); below 62 px the owner is a dot (./studio.css). */
+  --stand-w: max(40px, calc(var(--fit, 1) * var(--token, 80px)));
   width: var(--stand-w);
   translate: -50% -50%;
   transition:

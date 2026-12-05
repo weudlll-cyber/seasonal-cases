@@ -76,8 +76,10 @@ export function CaseToken({ showId, view, owner, spot, away, onSelect }: CaseTok
       {owner !== null && (
         <span className="case-owner" title={owner.text}>
           <span className="owner-dot" aria-hidden="true" />
-          {owner.text}
-          <StepBadges steps={owner.steps} />
+          <span className="owner-name">{owner.text}</span>
+          <span className="owner-badges">
+            <StepBadges steps={owner.steps} />
+          </span>
         </span>
       )}
     </>

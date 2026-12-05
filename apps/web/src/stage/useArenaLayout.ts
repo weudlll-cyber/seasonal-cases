@@ -16,7 +16,14 @@
  */
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-import { layoutCases, tokenSizeFor, type Block, type Geometry, type Layout } from './arc.js';
+import {
+  layoutCases,
+  TOKEN_LEAST,
+  tokenSizeFor,
+  type Block,
+  type Geometry,
+  type Layout,
+} from './arc.js';
 
 // The scrollbar's width is always kept free, so the layout does not flip when one appears.
 const SCROLLBAR = 17;
@@ -59,6 +66,8 @@ interface Reading {
   readonly fit: number;
   // The token size for this box (./arc.ts `tokenSizeFor`), set as `--token` by the stage.
   readonly token: number;
+  // The case is narrower than a name needs: its name is only a dot (./studio.css `is-compact`).
+  readonly compact: boolean;
   // On a phone: the height left in the screen under the arena, for the front case; else null.
   readonly free: number | null;
   readonly key: string;
@@ -67,6 +76,8 @@ interface Reading {
 // On a phone (CSS: under 700 px) the arena is two rows in a scroll area and the front case stands under
 // it in the page's flow: it takes what the screen has left, less the owner's caption, the label and the
 // meaning (about 150 px) and a margin.
+// A name such as "bot-24" stays whole at the text floor from this width (px) on.
+const NAME_WIDTH = 62;
 const PHONE_BELOW = 700;
 const PHONE_EXTRAS = 150;
 
@@ -96,10 +107,11 @@ function read(scroller: HTMLElement): Reading | null {
     Math.max(...tokens.map((t) => t.offsetHeight)) + (named ? 0 : Math.ceil(fontPx * 1.4));
   if (tokenW <= 0 || rowH <= 0) return null;
   const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
-  const token = tokenSizeFor(tokens.length, width, height);
+  const token = tokenSizeFor(tokens.length, width, height, fit);
   const free = phoneFree(scroller);
+  const compact = free === null && Math.max(TOKEN_LEAST, fit * token) < NAME_WIDTH;
   const key = [tokens.length, width, height, token, tokenW, rowH, fontPx, fit, free].join(':');
-  return { width, height, tokenW, rowH, fontPx, fit, token, free, key };
+  return { width, height, tokenW, rowH, fontPx, fit, token, compact, free, key };
 }
 
 /** The layout with the largest front case that keeps the arc's hollow free, and that width. */
@@ -128,10 +140,10 @@ function fitFront(count: number, r: Reading): { laid: Layout; front: number } {
 
 export function useArenaLayout(count: number): {
   scroller: RefObject<HTMLDivElement | null>;
-  layout: (Layout & { token: number }) | null;
+  layout: (Layout & { token: number; compact: boolean }) | null;
 } {
   const scroller = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState<(Layout & { token: number }) | null>(null);
+  const [layout, setLayout] = useState<(Layout & { token: number; compact: boolean }) | null>(null);
   const seen = useRef('');
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -149,6 +161,7 @@ export function useArenaLayout(count: number): {
       setLayout({
         ...laid,
         token: reading.token,
+        compact: reading.compact,
         spots: laid.spots.map((s) => ({ x: s.x + SCROLLBAR / 2, y: s.y })),
       });
     };

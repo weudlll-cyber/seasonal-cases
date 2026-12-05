@@ -75,18 +75,27 @@ export function tokenSize(n: number): number {
   return n <= 48 ? 64 : 52;
 }
 
+// The narrowest a case on the half circle gets (px, before the screen's fit scale): the case body
+// keeps the kit's 24 px target and its number the text floor; the owner's name is then only a dot
+// (./studio.css `is-compact`), so no visible text is smaller than the floor.
+export const TOKEN_LEAST = 40;
+
 /**
- * The token size for a stage of a measured box: at least the count's step, larger where the box has
- * room and is high enough (about a third of it goes to the cases), at most 128 px. Depends only on the box, never on the
+ * The token size for a stage of a measured box. At least the count's step and larger where the box
+ * has room and is high enough (about a third of it goes to the cases), at most 128 px; smaller where
+ * many cases need it (each gets a cell of 42 % of the box divided by n), at least `TOKEN_LEAST`. `fit`
+ * is the screen's fit scale, which multiplies the size. Depends only on the box, never on the
  * tokens' own size, so measuring it again settles at once.
  */
-export function tokenSizeFor(n: number, width: number, height: number): number {
+export function tokenSizeFor(n: number, width: number, height: number, fit = 1): number {
   const base = tokenSize(n);
   const roomy = Math.sqrt((width * height * 0.35) / Math.max(1, n)) / 1.35;
   // A low stage keeps the count's step: its hollow for the front case is tight already; the growth
   // comes in fully from an arena of 700 px (measured, SC-N28).
   const grown = Math.min(1, Math.max(0, (height - 480) / 220));
-  return Math.round(Math.min(128, Math.max(base, base + (roomy - base) * grown)));
+  const larger = Math.min(128, Math.max(base, base + (roomy - base) * grown));
+  const cell = Math.sqrt((width * height * 0.42) / Math.max(1, n)) / 1.5;
+  return Math.round(Math.max(TOKEN_LEAST / fit, Math.min(larger, cell / fit)));
 }
 
 interface Ring {

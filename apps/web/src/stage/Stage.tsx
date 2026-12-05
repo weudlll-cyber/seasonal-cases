@@ -155,7 +155,7 @@ function Arena(props: {
   } as CSSProperties;
   return (
     <div className="arena-scroll" role="region" aria-label="Cases" tabIndex={0} ref={scroller}>
-      <ol className="arena" style={arenaStyle}>
+      <ol className={`arena${layout?.compact === true ? ' is-compact' : ''}`} style={arenaStyle}>
         {show.cases.map((c, i) => (
           <CaseToken
             key={c.number}
