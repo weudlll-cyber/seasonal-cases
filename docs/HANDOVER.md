@@ -38,7 +38,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   again, fitted to the stage by measured boxes without overlaps (idle 0, at the front 47 pairs
   where the stage is low, BACKLOG 95 closed, 96 open), the game's emblem is in the focus bar, and
   a failed read of the signed-in user is retried so the organiser's direction bar returns after a
-  server restart (D107 to D109); the sheet's SC-N26 section lists what needs the owner's word.
+  server restart (D107 to D109); the sheet's SC-N26 section lists what needs the owner's word. SC-N27 (`1.2.0-rc.25`) kept the
+  app header during a live show with the show's buttons in one row above the stage, lets an
+  organiser or admin take the direction over, and made the development sign-in return the same
+  account for the same name and role (D110 to D112, BACKLOG 97 closed); the sheet's SC-N27 section
+  lists what needs the owner's word.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -198,8 +202,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.52.1, newest v0.52.1, current` (`pnpm kit:check`, 2026-12-04,
-  end of task SC-N26, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+- **Kit:** `kit: pinned v0.52.1, newest v0.52.1, current` (`pnpm kit:check`, 2026-12-05,
+  end of task SC-N27, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139) are not used yet and wait for the owner's word
   (BACKLOG 93). Left for the kit: the scaled text

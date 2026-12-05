@@ -3,6 +3,28 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.25 (kit v0.52.1)
+
+- **The app header stays during a live show (D110),** as in Seasonal Bingo Royale: the emblem, the
+  way back in website mode, the menu, the account and the theme are on every screen, and the kit's
+  focus mode (`useFocusMode`) is no longer used. The show's buttons (Sound, Applaud, Players, Full
+  screen, and for the direction holder on a phone the direction panel) and the facts "cases left",
+  "prizes left" and "Your case N" are one row directly above the stage, the kit's `GameBar` without
+  `back` and `lead` (`shell/FocusBar.tsx`, drawn by `stage/Stage.tsx` inside a `stage-column`). Full
+  screen shows the stage with that row, never the header; the emblem in the bar's lead (D108) is
+  gone with the lead. The `.focus-lead` and `html[data-sk-focus]` rules are removed.
+- **An organiser or admin can take the direction over (D111):** "Take over the direction" in the
+  stage's direction line (`stage/TakeOver.tsx`), asked first; the server moves the direction at once
+  whether or not the holder is connected (`takeOver` command, `tookOver` event,
+  `direction:takeOver` message, `apps/server/src/directionHandlers.ts`, split out of
+  `realtime.ts`). The former holder is told "You no longer direct this show." and watches as a
+  viewer. Players and guests never see it. `e2e/journey7.spec.ts` runs it in the six browser
+  projects.
+- **The development sign-in returns the same account for the same name and role (D112),**
+  replacing D24's fresh account per sign-in; the real sign-in is untouched.
+- **`engine.io` is overridden to 6.6.13 or later** (GHSA-c8pq-854x-25q2, D97), found by the local
+  audit.
+
 ## 1.2.0-rc.24 (kit v0.52.1)
 
 - **The stage's half circle is back (D107):** the cases stand on one to four concentric half
