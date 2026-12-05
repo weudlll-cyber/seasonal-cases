@@ -178,7 +178,8 @@
   overflow-y: auto;
 }
 
-/* Phone widths: two rows of cases in their scroll area, the centre stage below them. */
+/* Phone widths: straight rows of cases that fill the arena's height (./stagePlan.ts `planPhone`); the
+   arena scrolls down, never sideways, and the centre stage stands below it. */
 @media (max-width: 699px) {
   .stage {
     display: flex;
@@ -191,32 +192,9 @@
     position: relative;
     inset: auto;
     flex: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-
-  /* 88 px columns: "Unclaimed" stays whole at the 14 px text floor (66 px inside a 78 px
-     column cut it); three columns fit a 360 px phone, more scroll sideways as before. */
-  .arena {
-    display: grid;
-    grid-auto-columns: 88px;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, auto);
-    gap: 8px;
-    width: max-content;
-    height: auto;
-    min-height: 0;
-    padding: 4px var(--sk-space-1);
-  }
-
-  .case-token {
-    position: static;
-    width: auto;
-    translate: none;
-  }
-
-  .case-token .case-picture {
-    --cw: 80px;
+    height: var(--arena-h, 260px);
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   .centre,

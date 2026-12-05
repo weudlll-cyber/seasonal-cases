@@ -17,8 +17,7 @@
  *                 hold the direction gets the take-over line instead (./TakeOver.tsx, D111).
  *                 The applause count shows once someone claps, and the confetti grows with it.
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
- * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./arc.js,
- *                 ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
+ * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
  *                 ./travel.js, ./useArenaLayout.js
  */
@@ -27,7 +26,6 @@ import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contr
 import { useRef, type CSSProperties } from 'react';
 
 import { useApplauseStep, type ApplauseStep } from './applause.js';
-import { tokenSize } from './arc.js';
 import { FocusBar } from '../shell/FocusBar.js';
 import { CaseToken } from './CaseToken.js';
 import { CentreStage } from './CentreStage.js';
@@ -149,13 +147,25 @@ function Arena(props: {
 }) {
   const { show, me, returning, onSelect } = props;
   const { scroller, layout } = useArenaLayout(show.caseCount);
+  // Before the first plan (and in a test's DOM) a case is 64 px wide and stands in the middle.
   const arenaStyle = {
-    '--token': `${String(layout?.token ?? tokenSize(show.caseCount))}px`,
+    '--token': `${String(layout?.token ?? 64)}px`,
     ...(layout === null ? {} : { '--arena-min': `${String(layout.height)}px` }),
   } as CSSProperties;
+  // On a phone the area has the height the plan gives it and scrolls down inside it (./stageParts.css).
+  const scrollStyle = (
+    layout?.visible == null ? {} : { '--arena-h': `${String(layout.visible)}px` }
+  ) as CSSProperties;
   return (
-    <div className="arena-scroll" role="region" aria-label="Cases" tabIndex={0} ref={scroller}>
-      <ol className={`arena${layout?.compact === true ? ' is-compact' : ''}`} style={arenaStyle}>
+    <div
+      className="arena-scroll"
+      role="region"
+      aria-label="Cases"
+      tabIndex={0}
+      ref={scroller}
+      style={scrollStyle}
+    >
+      <ol className="arena" style={arenaStyle}>
         {show.cases.map((c, i) => (
           <CaseToken
             key={c.number}

@@ -2,14 +2,16 @@
  * @file   apps/web/src/stage/arc.ts
  * @brief  Where each case sits on the stage's half circle: pure layout geometry, in pixels.
  *
- * Responsibility: lay N cases on concentric half ellipses (CONCEPT §7), about 16 to a ring, left to
- *                 right and the outer ring first, each ring holding a share in proportion to its
- *                 length. The rings fill the stage's height and width: the outer one reaches the
- *                 stage's edges, the inner ones step in by the most the boxes allow, and the case
- *                 at the front keeps the hollow at the arc's foot. The fewest rings that keep every
- *                 case's box (number, label and open lid) clear of every other's are used; when no
- *                 ring count fits the stage's height the arena grows and scrolls. A presentation
- *                 helper only; it knows nothing of the show's rules.
+ * Responsibility: concentric half ellipses (CONCEPT §7), the outer ring first, left to right. For one
+ *                 size of the case's box a ring count k and a step d between the rings give a set of
+ *                 slots: along every ring as many boxes as its length holds (one box apart at the
+ *                 least, gaps included), minus those the case at the front covers, and only where no
+ *                 two boxes of any rings touch. The capacity of a size is the most slots any k and d
+ *                 give; it depends on the size, never on how many cases a show has, which is what
+ *                 makes the layout monotone (SC-N29): where n cases fit, n - 1 fit at the same size.
+ *                 `placeCases` then takes n of the slots of the fewest rings that hold n, in
+ *                 proportion to each ring's slots and evenly along each. A presentation helper
+ *                 only; it knows nothing of the show's rules.
  * Depends on:     nothing
  */
 
@@ -30,73 +32,42 @@ export interface Block {
 
 /** What the layout needs of the screen, all in px. */
 export interface Geometry {
-  // The arena's visible box.
+  // The arena's box.
   readonly width: number;
   readonly height: number;
-  // The widest case token and the tallest (its picture with the room for the lid, and its name).
+  // One case's box: the widest part (its table) and the whole height (picture, table, name).
   readonly tokenW: number;
   readonly rowH: number;
-  // The first block is the case at the front, at the arc's foot.
-  readonly blocks: readonly Block[];
+  // The case at the front, at the arc's foot.
+  readonly block: Block;
 }
 
 export interface Layout {
   readonly spots: readonly Spot[];
-  // The arena's height: the visible height, or more when the rings need it.
+  // The arena's height: the visible height, or more where no layout fits it (the area scrolls).
   readonly height: number;
   readonly rings: number;
-  // How many cases lie under the case at the front; 0 when the hollow is kept free (the front
-  // case's size is chosen on it, ./useArenaLayout.ts).
-  readonly hits: number;
 }
 
-const PER_RING = 16;
-const MAX_RINGS = 4;
-// More rings than that only where four cannot keep the boxes apart.
-const RING_LIMIT = 8;
+/** One ring count's best slots: `rings[r]` are ring r's slots, left to right. */
+export interface Config {
+  readonly rings: readonly (readonly Spot[])[];
+  readonly count: number;
+}
+
+const MAX_RINGS = 8;
 // The arc runs from 8 % to 92 % of the half turn, so its ends stay clear of the bottom corners,
 // where the lower third appears at the "Owner" step.
 const FROM = 0.08;
 const SPAN = 0.84;
-const GAP_X = 10;
-const GAP_Y = 6;
+export const GAP_X = 10;
+export const GAP_Y = 6;
 const MARGIN = 8;
-// How many inner-ring steps are tried, and how far the arena may grow (in rows' heights).
-const STEPS = 14;
-const GROWTH = 0.5;
-const GROWTH_STEPS = 80;
+// How many steps between the rings are tried.
+const STEPS = 10;
 // The inner ring keeps at least this share of the outer one's size.
 const INNER_LEAST = 0.3;
-
-/** A case's width on the stage before scaling: fewer cases, larger cases. */
-export function tokenSize(n: number): number {
-  if (n <= 12) return 96;
-  if (n <= 24) return 80;
-  return n <= 48 ? 64 : 52;
-}
-
-// The narrowest a case on the half circle gets (px, before the screen's fit scale): the case body
-// keeps the kit's 24 px target and its number the text floor; the owner's name is then only a dot
-// (./studio.css `is-compact`), so no visible text is smaller than the floor.
-export const TOKEN_LEAST = 40;
-
-/**
- * The token size for a stage of a measured box. At least the count's step and larger where the box
- * has room and is high enough (about a third of it goes to the cases), at most 128 px; smaller where
- * many cases need it (each gets a cell of 42 % of the box divided by n), at least `TOKEN_LEAST`. `fit`
- * is the screen's fit scale, which multiplies the size. Depends only on the box, never on the
- * tokens' own size, so measuring it again settles at once.
- */
-export function tokenSizeFor(n: number, width: number, height: number, fit = 1): number {
-  const base = tokenSize(n);
-  const roomy = Math.sqrt((width * height * 0.35) / Math.max(1, n)) / 1.35;
-  // A low stage keeps the count's step: its hollow for the front case is tight already; the growth
-  // comes in fully from an arena of 700 px (measured, SC-N28).
-  const grown = Math.min(1, Math.max(0, (height - 480) / 220));
-  const larger = Math.min(128, Math.max(base, base + (roomy - base) * grown));
-  const cell = Math.sqrt((width * height * 0.42) / Math.max(1, n)) / 1.5;
-  return Math.round(Math.max(TOKEN_LEAST / fit, Math.min(larger, cell / fit)));
-}
+const SAMPLES = 240;
 
 interface Ring {
   readonly rx: number;
@@ -105,8 +76,6 @@ interface Ring {
 
 /** The angle of the point u (0 to 1) along the arc, from its left end to its right end. */
 const angleAt = (u: number): number => Math.PI * (1 - FROM - u * SPAN);
-
-const SAMPLES = 240;
 
 /**
  * The ring's arc measured in boxes: how many case boxes (w by h) it takes to follow it, where a
@@ -141,127 +110,146 @@ function evenAlong(cumulative: readonly number[], count: number): number[] {
   return out;
 }
 
-/** How many cases each ring holds, outer first: in proportion to the ring's length in boxes. */
-function sharesOf(n: number, lengths: readonly number[]): number[] {
-  const total = lengths.reduce((a, b) => a + b, 0);
-  const sizes = lengths.map((l) => Math.round((n * l) / total));
-  // Rounding may miss by a case or two; the outer ring takes the difference.
-  sizes[0] = (sizes[0] ?? 0) + n - sizes.reduce((a, b) => a + b, 0);
-  return sizes;
-}
-
-interface Frame {
-  readonly g: Geometry;
-  readonly height: number;
-  readonly blocks: readonly Block[];
-}
-
-/** The spots of n cases on rings stepping in by d of the outer one's size each. */
-function spotsOf(n: number, k: number, d: number, f: Frame): Spot[] | null {
-  const cx = f.g.width / 2;
-  const baseY = f.height - MARGIN - f.g.rowH / 2;
-  const rx = (f.g.width - f.g.tokenW) / 2;
-  const ry = baseY - MARGIN - f.g.rowH / 2;
-  const rings = Array.from({ length: k }, (_, r) => ({
-    rx: rx * (1 - r * d),
-    ry: ry * (1 - r * d),
-  }));
-  const tables = rings.map((ring) => boxLength(ring, f.g.tokenW + GAP_X, f.g.rowH + GAP_Y));
-  const shares = sharesOf(
-    n,
-    tables.map((c) => c[SAMPLES] ?? 0),
+/** Whether the case's box at s lies in the part the case at the front takes. */
+function underFront(s: Spot, g: Geometry, height: number): boolean {
+  const b = g.block;
+  const y1 = height - b.bottom;
+  return (
+    s.x + g.tokenW / 2 > b.x0 &&
+    s.x - g.tokenW / 2 < b.x1 &&
+    s.y + g.rowH / 2 > y1 - b.height &&
+    s.y - g.rowH / 2 < y1
   );
-  if (shares.some((s) => s < 1)) return null;
-  const spots: Spot[] = [];
-  rings.forEach((ring, r) => {
-    for (const u of evenAlong(tables[r] ?? [], shares[r] ?? 0)) {
-      const a = angleAt(u);
-      spots.push({ x: cx + Math.cos(a) * ring.rx, y: baseY - Math.sin(a) * ring.ry });
-    }
-  });
-  return spots;
 }
 
-/** How far the nearest two cases are apart, in boxes (1 = just clear, with the gaps). */
-function clearance(spots: readonly Spot[], f: Frame): number {
-  const w = f.g.tokenW + GAP_X;
-  const h = f.g.rowH + GAP_Y;
-  let least = Infinity;
-  for (let i = 0; i < spots.length; i += 1) {
-    const a = spots[i] ?? { x: 0, y: 0 };
-    for (let j = i + 1; j < spots.length; j += 1) {
-      const b = spots[j] ?? a;
-      least = Math.min(least, Math.max(Math.abs(a.x - b.x) / w, Math.abs(a.y - b.y) / h));
+/** Whether every two boxes are clear of each other, gaps included (compared by cells of one box). */
+function allClear(spots: readonly Spot[], g: Geometry): boolean {
+  const w = g.tokenW + GAP_X;
+  const h = g.rowH + GAP_Y;
+  const cells = new Map<string, Spot[]>();
+  for (const a of spots) {
+    const cx = Math.floor(a.x / w);
+    const cy = Math.floor(a.y / h);
+    for (let dx = -1; dx <= 1; dx += 1) {
+      for (let dy = -1; dy <= 1; dy += 1) {
+        for (const b of cells.get(`${String(cx + dx)}:${String(cy + dy)}`) ?? []) {
+          if (Math.abs(a.x - b.x) < w - 1e-6 && Math.abs(a.y - b.y) < h - 1e-6) return false;
+        }
+      }
     }
+    const key = `${String(cx)}:${String(cy)}`;
+    cells.set(key, [...(cells.get(key) ?? []), a]);
   }
-  return least;
+  return true;
 }
 
-/** How many cases lie under the case at the front (while it is there, the rest is dimmed). */
-function hitsOf(spots: readonly Spot[], f: Frame): number {
-  return spots.filter((s) =>
-    f.blocks.some((b) => {
-      const y1 = f.height - b.bottom;
+/** The slots of k rings stepping in by d of the outer one's size each, or null where two boxes touch. */
+function slotsOf(k: number, d: number, g: Geometry, height: number): Spot[][] | null {
+  const cx = g.width / 2;
+  const baseY = height - MARGIN - g.rowH / 2;
+  const rx = (g.width - g.tokenW) / 2;
+  const ry = baseY - MARGIN - g.rowH / 2;
+  const rings: Spot[][] = [];
+  for (let r = 0; r < k; r += 1) {
+    const ring = { rx: rx * (1 - r * d), ry: ry * (1 - r * d) };
+    const cumulative = boxLength(ring, g.tokenW + GAP_X, g.rowH + GAP_Y);
+    const spots = clearAlong(
+      cumulative,
+      Math.floor(cumulative[SAMPLES] ?? 0),
+      (u) => {
+        const a = angleAt(u);
+        return { x: cx + Math.cos(a) * ring.rx, y: baseY - Math.sin(a) * ring.ry };
+      },
+      g,
+    );
+    rings.push(spots.filter((s) => !underFront(s, g, height)));
+  }
+  return allClear(rings.flat(), g) ? rings : null;
+}
+
+/**
+ * Up to m points evenly along a ring, the most that keep neighbours a box apart: the arc's length is
+ * measured along the curve, so on a bend the straight distance of two neighbours is a little shorter.
+ */
+function clearAlong(
+  cumulative: readonly number[],
+  m: number,
+  at: (u: number) => Spot,
+  g: Geometry,
+): Spot[] {
+  for (let count = m; count > 0; count -= 1) {
+    const spots = evenAlong(cumulative, count).map(at);
+    const apart = spots.every((s, i) => {
+      const next = spots[i + 1];
       return (
-        s.x + f.g.tokenW / 2 > b.x0 &&
-        s.x - f.g.tokenW / 2 < b.x1 &&
-        s.y + f.g.rowH / 2 > y1 - b.height &&
-        s.y - f.g.rowH / 2 < y1
+        next === undefined ||
+        Math.abs(s.x - next.x) >= g.tokenW + GAP_X - 1e-6 ||
+        Math.abs(s.y - next.y) >= g.rowH + GAP_Y - 1e-6
       );
-    }),
-  ).length;
+    });
+    if (apart) return spots;
+  }
+  return [];
 }
 
-interface Found {
-  readonly spots: Spot[];
-  readonly hits: number;
-  readonly score: number;
-}
-
-/** The roomiest spots on k rings with no two boxes touching, the fewest under the front case. */
-function bestOn(n: number, k: number, f: Frame): Found | null {
-  const ry = f.height - 2 * MARGIN - f.g.rowH;
-  const smallest = k === 1 ? 0 : Math.min((f.g.rowH + GAP_Y) / Math.max(1, ry), 1 / k);
+/** The best slots on k rings over the steps between them: the most of them, the widest step on a tie. */
+function bestOn(k: number, g: Geometry, height: number): Config | null {
+  const ry = height - 2 * MARGIN - g.rowH;
+  const smallest = k === 1 ? 0 : Math.min((g.rowH + GAP_Y) / Math.max(1, ry), 1 / k);
   const largest = k === 1 ? 0 : (1 - INNER_LEAST) / (k - 1);
-  let best: Found | null = null;
+  let best: Config | null = null;
   for (let s = 0; s < (k === 1 ? 1 : STEPS); s += 1) {
     const d = smallest + ((largest - smallest) * s) / Math.max(1, STEPS - 1);
-    const spots = spotsOf(n, k, d, f);
-    const score = spots === null ? 0 : clearance(spots, f);
-    if (spots === null || score < 1) continue;
-    const hits = hitsOf(spots, f);
-    if (best === null || hits < best.hits || (hits === best.hits && score > best.score)) {
-      best = { spots, hits, score };
+    const rings = slotsOf(k, d, g, height);
+    const count = rings === null ? 0 : rings.reduce((a, r) => a + r.length, 0);
+    if (rings !== null && count > 0 && (best === null || count >= best.count)) {
+      best = { rings, count };
     }
   }
   return best;
 }
 
-/**
- * The spots of every case, in case order: the outer ring first, left to right. The fewest rings
- * that leave the case at the front its hollow; where none does, the ring count with the fewest
- * cases under it (the arena does not grow for that: the front case dims the rest while it is
- * there). The arena grows only where no ring count keeps the cases themselves apart.
- */
-export function layoutCases(n: number, g: Geometry): Layout {
-  const first = Math.min(MAX_RINGS, Math.max(1, Math.ceil(n / PER_RING)));
-  for (let grow = 0; grow <= GROWTH_STEPS; grow += 1) {
-    const height = g.height + grow * GROWTH * g.rowH;
-    const frame = { g, height, blocks: g.blocks };
-    let best: { found: Found; rings: number } | null = null;
-    for (let k = first; k <= Math.min(RING_LIMIT, n) && best?.found.hits !== 0; k += 1) {
-      const found = bestOn(n, k, frame);
-      if (found !== null && (best === null || found.hits < best.found.hits)) {
-        best = { found, rings: k };
-      }
+/** The best slots for every ring count that has any, index k - 1 for k rings (null: none). */
+export function configsOf(g: Geometry, height = g.height): (Config | null)[] {
+  return Array.from({ length: MAX_RINGS }, (_, i) => bestOn(i + 1, g, height));
+}
+
+/** The most cases the size holds: the largest count of any ring count's slots. */
+export function capacityOf(configs: readonly (Config | null)[]): number {
+  return Math.max(0, ...configs.map((c) => c?.count ?? 0));
+}
+
+/** How many of n cases each ring takes: in proportion to its slots, never more than it has. */
+function sharesOf(n: number, slots: readonly number[]): number[] {
+  const total = slots.reduce((a, b) => a + b, 0);
+  const take = slots.map((s) => Math.min(s, Math.floor((n * s) / total)));
+  let left = n - take.reduce((a, b) => a + b, 0);
+  // The cases the rounding left go to the rings with room, the outer one first.
+  for (let r = 0; left > 0; r = (r + 1) % slots.length) {
+    if ((take[r] ?? 0) < (slots[r] ?? 0)) {
+      take[r] = (take[r] ?? 0) + 1;
+      left -= 1;
     }
-    if (best !== null)
-      return { spots: best.found.spots, height, rings: best.rings, hits: best.found.hits };
   }
-  // Nothing keeps every box apart (a stage far too small): the outer ring's even share, so the
-  // cases are at least in order and on the arc.
-  const height = g.height + GROWTH_STEPS * GROWTH * g.rowH;
-  const frame = { g, height, blocks: g.blocks };
-  const spots = spotsOf(n, first, 1 / (2 * first), frame) ?? spotsOf(n, 1, 0, frame) ?? [];
-  return { spots, height, rings: first, hits: n };
+  return take;
+}
+
+/**
+ * n cases on the slots of the fewest rings that hold n: outer ring first, left to right, evenly
+ * along each ring. Null where no ring count holds n.
+ */
+export function placeCases(n: number, configs: readonly (Config | null)[]): Spot[] | null {
+  const config = configs.find((c) => c !== null && c.count >= n) ?? null;
+  if (config === null) return null;
+  const shares = sharesOf(
+    n,
+    config.rings.map((r) => r.length),
+  );
+  return config.rings.flatMap((ring, r) => {
+    const take = shares[r] ?? 0;
+    return Array.from({ length: take }, (_, c) => {
+      const slot = ring[Math.floor(((c + 0.5) * ring.length) / take)];
+      return slot ?? { x: 0, y: 0 };
+    });
+  });
 }
