@@ -7,7 +7,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_PARTS, frontBlock, frontWidths, isShort, preferredFront } from './frontBox.js';
 import { platesFor } from './plates.js';
-import { boxOf, planStage, widestPlate, type PlanInput } from './stagePlan.js';
+import { boxOf, widestPlate } from './caseBox.js';
+import { planStage, type PlanInput } from './stagePlan.js';
 
 // The plan for a count is searched at the first call of an arena: slow under load.
 vi.setConfig({ testTimeout: 60000 });
@@ -38,7 +39,7 @@ describe.each(ARENAS)('the plates at $window', (arena) => {
     it(`keep clear of cases, plates and the walls with ${String(n)} cases`, () => {
       const plan = planStage(input, n, 99);
       if (plan.layout.height > arena.height) return;
-      const box = boxOf(plan.size, 16, 1, plan.leg);
+      const box = boxOf(plan.size, 16, 1, { leg: plan.leg });
       const room = {
         width: arena.width,
         height: arena.height,

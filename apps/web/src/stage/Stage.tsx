@@ -19,7 +19,7 @@
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
- *                 ./StudioSet.js, ./travel.js, ./useArenaLayout.js
+ *                 ./LookArt.js, ./StudioSet.js, ./travel.js, ./useArenaLayout.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
@@ -33,6 +33,7 @@ import { Ceremony } from './Ceremony.js';
 import { DirectionBar } from './DirectionBar.js';
 import { holderView, takeOverOf, type Direct } from './holder.js';
 import { Confetti, LowerThird } from './LowerThird.js';
+import { LookArt } from './LookArt.js';
 import { motionOf, motionVars } from './motion.js';
 import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
@@ -40,6 +41,7 @@ import { Plaques } from './Plaques.js';
 import { TakeOver, useLostDirection } from './TakeOver.js';
 import { StudioSet } from './StudioSet.js';
 import { useReturn } from './travel.js';
+import { arenaStyles } from './arenaStyle.js';
 import { useArenaLayout } from './useArenaLayout.js';
 
 export interface StageProps {
@@ -175,19 +177,9 @@ function Arena(props: {
   const { show, me, returning, onSelect } = props;
   // While a case is at the front or on its way back, the others stand clear of its box (D119).
   const held = show.live.selected !== null || returning !== null;
-  const { scroller, layout } = useArenaLayout(show.caseCount, held);
+  const { scroller, layout } = useArenaLayout(show.caseCount, held, show.presentation.stageLook);
   const glide = useGlide(held);
-  // Before the first plan (and in a test's DOM) a case is 64 px wide and stands in the middle.
-  const arenaStyle = {
-    '--token': `${String(layout?.token ?? 64)}px`,
-    '--leg': String(layout?.leg ?? 0.62),
-    '--plate-h': `${String(layout?.plateH ?? 25)}px`,
-    ...(layout === null ? {} : { '--arena-min': `${String(layout.height)}px` }),
-  } as CSSProperties;
-  // On a phone the area has the height the plan gives it and scrolls down inside it (./stageParts.css).
-  const scrollStyle = (
-    layout?.visible == null ? {} : { '--arena-h': `${String(layout.visible)}px` }
-  ) as CSSProperties;
+  const { arenaStyle, scrollStyle } = arenaStyles(layout);
   return (
     <div
       className="arena-scroll"
@@ -197,7 +189,13 @@ function Arena(props: {
       ref={scroller}
       style={scrollStyle}
     >
-      <ol className="arena" style={arenaStyle} data-glide={glide}>
+      {layout !== null && layout.bands.length > 0 && <LookArt layout={layout} />}
+      <ol
+        className="arena"
+        style={arenaStyle}
+        data-glide={glide}
+        data-look={layout?.look ?? 'tables'}
+      >
         {show.cases.map((c, i) => (
           <CaseToken
             key={c.number}
@@ -206,6 +204,8 @@ function Arena(props: {
             owner={ownerLabel(show, c, me)}
             spot={layout?.spots[i] ?? null}
             plate={layout?.plates[i] ?? null}
+            ratio={layout?.ratio}
+            rows={layout !== null && layout.look !== 'tables'}
             away={c.number === show.live.selected || c.number === returning}
             {...(onSelect === undefined ? {} : { onSelect })}
           />

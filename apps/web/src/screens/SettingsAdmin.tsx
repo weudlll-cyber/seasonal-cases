@@ -10,7 +10,7 @@
  * Depends on:     react, @sc/contracts, ../lib/*, ./fields.js, ./ImagePicker.js,
  *                 ./SettingsParts.js
  */
-import { SettingsSchema, type Settings } from '@sc/contracts';
+import { SettingsSchema, STAGE_LOOKS, type Settings, type StageLook } from '@sc/contracts';
 import { useEffect, useState } from 'react';
 
 import { api, post } from '../lib/base.js';
@@ -96,6 +96,23 @@ function Motion({ draft, change }: PartProps) {
           motion({ volume });
         }}
       />
+      <Setting name="presentation.stageLook">
+        <label className="setting-check">
+          {entry('presentation.stageLook')?.label}
+          <select
+            value={draft.presentation.stageLook}
+            onChange={(e) => {
+              motion({ stageLook: e.target.value as StageLook });
+            }}
+          >
+            {STAGE_LOOKS.map((look) => (
+              <option key={look} value={look}>
+                {look}
+              </option>
+            ))}
+          </select>
+        </label>
+      </Setting>
       <Setting name="presentation.confetti">
         <label className="setting-check">
           <input

@@ -13,9 +13,9 @@
  *                 the arena's height, the size to set as `--token`, and on a phone the arena's visible
  *                 height; null where nothing can be measured (a test's DOM has no size), so the cases
  *                 then stand in the middle.
- * Depends on:     react, @sc/contracts, ./stagePlan.js, ./arc.js (types)
+ * Depends on:     react, @sc/contracts, ./stagePlan.js, ./rowsPlan.js, ./stageLook.js, ./arc.js (types)
  */
-import { CASES_RANGE } from '@sc/contracts';
+import { CASES_RANGE, type StageLook } from '@sc/contracts';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 import { NO_BLOCK, type Block, type Layout } from './arc.js';
@@ -31,8 +31,13 @@ import {
 import { measureFrontParts } from './frontGhost.js';
 import { planPhone } from './phonePlan.js';
 import { platesFor, type PlateSlot } from './plates.js';
-import { boxOf, LEG_FULL, planIdle, planStage, widestPlate, type PlanInput } from './stagePlan.js';
+import { boxOf, CASE_RATIO, LEG_FULL, widestPlate } from './caseBox.js';
+import { planRows, type RowBand } from './rowsPlan.js';
+import { isRows, RATIO_OF } from './stageLook.js';
+import { planIdle, planStage, type PlanInput } from './stagePlan.js';
 
+// The count every size is planned for at least (D120): a show of fewer cases never gets larger ones.
+const SIZE_FOR = 30;
 // The scrollbar's width is always kept free, so the layout does not flip when one appears.
 const SCROLLBAR = 17;
 // A phone (CSS: under 700 px): the arena shows this share of what the screen has under the plaques,
@@ -66,6 +71,12 @@ export type ArenaLayout = Layout & {
   plates: PlateSlot[];
   // The value of `--plate-h`: one plate line's height in px (the cases' boxes reserve two).
   plateH: number;
+  // The look the plan is for ('tables' on a phone), the picture's ratio (`--ratio`), the rows' bands
+  // for the art (./LookArt.tsx) and the width they span.
+  look: StageLook;
+  ratio: number;
+  bands: readonly RowBand[];
+  span: number;
 };
 
 /** What the screen is now, or null where there is nothing to measure. */
@@ -100,21 +111,21 @@ interface Plans {
 /** The plates of a plan's cases: clear of the cases, each other, the front case and the walls. */
 function platesOf(
   layout: Layout,
-  shape: { size: number; leg: number },
+  shape: { size: number; leg: number; ratio?: number },
   r: Reading,
   block: Block,
 ): PlateSlot[] {
   const room = { width: r.width, height: layout.height, block };
   return platesFor(
     layout.spots,
-    boxOf(shape.size, r.fontPx, r.fit, shape.leg),
+    boxOf(shape.size, r.fontPx, r.fit, shape),
     room,
     widestPlate(r.fontPx, r.fit),
   );
 }
 
 /** The plans for `count` cases: each layout, the stand width as `--token`, the front case's width. */
-function planFor(count: number, r: Reading): Plans {
+function planFor(count: number, r: Reading, look: StageLook): Plans {
   const short = isShort(window.innerWidth, window.innerHeight);
   const preferred = preferredFront(r.fontPx, r.fit, short);
   if (r.free !== null) {
@@ -131,20 +142,60 @@ function planFor(count: number, r: Reading): Plans {
       leg: LEG_FULL,
       plates: platesOf(phone.layout, { size: phone.size, leg: LEG_FULL }, r, NO_BLOCK),
       plateH: boxOf(phone.size, r.fontPx, r.fit).plate,
+      look: 'tables',
+      ratio: CASE_RATIO,
+      bands: [],
+      span: r.width + SCROLLBAR,
     };
     return { idle: laid, held: laid, front };
   }
+  const ratio = RATIO_OF[look];
   const input: PlanInput = {
     width: r.width,
     height: r.height,
     fontPx: r.fontPx,
     fit: r.fit,
+    ratio,
     fronts: frontWidths(preferred),
     blockFor: (front) =>
       frontBlock({ width: r.width, height: r.height, short, parts: r.parts }, front),
   };
-  const held = planStage(input, count, CASES_RANGE.max);
-  const idle = planIdle(input, count, CASES_RANGE.max);
+  return isRows(look) ? rowsPlans(input, look, count, r) : tablePlans(input, count, r, short);
+}
+
+/** The plans of the two row looks: steps and the desk (./rowsPlan.ts), planned for at least 30 cases. */
+function rowsPlans(input: PlanInput, look: 'steps' | 'desk', count: number, r: Reading): Plans {
+  const rowsInput = { ...input, ratio: input.ratio ?? CASE_RATIO, look };
+  const sizeFor = Math.max(count, SIZE_FOR);
+  const held = planRows(rowsInput, count, sizeFor, true);
+  const idle = planRows(rowsInput, count, sizeFor, false);
+  const block = input.blockFor(held.front);
+  const laid = (p: typeof held, at: Block): ArenaLayout => ({
+    ...p.layout,
+    token: p.size / r.fit,
+    visible: null,
+    leg: 0,
+    plates: platesFor(
+      p.layout.spots,
+      p.box,
+      { width: r.width, height: p.layout.height, block: at },
+      widestPlate(r.fontPx, r.fit),
+    ),
+    plateH: p.box.plate,
+    look,
+    ratio: rowsInput.ratio,
+    bands: p.rows,
+    span: r.width + SCROLLBAR,
+  });
+  return { idle: laid(idle, NO_BLOCK), held: laid(held, block), front: held.front };
+}
+
+/** The plans of the tables on arcs (./stagePlan.ts), planned for at least 30 cases. */
+function tablePlans(input: PlanInput, count: number, r: Reading, short: boolean): Plans {
+  const ratio = input.ratio ?? CASE_RATIO;
+  const sizeFor = Math.max(count, SIZE_FOR);
+  const held = planStage(input, count, CASES_RANGE.max, sizeFor);
+  const idle = planIdle(input, count, CASES_RANGE.max, sizeFor);
   const blockOf = frontBlock(
     { width: r.width, height: r.height, short, parts: r.parts },
     held.front,
@@ -154,8 +205,12 @@ function planFor(count: number, r: Reading): Plans {
     token: p.size / r.fit,
     visible: null,
     leg: p.leg,
-    plates: platesOf(p.layout, p, r, block),
-    plateH: boxOf(p.size, r.fontPx, r.fit, p.leg).plate,
+    plates: platesOf(p.layout, { ...p, ratio }, r, block),
+    plateH: boxOf(p.size, r.fontPx, r.fit, { leg: p.leg, ratio }).plate,
+    look: 'tables',
+    ratio,
+    bands: [],
+    span: r.width + SCROLLBAR,
   });
   return { idle: laid(idle, NO_BLOCK), held: laid(held, blockOf), front: held.front };
 }
@@ -173,6 +228,7 @@ const shifted = (l: ArenaLayout): ArenaLayout => ({
 export function useArenaLayout(
   count: number,
   held: boolean,
+  look: StageLook,
 ): {
   scroller: RefObject<HTMLDivElement | null>;
   layout: ArenaLayout | null;
@@ -185,9 +241,10 @@ export function useArenaLayout(
     if (el === null) return undefined;
     const lay = (): void => {
       const reading = read(el, count);
-      if (reading === null || reading.key === seen.current) return;
-      seen.current = reading.key;
-      const { idle, held: heldPlan, front } = planFor(count, reading);
+      const key = reading === null ? '' : `${reading.key}:${look}`;
+      if (reading === null || key === seen.current) return;
+      seen.current = key;
+      const { idle, held: heldPlan, front } = planFor(count, reading, look);
       el.closest<HTMLElement>('.stage')?.style.setProperty(
         '--front-cw',
         `${String(Math.round(front))}px`,
@@ -215,6 +272,6 @@ export function useArenaLayout(
       observer.disconnect();
       styled?.disconnect();
     };
-  }, [count]);
+  }, [count, look]);
   return { scroller, layout: plans === null ? null : held ? plans.held : plans.idle };
 }

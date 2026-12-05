@@ -34,6 +34,9 @@ export interface CaseTokenProps {
   readonly spot: Spot | null;
   // How wide its owner plate may be and how far down it stands (./plates.ts); null before the plan.
   readonly plate: PlateSlot | null;
+  // The picture's ratio, and whether the case stands in rows: then it has no table of its own.
+  readonly ratio?: number | undefined;
+  readonly rows?: boolean;
   // At the front now, or on its way back: its place stays, the case itself is away.
   readonly away: boolean;
   // Present only for the direction holder while a case may be selected.
@@ -51,6 +54,30 @@ function Table() {
   );
 }
 
+/** The case's stand: its picture, on its own small table unless the cases stand in rows (./studio.css). */
+function Stand(props: {
+  showId: string;
+  view: CaseTokenProps['view'];
+  look: { ratio: number | undefined; rows: boolean };
+}) {
+  const { showId, view, look } = props;
+  return (
+    <span className="case-stand">
+      {!look.rows && <Table />}
+      <CasePicture
+        state={view.opened ? 'open' : 'closed'}
+        model={modelOf(showId, view.number)}
+        number={view.number}
+        {...(look.ratio === undefined ? {} : { ratio: look.ratio })}
+      >
+        {view.artifact !== null ? (
+          <ArtifactEmblem artifact={view.artifact} nameHidden />
+        ) : undefined}
+      </CasePicture>
+    </span>
+  );
+}
+
 /** The case's place in CSS: its centre, how wide its plate may be and how far down it stands. */
 function placeStyle(spot: Spot | null, plate: PlateSlot | null, roll: number): CSSProperties {
   return {
@@ -63,25 +90,23 @@ function placeStyle(spot: Spot | null, plate: PlateSlot | null, roll: number): C
   } as CSSProperties;
 }
 
-export function CaseToken({ showId, view, owner, spot, plate, away, onSelect }: CaseTokenProps) {
+export function CaseToken({
+  showId,
+  view,
+  owner,
+  spot,
+  plate,
+  away,
+  onSelect,
+  ratio,
+  rows = false,
+}: CaseTokenProps) {
   const label = `Case ${String(view.number)}${owner === null ? '' : `, ${owner.text}`}${view.opened ? ', opened' : ''}`;
   // --roll-index staggers the cases rolling in during the opening (./moments.css).
   const style = placeStyle(spot, plate, view.number);
   const body = (
     <>
-      {/* The case stands on its own small table; the picture is drawn in front of the table's top. */}
-      <span className="case-stand">
-        <Table />
-        <CasePicture
-          state={view.opened ? 'open' : 'closed'}
-          model={modelOf(showId, view.number)}
-          number={view.number}
-        >
-          {view.artifact !== null ? (
-            <ArtifactEmblem artifact={view.artifact} nameHidden />
-          ) : undefined}
-        </CasePicture>
-      </span>
+      <Stand showId={showId} view={view} look={{ ratio, rows }} />
       {/* A space between the number and the owner: the visible text reads "3 Ana", which the button's
           name "Select Case 3, Ana" then contains (WCAG 2.5.3, axe `label-content-name-mismatch`). */}{' '}
       {owner !== null && (

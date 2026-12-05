@@ -8,15 +8,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_PARTS, frontBlock, frontWidths, isShort, preferredFront } from './frontBox.js';
 import { planPhone, PHONE_LEAST } from './phonePlan.js';
-import {
-  boxOf,
-  LEG_FULL,
-  LEG_LEAST,
-  planIdle,
-  planStage,
-  TOKEN_LEAST,
-  type PlanInput,
-} from './stagePlan.js';
+import { boxOf, LEG_FULL, LEG_LEAST } from './caseBox.js';
+import { planIdle, planStage, TOKEN_LEAST, type PlanInput } from './stagePlan.js';
 
 // The arena boxes (px, less the scrollbar) the five sweep sizes give the PC layout, measured.
 const DESKTOP = [
@@ -72,7 +65,7 @@ describe.each(DESKTOP)('the plan at $name', (box) => {
   it('keeps the cases between their floor and the front case, clear of each other', () => {
     plans.forEach((p, i) => {
       if (!fits[i]) return;
-      const g = boxOf(p.size, 16, 1, p.leg);
+      const g = boxOf(p.size, 16, 1, { leg: p.leg });
       expect(p.layout.spots).toHaveLength(i + 2);
       expect(p.leg).toBeGreaterThanOrEqual(LEG_LEAST);
       expect(p.leg).toBeLessThanOrEqual(LEG_FULL);
@@ -91,7 +84,7 @@ describe.each(DESKTOP)('the plan at $name', (box) => {
     const short = isShort(box.window[0], box.window[1]);
     plans.forEach((p, i) => {
       if (!fits[i]) return;
-      const g = boxOf(p.size, 16, 1, p.leg);
+      const g = boxOf(p.size, 16, 1, { leg: p.leg });
       const b = frontBlock(
         { width: box.width, height: box.height, short, parts: DEFAULT_PARTS },
         p.front,
@@ -136,7 +129,7 @@ describe.each(DESKTOP)('the idle plan at $name (D119)', (box) => {
   it('holds the cases clear of each other, the bottom centre included', () => {
     idle.forEach((p, i) => {
       if (p.layout.height > box.height) return;
-      const g = boxOf(p.size, 16, 1, p.leg);
+      const g = boxOf(p.size, 16, 1, { leg: p.leg });
       expect(p.layout.spots).toHaveLength(i + 2);
       p.layout.spots.forEach((a, j) => {
         for (const b of p.layout.spots.slice(j + 1)) {

@@ -23,6 +23,10 @@ export const TRAVEL_RANGE = { min: 200, max: 3000 } as const;
 export const OPEN_RANGE = { min: 400, max: 5000 } as const;
 const NAME_MAX = 40;
 
+// How the cases stand on the stage (SC-N31, D120): lit steps, one long desk, or one small table each.
+export const STAGE_LOOKS = ['steps', 'desk', 'tables'] as const;
+export type StageLook = (typeof STAGE_LOOKS)[number];
+
 /** How a show plays on the stage; copied into the show when it is created. */
 export const PresentationSchema = z.object({
   // The case's way to the front and back, in milliseconds.
@@ -33,6 +37,8 @@ export const PresentationSchema = z.object({
   confetti: z.boolean(),
   // The stage's sound, 0 to 100; every viewer turns it on for themselves (SC-N3 piece 5).
   volume: z.number().int().min(0).max(100),
+  // The stage's look; a show made before the look existed stands on steps.
+  stageLook: z.enum(STAGE_LOOKS).default('steps'),
 });
 export type Presentation = z.infer<typeof PresentationSchema>;
 
@@ -78,7 +84,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ],
   relicName: 'Relic #{n}',
   blankName: 'Fallen Leaf',
-  presentation: { travelMs: 800, openMs: 1600, confetti: true, volume: 60 },
+  presentation: { travelMs: 800, openMs: 1600, confetti: true, volume: 60, stageLook: 'steps' },
 };
 
 export interface SettingEntry {
@@ -145,6 +151,14 @@ export const SETTINGS_CATALOGUE: readonly SettingEntry[] = [
     min: 0,
     max: 100,
     warning: 'Viewers hear it over their own call or stream: keep it moderate.',
+  },
+  {
+    key: 'presentation.stageLook',
+    label: 'Stage look',
+    description:
+      'How the cases stand: on lit steps, along one long studio desk, or each on a small table.',
+    warning:
+      'The steps and the desk keep the cases largest; the tables give the cases the least room.',
   },
   {
     key: 'presentation.confetti',

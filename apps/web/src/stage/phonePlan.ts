@@ -10,7 +10,7 @@
  * Depends on:     ./arc.js, ./stagePlan.js (boxOf)
  */
 import { GAP_X, GAP_Y, type Layout, type Spot } from './arc.js';
-import { boxOf, PICTURE_INSET } from './stagePlan.js';
+import { boxOf, PICTURE_INSET } from './caseBox.js';
 
 // A phone's case button (the picture, the stand less the picture's inset of 8 px) is at least 44 px
 // wide: the kit's touch target (`--sk-floor-target`).

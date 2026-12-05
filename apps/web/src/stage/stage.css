@@ -132,6 +132,9 @@
   height: 100%;
   /* The rings' height where the stage is too low for them (./useArenaLayout.ts): the area scrolls. */
   min-height: var(--arena-min, 260px);
+  /* A case's box height in picture widths: the picture, the table's foot and its leg; the row looks
+     take the table away (./lookArt.css). */
+  --box-k: calc(var(--ratio, 1.15) + 0.02 + var(--leg, 0.62));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -145,7 +148,8 @@
   /* --y is the centre of the case's box: its stand and a plate line (./stagePlan.ts `boxOf`), so
      the case does not move when its plate appears. */
   top: calc(
-    var(--y) - ((1.17 + var(--leg, 0.62)) * (var(--stand-w) - 8px) + 6px + var(--plate-h, 25px)) / 2
+    var(--y) -
+      (var(--box-k) * (var(--stand-w) - 8px) + 6px + var(--plate-h, 25px) + var(--lip, 0px)) / 2
   );
   /* 40 px is the narrowest case on the half circle (./stagePlan.ts `TOKEN_LEAST`). */
   --stand-w: max(40px, calc(var(--fit, 1) * var(--token, 80px)));

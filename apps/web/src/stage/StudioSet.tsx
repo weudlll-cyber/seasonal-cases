@@ -134,7 +134,7 @@ export function StudioSet() {
             <stop offset="1" className="ss-beam-bottom" />
           </linearGradient>
           <radialGradient id="ss-fall" cx="0.5" cy="0.45" r="0.75">
-            <stop offset="0.45" stopColor="#000" stopOpacity="0" />
+            <stop offset="0.45" className="ss-fall-clear" />
             <stop offset="1" className="ss-fall-edge" />
           </radialGradient>
         </defs>

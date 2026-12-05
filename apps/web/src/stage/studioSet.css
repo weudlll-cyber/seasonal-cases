@@ -85,6 +85,11 @@
   stop-opacity: 0.42;
 }
 
+.ss-fall-clear {
+  stop-color: var(--set-edge);
+  stop-opacity: 0;
+}
+
 .ss-panel {
   fill: var(--season-tint);
 }

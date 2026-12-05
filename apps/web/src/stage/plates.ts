@@ -15,7 +15,7 @@
  * Depends on:     ./arc.js (types), ./stagePlan.js (Box)
  */
 import type { Block, Spot } from './arc.js';
-import { PLATE_DROP_LINES, type Box } from './stagePlan.js';
+import { PLATE_DROP_LINES, type Box } from './caseBox.js';
 
 /** One plate: its widest width in px and how far down from the stand it stands (0 or a line). */
 export interface PlateSlot {
