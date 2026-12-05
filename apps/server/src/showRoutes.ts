@@ -6,7 +6,8 @@
  * Responsibility: what the start page, the registration board and the result page read, and the
  *                 player's one action, the claim (CONCEPT §3.2). Every show leaves the server only
  *                 as its public view, with the players' current names and badges (the directory
- *                 of accounts). Guests read; claiming needs a signed-in player, 20 a minute, and
+ *                 of accounts); a case's owner stays out of it until that case's Owner step, but for
+ *                 the signed-in viewer's own case and for the direction (D103, D104). Guests read; claiming needs a signed-in player, 20 a minute, and
  *                 the claims' budget per address, 300 a minute (./addressLimit.ts, D45).
  * Depends on:     fastify, @sc/application (types), @sc/contracts, @sc/domain,
  *                 ./addressLimit.js (types), ./http.js, ./session.js
@@ -14,12 +15,14 @@
 import { RateLimiter } from '@seasonal/kit/server';
 import type { ShowService } from '@sc/application';
 import {
+  canDirect,
   CHRONICLE_LENGTH,
   ClaimRequestSchema,
   type ChronicleEntry,
   type ShowState,
 } from '@sc/contracts';
-import { publicView, showResult, type People, type ShowModel } from '@sc/domain';
+import { publicView, showResult, type People, type ShowModel, type Viewer } from '@sc/domain';
+import type { FastifyRequest } from 'fastify';
 
 import type { AddressLimit } from './addressLimit.js';
 import { accepted, parseBody, Refusal, signedIn, summary, type Ctx } from './http.js';
@@ -88,15 +91,21 @@ export function showRoutes(ctx: Ctx, perAddress: AddressLimit): void {
 
   app.get('/api/chronicle', () => chronicle(shows, people));
 
-  app.get('/api/shows/current', () => {
+  // Who asks: the viewer's own case is whole to them, the direction sees every owner (D103).
+  const viewerOf = async (request: FastifyRequest): Promise<Viewer> => {
+    const me = (await sessionOf(app, auth, request))?.me ?? null;
+    return { id: me?.id ?? null, direction: me !== null && canDirect(me.role) };
+  };
+
+  app.get('/api/shows/current', async (request) => {
     const model = currentShow(shows);
-    return { show: model === null ? null : publicView(model, people) };
+    return { show: model === null ? null : publicView(model, people, await viewerOf(request)) };
   });
 
-  app.get<{ Params: IdParams }>('/api/shows/:id', (request) => {
+  app.get<{ Params: IdParams }>('/api/shows/:id', async (request) => {
     const model = shows.get(request.params.id);
     if (model === undefined) throw new Refusal(404, `there is no show ${request.params.id}`);
-    return publicView(model, people);
+    return publicView(model, people, await viewerOf(request));
   });
 
   // At most 20 claims a minute per player: a real pick needs a few (security pass 2, finding 3).

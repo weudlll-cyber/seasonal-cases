@@ -10,7 +10,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ANA, liveView } from '../testing/views.js';
 import { LID_OPEN_DEG, motionVars, OPEN_PHASES, phaseVars, STAGE_MOTION } from './motion.js';
 import { Stage } from './Stage.js';
-import { inverse, useReturn } from './travel.js';
+import { useReturn, wayOf } from './travel.js';
+import { FLIGHT_FACTOR_MAX } from './variety.js';
 
 afterEach(() => {
   cleanup();
@@ -79,11 +80,11 @@ describe('the opening’s phases (D49)', () => {
   });
 });
 
-describe('inverse', () => {
-  it('moves and scales the front box onto the case’s place, centre on centre', () => {
+describe('the way', () => {
+  it('runs from the front box to the case’s place: the offset centre to centre, the size ratio', () => {
     const place = { left: 100, top: 300, width: 80, height: 60 };
     const front = { left: 500, top: 200, width: 240, height: 180 };
-    expect(inverse(place, front)).toBe('translate(-480.0px, 40.0px) scale(0.333, 0.333)');
+    expect(wayOf(place, front)).toEqual({ dx: -480, dy: 40, sx: 80 / 240, sy: 60 / 180 });
   });
 });
 
@@ -98,7 +99,7 @@ describe('the way home', () => {
     rerender({ selected: null });
     expect(result.current).toBe(7);
     act(() => {
-      vi.advanceTimersByTime(STAGE_MOTION.closeMs + STAGE_MOTION.travelMs);
+      vi.advanceTimersByTime(STAGE_MOTION.closeMs + STAGE_MOTION.travelMs * FLIGHT_FACTOR_MAX);
     });
     expect(result.current).toBeNull();
     rerender({ selected: 3 });

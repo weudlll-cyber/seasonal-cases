@@ -134,7 +134,10 @@
 .case-picture.is-risen {
   --above: max(
     calc(var(--cw) * 0.56),
-    calc(max(var(--sk-floor-display), calc(var(--fit, 1) * 34px)) * 3.9)
+    calc(
+      var(--sk-fit-font-size-title, var(--sk-font-size-title)) * 3.9 +
+        var(--sk-fit-font-size-body, var(--sk-font-size-body)) * 2
+    )
   );
 }
 
@@ -239,9 +242,11 @@
 
 .cp-lid-inner {
   border: calc(var(--cw) * 0.02) solid color-mix(in srgb, var(--tint) 60%, var(--cp-dark));
-  background: linear-gradient(
-    var(--cp-lining),
-    color-mix(in srgb, var(--tint) 35%, var(--cp-dark))
+  /* Velvet: the lid's lining, a plush red (./studio.css `--velvet`), shaded towards its hinge. */
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    var(--velvet, var(--cp-lining)),
+    color-mix(in srgb, var(--velvet, var(--cp-lining)) 55%, var(--cp-black))
   );
   transform: rotateX(180deg);
 }

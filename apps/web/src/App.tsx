@@ -1,6 +1,6 @@
 /**
  * @file   apps/web/src/App.tsx
- * @brief  The client's root: the header or the game bar, the docked chat, and the routes.
+ * @brief  The client's root: the app header, the docked chat, and the routes.
  *
  * Responsibility: hold the session, the server's mode and the current show's feed once for the
  *                 whole page, and render the route: the start page (`/`), the stage (`/show`),
@@ -8,17 +8,18 @@
  *                 the account (`/account`, download and delete), the privacy page (`/privacy`),
  *                 the chronicle (`/chronicle`), the forgotten password's page (`/reset`), the
  *                 registration's confirmation (`/confirm`) and, in development only, the
- *                 opening's showcase (`/dev/opening`). While a live show is on the
- *                 stage the kit's game bar replaces the header (focus mode), keeping the way back
- *                 to Seasonal Entertainment in website mode; on a phone the direction bar then
- *                 lives in the bar's panel. Every screen sits in the kit's `DockedScreen`: in
+ *                 opening's showcase (`/dev/opening`). The app header stays on every
+ *                 route, a live show's too (D110); the show's own buttons are a row above the
+ *                 stage (./shell/FocusBar.tsx, drawn by the stage), and on a phone the direction
+ *                 bar lives in that row's panel. Every screen sits in the kit's `DockedScreen`: in
  *                 website mode, or locally with a chat origin, with the chat, mounted once
  *                 (GAME-INTEGRATION §5); with no chat as `withoutChat`, which still keeps the
  *                 page above the phone's keyboard (D62). In website mode only, the dock's slot
  *                 holds the website's one shared call, shown while it is live (D91), and its id
  *                 goes to the result's way back; standalone frames no call. The
- *                 dock's unread count (the kit's `onUnread`) is the game bar's chat badge. The kit's
- *                 theme hook sets <html data-theme> and follows the system while nothing is stored.
+ *                 show's row has no chat button: the dock's own bar shows the unread count (D106).
+ *                 The development server has no chat origin (D105), so it runs as a standalone
+ *                 install. The kit's theme hook sets <html data-theme> and follows the system while nothing is stored.
  * Depends on:     react, @seasonal/kit/react, ./account/*, ./lib/*, ./screens/*, ./shell/*,
  *                 ./stage/Stage.js
  */
@@ -29,7 +30,7 @@ import {
   useTheme,
   WebsiteChatFrame,
 } from '@seasonal/kit/react';
-import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 
 import { AccountPage } from './account/AccountPage.js';
 import { ConfirmPage } from './account/ConfirmPage.js';
@@ -46,8 +47,6 @@ import { PrivacyPage } from './screens/PrivacyPage.js';
 import { Result } from './screens/Result.js';
 import { StartPage } from './screens/StartPage.js';
 import { DevBoundary } from './shell/DevBoundary.js';
-import { DockChatBridge, useDockChat } from './shell/DockChatBridge.js';
-import { FocusBar } from './shell/FocusBar.js';
 import { ShellBar } from './shell/ShellBar.js';
 import { useSound } from './stage/sound.js';
 import { Stage } from './stage/Stage.js';
@@ -65,22 +64,15 @@ function chatOf(mode: ServerMode): ReactNode {
  */
 function Screen(props: {
   chat: ReactNode;
-  dock: ReturnType<typeof useDockChat>;
   // Website mode: hears the live shared call's id; absent, the dock frames no shared call.
   onSharedCall: ((callId: number | null) => void) | undefined;
   children: ReactNode;
 }) {
-  const { chat, dock, onSharedCall, children } = props;
+  const { chat, onSharedCall, children } = props;
   if (chat === null) return <DockedScreen withoutChat>{children}</DockedScreen>;
+  // The dock's own bar ("line") shows the unread count; the show's row has no chat button (D106).
   return (
-    <DockedScreen
-      chat={chat}
-      bar="line"
-      callId={null}
-      onUnread={dock.onUnread}
-      onSharedCall={onSharedCall}
-    >
-      <DockChatBridge into={dock.into} />
+    <DockedScreen chat={chat} bar="line" callId={null} onSharedCall={onSharedCall}>
       {children}
     </DockedScreen>
   );
@@ -93,14 +85,10 @@ export function App() {
   const mode = useServerMode();
   const current = useCurrentShow(route.name === 'stage');
   const feed = useShowFeed(current.id, session.me);
-  // Here, not in the game bar: the ceremony's applause plays after the bar has gone.
+  // Here, not in the show's row: the ceremony's applause plays after the row has gone.
   const sound = useSound(feed.show);
   const me = session.me ?? null;
-  const shellRef = useRef<HTMLDivElement>(null);
   const view = useDockView();
-  const show = feed.show;
-  const focus = route.name === 'stage' && show?.state === 'live';
-  const dock = useDockChat();
   const chat = chatOf(mode);
   // The live shared call's id, or null (website mode only).
   const [call, setCall] = useState<number | null>(null);
@@ -114,32 +102,20 @@ export function App() {
       session={session}
       phone={view !== 'desktop'}
       call={call}
+      sound={sound}
     />
   );
   return (
-    <div className="shell" ref={shellRef}>
-      {focus ? (
-        <FocusBar
-          show={show}
-          organiser={feed.organiser}
-          me={me}
-          direct={feed.direct}
-          target={shellRef}
-          sound={sound}
-          website={mode.mode === 'website'}
-          chat={chat === null ? undefined : dock.chat}
-        />
-      ) : (
-        <ShellBar
-          route={route.name}
-          me={me}
-          website={mode.mode === 'website'}
-          dev={mode.dev}
-          onSignOut={session.signOut}
-          onDevSignIn={devSignInOf(session.enter)}
-        />
-      )}
-      <Screen chat={chat} dock={dock} onSharedCall={mode.mode === 'website' ? setCall : undefined}>
+    <div className="shell">
+      <ShellBar
+        route={route.name}
+        me={me}
+        website={mode.mode === 'website'}
+        dev={mode.dev}
+        onSignOut={session.signOut}
+        onDevSignIn={devSignInOf(session.enter)}
+      />
+      <Screen chat={chat} onSharedCall={mode.mode === 'website' ? setCall : undefined}>
         {content}
       </Screen>
     </div>
@@ -155,6 +131,7 @@ interface RoutesProps {
   readonly session: ReturnType<typeof useSession>;
   readonly phone: boolean;
   readonly call: number | null;
+  readonly sound: ReturnType<typeof useSound>;
 }
 
 // The opening's showcase loads on demand in a development build only (D63): a production bundle has
@@ -197,7 +174,7 @@ function plainPage(
   return null;
 }
 
-function Routes({ route, me, mode, feed, current, session, phone, call }: RoutesProps) {
+function Routes({ route, me, mode, feed, current, session, phone, call, sound }: RoutesProps) {
   const signedIn = me ?? null;
   const show = feed.show;
   if (route.name === 'stage') {
@@ -210,6 +187,8 @@ function Routes({ route, me, mode, feed, current, session, phone, call }: Routes
         direct={feed.direct}
         barInline={!phone}
         applause={feed.applause}
+        call={call}
+        sound={sound}
       />
     );
   }

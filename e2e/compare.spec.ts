@@ -1,0 +1,137 @@
+/**
+ * @file   e2e/compare.spec.ts
+ * @brief  The capture test of the kit's before/after comparison (`sk-compare`, K140): the game's
+ *         screens as images at 1920 x 950 and 390 x 844, light, 16 px root font.
+ *
+ * Responsibility: call the kit's `captureScreens` with the screens of the sweep that stand on their
+ *                 own, each with a `setup` that builds its state again (a fresh show driven to its
+ *                 step, with a fixed seed) and an `open` that only looks at it, so a screen may be
+ *                 opened twice. It does nothing unless `SK_COMPARE_OUT` names the folder, which
+ *                 `sk-compare` sets; every normal run skips it. The data is fixed (names, the Quick
+ *                 Test seed `sc-n1-01`); what no data pins, a show's id and the times the server
+ *                 writes, carries `data-sk-volatile` in the app (HANDBOOK K140). The ceremony (a timer) and the
+ *                 registration's mail page are not taken: the first would be "not comparable", the
+ *                 second needs the mail server.
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ./helpers.ts. Runs only as the project
+ *                 `screens`.
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { captureScreens, type SweepScreen } from '@seasonal/kit/testing';
+
+import { boardCase, openShow, quickTestSealing, signInApi, OWN_PAGE } from './helpers.js';
+
+const OUT = process.env['SK_COMPARE_OUT'] ?? '';
+const SEED = 'sc-n1-01';
+
+/** A page of the app that shows `shown`, opened by its address. */
+const at =
+  (path: string, shown: (page: Page) => ReturnType<Page['locator']>): SweepScreen['open'] =>
+  async (page) => {
+    await page.goto(path);
+    await expect(shown(page)).toBeVisible();
+  };
+
+/** A fresh Quick Test show on the stage of the organiser Mia, at its opening; returns its id. */
+async function startShow(page: Page): Promise<string> {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await signInApi(page.request, 'Mia', 'organiser');
+  const created = await page.request.post('/api/dev/quick-test', {
+    data: { cases: 24, winners: 3, labels: ['Golden Ticket', '', 'Signed Poster'], seed: SEED },
+    ...OWN_PAGE,
+  });
+  expect(created.ok()).toBe(true);
+  await page.goto('/show');
+  return ((await created.json()) as { id: string }).id;
+}
+
+/** A fresh show driven to `step`. */
+function stageAt(step: 'opening' | 'selected' | 'open' | 'owner'): (page: Page) => Promise<void> {
+  return async (page) => {
+    await startShow(page);
+    if (step === 'opening') return;
+    await page.getByRole('button', { name: 'Begin' }).click();
+    const main = quickTestSealing(SEED, 24, 3).get('prize-1');
+    await page.locator(`.case-token[data-case="${String(main)}"] button`).click();
+    const bar = page.getByRole('navigation', { name: 'Direction' });
+    if (step === 'selected') return;
+    await bar.getByRole('button', { name: 'Open' }).click();
+    // The lid takes 1.6 s.
+    await page.waitForTimeout(1800);
+    if (step === 'open') return;
+    await bar.getByRole('button', { name: 'Owner' }).click();
+  };
+}
+
+/** An ended show: the organiser ends a fresh one early; its result page is the screen. */
+async function endedShow(page: Page): Promise<string> {
+  const id = await startShow(page);
+  await page.getByRole('button', { name: 'Begin' }).click();
+  const bar = page.getByRole('navigation', { name: 'Direction' });
+  await bar.getByRole('button', { name: 'End show' }).click();
+  await bar.getByRole('button', { name: 'End now' }).click();
+  await expect(page.getByRole('region', { name: 'The winners' })).toBeVisible();
+  return id;
+}
+
+const stage = (name: string, step: Parameters<typeof stageAt>[0], shown: string): SweepScreen => ({
+  name,
+  setup: stageAt(step),
+  open: at('/show', (page) => page.locator(shown)),
+});
+
+test('capture for sk-compare', async ({ page }) => {
+  test.skip(
+    OUT === '',
+    'sk-compare names the folder in SK_COMPARE_OUT; without it there is nothing to take',
+  );
+  test.setTimeout(1_200_000);
+  let resultPath = '/';
+  const screens: SweepScreen[] = [
+    {
+      name: 'sign-in',
+      setup: async (p) => {
+        await p.context().clearCookies();
+      },
+      open: at('/', (p) => p.getByRole('form', { name: 'Sign in' })),
+    },
+    {
+      name: 'privacy',
+      setup: (p) => signInApi(p.request, 'Ada', 'admin'),
+      open: at('/privacy', (p) => p.getByRole('heading', { name: 'Privacy', level: 1 })),
+    },
+    {
+      name: 'account',
+      setup: (p) => signInApi(p.request, 'Ada', 'admin'),
+      open: at('/account', (p) => p.getByRole('button', { name: 'Download my data' })),
+    },
+    {
+      name: 'start',
+      setup: async (p) => {
+        await signInApi(p.request, 'Ada', 'admin');
+        await openShow(p.request, 24, 3);
+        await signInApi(p.request, 'Lena', 'player', 2);
+      },
+      open: at('/', (p) => boardCase(p, 7)),
+    },
+    stage('opening', 'opening', '.stage-screen'),
+    stage('selected', 'selected', '.stage-screen[data-step="selected"]'),
+    stage('open', 'open', '.stage-screen[data-step="open"]'),
+    stage('owner', 'owner', '.lower-third'),
+    {
+      name: 'result',
+      setup: async (p) => {
+        resultPath = `/results/${await endedShow(p)}`;
+      },
+      open: async (p) => {
+        await p.goto(resultPath);
+        await expect(p.locator('.result-seal')).toContainText('verified');
+      },
+    },
+    {
+      name: 'admin-settings',
+      setup: (p) => signInApi(p.request, 'Ada', 'admin'),
+      open: at('/admin', (p) => p.getByRole('form', { name: 'Settings' })),
+    },
+  ];
+  await captureScreens(page, screens, { out: OUT });
+});

@@ -26,7 +26,10 @@ describe('the step states', () => {
   it('idle: every case on the stage with its number and owner, nothing dimmed', () => {
     const { container } = renderStage('idle');
     expect(container.querySelectorAll('.case-token')).toHaveLength(12);
-    expect(screen.getByLabelText('Case 7, Ana')).toBeDefined();
+    // Ana owns case 7 and sees "Yours"; every other case shows its number alone (D103, D104).
+    expect(screen.getByLabelText('Case 7, Yours')).toBeDefined();
+    expect(screen.getByLabelText('Case 3')).toBeDefined();
+    expect(container.textContent).not.toContain('bot-');
     expect(container.querySelector('.stage-screen')?.getAttribute('data-dimmed')).toBe('false');
     expect(container.querySelector('.centre')).toBeNull();
   });
@@ -87,7 +90,7 @@ describe('the direction bar', () => {
   it('lets the holder select a case by clicking it', () => {
     const show = liveView('idle');
     render(<Stage show={show} organiser={organiserOf(show, MIA)} me={MIA} direct={direct} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Select Case 3, bot-3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Select Case 3' }));
     expect(direct).toHaveBeenCalledWith('direction:select', { showId: 'show-1', caseNumber: 3 });
   });
 

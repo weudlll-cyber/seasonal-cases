@@ -91,6 +91,22 @@ describe('the session and the roles', () => {
     expect(bad.statusCode).toBe(400);
   });
 
+  it('gives the same development account for the same name and role (D112)', async () => {
+    harness = await startHarness();
+    const first = await harness.signIn('Ada', 'admin');
+    const again = await harness.signIn('Ada', 'admin');
+    expect(again.me.id).toBe(first.me.id);
+    // Each sign-in is a session of its own, so the first stays signed in.
+    expect(again.cookie).not.toBe(first.cookie);
+    // Another role or another name is another person.
+    expect((await harness.signIn('Ada', 'organiser')).me.id).not.toBe(first.me.id);
+    expect((await harness.signIn('Ida', 'admin')).me.id).not.toBe(first.me.id);
+    // A player's rank follows the latest sign-in; the account stays.
+    const low = await harness.signIn('Ana', 'player', 1);
+    const high = await harness.signIn('Ana', 'player', 5);
+    expect(high.me).toMatchObject({ id: low.me.id, rank: 5 });
+  });
+
   it('lets only organisers and admins use the dev admin, and only players claim', async () => {
     harness = await startHarness();
     const { app } = harness.server;
@@ -124,12 +140,16 @@ describe('the session and the roles', () => {
     for (const step of ['bots', 'close', 'seal', 'start']) {
       expect((await post(`/api/shows/${id}/${step}`, admin.cookie)).statusCode).toBe(200);
     }
-    const view = (await app.inject({ method: 'GET', url: `/api/shows/${id}` })).json<{
-      state: string;
-      cases: { ownerName: string | null; artifact: unknown }[];
-    }>();
+    const get = async (headers: Record<string, string>) =>
+      (await app.inject({ method: 'GET', url: `/api/shows/${id}`, headers })).json<{
+        state: string;
+        cases: { ownerName: string | null; artifact: unknown }[];
+      }>();
+    const view = await get({ cookie: player.cookie });
     expect(view.state).toBe('live');
+    // The owner's own case is whole to them; to a guest every owner is secret (D103).
     expect(view.cases[1]?.ownerName).toBe('Ana');
+    expect((await get({})).cases.every((c) => c.ownerName === null)).toBe(true);
     expect(view.cases.every((c) => c.artifact === null)).toBe(true);
     const current = (await app.inject({ method: 'GET', url: '/api/shows/current' })).json<{
       show: { id: string };

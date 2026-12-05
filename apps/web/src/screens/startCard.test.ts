@@ -17,13 +17,12 @@ describe('takenText', () => {
 
   it('counts the owners once there is no board', () => {
     const live = liveView('idle');
-    const owned = live.cases.filter((c) => c.ownerName !== null).length;
-    expect(takenText(live)).toBe(`${String(owned)} owners`);
+    // Counted from the roster: the cases tell only the revealed owners (D103).
+    expect(takenText(live)).toBe(`${String(live.players.length)} owners`);
   });
 
   it('says one owner without the plural', () => {
     const live = liveView('idle');
-    const cases = live.cases.map((c, i) => ({ ...c, ownerName: i === 0 ? 'Ana' : null }));
-    expect(takenText({ ...live, cases })).toBe('1 owner');
+    expect(takenText({ ...live, players: [{ name: 'Ana', caseNumber: null }] })).toBe('1 owner');
   });
 });

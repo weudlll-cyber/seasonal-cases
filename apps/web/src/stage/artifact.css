@@ -1,9 +1,9 @@
 /**
  * @file   apps/web/src/stage/artifact.css
- * @brief  The artifact emblem: a glowing gem in its season colour beside its name.
+ * @brief  The artifact emblem: its image, glowing in its season colour, beside its name.
  *
  * Responsibility: the season colours come only from the kit's tokens (CONCEPT §7); the main
- *                 prize's "all four" is a ring of them, turning slowly in the centre case and
+ *                 prize's "all four" is a gradient of them, moving slowly in the centre case and
  *                 the ceremony only (still under reduced motion); the blank is muted. Sizes
  *                 follow `--fit` and never go below the cases' floors (the kit's fit.css).
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/fit.css (the cases floors)
@@ -18,7 +18,7 @@
   align-items: center;
   gap: 0.4em;
   min-width: 0;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 .season-winter {
@@ -37,51 +37,65 @@
   --season: var(--sk-color-autumn);
 }
 
+/* The image: a wrapper that glows (a drop shadow outside the mask) around the shape, which is the
+   season gradient cut into the artifact's silhouette (the mask is set by ./ArtifactEmblem.tsx). */
 .artifact-gem {
   flex: none;
-  width: 1.1em;
-  height: 1.1em;
-  border-radius: 50%;
+  width: 1.7em;
+  height: 1.7em;
+  filter: drop-shadow(0 0 0.35em color-mix(in srgb, var(--season) 70%, transparent));
+}
+
+.artifact-shape {
+  display: block;
+  width: 100%;
+  height: 100%;
   background: radial-gradient(
     circle at 35% 30%,
     var(--gem-gloss) 0 12%,
     var(--season) 48%,
     color-mix(in srgb, var(--season) 55%, var(--gem-shade)) 100%
   );
-  box-shadow: 0 0 0.6em color-mix(in srgb, var(--season) 70%, transparent);
 }
 
 /* The main prize: the four seasons. */
-.season-all .artifact-gem {
+.season-all .artifact-shape {
   background:
-    radial-gradient(circle at 35% 30%, var(--gem-gloss) 0 12%, transparent 30%),
-    conic-gradient(
+    radial-gradient(circle at 35% 30%, var(--gem-gloss) 0 10%, transparent 30%),
+    linear-gradient(
+      135deg,
       var(--sk-color-winter),
       var(--sk-color-spring),
       var(--sk-color-summer),
       var(--sk-color-autumn),
       var(--sk-color-winter)
     );
+  background-size:
+    100% 100%,
+    300% 300%;
 }
 
-/* It turns only in the centre case and in the ceremony; everywhere else (the scoreboard, the
-   opening, the result) it is still, so nothing repaints the page every frame (DECISIONS D27). */
-.centre .season-all .artifact-gem,
-.ceremony .season-all .artifact-gem {
-  animation: sc-turn 6s linear infinite;
+/* The four seasons move through the image only in the centre case and in the ceremony; everywhere
+   else (the plaques, the opening, the result) they are still, so nothing repaints the page every
+   frame (DECISIONS D27). */
+.centre .season-all .artifact-shape,
+.ceremony .season-all .artifact-shape {
+  animation: sc-shimmer 6s linear infinite;
 }
 
-@keyframes sc-turn {
+@keyframes sc-shimmer {
   to {
-    rotate: 1turn;
+    background-position:
+      0 0,
+      300% 300%;
   }
 }
 
-/* An endless turn is motion the viewer asked to be spared: the gem holds still, as the confetti
-   goes (./stageParts.css). */
+/* An endless movement is motion the viewer asked to be spared: the image holds still, as the
+   confetti goes (./stageParts.css). */
 @media (prefers-reduced-motion: reduce) {
-  .centre .season-all .artifact-gem,
-  .ceremony .season-all .artifact-gem {
+  .centre .season-all .artifact-shape,
+  .ceremony .season-all .artifact-shape {
     animation: none;
   }
 }
@@ -89,7 +103,6 @@
 .artifact-blank .artifact-gem {
   filter: grayscale(0.75);
   opacity: 0.7;
-  box-shadow: none;
 }
 
 .artifact-name {
@@ -98,14 +111,29 @@
   overflow-wrap: anywhere;
 }
 
+/* A name that is only read out (`nameHidden`) is the kit's 1 px box (css/shell.css:127). The rising
+   artifact is scaled, which makes that box wider than 1 px and the sweep's probe judge its clipped
+   text as cut text (SC-N28); a box under a pixel stays one at any scale. Waits for the kit to skip
+   elements with `clip-path: inset(50%)` in the probe (BACKLOG 100). */
+.artifact-name.sk-visually-hidden {
+  width: 0.1px;
+  height: 0.1px;
+}
+
 .artifact-large {
   flex-direction: column;
   gap: 0.3em;
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * 34px));
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
 }
 
 .artifact-large .artifact-gem {
-  width: 2.2em;
-  height: 2.2em;
-  box-shadow: 0 0 1.4em color-mix(in srgb, var(--season) 80%, transparent);
+  width: 3em;
+  height: 3em;
+  filter: drop-shadow(0 0 0.6em color-mix(in srgb, var(--season) 80%, transparent));
+}
+
+/* On a plaque (./plaques.css): a larger image beside the plaque's own lines. */
+.artifact-plaque .artifact-gem {
+  width: 2.6em;
+  height: 2.6em;
 }

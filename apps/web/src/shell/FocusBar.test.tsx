@@ -1,9 +1,9 @@
 /**
  * @file   apps/web/src/shell/FocusBar.test.tsx
- * @brief  Tests the focus bar's panels: a bar button opens its panel, Escape from anywhere on
+ * @brief  Tests the show's row above the stage and its panels: a bar button opens its panel, Escape from anywhere on
  *         the page closes it and hands the focus back to the button; the sound is the kit's
- *         toggle; the chat button carries the dock's unread count and opens the dock's chat; in
- *         website mode the way back to Seasonal Entertainment stays in the bar (D62).
+ *         toggle; the players' names with a case number only once revealed; "Your case N" for the
+ *         owner alone; no chat button; no back link and no lead in the row (the app header keeps both, D110).
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
@@ -22,12 +22,11 @@ const bar = (more: Partial<FocusBarProps> = {}) => (
     direct={vi.fn(() => Promise.resolve({ ok: true as const }))}
     target={createRef<HTMLElement>()}
     sound={{ on: false, toggle: vi.fn() }}
-    website={false}
     {...more}
   />
 );
 
-describe('the focus bar panels', () => {
+describe('the show’s row', () => {
   it('opens the players panel from the bar and closes it on Escape', () => {
     render(bar());
     const button = screen.getByRole('button', { name: 'Players' });
@@ -50,18 +49,26 @@ describe('the focus bar panels', () => {
     expect(screen.getByRole('button', { name: 'Sound' }).getAttribute('aria-pressed')).toBe('true');
   });
 
-  it("shows the dock's unread count on its chat button and opens the dock's chat", () => {
-    const open = vi.fn();
-    render(bar({ chat: { unread: 3, open } }));
-    const chat = screen.getByRole('button', { name: /Chat/ });
-    expect(chat.textContent).toContain('3');
-    fireEvent.click(chat);
-    expect(open).toHaveBeenCalledTimes(1);
-    // No second chat in a panel of the bar: the panel is closed again at once.
-    expect(screen.queryByRole('complementary', { name: 'chat' })).toBeNull();
-    // A second press opens it again (the kit's function keeps an open sheet open).
-    fireEvent.click(screen.getByRole('button', { name: /Chat/ }));
-    expect(open).toHaveBeenCalledTimes(2);
+  it("lists the players by name, a case number only from that case's Owner step (D103)", () => {
+    const { unmount } = render(bar({ show: liveView('open') }));
+    fireEvent.click(screen.getByRole('button', { name: 'Players' }));
+    const names = (): string[] =>
+      screen.getAllByRole('listitem').map((li) => li.textContent.trim());
+    expect(names()).toEqual(expect.arrayContaining(['Ana', 'bot-1']));
+    expect(names().some((t) => /^\d/.test(t))).toBe(false);
+    expect(names().indexOf('Ana')).toBeLessThan(names().indexOf('bot-1'));
+    unmount();
+    render(bar({ show: liveView('owner') }));
+    fireEvent.click(screen.getByRole('button', { name: 'Players' }));
+    expect(names()).toContain('7 Ana');
+  });
+
+  it('tells the owner alone which case is theirs', () => {
+    const { unmount } = render(bar());
+    expect(screen.getByText('Your case 7')).toBeDefined();
+    unmount();
+    render(bar({ me: { ...ANA, id: 'someone-else' } }));
+    expect(screen.queryByText(/Your case/)).toBeNull();
   });
 
   it('sends the applause with the kit press button, which opens no panel', () => {
@@ -79,18 +86,17 @@ describe('the focus bar panels', () => {
     expect(screen.queryByRole('complementary')).toBeNull();
   });
 
-  it('has no chat button where the screens are not docked', () => {
+  it('has no chat button: the dock keeps the chat and its unread count (D106)', () => {
     render(bar());
     expect(screen.queryByRole('button', { name: /Chat/ })).toBeNull();
   });
-});
 
-describe('the way back', () => {
-  it('stays in the bar in website mode and is not there otherwise', () => {
-    const { unmount } = render(bar({ website: true }));
-    expect(screen.getByTestId('back-link').getAttribute('href')).toBe('/games');
-    unmount();
-    render(bar());
+  it('is the facts and buttons only: no back link and no game name (the header has them, D110)', () => {
+    const { container } = render(bar());
     expect(screen.queryByTestId('back-link')).toBeNull();
+    expect(container.textContent).not.toContain('Seasonal Cases');
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByText(/cases? left/)).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Applaud' })).toBeDefined();
   });
 });

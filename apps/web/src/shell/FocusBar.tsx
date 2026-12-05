@@ -1,81 +1,69 @@
 /**
  * @file   apps/web/src/shell/FocusBar.tsx
- * @brief  Focus mode during a live show: the kit's game bar in place of the app header, and its
- *         panels (CONCEPT §7).
+ * @brief  The show's row above the stage during a live show: the kit's game bar without its back
+ *         link and lead, and its panels (CONCEPT §7, D110).
  *
- * Responsibility: the way back to Seasonal Entertainment in website mode (the kit's `back`, so the
- *                 focus mode does not lose it), the bar's lead "Seasonal Cases", its facts "cases left" and "prizes left"
- *                 (counted from the received view), full screen where the browser offers it, and
- *                 the panel buttons: players (the owners), and for the direction holder on a
- *                 phone the direction panel, so the bar's buttons are never below the fold. The
- *                 chat button joins wherever the screens are docked, with the dock's unread
- *                 count as its badge, and opens the dock's own chat through the kit's
- *                 `useOpenDockChat` (handed over by ./DockChatBridge.tsx, since the bar sits
- *                 above the dock). The sound is the kit's toggle (v0.11.0); "Applaud" for
- *                 everyone watching (D39, sent as `show:applaud`) is the kit's press button
- *                 (`presses`, v0.13.0). One panel at a time (`usePanels`);
- *                 Escape closes the open one from anywhere on the page, as Mini Games' focus
- *                 shell does from its bar (the kit's hook leaves the key to the game).
+ * Responsibility: the one row of the show's buttons directly above the stage, under the app header
+ *                 (which stays: the header has the way back to Seasonal Entertainment in website
+ *                 mode, the emblem, the menu, the account and the theme). The row holds the facts
+ *                 "cases left" and "prizes left" (counted from the received view), full screen
+ *                 where the browser offers it (of the stage alone: `target`), and the panel
+ *                 buttons: players (their names in alphabetical order, a case number only once
+ *                 that case reached its Owner step, D103), and for the direction holder on a phone
+ *                 the direction panel, so the buttons are never below the fold. A player who owns
+ *                 a case also gets the fact "Your case N" (D104). There is no chat button: the
+ *                 dock's own bar keeps the chat and its unread count (D106). The sound is the
+ *                 kit's toggle (v0.11.0); "Applaud" for everyone watching (D39, sent as
+ *                 `show:applaud`) is the kit's press button (`presses`, v0.13.0). One panel at a
+ *                 time (`usePanels`), a sheet under the row; Escape closes the open one from
+ *                 anywhere on the page, as Mini Games' focus shell does from its bar (the kit's
+ *                 hook leaves the key to the game).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts, ../stage/DirectionBar.js,
- *                 ../stage/facts.js, ../stage/Stage.js
+ *                 ../stage/facts.js, ../stage/holder.js, ../stage/ownerRule.js
  */
 import {
   GameBar,
   useDockView,
-  useFocusMode,
   useFullscreen,
   usePanels,
   type BarAction,
 } from '@seasonal/kit/react';
-import {
-  counted,
-  ownerText,
-  type Me,
-  type OrganiserView,
-  type PublicShowView,
-} from '@sc/contracts';
+import { counted, type Me, type OrganiserView, type PublicShowView } from '@sc/contracts';
 import { useEffect, type RefObject } from 'react';
 
 import { DirectionBar } from '../stage/DirectionBar.js';
 import { showFacts } from '../stage/facts.js';
-import { holderView, type Direct } from '../stage/Stage.js';
+import { ownCaseOf } from '../stage/ownerRule.js';
+import { holderView, type Direct } from '../stage/holder.js';
 
-// The panel the bar's buttons open (their `aria-controls`, kit v0.20.0).
+// The panel the row's buttons open (their `aria-controls`, kit v0.20.0).
 const PANEL_ID = 'focus-panel';
 
-export type PanelId = 'players' | 'direction' | 'chat';
+export type PanelId = 'players' | 'direction';
 
 export interface FocusBarProps {
   readonly show: PublicShowView;
   readonly organiser: OrganiserView | null;
   readonly me: Me | null;
   readonly direct: Direct;
+  // What full screen shows: the stage with this row, never the header.
   readonly target: RefObject<HTMLElement | null>;
-  // The docked chat, wherever the screens are docked (absent otherwise): its unread count for
-  // the button's badge, and the function that opens it (./DockChatBridge.tsx).
-  readonly chat?: { readonly unread: number; readonly open: () => void } | undefined;
-  // Website mode: the bar keeps the way back to Seasonal Entertainment (the kit's `back`).
-  readonly website: boolean;
   // The stage's sound, on or off for this viewer (../stage/sound.ts).
   readonly sound: { readonly on: boolean; readonly toggle: () => void };
 }
 
+/** The owners by name, as the server lists them; a name carries its case number once revealed. */
 function Players({ show }: { show: PublicShowView }) {
   return (
     <ul className="focus-players">
-      {show.cases.map((c) => (
-        <li key={c.number}>
-          <span className="show-font">{c.number}</span> {ownerText(c.ownerName)}
+      {show.players.map((p, i) => (
+        // The roster has no id: a name may repeat, so the place in the (fixed) order is the key.
+        <li key={`${p.name}:${String(i)}`}>
+          {p.caseNumber !== null && <span className="show-font">{p.caseNumber}</span>} {p.name}
         </li>
       ))}
     </ul>
   );
-}
-
-// The part of the kit's `usePanels` the chat hand-over needs.
-interface OpenPanel {
-  readonly open: string | null;
-  readonly close: () => void;
 }
 
 /** Escape closes the open panel from anywhere on the page (the kit leaves the key to the game). */
@@ -92,21 +80,9 @@ function useEscapeCloses({ open, close }: { open: PanelId | null; close: () => v
   }, [open, close]);
 }
 
-/** The bar's chat button opens the dock's chat, not a panel of its own: closed again at once. */
-function useChatHandOver({ open, close }: OpenPanel, openChat: (() => void) | undefined): void {
-  useEffect(() => {
-    if (open !== 'chat') return;
-    close();
-    openChat?.();
-  }, [open, close, openChat]);
-}
-
-/** The bar's panel buttons: the dock's chat where there is one, the players, the direction. */
-function actionsOf(chat: FocusBarProps['chat'], direction: boolean): BarAction<PanelId>[] {
+/** The bar's panel buttons: the players, and the direction on a phone. */
+function actionsOf(direction: boolean): BarAction<PanelId>[] {
   return [
-    ...(chat === undefined
-      ? []
-      : [{ id: 'chat' as const, icon: 'chat' as const, label: 'Chat', badge: chat.unread }]),
     { id: 'players', icon: 'players', label: 'Players', controls: PANEL_ID },
     ...(direction
       ? [
@@ -121,34 +97,24 @@ function actionsOf(chat: FocusBarProps['chat'], direction: boolean): BarAction<P
   ];
 }
 
-export function FocusBar({
-  show,
-  organiser,
-  me,
-  direct,
-  target,
-  chat,
-  sound,
-  website,
-}: FocusBarProps) {
-  useFocusMode(true);
+export function FocusBar({ show, organiser, me, direct, target, sound }: FocusBarProps) {
   const panels = usePanels<PanelId>();
   useEscapeCloses(panels);
-  useChatHandOver(panels, chat?.open);
   const fullscreen = useFullscreen(target);
   const view = useDockView();
   const holder = holderView(show, organiser, me);
   const { casesLeft, prizesLeft } = showFacts(show);
-  const actions = actionsOf(chat, holder !== null && view === 'phone');
+  const actions = actionsOf(holder !== null && view === 'phone');
+  // Only the owner sees which case is theirs (D104); it stays in the bar after its Owner step.
+  const own = ownCaseOf(show, me);
   return (
-    <>
+    <div className="show-bar">
       <GameBar
-        back={{ websiteMode: website }}
-        lead={<span className="focus-lead">Seasonal Cases</span>}
         facts={[
           { text: `${counted(casesLeft, 'case')} left` },
-          // Read out on a phone: the scoreboard above the stage shows the prizes there.
+          // Read out on a phone: the plaques above the stage show the prizes there.
           { text: `${counted(prizesLeft, 'prize')} left`, desktopOnly: true },
+          ...(own === undefined ? [] : [{ text: `Your case ${String(own.number)}` }]),
         ]}
         time={null}
         actions={actions}
@@ -177,6 +143,6 @@ export function FocusBar({
           )}
         </aside>
       )}
-    </>
+    </div>
   );
 }

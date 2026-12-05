@@ -1,0 +1,119 @@
+/**
+ * @file   apps/web/src/stage/caseModels.css
+ * @brief  The ten case models' colours and marks (./CasePicture.tsx `ModelArt`, ./variety.ts), and
+ *         the number tag every model carries.
+ *
+ * Responsibility: a case is luggage, an object of its own colour in either theme, so each model
+ *                 sets its own body, edge and metal tones (not theme tokens); the studio around it
+ *                 (./studio.css) is what follows the theme. The number sits on a paper tag with a
+ *                 fixed ink, so it reads on every body colour (the sweep's contrast check).
+ * Depends on:     ./case.css (`--cp-*`)
+ */
+
+.case-picture {
+  --cp-paper: #fff8ee;
+  --cp-ink: #15110d;
+  --cp-mark: color-mix(in srgb, var(--cp-body) 70%, var(--cp-black));
+  --cp-bright: color-mix(in srgb, var(--cp-body) 55%, var(--cp-light));
+}
+
+.model-0 {
+  --cp-body: #aeb6bd;
+  --cp-edge: #5d666e;
+  --cp-metal: #3e454b;
+}
+.model-1 {
+  --cp-body: #8a5a34;
+  --cp-edge: #4a2f19;
+  --cp-metal: #d2a85a;
+  --cp-mark: #4a2f19;
+}
+.model-2 {
+  --cp-body: #c8362e;
+  --cp-edge: #6b1713;
+  --cp-metal: #d8d8d8;
+}
+.model-3 {
+  --cp-body: #25272b;
+  --cp-edge: #0c0d0f;
+  --cp-metal: #c9a24e;
+  --cp-mark: #6d7078;
+}
+.model-4 {
+  --cp-body: #2fb3a8;
+  --cp-edge: #14625b;
+  --cp-metal: #e4e9e8;
+}
+.model-5 {
+  --cp-body: #b48a55;
+  --cp-edge: #5a3d1c;
+  --cp-metal: #8c6a2c;
+  --cp-mark: #6a4a26;
+}
+.model-6 {
+  --cp-body: #2b4a7a;
+  --cp-edge: #14243d;
+  --cp-metal: #b9c3d2;
+  --cp-mark: #d9d2c0;
+}
+.model-7 {
+  --cp-body: #e4b02c;
+  --cp-edge: #7a5a0a;
+  --cp-metal: #5b5448;
+}
+.model-8 {
+  --cp-body: #3d6b47;
+  --cp-edge: #1b3322;
+  --cp-metal: #c9b27a;
+  --cp-mark: #26442d;
+}
+.model-9 {
+  --cp-body: #e48aa0;
+  --cp-edge: #8a3a52;
+  --cp-metal: #f3e6c4;
+  --cp-mark: #fff2d8;
+}
+
+.cp-rib,
+.cp-slat {
+  fill: var(--cp-mark);
+  opacity: 0.55;
+}
+
+.cp-strap {
+  fill: var(--cp-mark);
+}
+
+.cp-buckle {
+  fill: var(--cp-metal);
+}
+
+.cp-seam {
+  fill: var(--cp-edge);
+}
+
+.cp-shine {
+  fill: var(--cp-bright);
+  opacity: 0.4;
+}
+
+.cp-stitch,
+.cp-piping {
+  fill: none;
+  stroke: var(--cp-mark);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.cp-stitch {
+  stroke-dasharray: 5 4;
+}
+
+/* The number's tag: paper and ink of its own, whatever the body's colour. */
+.cp-number {
+  padding: 0 calc(var(--cw) * 0.05);
+  border-radius: calc(var(--cw) * 0.03);
+  background: var(--cp-paper);
+  color: var(--cp-ink);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--cp-black) 40%, transparent);
+}

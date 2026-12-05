@@ -6,7 +6,8 @@
  *                 glows (`--sk-page-background`, night blue in dark, warm white in light, never flat
  *                 black or white), Luxora Grotesk, 44 px targets, 14 px text at least.
  *                 The header is the kit's (@seasonal/kit/header.css, ./ShellBar.tsx);
- *                 `--shell-height` is its height, which the stage screens subtract.
+ *                 `--shell-height` is its height, which the stage screens subtract; the header
+ *                 stays during a live show, with the show's row under it (D110).
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/fonts.css, @seasonal/kit/shell.css,
  *                 @seasonal/kit/dock.css
  */
@@ -47,7 +48,7 @@ h1 {
 }
 
 h2 {
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 22px));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }
 
 a {
@@ -135,5 +136,28 @@ label {
 .shell .stage-screen,
 .shell .board-screen {
   --dock-reserve: 0px !important;
+}
+
+.shell .board-screen {
   height: 100%;
+}
+
+/* The stage's column: the show's row (while the show is live) above the stage, which takes what the
+   row leaves (D110). */
+.shell .stage-column {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Full screen shows the column alone on the browser's black: it brings the page's own background,
+   or the row's facts would be dark text on black. */
+.shell .stage-column:fullscreen {
+  background: var(--sk-page-background);
+}
+
+.shell .stage-column .stage-screen {
+  flex: 1;
+  min-height: 0;
+  height: auto;
 }

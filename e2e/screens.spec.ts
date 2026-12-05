@@ -2,7 +2,7 @@
  * @file   e2e/screens.spec.ts
  * @brief  The pictures for the owner and the planning chat, and every screen's sweep: ten and
  *         more screens at 1536 × 768, 1280 × 720, 390 × 844, 375 × 667 and 360 × 780, light and
- *         dark, into .local/screens/sc-n16/ (never into git).
+ *         dark, into .local/screens/sc-n17/ (never into git).
  *
  * Responsibility: delete the topic's previous pictures, then shoot the sign-in (the start page
  *                 for a guest), the registration's pending page (its mail is deleted from
@@ -11,15 +11,22 @@
  *                 the main prize (and the phone's direction panel), the early-end question, the
  *                 result, the ceremony of a show nobody claimed a case in (every prize "not
  *                 won"), the admin's settings and each role's header. Each screen is also walked
- *                 by the kit's `sweep`: seven sizes, 100 % and 200 % root font, both themes, the
- *                 kit's probe (sideways scroll, boxes past the window, cut text, controls under
- *                 44 px, a cut fitted screen) and axe, with the game's own checks beside them
- *                 (./measure.ts). All findings are written to `findings.txt` and fail the run.
+ *                 by the kit's `sweep`: its default walk of five sizes (K128) plus `EDGES`, one
+ *                 size just below each width or height where a layout of this game switches
+ *                 (K129), at 100 % and 200 % root font, light and (at two sizes) dark, the kit's
+ *                 probe (sideways scroll, boxes past the window, cut text, controls under 44 px,
+ *                 text outside the size tokens, a cut fitted screen) and axe, with the game's own
+ *                 checks beside them (./measure.ts). `pnpm sweep` runs this spec alone, and
+ *                 .github/workflows/sweep.yml runs that, by hand and nightly, never for a push
+ *                 (`SK_SWEEP_CHECKS` narrows what a by-hand run checks, `SK_SWEEP_ONLY` which
+ *                 screens it walks). All findings are written to `findings.txt` and fail the run.
  *                 No screen has a `setup`: the game limits no page read per session, so no walk
- *                 needs a fresh sign-in; and no `floors`: no owner decision names a least number
- *                 of visible items. Runs only as the project `screens`.
+ *                 needs a fresh sign-in. The result has one floor: its first three placings
+ *                 wholly in view at every size, at 16 px and 32 px, with and without the docked
+ *                 chat (K138 for every game, 2026-12-03; no owner decision of the game's own).
+ *                 Runs only as the project `screens`.
  * Depends on:     @playwright/test, @axe-core/playwright, @seasonal/kit/testing, node:fs,
- *                 ./helpers.ts, ./measure.ts
+ *                 ./helpers.ts, ./measure.ts, ./sweepSettings.ts
  */
 import { appendFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -37,8 +44,9 @@ import {
   OWN_PAGE,
 } from './helpers.js';
 import { ownFindings } from './measure.js';
+import { CHECKS, EDGES, ONLY, RESULT_FLOORS } from './sweepSettings.js';
 
-const DIR = fileURLToPath(new URL('../.local/screens/sc-n16/', import.meta.url));
+const DIR = fileURLToPath(new URL('../.local/screens/sc-n17/', import.meta.url));
 // The sizes of CONCEPT §7: two PCs and two phones, the smaller one the tightest for labels.
 const SIZES = [
   [1536, 768],
@@ -61,17 +69,41 @@ const onStage =
     await expect(shown).toBeVisible();
   };
 
+// The case number's size follows its case (22 % of the case's width, `case.css`): an owner decision
+// (DECISIONS D100), declared once for the whole sweep as the kit's `intendedTextSizes` provides.
+const INTENDED_TEXT_SIZES = [{ selector: '.cp-number', decision: 'D100' }];
+
+// A case's button on a PC may be as small as the least token (40 px): the most cases is the largest
+// N whose targets are at least 24 px at every sweep size (D114, D118). A phone's is 44 px by the
+// plan (`stagePlan.ts` PHONE_LEAST), which its unit test holds.
+const INTENDED_TARGETS = [{ selector: '.case-body', decision: 'D114' }];
+
 // What the sweep may report and the game accepts, by part of the finding's text:
 const KNOWN = [
+  // The owner's plate cuts a long name with an ellipsis; the full name stays its accessible name
+  // and its title (D118).
+  'cut text: [docked-screen] span.owner-name',
   // Confetti falls past the stage's edge, the motion as built (D30); it is decoration.
   'span.confetti-piece',
 ];
 
 /** One screen through the kit's sweep; what it finds is kept, so the run goes on. */
-async function walk(page: Page, name: string, open: SweepScreen['open'] = async () => {}) {
+async function walk(
+  page: Page,
+  name: string,
+  open: SweepScreen['open'] = async () => {},
+  floors: SweepScreen['floors'] = [],
+) {
+  if (ONLY.length > 0 && !ONLY.includes(name)) return;
   const finder = async (at: Page) => [...(await axe(at)), ...(await ownFindings(at))];
   try {
-    await sweep(page, [{ name, open, allow: KNOWN }], { axe: finder });
+    await sweep(page, [{ name, open, allow: KNOWN, floors }], {
+      axe: finder,
+      edges: EDGES,
+      intendedTextSizes: INTENDED_TEXT_SIZES,
+      intendedTargets: INTENDED_TARGETS,
+      ...CHECKS,
+    });
   } catch (error) {
     const found = error instanceof Error ? error.message : String(error);
     findings.push(found);
@@ -276,10 +308,15 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
   await page.goto(`/results/${id}`);
   await expect(page.locator('.result-seal')).toContainText('verified');
   await shoot(page, 'result');
-  await walk(page, 'result', async (at) => {
-    await at.goto(`/results/${id}`);
-    await expect(at.locator('.result-seal')).toContainText('verified');
-  });
+  await walk(
+    page,
+    'result',
+    async (at) => {
+      await at.goto(`/results/${id}`);
+      await expect(at.locator('.result-seal')).toContainText('verified');
+    },
+    RESULT_FLOORS,
+  );
 
   // The ceremony of a real show nobody claimed a case in: every prize "not won" (D34).
   const empty = await openShow(page.request, 6, 3);

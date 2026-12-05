@@ -76,17 +76,18 @@ export function takenText(show: PublicShowView): string {
   if (show.board !== null) {
     return `${String(show.board.filter((c) => c.holder !== null).length)} picked`;
   }
-  return counted(show.cases.filter((c) => c.ownerName !== null).length, 'owner');
+  // The roster lists every owner by name; the cases tell only the revealed ones (D103).
+  return counted(show.players.length, 'owner');
 }
 
 function ShowCard({ show }: { show: PublicShowView }) {
   const onStage = show.state === 'sealed' || show.state === 'live';
   return (
     <StartCard
-      game="mini-games"
+      game="cases"
       season={show.season}
       title="The next show"
-      icon={<BrandLogo />}
+      icon={<BrandLogo emblemOnly />}
       badge={<span className="start-badge">{stateText(show)}</span>}
       special={
         <p className="start-links">
@@ -142,6 +143,7 @@ export function StartPage({ me, mode, feed, showId, onSignIn, onEnter }: StartPa
           {show.state === 'registration' && (
             <RegistrationBoard
               show={show}
+              me={me}
               personal={feed.personal}
               error={error}
               {...(onClaim === undefined ? {} : { onClaim })}

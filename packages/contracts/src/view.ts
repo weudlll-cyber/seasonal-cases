@@ -27,6 +27,14 @@ export const CaseViewSchema = z.object({
 });
 export type CaseView = z.infer<typeof CaseViewSchema>;
 
+// One owner in the roster (the Players panel, D103): the name alone, in alphabetical order, and the
+// case number only once that case has reached its Owner step. A case's owner is secret until then.
+export const RosterEntrySchema = z.object({
+  name: z.string(),
+  caseNumber: z.number().int().min(1).nullable(),
+});
+export type RosterEntry = z.infer<typeof RosterEntrySchema>;
+
 export const ClaimantSchema = z.object({
   playerId: z.string(),
   name: z.string(),
@@ -107,6 +115,8 @@ export const PublicShowViewSchema = z.object({
   // Which artifact means which prize slot, and the blank (CONCEPT §3.1, §6).
   artifactTable: z.array(ArtifactSchema),
   cases: z.array(CaseViewSchema),
+  // The owners' names in alphabetical order, empty before registration closes (D103).
+  players: z.array(RosterEntrySchema),
   // The conflict view while registration is open; null otherwise.
   board: z.array(BoardCaseSchema).nullable(),
   commitment: z.string().nullable(),

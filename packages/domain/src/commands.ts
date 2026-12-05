@@ -16,6 +16,7 @@ import {
   decideBegin,
   decideEnd,
   decideHandOver,
+  decideTakeOver,
   decideSelect,
   decideStep,
   refuse,
@@ -68,6 +69,7 @@ export type ShowCommand =
       readonly step: DirectionStep;
     }
   | { readonly type: 'handOver'; readonly at: string; readonly by: string; readonly to: Actor }
+  | { readonly type: 'takeOver'; readonly at: string; readonly by: Actor }
   | { readonly type: 'end'; readonly at: string; readonly by: string };
 
 /** The first event of a show, or the reason the setup is refused. */
@@ -128,6 +130,7 @@ const HANDLERS: Handlers = {
   select: decideSelect,
   step: decideStep,
   handOver: decideHandOver,
+  takeOver: decideTakeOver,
   end: decideEnd,
 };
 
