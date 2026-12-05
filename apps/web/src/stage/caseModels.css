@@ -74,6 +74,52 @@
   --cp-mark: #fff2d8;
 }
 
+/* The layers of the front's drawing (./CasePicture.tsx `FrontArt`): light from above, shade below, a
+   sheen, an inset frame, rivets, corner guards and the clasps' plates. Flat tones over the body's own. */
+.cp-light {
+  fill: var(--cp-light);
+  opacity: 0.2;
+}
+
+.cp-shade {
+  fill: var(--cp-black);
+  opacity: 0.18;
+}
+
+.cp-sheen {
+  fill: var(--cp-light);
+  opacity: 0.1;
+}
+
+.cp-frame {
+  fill: none;
+  stroke: var(--cp-mark);
+  stroke-width: 1;
+  opacity: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.cp-rivet {
+  fill: var(--cp-bright);
+  stroke: var(--cp-edge);
+  stroke-width: 0.6;
+}
+
+.cp-guard-edge {
+  fill: none;
+  stroke: var(--cp-light);
+  stroke-width: 1;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+
+.cp-clasp-plate {
+  fill: var(--cp-metal);
+  stroke: var(--cp-edge);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
 .cp-rib,
 .cp-slat {
   fill: var(--cp-mark);

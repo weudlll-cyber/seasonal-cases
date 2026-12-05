@@ -1,24 +1,36 @@
 /**
  * @file   apps/web/src/stage/CasePicture.tsx
  * @brief  The case as a picture: a body seen a little from above and in front, a handle on its
- *         lid, a lid hinged at the body's back edge, two latches at the front (DECISIONS D49).
+ *         lid, a lid hinged at the body's back edge, two clasps at the front (DECISIONS D49, D117).
  *
  * Responsibility: one look for a case everywhere: the centre case, the cases on the stage and
- *                 the ceremony. Three states: closed; opening (the latches flip, the lid swings
+ *                 the ceremony. Three states: closed; opening (the clasps flip, the lid swings
  *                 open towards the viewer, the lining's glow grows, then the artifact rises, in
  *                 the phases of ./motion.ts); open (the end state, without motion). The walls,
  *                 the floor and the lid are faces in CSS 3D (./case.css, `perspective`); the
- *                 front's trim and the handle are SVG. The trim and the lining take the show's
- *                 season colour (`--season-tint`). The artifact is the caller's child: a caller
- *                 passes it only once the view carries it (CONCEPT §8), and the picture adds
- *                 nothing of its own about the content. One of ten models (`model`, D117), each
- *                 its own luggage with marks on the front and colours in ./caseModels.css; the
- *                 number sits on a paper tag.
+ *                 front is crisp SVG in layers (SC-N31 piece 6): the panel with the light from above and
+ *                 the shade below, a sheen, the model's marks, the season trim, an inset frame, four
+ *                 corner guards with rivets and the clasps' plates; its box follows the case's
+ *                 height-to-width ratio (`ratio`), so nothing is stretched. The trim and the lining
+ *                 take the show's season colour (`--season-tint`). The artifact is the caller's
+ *                 child: a caller passes it only once the view carries it (CONCEPT §8), and the
+ *                 picture adds nothing of its own about the content. One of ten models (`model`,
+ *                 D117), each its own luggage with marks on the front and colours in
+ *                 ./caseModels.css; the number sits on a paper tag whose text follows the kit's text
+ *                 tokens (./case.css).
  * Depends on:     react (types)
  */
 import type { ReactNode } from 'react';
 
 export type CaseState = 'closed' | 'opening' | 'open';
+
+// The whole picture's height-to-width ratio less the body's: the open lid, the risen artifact and the
+// table's top stand over the body (./case.css `--ch`), so the body is this much shorter than the box.
+const FRONT_RATIO_OFFSET = 0.65;
+// The picture's height-to-width ratio unless the stage names one (./stagePlan.ts `CASE_RATIO`).
+const DEFAULT_RATIO = 1.15;
+// The front is drawn in a box 200 wide and `h` high (`h` follows the ratio): every mark is a function of `h`.
+const FRONT_W = 200;
 
 export interface CasePictureProps {
   readonly state: CaseState;
@@ -29,6 +41,20 @@ export interface CasePictureProps {
   // The artifact, only once the view carries it; risen above the rim, or sitting inside.
   readonly children?: ReactNode;
   readonly risen?: boolean;
+  // The picture's height-to-width ratio (the stage's `--ratio`); the front's drawing follows it.
+  readonly ratio?: number;
+}
+
+/** A leather strap across the front with its buckle and two rivets. */
+function Strap({ x, h }: { x: number; h: number }) {
+  return (
+    <g>
+      <rect className="cp-strap" x={x} y="1" width="14" height={h - 2} />
+      <rect className="cp-buckle" x={x + 2} y={h * 0.46} width="10" height="9" rx="1" />
+      <circle className="cp-rivet" cx={x + 7} cy={h * 0.2} r="1.8" />
+      <circle className="cp-rivet" cx={x + 7} cy={h * 0.8} r="1.8" />
+    </g>
+  );
 }
 
 /**
@@ -37,32 +63,34 @@ export interface CasePictureProps {
  * stitching, 4 turquoise hard shell with ribs, 5 vintage with straps and corners, 6 navy canvas with
  * stripes, 7 sunshine hard shell with bands, 8 forest trunk with slats, 9 rose retro with piping.
  */
-function ModelArt({ model }: { model: number }) {
-  const rib = (x: number) => <rect key={x} className="cp-rib" x={x} y="14" width="3" height="72" />;
-  const strap = (x: number) => (
-    <g key={x}>
-      <rect className="cp-strap" x={x} y="1" width="14" height="98" />
-      <rect className="cp-buckle" x={x + 2} y="46" width="10" height="9" rx="1" />
-    </g>
+function ModelArt({ model, h }: { model: number; h: number }) {
+  const rib = (x: number) => (
+    <rect key={x} className="cp-rib" x={x} y={h * 0.16} width="3" height={h * 0.68} />
   );
   switch (model) {
     case 0:
       return <>{[30, 52, 74, 96, 118, 140, 162].map(rib)}</>;
     case 1:
     case 5:
-      return <>{[34, 152].map(strap)}</>;
+      return (
+        <>
+          {[34, 152].map((x) => (
+            <Strap key={x} x={x} h={h} />
+          ))}
+        </>
+      );
     case 2:
     case 7:
       return (
         <>
-          <rect className="cp-seam" x="99" y="1" width="2" height="98" />
-          <path className="cp-shine" d="M14 12 H70 L52 40 H14 Z" />
+          <rect className="cp-seam" x="99" y="1" width="2" height={h - 2} />
+          <path className="cp-shine" d={`M14 12 H70 L52 ${String(h * 0.4)} H14 Z`} />
         </>
       );
     case 3:
       return (
         <>
-          <rect className="cp-stitch" x="8" y="8" width="184" height="84" rx="6" />
+          <rect className="cp-stitch" x="8" y="8" width="184" height={h - 16} rx="6" />
           <rect className="cp-buckle" x="48" y="-2" width="22" height="12" rx="2" />
           <rect className="cp-buckle" x="130" y="-2" width="22" height="12" rx="2" />
         </>
@@ -70,44 +98,73 @@ function ModelArt({ model }: { model: number }) {
     case 4:
       return (
         <>
-          {[24, 40, 56, 72].map((y) => (
-            <rect key={y} className="cp-rib" x="10" y={y} width="180" height="3" />
+          {[0.24, 0.4, 0.56, 0.72].map((share) => (
+            <rect key={share} className="cp-rib" x="10" y={h * share} width="180" height="3" />
           ))}
         </>
       );
     case 6:
       return (
         <>
-          <rect className="cp-rib" x="1" y="20" width="198" height="6" />
-          <rect className="cp-rib" x="1" y="72" width="198" height="6" />
+          <rect className="cp-rib" x="1" y={h * 0.2} width="198" height="6" />
+          <rect className="cp-rib" x="1" y={h * 0.72} width="198" height="6" />
         </>
       );
     case 8:
       return (
         <>
           {[40, 70, 100, 130, 160].map((x) => (
-            <rect key={x} className="cp-slat" x={x} y="1" width="6" height="98" />
+            <rect key={x} className="cp-slat" x={x} y="1" width="6" height={h - 2} />
           ))}
         </>
       );
     default:
-      return <rect className="cp-piping" x="6" y="6" width="188" height="88" rx="8" />;
+      return <rect className="cp-piping" x="6" y="6" width="188" height={h - 12} rx="8" />;
   }
 }
 
-/** The body's front: a rounded panel, the model's marks, the season trim and two corner guards. */
-function FrontArt({ model }: { model: number }) {
+/** One corner guard: a metal angle with three rivets, mirrored for the right and the lower corners. */
+function Guard(p: { x: number; y: number; flipX: boolean; flipY: boolean }) {
+  const move = `translate(${String(p.x)} ${String(p.y)}) scale(${p.flipX ? '-1' : '1'} ${p.flipY ? '-1' : '1'})`;
   return (
-    <svg className="cp-art" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
-      <rect className="cp-panel" x="1" y="1" width="198" height="98" rx="10" />
-      <ModelArt model={model} />
-      <rect className="cp-trim" x="1" y="6" width="198" height="7" />
-      <rect className="cp-trim" x="1" y="86" width="198" height="5" />
-      <path className="cp-guard" d="M1 70 V89 Q1 99 11 99 H30 V91 H14 Q9 91 9 86 V70 Z" />
-      <path
-        className="cp-guard"
-        d="M199 70 V89 Q199 99 189 99 H170 V91 H186 Q191 91 191 86 V70 Z"
-      />
+    <g transform={move}>
+      <path className="cp-guard" d="M0 20 V3 Q0 0 3 0 H22 V8 H8 V20 Z" />
+      <path className="cp-guard-edge" d="M0 20 V3 Q0 0 3 0 H22" />
+      <circle className="cp-rivet" cx="4.5" cy="4.5" r="1.7" />
+      <circle className="cp-rivet" cx="15" cy="4" r="1.3" />
+      <circle className="cp-rivet" cx="4" cy="14" r="1.3" />
+    </g>
+  );
+}
+
+/**
+ * The body's front, in layers: the panel, its light from above and shade below, a sheen across the
+ * upper left, the model's marks, the season trim, an inset frame, four corner guards with rivets
+ * and the two clasps' plates.
+ */
+function FrontArt({ model, ratio }: { model: number; ratio: number }) {
+  const h = FRONT_W * Math.max(0.2, ratio - FRONT_RATIO_OFFSET);
+  return (
+    <svg
+      className="cp-art"
+      viewBox={`0 0 ${String(FRONT_W)} ${String(h)}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <rect className="cp-panel" x="1" y="1" width="198" height={h - 2} rx="10" />
+      <rect className="cp-light" x="2" y="2" width="196" height={h * 0.3} rx="9" />
+      <rect className="cp-shade" x="2" y={h * 0.72} width="196" height={h * 0.27} rx="9" />
+      <path className="cp-sheen" d={`M12 4 H92 L58 ${String(h - 4)} H12 Z`} />
+      <ModelArt model={model} h={h} />
+      <rect className="cp-trim" x="1" y={h * 0.06} width="198" height={h * 0.07} />
+      <rect className="cp-trim" x="1" y={h * 0.86} width="198" height={h * 0.05} />
+      <rect className="cp-frame" x="5" y="5" width="190" height={h - 10} rx="7" />
+      <Guard x={1} y={1} flipX={false} flipY={false} />
+      <Guard x={199} y={1} flipX flipY={false} />
+      <Guard x={1} y={h - 1} flipX={false} flipY />
+      <Guard x={199} y={h - 1} flipX flipY />
+      <rect className="cp-clasp-plate" x="34" y={h * 0.02} width="20" height="9" rx="2" />
+      <rect className="cp-clasp-plate" x="146" y={h * 0.02} width="20" height="9" rx="2" />
     </svg>
   );
 }
@@ -120,6 +177,7 @@ function HandleArt() {
         className="cp-handle-grip"
         d="M10 40 V22 Q10 6 26 6 H74 Q90 6 90 22 V40 H78 V24 Q78 18 72 18 H28 Q22 18 22 24 V40 Z"
       />
+      <path className="cp-guard-edge" d="M10 22 Q10 6 26 6 H74 Q90 6 90 22" />
     </svg>
   );
 }
@@ -130,6 +188,7 @@ export function CasePicture({
   number,
   children,
   risen = false,
+  ratio = DEFAULT_RATIO,
 }: CasePictureProps) {
   const classes = [
     'case-picture',
@@ -148,7 +207,7 @@ export function CasePicture({
         <span className="cp-glow" />
         {children !== undefined && <span className="cp-content">{children}</span>}
         <span className="cp-front">
-          <FrontArt model={model} />
+          <FrontArt model={model} ratio={ratio} />
           {number !== undefined && <span className="cp-number show-font">{number}</span>}
           <span className="cp-latch cp-latch-left" />
           <span className="cp-latch cp-latch-right" />

@@ -3,8 +3,9 @@
  * @brief  The case's picture (./CasePicture.tsx) in CSS 3D: walls, floor, front, a lid hinged at
  *         the back edge, the latches; closed (DECISIONS D49).
  *
- * Responsibility: geometry from one width, `--cw`, set by the place that shows the case: the
- *                 front is half as high as wide, the case half as deep, the lid's lip a tenth.
+ * Responsibility: geometry from one width, `--cw`, set by the place that shows the case, and the
+ *                 picture's height-to-width ratio `--ratio`: the front is `--ratio` less 0.65 high
+ *                 (0.5 at 1.15), the case half as deep, the lid's lip a tenth.
  *                 `--above` keeps room over the body for the lid and the risen artifact. The
  *                 viewer looks a little from above (`perspective-origin`, the scene's tilt). The
  *                 trim and the lining take `--season-tint` (./stage.css); the lining is dark in
@@ -14,7 +15,9 @@
 
 .case-picture {
   --cw: 120px;
-  --ch: calc(var(--cw) * 0.5);
+  /* The body's height: the picture's height-to-width ratio (`--ratio`, 1.15 unless the stage sets it)
+     less 0.65 for the lid, the risen artifact and the table's top over it. */
+  --ch: calc(var(--cw) * (var(--ratio, 1.15) - 0.65));
   --cd: calc(var(--cw) * 0.5);
   --ct: calc(var(--cw) * 0.1);
   --above: calc(var(--cw) * 0.16);
@@ -188,7 +191,13 @@
   position: relative;
   margin-top: calc(var(--ct) * 0.8);
   color: var(--sk-color-text);
-  font-size: max(var(--sk-floor-display), calc(var(--cw) * 0.22));
+  /* The number follows the kit's text tokens: at least the text floor, at most the display size (the title
+     token), and in between a share of the case's width (SC-N31 piece 6). */
+  font-size: clamp(
+    var(--sk-floor-text),
+    calc(var(--cw) * 0.3),
+    var(--sk-fit-font-size-title, var(--sk-font-size-title))
+  );
   line-height: 1;
 }
 
