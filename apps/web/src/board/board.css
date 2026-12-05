@@ -158,7 +158,7 @@ button.board-case-body:hover {
 
 .lobby-state {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 /* A phone: the lobby is a normal page that scrolls (CONCEPT §7), the board in its flow. */

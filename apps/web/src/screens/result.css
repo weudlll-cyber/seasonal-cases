@@ -41,7 +41,7 @@
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);
   background: var(--sk-color-card);
-  font-size: var(--sk-font-size-lead);
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }
 
 .result-slot,
@@ -57,7 +57,7 @@
 .result-seal {
   margin: 0;
   color: var(--sk-color-text-muted);
-  font-size: max(var(--sk-floor-text), 14px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
 /* The reveal: every case's number with its artifact's gem; the prizes stand out. */
@@ -120,7 +120,7 @@
   padding: 6px var(--sk-space-1);
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface);
-  font-size: var(--sk-font-size-body);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 .result-cases .artifact {
@@ -128,5 +128,5 @@
 }
 
 .result-number {
-  font-size: var(--sk-font-size-lead);
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }

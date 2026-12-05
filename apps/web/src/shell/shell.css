@@ -33,7 +33,7 @@ body {
   background-attachment: fixed;
   color: var(--sk-color-text);
   font-family: var(--sk-font-family);
-  font-size: var(--sk-font-size-body);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   font-weight: var(--sk-font-weight-body);
 }
 
@@ -44,7 +44,7 @@ h2 {
 }
 
 h1 {
-  font-size: var(--sk-font-size-title);
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
 }
 
 h2 {

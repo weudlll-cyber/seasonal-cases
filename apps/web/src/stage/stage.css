@@ -237,7 +237,7 @@ button.case-body:focus-visible {
   width: max-content;
   max-width: var(--plate-w, calc(max(var(--stand-w), (var(--stand-w) - 8px) * 1.2) + 8px));
   margin-top: var(--plate-dy, 0px);
-  font-size: var(--sk-fit-font-size-body);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   text-align: center;
 }
 
@@ -258,7 +258,7 @@ button.case-body:focus-visible {
 
 /* An opened case: the lid stands open, the artifact's gem sits inside. */
 .case-token .cp-content .artifact {
-  font-size: var(--sk-fit-font-size-body);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 /* The rest dims while a case is at the front. The case at the front (or on its way back) is
