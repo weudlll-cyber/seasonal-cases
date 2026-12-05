@@ -32,17 +32,22 @@
   --golden: #ffd466;
 }
 
-/* The case's stand: the picture over its table, the leg and the foot reaching below it. */
+/* The case's stand: the picture over its table. Sizes follow the case's width `--cw` alone, so the
+   table reads as a table at every size (SC-N29): its top is 1.2 widths wide (at least 1.1), the whole
+   table 0.95 widths high (the case's body is 0.5 high, so at least 0.45 of the case's height, and 0.76
+   of it shows below the picture), a leg and a foot visible under the top. The case's body stands on
+   the top: the picture's floor is 0.09 widths above its box's end, the top's middle 0.1 below that. */
 .case-stand {
   --cw: calc(var(--stand-w) - 8px);
   position: relative;
   display: block;
   width: 100%;
-  padding-bottom: calc(var(--cw, 80px) * 0.26);
+  /* What of the table reaches below the picture's box: 0.95 high, 0.19 of it over the box's end. */
+  padding-bottom: calc(var(--cw, 80px) * 0.76);
 }
 
 .case-stand .case-picture {
-  /* In front of the table's top: the case is opaque and drawn after the table. */
+  /* In front of the table: the case is opaque and drawn after it. */
   z-index: 1;
   margin-inline: auto;
 }
@@ -51,15 +56,16 @@
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: var(--stand-w);
-  height: calc(var(--cw, 80px) * 0.36);
+  width: calc(var(--cw, 80px) * 1.2);
+  height: calc(var(--cw, 80px) * 0.95);
   translate: -50% 0;
 }
 
 .ct-top {
   position: absolute;
   inset: 0 0 auto;
-  height: calc(var(--cw, 80px) * 0.2);
+  height: calc(var(--cw, 80px) * 0.3);
+  border: 1px solid var(--wood-edge);
   border-radius: 50%;
   background: var(--wood);
   box-shadow: inset 0 -2px 0 var(--wood-edge);
@@ -67,23 +73,26 @@
 
 .ct-leg {
   position: absolute;
-  top: calc(var(--cw, 80px) * 0.1);
+  top: calc(var(--cw, 80px) * 0.2);
   left: 50%;
-  width: calc(var(--cw, 80px) * 0.09);
-  height: calc(var(--cw, 80px) * 0.22);
+  width: calc(var(--cw, 80px) * 0.12);
+  height: calc(var(--cw, 80px) * 0.62);
   translate: -50% 0;
-  background: var(--wood-edge);
+  border-inline: 1px solid var(--wood-edge);
+  background: var(--wood);
 }
 
 .ct-foot {
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: calc(var(--cw, 80px) * 0.36);
-  height: calc(var(--cw, 80px) * 0.07);
+  width: calc(var(--cw, 80px) * 0.6);
+  height: calc(var(--cw, 80px) * 0.14);
   translate: -50% 0;
+  border: 1px solid var(--wood-edge);
   border-radius: 50%;
-  background: var(--wood-edge);
+  background: var(--wood);
+  box-shadow: inset 0 -2px 0 var(--wood-edge);
 }
 
 /* The owner's name plate under an opened case: a small card with the owner's colour dot. */
