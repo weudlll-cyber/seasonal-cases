@@ -19,7 +19,7 @@
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
- *                 ./travel.js, ./useArenaLayout.js
+ *                 ./StudioSet.js, ./travel.js, ./useArenaLayout.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
@@ -38,6 +38,7 @@ import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
 import { Plaques } from './Plaques.js';
 import { TakeOver, useLostDirection } from './TakeOver.js';
+import { StudioSet } from './StudioSet.js';
 import { useReturn } from './travel.js';
 import { useArenaLayout } from './useArenaLayout.js';
 
@@ -271,6 +272,7 @@ export function Stage(props: StageProps) {
         <StateNote show={show} />
         <ApplauseCount applause={applause} />
         <div className="stage" data-sk-fit-fixed>
+          <StudioSet />
           <div className="spotlight" aria-hidden="true" />
           <Arena show={show} me={me} returning={returning} onSelect={onSelect} />
           <Middle
