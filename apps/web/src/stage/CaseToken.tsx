@@ -8,13 +8,14 @@
  *                 ./CasePicture.tsx), standing on its own small table, in the model the show and
  *                 the case number fix (./variety.ts); the owner's name is a small plate with a
  *                 colour dot under it, always the name, cut with an ellipsis to the room (D118). For the direction holder it is a
- *                 button that selects the case; for everyone else plain content.
- * Depends on:     react, @seasonal/kit/react, @sc/contracts, ./ArtifactEmblem.js,
+ *                 button that selects the case; for everyone else plain content. A case, and its picture
+ *                 within it, are drawn again only when what they show changed (`memo`, SC-N33).
+ * Depends on:     react (memo), @seasonal/kit/react, @sc/contracts, ./ArtifactEmblem.js,
  *                 ./CasePicture.js, ./arc.js, ./ownerRule.js (type)
  */
 import { StepBadges } from '@seasonal/kit/react';
 import type { CaseView } from '@sc/contracts';
-import type { CSSProperties } from 'react';
+import { memo, type CSSProperties } from 'react';
 
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
@@ -54,7 +55,11 @@ function Table() {
 }
 
 /** The case's stand: its picture on its own small table (./studio.css). */
-function Stand(props: { showId: string; view: CaseTokenProps['view']; ratio: number | undefined }) {
+function StandView(props: {
+  showId: string;
+  view: CaseTokenProps['view'];
+  ratio: number | undefined;
+}) {
   const { showId, view, ratio } = props;
   return (
     <span className="case-stand">
@@ -73,6 +78,22 @@ function Stand(props: { showId: string; view: CaseTokenProps['view']; ratio: num
   );
 }
 
+// Whether two values of a case's artifact or steps are the same content (a view arrives as fresh objects).
+const sameJson = (a: unknown, b: unknown): boolean =>
+  a === b || JSON.stringify(a) === JSON.stringify(b);
+
+// The picture is drawn again only when its own content changed: a case that only moves (the plan flips, the
+// glide, SC-N33) keeps its drawn picture, which is most of the page's elements.
+type Drawn = Pick<CaseTokenProps, 'showId' | 'view' | 'ratio'>;
+const sameDrawn = (a: Drawn, b: Drawn): boolean =>
+  a.showId === b.showId &&
+  a.ratio === b.ratio &&
+  a.view.number === b.view.number &&
+  a.view.opened === b.view.opened &&
+  sameJson(a.view.artifact, b.view.artifact);
+
+const Stand = memo(StandView, sameDrawn);
+
 /** The case's place in CSS: its centre, how wide its plate may be and how far down it stands. */
 function placeStyle(spot: Spot | null, plate: PlateSlot | null, roll: number): CSSProperties {
   return {
@@ -85,7 +106,7 @@ function placeStyle(spot: Spot | null, plate: PlateSlot | null, roll: number): C
   } as CSSProperties;
 }
 
-export function CaseToken({
+function CaseTokenView({
   showId,
   view,
   owner,
@@ -137,3 +158,23 @@ export function CaseToken({
     </li>
   );
 }
+
+/**
+ * Whether a case needs drawing again: only when what it shows changed. Every show update brings fresh view
+ * objects and owner labels for all thirty cases, and drawing thirty nested pictures took 200 to 400 ms in the
+ * development build, in the middle of a glide (SC-N33); `onSelect` counts
+ * by its presence (it only closes over the show's id and the direction call, which do not change within a
+ * show).
+ */
+function sameCase(a: CaseTokenProps, b: CaseTokenProps): boolean {
+  return (
+    sameDrawn(a, b) &&
+    a.away === b.away &&
+    (a.onSelect === undefined) === (b.onSelect === undefined) &&
+    sameJson(a.owner, b.owner) &&
+    sameJson(a.spot, b.spot) &&
+    sameJson(a.plate, b.plate)
+  );
+}
+
+export const CaseToken = memo(CaseTokenView, sameCase);

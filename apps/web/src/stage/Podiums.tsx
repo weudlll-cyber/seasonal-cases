@@ -5,11 +5,13 @@
  * Responsibility: one SVG over the whole arena, behind the cases, with one low wooden riser per ring
  *                 following its arc (D122). It carries no text, is hidden from assistive technology and
  *                 does not move: the cases glide over it, so a riser is only ever as long as its ring.
- * Depends on:     react (JSX only), ./podium.js (type), ./podium.css
+ * Depends on:     react (JSX, memo), ./podium.js (type), ./podium.css
  */
+import { memo } from 'react';
+
 import type { Podiums as PodiumShape } from './podium.js';
 
-export function Podiums({ shape }: { shape: PodiumShape | null }) {
+export const Podiums = memo(function Podiums({ shape }: { shape: PodiumShape | null }) {
   if (shape === null) return null;
   return (
     <li className="podiums" aria-hidden="true">
@@ -28,4 +30,4 @@ export function Podiums({ shape }: { shape: PodiumShape | null }) {
       </svg>
     </li>
   );
-}
+});

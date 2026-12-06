@@ -11,8 +11,10 @@
  *                 is calm so that the cases and their numbers stay the clearest things. Colours are CSS
  *                 tokens (./studioSet.css) with a light and a dark value. It carries no text and is hidden
  *                 from assistive technology. Nothing in it moves.
- * Depends on:     react (JSX only), ./studioSet.css, assets/brand/emblem.webp
+ * Depends on:     react (JSX, memo), ./studioSet.css, assets/brand/emblem.webp
  */
+import { memo } from 'react';
+
 import emblem from '../../../../assets/brand/emblem.webp';
 
 // The drawing's own box; the SVG is stretched to the stage (its parts are rectangles and soft shapes).
@@ -110,7 +112,8 @@ function Screen() {
   );
 }
 
-export function StudioSet() {
+// No props: drawn once, not again with every update of the stage (SC-N33).
+export const StudioSet = memo(function StudioSet() {
   return (
     <>
       <svg
@@ -164,4 +167,4 @@ export function StudioSet() {
       <Screen />
     </>
   );
-}
+});
