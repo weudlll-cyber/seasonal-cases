@@ -45,8 +45,6 @@ export interface Arena {
   readonly height: number;
   readonly short: boolean;
   readonly parts: FrontParts;
-  // The label and the meaning stand beside the case, not above and under it (a stage too low, SC-N32).
-  readonly beside?: boolean;
 }
 
 /** The part of the arena the case at the front takes, in px, for a case width `cw` (./front.css). */
@@ -60,7 +58,6 @@ export function frontBlock(arena: Arena, cw: number): Block {
   // The label and the meaning pill wrap at one and a half case widths (./front.css), so the block is
   // as wide as that and no wider.
   const half = cw * 0.8;
-  if (arena.beside === true) return besideBlock(arena, cw);
   // The lower third (./stageParts.css, bottom left) is a brief caption at the "Owner" step over the
   // dimmed stage; it is not kept free: the arc's ends stay clear of the corner instead (./arc.ts).
   return {
@@ -68,22 +65,5 @@ export function frontBlock(arena: Arena, cw: number): Block {
     x1: width / 2 + half,
     bottom: height * (short ? 0.02 : 0.06),
     height: cw * 0.603 + parts.gem + parts.label + parts.meaning + 13,
-  };
-}
-
-// Beside the case (./front.css, the stage's `data-front=beside`) the label and the meaning stand to its right, as
-// wide as this many case widths, a gap of this many apart from the case's edge.
-const BESIDE_TEXT = 1.1;
-const BESIDE_GAP = 0.08;
-
-/** The front case with its label and meaning to its right: as high as the case and the risen artifact. */
-function besideBlock(arena: Arena, cw: number): Block {
-  const { width, height, short, parts } = arena;
-  const left = cw * 0.55;
-  return {
-    x0: width / 2 - left,
-    x1: width / 2 + cw * (0.5 + BESIDE_GAP + BESIDE_TEXT),
-    bottom: height * (short ? 0.02 : 0.06),
-    height: cw * 0.603 + parts.gem + 6,
   };
 }

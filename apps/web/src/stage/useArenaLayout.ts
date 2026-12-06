@@ -112,8 +112,6 @@ interface Plans {
   readonly idle: ArenaLayout;
   readonly held: ArenaLayout;
   readonly front: number;
-  // The front case's label and meaning stand beside it (the stage is too low to stack them, SC-N32).
-  readonly beside: boolean;
 }
 
 /** The plates of a plan's cases: clear of the cases, each other, the front case and the walls. */
@@ -155,17 +153,14 @@ function planFor(count: number, r: Reading): Plans {
       podiums: null,
       reserve: r.reserve,
     };
-    return { idle: laid, held: laid, front, beside: false };
+    return { idle: laid, held: laid, front };
   }
-  const stacked = { width: r.width, height: r.height, short, parts: r.parts };
-  // Only the front widths whose case, label and meaning stand inside the arena's height; where none does
-  // (a stage as low as 1024 x 600 with the dock) the label and the meaning stand beside the case instead,
-  // which keeps the case the largest; none then: the least width.
+  const arena: Arena = { width: r.width, height: r.height, short, parts: r.parts };
+  // Only the front widths whose case, label and meaning stand inside the arena's height (the arena is never
+  // lower than 14 rem and the text scales with the root font, so the least width, 96 px, always does); else
+  // the least width.
   const widths = frontWidths(preferred);
-  const inside = (a: Arena): number[] => widths.filter((w) => frontBlock(a, w).height <= r.height);
-  const beside = inside(stacked).length === 0;
-  const arena: Arena = { ...stacked, beside };
-  const fitting = inside(arena);
+  const fitting = widths.filter((w) => frontBlock(arena, w).height <= r.height);
   const input: PlanInput = {
     width: r.width,
     height: r.height,
@@ -175,16 +170,11 @@ function planFor(count: number, r: Reading): Plans {
     fronts: fitting.length > 0 ? fitting : widths.slice(-1),
     blockFor: (front) => frontBlock(arena, front),
   };
-  return { ...tablePlans(input, count, r, arena), beside };
+  return tablePlans(input, count, r, arena);
 }
 
 /** The plans of the tables on arcs (./stagePlan.ts), planned for at least 30 cases. */
-function tablePlans(
-  input: PlanInput,
-  count: number,
-  r: Reading,
-  arena: Arena,
-): Omit<Plans, 'beside'> {
+function tablePlans(input: PlanInput, count: number, r: Reading, arena: Arena): Plans {
   const ratio = input.ratio ?? CASE_RATIO;
   const sizeFor = Math.max(count, SIZE_FOR);
   // Tables where they hold the cases at the least size, else the curved podiums (D122): one look per show.
@@ -237,10 +227,11 @@ export function useArenaLayout(
       const reading = read(el, count);
       if (reading === null || reading.key === seen.current) return;
       seen.current = reading.key;
-      const { idle, held: heldPlan, front, beside } = planFor(count, reading);
-      const stage = el.closest<HTMLElement>('.stage');
-      stage?.style.setProperty('--front-cw', `${String(Math.round(front))}px`);
-      if (stage !== null) stage.dataset.front = beside ? 'beside' : 'stacked';
+      const { idle, held: heldPlan, front } = planFor(count, reading);
+      el.closest<HTMLElement>('.stage')?.style.setProperty(
+        '--front-cw',
+        `${String(Math.round(front))}px`,
+      );
       setPlans({ idle: shifted(idle), held: shifted(heldPlan) });
     };
     lay();
