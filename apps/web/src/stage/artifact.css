@@ -132,6 +132,15 @@
   filter: drop-shadow(0 0 0.6em color-mix(in srgb, var(--season) 80%, transparent));
 }
 
+/* A low window (1024 x 600: the stage is 224 px high): a smaller risen gem, so the front case and its label
+   stay inside the stage (SC-N32). ./case.css's room above follows it. */
+@media (max-height: 640px) {
+  .artifact-large .artifact-gem {
+    width: 2.2em;
+    height: 2.2em;
+  }
+}
+
 /* On a plaque (./plaques.css): a larger image beside the plaque's own lines. */
 .artifact-plaque .artifact-gem {
   width: 2.6em;

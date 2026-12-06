@@ -55,9 +55,9 @@
   color: var(--sk-color-on-solid);
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   font-weight: var(--sk-font-weight-strong);
-  /* Wraps at one and a half case widths, so a small front case keeps a narrow footprint (D60: never
-     cut with an ellipsis). */
-  max-width: calc(var(--cw) * 1.5);
+  /* One line up to 20 rem; a longer name wraps (D60: never cut with an ellipsis). */
+  width: max-content;
+  max-width: max(calc(var(--cw) * 1.5), 20rem);
   text-align: center;
   animation: sc-fade-in var(--meaning-ms, 240ms) var(--sk-ease-out) var(--meaning-delay, 1360ms)
     backwards;

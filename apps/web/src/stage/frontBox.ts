@@ -55,9 +55,10 @@ export function frontBlock(arena: Arena, cw: number): Block {
   // (the front's room below the scene and the tilt), the three text parts (`parts`) and 11 px between
   // them. Measured (SC-N29) at 1280x720 with 160 px: 297 px; at 1920x950 with 230 px: 344 px; at
   // 1024x600 with 160 px: 234 px; the formula gives 298, 346 and 233.
-  // The label and the meaning pill wrap at one and a half case widths (./front.css), so the block is
-  // as wide as that and no wider.
-  const half = cw * 0.8;
+  // The meaning pill wraps at one and a half case widths (./front.css), so the block is as wide as that
+  // and no wider, unless the label is wider.
+  // The label is one line up to 20 rem (./front.css): a typical "Name · Prize 1" is about 10.5 line heights wide.
+  const half = Math.max(cw * 0.8, 5.3 * parts.label);
   // The lower third (./stageParts.css, bottom left) is a brief caption at the "Owner" step over the
   // dimmed stage; it is not kept free: the arc's ends stay clear of the corner instead (./arc.ts).
   return {

@@ -17,7 +17,7 @@ const CEILING = 32;
 // The plan of each screen is searched once: slow under load.
 vi.setConfig({ testTimeout: 60000 });
 
-const PARTS = { gem: 66, label: 24, meaning: 34 };
+const PARTS = { gem: 85, label: 19, meaning: 40 };
 const BOXES = [
   { name: '1920x950', window: [1920, 950], width: 1854, height: 454 },
   { name: '1280x720', window: [1280, 720], width: 1214, height: 340 },

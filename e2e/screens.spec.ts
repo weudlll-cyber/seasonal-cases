@@ -333,9 +333,9 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
   const ceremony = page.getByRole('region', { name: 'The winners' });
   await expect(ceremony.getByRole('status')).toContainText('not won');
   // Paused just after the page's own now: no timer is due yet (the next prize comes after 2.5 s),
-  // so nothing moves on. 250 ms, not 10: on a loaded machine more passes between the read and the
-  // pause, and a pause in the past is refused.
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 250);
+  // so nothing moves on. 1500 ms, not 10 or 250: on a loaded machine (a second job running beside the
+  // sweep) more passes between the read and the pause, and a pause in the past is refused (SC-N32).
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1500);
   await shoot(page, 'ceremony');
   // The stage fits itself to a new size in an animation frame (the kit's `watchFit`,
   // src/fit.ts), which a held clock never gives, so a walk would judge a stale scale: the

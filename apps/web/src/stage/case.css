@@ -144,6 +144,18 @@
   );
 }
 
+@media (max-height: 640px) {
+  .case-picture.is-risen {
+    --above: max(
+      calc(var(--cw) * 0.56),
+      calc(
+        var(--sk-fit-font-size-title, var(--sk-font-size-title)) * 3.1 +
+          var(--sk-fit-font-size-body, var(--sk-font-size-body)) * 2
+      )
+    );
+  }
+}
+
 .is-risen .cp-content {
   bottom: 104%;
 }
