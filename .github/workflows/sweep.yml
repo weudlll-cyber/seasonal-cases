@@ -18,7 +18,8 @@
 # This game's changes to the template: Mailpit beside every part, which the registration's pending page of
 #                 the sweep reads its mail from, as in ./ci.yml and ./browsers.yml; the shared setup
 #                 (../actions/setup) instead of its own copy of the steps; the pictures of every part
-#                 kept; no nightly run (D123).
+#                 kept; each part's blob named by its part (PLAYWRIGHT_BLOB_OUTPUT_NAME), which the
+#                 template lacks; no nightly run (D123).
 # Depends on:     .github/actions/setup, e2e/playwright.config.ts, e2e/screens.spec.ts, package.json
 #                 script `sweep`
 # Source:         seasonal-kit docs/templates/sweep.yml (v0.54.0)
@@ -85,6 +86,9 @@ jobs:
         env:
           SK_SWEEP_CHECKS: ${{ inputs.checks }}
           SK_SWEEP_SHARD: ${{ matrix.shard }}
+          # Each part's blob its own name: without it all three are report.zip, the summary's download
+          # puts them on one path and the merge reads a broken archive ("invalid block type").
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip
         run: |
           if [[ -n $SK_SWEEP_CHECKS && ! $SK_SWEEP_CHECKS =~ ^(probe|floors|axe|contrast)(,(probe|floors|axe|contrast))*$ ]]; then
             echo 'checks is a comma list of probe, floors, axe, contrast.' >&2
