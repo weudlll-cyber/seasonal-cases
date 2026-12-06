@@ -27,7 +27,9 @@
   --set-screen-glow: 30%;
   --set-screen-halo: 38%;
   --set-bezel: #8d8472;
-  --set-emblem: 0.62;
+  /* The emblem on the screen is drawn at this opacity in both themes (D122, owner decision of 2026-12-06): a faint
+     watermark, so the cases, numbers and plates stay clearly in front. The only place the value lives. */
+  --set-emblem: 0.15;
 }
 
 :root[data-theme='dark'] .stage-screen {
@@ -47,7 +49,6 @@
   --set-screen-glow: 42%;
   --set-screen-halo: 36%;
   --set-bezel: #4a5272;
-  --set-emblem: 0.85;
 }
 
 .studio-set {
