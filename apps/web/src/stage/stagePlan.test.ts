@@ -167,3 +167,31 @@ describe('the phone plan', () => {
     expect(plan.size).toBeGreaterThan(PHONE_LEAST);
   });
 });
+
+// SC-N32: a case never falls back to the arena's centre. Where the tables cannot fit at the least size the
+// plan lays plain rows and the arena grows, but every case still has its own position inside its width.
+describe.each(DESKTOP)('every case is placed at $name (SC-N32)', (box) => {
+  const input = inputOf(box);
+  const plans = [
+    ...Array.from({ length: 39 }, (_, i) => planIdle(input, i + 2, CEILING)),
+    ...Array.from({ length: 39 }, (_, i) => planStage(input, i + 2, CEILING)),
+  ];
+
+  it('gives each case its own finite position, inside the arena and clear of the others', () => {
+    plans.forEach((p, i) => {
+      const n = (i % 39) + 2;
+      const g = boxOf(p.size, 16, 1, { leg: p.leg });
+      expect(p.layout.spots).toHaveLength(n);
+      p.layout.spots.forEach((a, j) => {
+        expect(Number.isFinite(a.x) && Number.isFinite(a.y)).toBe(true);
+        expect(a.x - g.w / 2).toBeGreaterThanOrEqual(-1);
+        expect(a.x + g.w / 2).toBeLessThanOrEqual(box.width + 1);
+        expect(a.y - g.h / 2).toBeGreaterThanOrEqual(-1);
+        expect(a.y + g.h / 2).toBeLessThanOrEqual(p.layout.height + 1);
+        for (const b of p.layout.spots.slice(j + 1)) {
+          expect(Math.abs(a.x - b.x) >= g.w - 1 || Math.abs(a.y - b.y) >= g.h - 1).toBe(true);
+        }
+      });
+    });
+  });
+});

@@ -29,7 +29,6 @@ import './stage/artifact.css';
 import './stage/stage.css';
 import './stage/studio.css';
 import './stage/studioSet.css';
-import './stage/lookArt.css';
 import './stage/front.css';
 import './stage/case.css';
 import './stage/caseModels.css';

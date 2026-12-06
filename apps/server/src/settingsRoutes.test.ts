@@ -25,7 +25,7 @@ const CHANGED: Settings = {
   defaultCases: 12,
   prizeArtifacts: [{ name: 'Moon Gem', season: 'winter' }],
   blankName: 'Dust',
-  presentation: { travelMs: 1200, openMs: 2400, confetti: false, volume: 30, stageLook: 'desk' },
+  presentation: { travelMs: 1200, openMs: 2400, confetti: false, volume: 30 },
 };
 
 describe('the settings', () => {
@@ -55,7 +55,6 @@ describe('the settings', () => {
           openMs: 1600,
           confetti: true,
           volume: 60,
-          stageLook: 'steps',
         },
       },
       { prizeArtifacts: [] },

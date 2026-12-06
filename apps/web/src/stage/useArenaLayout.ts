@@ -13,9 +13,9 @@
  *                 the arena's height, the size to set as `--token`, and on a phone the arena's visible
  *                 height; null where nothing can be measured (a test's DOM has no size), so the cases
  *                 then stand in the middle.
- * Depends on:     react, @sc/contracts, ./stagePlan.js, ./rowsPlan.js, ./stageLook.js, ./arc.js (types)
+ * Depends on:     react, @sc/contracts, ./stagePlan.js, ./arc.js (types)
  */
-import { CASES_RANGE, type StageLook } from '@sc/contracts';
+import { CASES_RANGE } from '@sc/contracts';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 import { NO_BLOCK, type Block, type Layout } from './arc.js';
@@ -32,8 +32,6 @@ import { measureFrontParts } from './frontGhost.js';
 import { planPhone } from './phonePlan.js';
 import { platesFor, type PlateSlot } from './plates.js';
 import { boxOf, CASE_RATIO, LEG_FULL, widestPlate } from './caseBox.js';
-import { planRows, type RowBand } from './rowsPlan.js';
-import { isRows, RATIO_OF } from './stageLook.js';
 import { planIdle, planStage, type PlanInput } from './stagePlan.js';
 
 // The count every size is planned for at least (D120): a show of fewer cases never gets larger ones.
@@ -73,12 +71,8 @@ export type ArenaLayout = Layout & {
   plates: PlateSlot[];
   // The value of `--plate-h`: one plate line's height in px (the cases' boxes reserve two).
   plateH: number;
-  // The look the plan is for ('tables' on a phone), the picture's ratio (`--ratio`), the rows' bands
-  // for the art (./LookArt.tsx) and the width they span.
-  look: StageLook;
+  // The picture's ratio (`--ratio`).
   ratio: number;
-  bands: readonly RowBand[];
-  span: number;
   // The scrollbar's width kept free (the spots are shifted by half of it).
   reserve: number;
 };
@@ -131,7 +125,7 @@ function platesOf(
 }
 
 /** The plans for `count` cases: each layout, the stand width as `--token`, the front case's width. */
-function planFor(count: number, r: Reading, look: StageLook): Plans {
+function planFor(count: number, r: Reading): Plans {
   const short = isShort(window.innerWidth, window.innerHeight);
   const preferred = preferredFront(r.fontPx, r.fit, short);
   if (r.free !== null) {
@@ -148,15 +142,11 @@ function planFor(count: number, r: Reading, look: StageLook): Plans {
       leg: LEG_FULL,
       plates: platesOf(phone.layout, { size: phone.size, leg: LEG_FULL }, r, NO_BLOCK),
       plateH: boxOf(phone.size, r.fontPx, r.fit).plate,
-      look: 'tables',
       ratio: CASE_RATIO,
-      bands: [],
-      span: r.width + r.reserve,
       reserve: r.reserve,
     };
     return { idle: laid, held: laid, front };
   }
-  const ratio = RATIO_OF[look];
   const arena = { width: r.width, height: r.height, short, parts: r.parts };
   // Only the front widths whose case, label and meaning stand inside the arena's height; none: the least.
   const widths = frontWidths(preferred);
@@ -166,39 +156,11 @@ function planFor(count: number, r: Reading, look: StageLook): Plans {
     height: r.height,
     fontPx: r.fontPx,
     fit: r.fit,
-    ratio,
+    ratio: CASE_RATIO,
     fronts: fitting.length > 0 ? fitting : widths.slice(-1),
     blockFor: (front) => frontBlock(arena, front),
   };
-  return isRows(look) ? rowsPlans(input, look, count, r) : tablePlans(input, count, r, short);
-}
-
-/** The plans of the two row looks: steps and the desk (./rowsPlan.ts), planned for at least 30 cases. */
-function rowsPlans(input: PlanInput, look: 'steps' | 'desk', count: number, r: Reading): Plans {
-  const rowsInput = { ...input, ratio: input.ratio ?? CASE_RATIO, look };
-  const sizeFor = Math.max(count, SIZE_FOR);
-  const held = planRows(rowsInput, count, sizeFor, true);
-  const idle = planRows(rowsInput, count, sizeFor, false);
-  const block = input.blockFor(held.front);
-  const laid = (p: typeof held, at: Block): ArenaLayout => ({
-    ...p.layout,
-    token: p.size / r.fit,
-    visible: null,
-    leg: 0,
-    plates: platesFor(
-      p.layout.spots,
-      p.box,
-      { width: r.width, height: p.layout.height, block: at },
-      widestPlate(r.fontPx, r.fit),
-    ),
-    plateH: p.box.plate,
-    look,
-    ratio: rowsInput.ratio,
-    bands: p.rows,
-    span: r.width + r.reserve,
-    reserve: r.reserve,
-  });
-  return { idle: laid(idle, NO_BLOCK), held: laid(held, block), front: held.front };
+  return tablePlans(input, count, r, short);
 }
 
 /** The plans of the tables on arcs (./stagePlan.ts), planned for at least 30 cases. */
@@ -218,10 +180,7 @@ function tablePlans(input: PlanInput, count: number, r: Reading, short: boolean)
     leg: p.leg,
     plates: platesOf(p.layout, { ...p, ratio }, r, block),
     plateH: boxOf(p.size, r.fontPx, r.fit, { leg: p.leg, ratio }).plate,
-    look: 'tables',
     ratio,
-    bands: [],
-    span: r.width + r.reserve,
     reserve: r.reserve,
   });
   return { idle: laid(idle, NO_BLOCK), held: laid(held, blockOf), front: held.front };
@@ -240,7 +199,6 @@ const shifted = (l: ArenaLayout): ArenaLayout => ({
 export function useArenaLayout(
   count: number,
   held: boolean,
-  look: StageLook,
 ): {
   scroller: RefObject<HTMLDivElement | null>;
   layout: ArenaLayout | null;
@@ -253,10 +211,9 @@ export function useArenaLayout(
     if (el === null) return undefined;
     const lay = (): void => {
       const reading = read(el, count);
-      const key = reading === null ? '' : `${reading.key}:${look}`;
-      if (reading === null || key === seen.current) return;
-      seen.current = key;
-      const { idle, held: heldPlan, front } = planFor(count, reading, look);
+      if (reading === null || reading.key === seen.current) return;
+      seen.current = reading.key;
+      const { idle, held: heldPlan, front } = planFor(count, reading);
       el.closest<HTMLElement>('.stage')?.style.setProperty(
         '--front-cw',
         `${String(Math.round(front))}px`,
@@ -284,6 +241,6 @@ export function useArenaLayout(
       observer.disconnect();
       styled?.disconnect();
     };
-  }, [count, look]);
+  }, [count]);
   return { scroller, layout: plans === null ? null : held ? plans.held : plans.idle };
 }

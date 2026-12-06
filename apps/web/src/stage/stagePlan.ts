@@ -199,6 +199,17 @@ function bestPick(input: PlanInput, n: number, ceiling: number): Pick | null {
   return best === null ? null : { ...best, count: n };
 }
 
+/** `n` cases in plain rows of the least size, left to right and top to bottom; the arena grows to hold them. */
+function gridOf(n: number, width: number, box: { w: number; h: number }, height: number): Layout {
+  const columns = Math.max(1, Math.floor(width / box.w));
+  const rows = Math.ceil(n / columns);
+  const spots = Array.from({ length: n }, (_, i) => ({
+    x: Math.min(width - box.w / 2, box.w / 2 + (i % columns) * box.w),
+    y: box.h / 2 + Math.floor(i / columns) * box.h,
+  }));
+  return { spots, height: Math.max(height, rows * box.h), rings: rows };
+}
+
 /** No width fits: the least of both, on an arena that grows (and scrolls) until the cases fit. */
 function grown(input: PlanInput, n: number): Plan {
   const front = input.fronts[input.fronts.length - 1] ?? TOKEN_LEAST * FRONT_OVER_TOKEN;
@@ -211,7 +222,8 @@ function grown(input: PlanInput, n: number): Plan {
       return { size: TOKEN_LEAST, front, leg: LEG_LEAST, layout: { spots, height, rings: 1 } };
     }
   }
-  const layout = { spots: [], height: input.height, rings: 1 };
+  // Never no place: plain rows at the least size, the arena as tall as they need (it scrolls).
+  const layout = gridOf(n, input.width, box, input.height);
   return { size: TOKEN_LEAST, front, leg: LEG_LEAST, layout };
 }
 

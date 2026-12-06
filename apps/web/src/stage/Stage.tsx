@@ -19,7 +19,7 @@
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
- *                 ./flip.js, ./LookArt.js, ./StudioSet.js, ./travel.js, ./useArenaLayout.js
+ *                 ./flip.js, ./StudioSet.js, ./travel.js, ./useArenaLayout.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
@@ -34,7 +34,6 @@ import { DirectionBar } from './DirectionBar.js';
 import { holderView, takeOverOf, type Direct } from './holder.js';
 import { Confetti, LowerThird } from './LowerThird.js';
 import { useFlip } from './flip.js';
-import { LookArt } from './LookArt.js';
 import { motionOf, motionVars } from './motion.js';
 import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
@@ -179,7 +178,7 @@ function Arena(props: {
   const { show, me, returning, motion, onSelect } = props;
   // While a case is at the front or on its way back, the others stand clear of its box (D119).
   const held = show.live.selected !== null || returning !== null;
-  const { scroller, layout } = useArenaLayout(show.caseCount, held, show.presentation.stageLook);
+  const { scroller, layout } = useArenaLayout(show.caseCount, held);
   const glide = useGlide(held, motion.travelMs);
   useFlip(scroller, layout, held, motion);
   const { arenaStyle, scrollStyle } = arenaStyles(layout);
@@ -192,13 +191,7 @@ function Arena(props: {
       ref={scroller}
       style={scrollStyle}
     >
-      {layout !== null && layout.bands.length > 0 && <LookArt layout={layout} />}
-      <ol
-        className="arena"
-        style={arenaStyle}
-        data-glide={glide}
-        data-look={layout?.look ?? 'tables'}
-      >
+      <ol className="arena" style={arenaStyle} data-glide={glide}>
         {show.cases.map((c, i) => (
           <CaseToken
             key={c.number}
@@ -208,7 +201,6 @@ function Arena(props: {
             spot={layout?.spots[i] ?? null}
             plate={layout?.plates[i] ?? null}
             ratio={layout?.ratio}
-            rows={layout !== null && layout.look !== 'tables'}
             away={c.number === show.live.selected || c.number === returning}
             {...(onSelect === undefined ? {} : { onSelect })}
           />

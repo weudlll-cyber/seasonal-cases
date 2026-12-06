@@ -6,7 +6,7 @@
  *                 as the picture's height-to-width ratio less 0.12), for the table concept the table's
  *                 foot and leg, and one line for the owner's plate (D119). The leg shortens before a case
  *                 shrinks. `widestPlate` is the widest a plate may be (ten characters, D119). The plans
- *                 (./stagePlan.ts the tables on arcs, ./rowsPlan.ts the rows, ./phonePlan.ts the phone's
+ *                 (./stagePlan.ts the tables on arcs, ./phonePlan.ts the phone's
  *                 rows) and the plates (./plates.ts) read these boxes.
  * Depends on:     nothing
  */

@@ -34,9 +34,8 @@ export interface CaseTokenProps {
   readonly spot: Spot | null;
   // How wide its owner plate may be and how far down it stands (./plates.ts); null before the plan.
   readonly plate: PlateSlot | null;
-  // The picture's ratio, and whether the case stands in rows: then it has no table of its own.
+  // The picture's height-to-width ratio (`--ratio`, ./case.css).
   readonly ratio?: number | undefined;
-  readonly rows?: boolean;
   // At the front now, or on its way back: its place stays, the case itself is away.
   readonly away: boolean;
   // Present only for the direction holder while a case may be selected.
@@ -54,21 +53,17 @@ function Table() {
   );
 }
 
-/** The case's stand: its picture, on its own small table unless the cases stand in rows (./studio.css). */
-function Stand(props: {
-  showId: string;
-  view: CaseTokenProps['view'];
-  look: { ratio: number | undefined; rows: boolean };
-}) {
-  const { showId, view, look } = props;
+/** The case's stand: its picture on its own small table (./studio.css). */
+function Stand(props: { showId: string; view: CaseTokenProps['view']; ratio: number | undefined }) {
+  const { showId, view, ratio } = props;
   return (
     <span className="case-stand">
-      {!look.rows && <Table />}
+      <Table />
       <CasePicture
         state={view.opened ? 'open' : 'closed'}
         model={modelOf(showId, view.number)}
         number={view.number}
-        {...(look.ratio === undefined ? {} : { ratio: look.ratio })}
+        {...(ratio === undefined ? {} : { ratio })}
       >
         {view.artifact !== null ? (
           <ArtifactEmblem artifact={view.artifact} nameHidden />
@@ -99,14 +94,13 @@ export function CaseToken({
   away,
   onSelect,
   ratio,
-  rows = false,
 }: CaseTokenProps) {
   const label = `Case ${String(view.number)}${owner === null ? '' : `, ${owner.text}`}${view.opened ? ', opened' : ''}`;
   // --roll-index staggers the cases rolling in during the opening (./moments.css).
   const style = placeStyle(spot, plate, view.number);
   const body = (
     <>
-      <Stand showId={showId} view={view} look={{ ratio, rows }} />
+      <Stand showId={showId} view={view} ratio={ratio} />
       {/* A space between the number and the owner: the visible text reads "3 Ana", which the button's
           name "Select Case 3, Ana" then contains (WCAG 2.5.3, axe `label-content-name-mismatch`). */}{' '}
       {owner !== null && (
