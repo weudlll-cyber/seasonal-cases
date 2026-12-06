@@ -4,8 +4,8 @@
  *
  * Responsibility: the set's tones are arena tokens (the kit has none for a wall of light): each has a
  *                 light and a dark value, calm enough that the cases, their numbers and the plates stay
- *                 the clearest things (the sweep checks the text over it). The LED panels glow in
- *                 `--season-tint`, the show's season colour, in three tones; the beams are soft, the
+ *                 the clearest things (the sweep checks the text over it). The one studio screen glows in
+ *                 `--season-tint`, the show's season colour; the side walls are darker, the beams soft, the
  *                 floor glossy. Nothing here moves.
  * Depends on:     ./stage.css (`.stage`, `--season-tint`), @seasonal/kit/tokens.css
  */
@@ -22,9 +22,12 @@
   --set-beam: #fffaf0;
   --set-edge: #7a6e58;
   --set-gloss: #ffffff;
-  --set-panel-a: 22%;
-  --set-panel-b: 14%;
-  --set-panel-c: 8%;
+  --set-side: #6f6450;
+  --set-screen-base: #fbf6ea;
+  --set-screen-glow: 30%;
+  --set-screen-halo: 38%;
+  --set-bezel: #8d8472;
+  --set-emblem: 0.62;
 }
 
 :root[data-theme='dark'] .stage-screen {
@@ -39,9 +42,12 @@
   --set-beam: #cfd8ff;
   --set-edge: #050713;
   --set-gloss: #aab6ff;
-  --set-panel-a: 55%;
-  --set-panel-b: 38%;
-  --set-panel-c: 22%;
+  --set-side: #02030a;
+  --set-screen-base: #0d1330;
+  --set-screen-glow: 42%;
+  --set-screen-halo: 36%;
+  --set-bezel: #4a5272;
+  --set-emblem: 0.85;
 }
 
 .studio-set {
@@ -90,20 +96,45 @@
   stop-opacity: 0;
 }
 
-.ss-panel {
-  fill: var(--season-tint);
+.ss-side-edge {
+  stop-color: var(--set-side);
+  stop-opacity: 0.62;
 }
 
-.ss-panel-a {
-  fill-opacity: var(--set-panel-a);
+.ss-side-in {
+  stop-color: var(--set-side);
+  stop-opacity: 0;
 }
 
-.ss-panel-b {
-  fill-opacity: var(--set-panel-b);
+/* The studio screen: a framed panel of soft light in the season colour, with the emblem calm on it. */
+.ss-screen {
+  position: absolute;
+  top: 9%;
+  right: 16%;
+  left: 16%;
+  z-index: 0;
+  display: grid;
+  height: 40%;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, var(--season-tint) var(--set-screen-glow), var(--set-screen-base)),
+    var(--set-screen-base) 88%
+  );
+  border-radius: 10px;
+  box-shadow:
+    0 0 56px 14px color-mix(in srgb, var(--season-tint) var(--set-screen-halo), transparent),
+    inset 0 0 0 3px var(--set-bezel);
 }
 
-.ss-panel-c {
-  fill-opacity: var(--set-panel-c);
+.ss-emblem {
+  width: auto;
+  max-width: 50%;
+  height: 74%;
+  object-fit: contain;
+  opacity: var(--set-emblem);
 }
 
 .ss-beam {
