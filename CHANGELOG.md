@@ -9,8 +9,10 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   fade (the game has no scroll-box styling of its own to remove), the start title is limited by the window's
   height, the sweep can run in parts (K145). Nothing else in the game changed.
 - **The sweep runs in three parts (D123):** `.github/workflows/sweep.yml` (landed on master on its own, PR #12)
-  walks three parts side by side and merges them in a summary job; the engine.io override
-  (GHSA-c8pq-854x-25q2) is on master too.
+  walks three parts side by side and merges them in a summary job, each part naming its blob report (PR #13);
+  the engine.io override (GHSA-c8pq-854x-25q2) is on master too. The screens spec divides its own walks
+  among the parts (`e2e/sweepPart.ts`: it calls the kit's sweep once per screen) and lists them in
+  `walked.txt`. The full sweep takes about 11 minutes.
 
 ## 1.2.0-rc.32 (kit v0.53.0)
 

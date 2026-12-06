@@ -70,6 +70,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 - **SC-N34 (2026-12-06):** `1.2.0-rc.32`; the full sweep runs on GitHub by hand only (D123, `sweep.yml`);
   the glide measured in the production build is no better than in the development build (BACKLOG 103 stays
   open; the sheet's SC-N34 section has the table). No game code changed.
+- **SC-N35 (2026-12-07):** `1.2.0-rc.33`, kit v0.54.0; the sweep runs in three parts on GitHub (D123;
+  `sweep.yml` on master through PR #12 and #13), about 11 minutes in all (run 47716792718, green, no
+  finding); the screens spec divides its own walks among the parts (`e2e/sweepPart.ts`), and each part's
+  `walked.txt` shows the parts together are the whole walk (15 of 15). sk-compare:
+  `C:\Users\weudl\SeasonalCompare\cases\0.54.0\`.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -275,11 +280,11 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 - `pnpm e2e --project=chromium`: the journeys on their own stack (3980/5480; 3990/5485 for
   website mode), without a database.
 - `pnpm sweep`: every screen at CONCEPT §7's sizes in both themes into `.local/screens/sc-n17/`,
-  and each walked by the kit's `sweep` (about an hour; the findings are in `findings.txt`).
+  and each walked by the kit's `sweep` (the findings are in `findings.txt`, the walks in `walked.txt`).
   The full sweep runs on GitHub, never on the owner's PC (D123): start it with
   `gh workflow run sweep.yml --ref <branch>` (optional `-f checks=probe` for a narrowed one), find the run
   with `gh run list --workflow sweep.yml --limit 1` and wait with `gh run watch <id> --exit-status` (about
-  an hour in one piece; since SC-N35 it runs in three parts side by side, each its own job with its own stack,
+  11 minutes: three parts side by side since SC-N35, each its own job with its own stack,
   and a summary job); the merged report and the pictures are the artifacts `sweep-report` and
   `sweep-screens-0` to `-2` (one per part). It has no push, pull request or schedule trigger. GitHub lists a
   manual-only workflow from the default branch alone, so `sweep.yml` lives on master (PR #12) and is started
