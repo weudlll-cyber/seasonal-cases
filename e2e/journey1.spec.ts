@@ -134,8 +134,7 @@ test('journey 1: Quick Test, four cases through the three steps, hand-over, veri
   );
   await expect(noah.locator('.result-winners li')).toHaveCount(3);
   await expect(noah.locator('.result-winners li').first()).toContainText('Halving Stone');
-  // Standalone has no website, so no shared call is framed (D91).
-  await expect(noah.getByTestId('shared-call-slot')).toHaveCount(0);
+  // The dev stack shows the call place with the kit's stand-in (D121), so nothing is asserted about it here.
   await other.close();
 
   await unclaimedShow(page);
