@@ -9,11 +9,12 @@
  *                 changes (a resize, the fit scale, the root font). The plan needs no measuring of
  *                 the cases themselves: a case's box follows from its size. Plans twice, idle (the whole
  *                 arena) and held (clear of the front case), and returns the one the stage's step
- *                 asks for (D119). Returns the spots in px,
- *                 the arena's height, the size to set as `--token`, and on a phone the arena's visible
- *                 height; null where nothing can be measured (a test's DOM has no size), so the cases
- *                 then stand in the middle.
- * Depends on:     react, @sc/contracts, ./stagePlan.js, ./arc.js (types)
+ *                 asks for (D119), with tables or, where they cannot hold the cases, curved podiums and
+ *                 their risers (D122). Returns the spots in px, the arena's height, the size to set as
+ *                 `--token`, and on a phone the arena's visible height; null where nothing can be
+ *                 measured (a test's DOM has no size), so the cases then stand in the middle.
+ * Depends on:     react, @sc/contracts, ./stagePlan.js, ./podium.js, ./phonePlan.js, ./plates.js,
+ *                 ./frontBox.js, ./arc.js (types)
  */
 import { CASES_RANGE } from '@sc/contracts';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';

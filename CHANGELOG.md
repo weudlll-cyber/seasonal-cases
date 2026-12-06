@@ -3,6 +3,23 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.30 (kit v0.53.0)
+
+- **The circle of single tables is the only stage look (D122):** the steps and desk looks, the setting
+  "Stage look" (`presentation.stageLook`), `stage/rowsPlan.ts`, `LookArt.tsx` and `stageLook.ts` are gone;
+  a stored `stageLook` is ignored when read. Cause of the 4 Dec collapse (all cases at the arena's centre):
+  a show stored before the setting existed replayed without the field, so the look was undefined and the
+  planner returned no positions; the planner now always places every case.
+- **The studio is one large softly glowing screen with the game's emblem,** darker side walls, the truss and
+  spotlights as before (`stage/StudioSet.tsx`).
+- **30 cases fit at every PC size:** up to three rings (`stage/arc.ts`, `stage/ring.ts`: boxier rings on a
+  low stage, inner rings give up only where they meet an outer one), shorter legs, and where single tables
+  cannot hold 30 cases (1024x600) curved podiums (`stage/podium.ts`, `stage/Podiums.tsx`); an opened case
+  keeps its headroom at the arena's top.
+- **The cases' glow is a painted halo, not thirty filters,** which cut the frames over 50 ms of the glide
+  (measured in a headed Chromium with the GPU, docs/NIGHT-2026-12-03-kit-0.49.2.md, SC-N32 piece 5).
+- **Quick Test seed `sc-n32-30`** (30 cases, 3 prizes, a bot in every case); the most cases stays 32.
+
 ## 1.2.0-rc.29 (kit v0.53.0)
 
 - **Kit v0.53.0 adopted;** the project's command guard now judges substitutions and backticks, and the

@@ -19,7 +19,7 @@
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
- *                 ./flip.js, ./StudioSet.js, ./travel.js, ./useArenaLayout.js
+ *                 ./flip.js, ./Podiums.js, ./StudioSet.js, ./travel.js, ./useArenaLayout.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';

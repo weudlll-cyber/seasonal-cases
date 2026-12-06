@@ -29,6 +29,7 @@
 | 1.24 | 2026-12-05 | Task SC-N29, from the owner's decisions of 2026-12-05: the stage matches design C: tables with a visible top, leg and foot, cases as large as the arena allows in a half circle, the owner's name always on its plate, a phone grid of rows that scrolls down, the most cases is 25 (§3.1, §7, §9). |
 | 1.25 | 2026-12-05 | Task SC-N30, from the owner's decisions of 2026-12-05: the PC stage never scrolls; the empty centre holds cases while none is selected, tables get shorter legs where room is tight, the prize row slims on low windows, owner names show at least ten characters where the room allows, the most cases is 31 (§3.1, §7, §9). |
 | 1.26 | 2026-12-05 | Task SC-N31, from the owner's decisions of 2026-12-05: 30 cases fit on the PC stage at every PC size as the owner sees it, with no arena or page scrolling; the cases stand in a studio set on lit steps (default), at one long desk, or on small tables (setting "Stage look"); the case may be taller than wide; the artifact is opaque; the dev stack shows what production shows (§3.1, §7, §9, §10). |
+| 1.27 | 2026-12-06 | Task SC-N32, from the owner's decisions of 2026-12-06: the circle of single tables is the only stage look (the steps and desk looks and the setting "Stage look" are gone); the back wall is one large softly glowing studio screen with the game's emblem and darker side walls; up to three rings, shorter legs and curved podiums where tables cannot hold 30 cases; an opened case keeps its headroom (§7, §9). |
 
 This document is the single valid concept. Every revision replaces it whole and adds a row above.
 Decisions in it are facts with a date; proposals are marked as proposals until the owner confirms them.
@@ -226,15 +227,18 @@ case itself is built in CSS 3D (§7, "The case").
   owns case N, and to him alone. On a desktop the direction bar stays under the stage; an organiser
   who does not hold the direction sees the take-over line there instead (§3.4).
 
-- **Stage** (decided 2026-12-05, D118, D119, D120): on a PC the cases stand in rows on a studio set (an LED
-  wall in the season colour, a truss with lamps, a glossy floor). The PC stage does not scroll: neither the
-  arena nor the page, idle, with a case at the front, in a flight and on the way back, at every PC size as the
-  owner sees it (website mode with the chat dock and call place: 1920x950, 1280x720, 1024x600). **30 cases fit
-  at every PC size**, and the size of the cases is planned as if at least 30 stood on the stage, so a show of
-  fewer cases never gets larger ones. The look is a setting (§9, "Stage look"): **steps** (default: lit risers in
-  a gentle curve, the rows staggered), **desk** (one long studio desk of at most three rows) or **tables** (each
-  case on a small table of its own, on half circles). The case may be taller than wide (its picture's
-  height-to-width ratio is 1.45 on steps and desk). While a case is selected the others stand clear of its box
+- **Stage** (decided 2026-12-05, D118, D119, D120; 2026-12-06, D122): on a PC the cases stand in a circle of
+  single tables on a studio set, in up to three rings (half ellipses, boxier on a low and wide stage), the
+  outer ring first. The circle is the only look: every case always has its place, whatever the show's
+  settings were when it was made. The PC stage does not scroll: neither the arena nor the page, idle, with a
+  case at the front, in a flight and on the way back, at every PC size as the owner sees it (website mode with
+  the chat dock and call place: 1920x950, 1280x720, 1024x600). **30 cases fit at every PC size**, and the size
+  of the cases is planned as if at least 30 stood on the stage, so a show of fewer cases never gets larger
+  ones. Where room is tight the tables' legs shorten before the cases shrink; where single tables cannot hold
+  30 cases at a window size (1024x600) the cases there stand on **curved podiums** instead: one low riser per
+  ring, following its arc, and the cases may be a little narrower (36 px instead of 40). An opened case's lid
+  and risen artifact keep their headroom: nothing is cut at the arena's top. The front case is as wide as the
+  arena's height allows with its label above and its meaning under it. While a case is selected the others stand clear of its box
   (at a smaller size where they must) and return after "Back to stage"; the move is one smooth glide of each case
   in the show's travel time (instant under reduced motion). Owner names stand on plates up to ten characters
   wide, clear of every case picture and other plate; where the room cannot give a plate ten characters it is cut
@@ -244,11 +248,14 @@ case itself is built in CSS 3D (§7, "The case").
   a soft season glow, and its owner's name once that case's Owner step has passed (§3.4); the player's own case
   shows "Yours" until then. The selected case moves large into the centre; the rest dims. An artifact is never
   see-through.
-- **Light and the studio** (decided 2026-12-05, D113): the stage follows the app's theme. Dark is
-  the website's night blue, light a warm cream wall with a wooden floor, each with a spotlight cone
-  and a glow on the selected case and the four season shimmers, never flat black or white. In the
-  tables look every case stands on its own table (a top at least 1.1 case widths wide, a visible leg and foot,
-  drawn behind the opaque case); in the other two looks the cases stand on the steps or at the desk. The owner's name is a small plate with a colour dot in the case's
+- **Light and the studio** (decided 2026-12-05, D113; the screen 2026-12-06, D122): the stage follows the
+  app's theme. Dark is the website's night blue, light a warm cream wall with a wooden floor, each with a
+  spotlight cone and a glow on the selected case and the four season shimmers, never flat black or white.
+  The back wall is one large, softly glowing studio screen in the centre, in the show's season colour, with
+  the game's emblem on it; the side walls are darker; a truss with its spotlights hangs over the set and the
+  floor is glossy. The set is calm: the cases and their numbers stay the clearest things. Every case
+  stands on its own table (a top at least 1.1 case widths wide, a visible leg and foot, drawn behind the
+  opaque case), or where tables cannot hold 30 cases on a curved podium (see Stage). The owner's name is a small plate with a colour dot in the case's
   glow colour. The plate always shows the name at the text floor or larger, cut with an ellipsis
   where the room is short; the full name is its accessible name and its title.
 - **Prize plaques** (decided 2026-11-21, as plaques 2026-12-05): above the stage, one plaque per
@@ -315,7 +322,7 @@ case itself is built in CSS 3D (§7, "The case").
 Everything adjustable without touching code (ecosystem rule), each value with a description,
 min/max where technically needed and a warning on delicate values. Changes apply to new shows only.
 
-Proposed catalogue for the full build: default N and W; min/max N (the largest is 32, §3.1); the stage look (steps, desk or tables, §7);
+Proposed catalogue for the full build: default N and W; min/max N (the largest is 32, §3.1);
 artifact names, images and order; the blank artifact's image; the
 blank artifact name; step animation durations; confetti on/off; whether registration shows the
 current claimants (default: yes, decided 2026-11-21); chronicle length; rank source (website /

@@ -9,15 +9,18 @@
  *                 For a front case's width the largest size at which `n` cases fit clear of each
  *                 other and of the front case is searched from large to small (./arc.ts capacity);
  *                 the front case is the widest of the offered widths at which the cases keep four
- *                 fifths of the size they have beside its narrowest width (never under `TOKEN_LEAST`),
- *                 so the cases shrink first and the front case after.
+ *                 fifths of the size they have beside its narrowest width (never under `leastOf`: 40 px,
+ *                 or 36 px on podiums), so the cases shrink first and the front case after.
  *                 While no case is selected `planIdle` plans the half circle over the whole arena, the
  *                 front's hollow included (D119); with a case selected the other cases move to
- *                 `planStage`'s plan, clear of the front case.
- *                 Where no width fits, the arena grows and scrolls. The answer for n is never smaller
- *                 than that for a larger count: it takes the best of every count up to `ceiling`,
- *                 and lays its n cases on that one's slots.
- * Depends on:     ./arc.js, ./caseBox.js
+ *                 `planStage`'s plan, clear of the front case. `needsPodium` says whether a screen's
+ *                 tables cannot hold the cases at their least size; its cases then stand on curved
+ *                 podiums (no leg, D122) and the plans carry `podium`.
+ *                 Where no width fits, the arena grows and scrolls, in plain rows (./phonePlan.ts) where
+ *                 even the rings hold none: a case always has a place of its own (SC-N32). The answer
+ *                 for n is never smaller than that for a larger count: it takes the best of every count
+ *                 up to `ceiling`, and lays its n cases on that one's slots.
+ * Depends on:     ./arc.js, ./caseBox.js, ./phonePlan.js
  */
 import { boxOf, LEG_FULL, LEG_LEAST, leastOf, TOKEN_MOST } from './caseBox.js';
 import { planPhone } from './phonePlan.js';

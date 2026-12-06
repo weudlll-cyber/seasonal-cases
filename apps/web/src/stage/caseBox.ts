@@ -3,11 +3,11 @@
  * @brief  The box one case takes on the stage, from its size alone: the measures every plan shares.
  *
  * Responsibility: pure. A case's box follows from its stand width: its picture (the case itself, as high
- *                 as the picture's height-to-width ratio less 0.12), for the table concept the table's
- *                 foot and leg, and one line for the owner's plate (D119). The leg shortens before a case
- *                 shrinks. `widestPlate` is the widest a plate may be (ten characters, D119). The plans
- *                 (./stagePlan.ts the tables on arcs, ./phonePlan.ts the phone's
- *                 rows) and the plates (./plates.ts) read these boxes.
+ *                 as the picture's height-to-width ratio less 0.12), the table's foot and leg (none on a podium,
+ *                 D122, where the box is no wider than its case), the room an opened lid needs above it, and
+ *                 one line for the owner's plate (D119). The leg shortens before a case shrinks; the least size
+ *                 is 40 px, 36 px on podiums. `widestPlate` is the widest a plate may be (ten characters). The plans
+ *                 (./stagePlan.ts the rings, ./phonePlan.ts the phone's rows) and the plates (./plates.ts) read these boxes.
  * Depends on:     nothing
  */
 

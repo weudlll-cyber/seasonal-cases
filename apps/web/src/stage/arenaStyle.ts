@@ -2,9 +2,9 @@
  * @file   apps/web/src/stage/arenaStyle.ts
  * @brief  The CSS variables the plan gives the arena and its scroll area.
  *
- * Responsibility: pure; turns the layout (./useArenaLayout.ts) into the arena's `--token`, `--leg`,
+ * Responsibility: pure; turns the layout (./useArenaLayout.ts) into the arena's `--token`, `--leg`, `--stand-least` (podiums),
  *                 `--ratio`, `--plate-h` and `--arena-min`, and the scroll area's phone height.
- * Depends on:     react (types), ./useArenaLayout.js (type)
+ * Depends on:     react (types), ./caseBox.js, ./useArenaLayout.js (type)
  */
 import type { CSSProperties } from 'react';
 
