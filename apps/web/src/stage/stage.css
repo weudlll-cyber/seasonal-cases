@@ -139,6 +139,8 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /* A case's glow reaches a little past its box: at the arena's side walls it is clipped, it never widens the area. */
+  overflow-x: clip;
 }
 
 /* One case on the half circle; --x, --y (px) from src/stage/arc.ts, --token from the count. */
