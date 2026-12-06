@@ -52,6 +52,10 @@
   align-items: center;
   gap: var(--sk-space-1);
   max-width: min(92%, 40rem);
+  /* Never taller than the stage: at the 32 px root font and on a low stage the card scrolls inside itself
+     (title, facts, table and "Begin" all stay reachable) instead of being cut at the stage's top (SC-N33). */
+  max-height: calc(94% - var(--sk-space-1));
+  overflow-y: auto;
   padding: var(--sk-space-2) var(--sk-space-3);
   border-radius: var(--sk-radius-card);
   background: var(--sk-color-card);
@@ -244,6 +248,8 @@
     margin: 0 auto;
     padding: var(--sk-space-1) var(--sk-space-2);
     translate: none;
+    max-height: none;
+    overflow-y: visible;
   }
 
   .opening-table {

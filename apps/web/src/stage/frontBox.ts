@@ -50,7 +50,7 @@ export interface Arena {
 /** The part of the arena the case at the front takes, in px, for a case width `cw` (./front.css). */
 export function frontBlock(arena: Arena, cw: number): Block {
   const { width, height, short, parts } = arena;
-  // The case stands 6 % (2 % on a short stage) above the bottom. Its real box runs from the label's top
+  // The case stands 6 % (2 %, at least 0.35 rem, on a short stage: the front of the case reaches below its box) above the bottom. Its real box runs from the label's top
   // to the meaning's end: the body 0.443 widths, 0.16 widths and 2 px between it and the meaning
   // (the front's room below the scene and the tilt), the three text parts (`parts`) and 11 px between
   // them. Measured (SC-N29) at 1280x720 with 160 px: 297 px; at 1920x950 with 230 px: 344 px; at
@@ -64,7 +64,7 @@ export function frontBlock(arena: Arena, cw: number): Block {
   return {
     x0: width / 2 - half,
     x1: width / 2 + half,
-    bottom: height * (short ? 0.02 : 0.06),
+    bottom: short ? Math.max(0.3 * parts.label, height * 0.02) : height * 0.06,
     height: cw * 0.603 + parts.gem + parts.label + parts.meaning + 13,
   };
 }

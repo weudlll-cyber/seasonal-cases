@@ -96,7 +96,7 @@
    longer covers the inner row of the half circle (SC-N2 piece 8). */
 @media (min-width: 900px) and (max-height: 800px) {
   .centre {
-    bottom: 2%;
+    bottom: max(2%, 0.35rem);
   }
 
   .centre .case-picture {
