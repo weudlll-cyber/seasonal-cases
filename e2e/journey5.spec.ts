@@ -83,8 +83,10 @@ test('journey 5: register, forget the password, reset it by mail, sign in again'
     .getByRole('region', { name: 'Confirm your account' })
     .getByRole('button', { name: 'Confirm' })
     .click();
-  await expect(page.getByRole('status')).toContainText(`Your account ${name} is ready`);
-  await page.getByRole('status').getByRole('link', { name: 'Sign in' }).click();
+  await expect(page.locator('[role="status"].sk-panel')).toContainText(
+    `Your account ${name} is ready`,
+  );
+  await page.locator('[role="status"].sk-panel').getByRole('link', { name: 'Sign in' }).click();
   const first = page.getByRole('form', { name: 'Sign in' });
   await first.getByLabel('Name or e-mail').fill(name);
   await first.getByLabel('Password').fill('the first long password');
@@ -109,7 +111,7 @@ test('journey 5: register, forget the password, reset it by mail, sign in again'
   const reset = page.getByRole('form', { name: 'Choose a new password' });
   await reset.getByLabel('New password').fill('the second long password');
   await reset.getByRole('button', { name: 'Set password' }).click();
-  await expect(page.getByRole('status')).toContainText('Your new password is set');
+  await expect(page.locator('[role="status"].sk-panel')).toContainText('Your new password is set');
 
   await page.goto('/');
   const signIn = page.getByRole('form', { name: 'Sign in' });

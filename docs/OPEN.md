@@ -3,8 +3,10 @@
 A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
 
 - **Now:** version `1.1.0` on master, tag `v1.1.0` (PR #5 merged and tagged 2026-12-01, D96;
-  kit v0.40.0). The next chain is SC-N17 (kit v0.41.0 to v0.44.1, `kit/v0.44-adoption`, not
-  merged); the first show on a server is next after it (docs/RELEASING.md).
+  kit v0.40.0). Night chains SC-N17 to SC-N24 adopted kit v0.41.0 to v0.52.1 on `kit/v0.44-adoption`
+  (draft PR #8, `1.2.0-rc.30`, not merged; SC-N25 closed BACKLOG 94, SC-N26 BACKLOG 95, SC-N27 BACKLOG 97, SC-N28 BACKLOG 96 SC-N29 BACKLOG 98 and SC-N30 the PC stage (D119), SC-N31 the studio stage (D120), SC-N32 the circle as the only look and BACKLOG 102 (D122), the open ones (BACKLOG 99, 100, 101, 103, 104) are in the sheets' SC-N29 and SC-N30 sections; the sheets are docs/NIGHT-2026-12-02-kit-0.44.md,
+  docs/NIGHT-2026-12-03-kit-0.48.md, docs/NIGHT-2026-12-03-kit-0.49.md and
+  docs/NIGHT-2026-12-03-kit-0.49.2.md); the first show on a server is next after it (docs/RELEASING.md).
   Built: website mode, the docked chat, PostgreSQL, standalone accounts with 2FA, roles, ranks,
   lobby, "My matches", the settings catalogue, the chronicle (BACKLOG 1, 2, 3, 5, 6, 8, 9, 17, 18,
   21, 28, closed).
@@ -19,13 +21,20 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
   first run on a real VPS (BACKLOG 34). The open-rounds listing
   and the member summary are built (BACKLOG 25, 26, closed); the website wires the card's origin
   (BACKLOG 33).
-- **Kit:** v0.40.0 on `kit/v0.17-adoption` (D56, D79, D86, D89, D93, D94; v0.11.1 on master). Nothing is pending:
+- **Kit:** v0.52.1 (current; the test rounds of v0.50.0 are not built, BACKLOG 93) on `kit/v0.44-adoption` (D56, D79, D86, D89, D93, D94, D96, D97; v0.40.0 on master). Nothing is pending:
   `packages/ui/src/pending/` is gone; the load check comes before production (D79, BACKLOG 64).
 - **The kit's handbook (v0.17.0), read against the game on 2026-11-24:** the owner's hand is needed for
   the GitHub settings (59, RELEASING.md); the steps before production (64, waits for the VPS; coverage (63) is decided: no target, D64). Replaced without a visible change: the season
   colours as the kit's tokens, an opened case's hidden name as `sk-visually-hidden`, the arena
   tones as own tokens.
 - **The way to production** waits behind Bingo Royale (D92; BACKLOG 64, 86).
-- **Browsers:** all six projects pass all six journeys on `kit/v0.17-adoption` (the five nightly
-  ones proven on 2026-11-25, run 45702753156); the nightly run on `master` stays red until the merge
-  (BACKLOG 74).
+- **Browsers:** all six projects passed all six journeys on `kit/v0.17-adoption` (the five nightly
+  ones proven on 2026-11-25, run 45702753156); master has the Mailpit service since the merge of
+  2026-12-02, and its nightly run of 2026-12-03 was green (BACKLOG 74 closed).
+- **The sweep:** the stage scrolls at a large root font (D98, BACKLOG 87 closed); the game's text
+  sizes are the kit's scaled tokens since SC-N19 (D100, BACKLOG 88 closed); kit v0.49.2 fixed the
+  result's headline and reveal (BACKLOG 90 and 91 closed): the sweep has no finding and no named
+  allowance left but the confetti (D30). Kit v0.50.1 (K138 amended) measures the result's first three
+  placings by their real height; the game names no size for it any more. Kit v0.52.1 made the result's first part
+  follow its scroll box: the sweep of SC-N24 has no finding (BACKLOG 92 closed). By hand, `gh workflow run sweep.yml -f checks=<kind>`
+  narrows a re-check.

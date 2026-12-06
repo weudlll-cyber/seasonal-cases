@@ -30,8 +30,11 @@
   flex-shrink: 0;
 }
 
+/* The emblem lies wholly inside the round frame, in both themes: its box (420 x 374) is 72 % of the
+   frame's content, so the box's corners stay within the circle (the full logo's lettering ran over
+   it). */
 .start-page .sk-start-icon img {
-  width: 100%;
+  width: 72%;
   height: auto;
 }
 
@@ -47,7 +50,7 @@
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-solid);
   color: var(--sk-color-on-solid);
-  font-size: max(var(--sk-floor-text), 14px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
 .start-links {
@@ -81,7 +84,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 0.95rem;
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 .admin-labels {
@@ -201,7 +204,7 @@
 
 .two-factor-secret,
 .recovery-codes code {
-  font-size: 1.05rem;
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   letter-spacing: 0.05em;
   overflow-wrap: anywhere;
 }
@@ -260,7 +263,7 @@
 }
 
 .setting small {
-  font-size: max(var(--sk-floor-text), 14px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
   color: var(--sk-color-text-muted);
 }
 

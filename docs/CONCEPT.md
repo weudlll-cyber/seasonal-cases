@@ -22,6 +22,14 @@
 | 1.17 | 2026-11-25 | Night chain SC-N11, from the owner's decision of 2026-11-25: on a server the game runs in Docker only (§10, §11). |
 | 1.18 | 2026-11-26 | Night chain SC-N12, from the owner's decision of 2026-11-25/26: the installed game has the kit's admin command for update, rollback and uninstall (§10). |
 | 1.19 | 2026-11-27 | Night chain SC-N14, from the owner's decisions of 2026-11-26 and 2026-11-27: "Admin" in the header for organisers and admins only (§7); the one shared call in website mode, shown only while it is live (§7, §10). |
+| 1.20 | 2026-12-04 | Task SC-N25, from the owner's decisions of 2026-12-04: a case's owner stays secret until its Owner step, the player sees his own case marked (§3.3, §3.4, §7); the stage spreads its cases over its height without overlaps (§7); no Chat button in the focus bar (§7). |
+| 1.21 | 2026-12-04 | Task SC-N26, from the owner's decisions of 2026-12-04: the stage's half circle is back, fitted to the stage without overlaps (§7); the game's emblem before its name in the focus bar (§7). |
+| 1.22 | 2026-12-05 | Task SC-N27, from the owner's decisions of 2026-12-05: the app header stays during a live show and the show's buttons are one row above the stage (§7); an organiser or admin can take the direction over (§3.4); the development sign-in returns the same account for the same name and role (§10). |
+| 1.23 | 2026-12-05 | Task SC-N28, from the owner's decisions of 2026-12-05: the stage follows the app's theme, every case is one of ten models on its own table, flights and openings vary per case, every artifact has an image, the prize plaques replace the scoreboard, the most cases is 36 (§3.1, §6, §7, §9). |
+| 1.24 | 2026-12-05 | Task SC-N29, from the owner's decisions of 2026-12-05: the stage matches design C: tables with a visible top, leg and foot, cases as large as the arena allows in a half circle, the owner's name always on its plate, a phone grid of rows that scrolls down, the most cases is 25 (§3.1, §7, §9). |
+| 1.25 | 2026-12-05 | Task SC-N30, from the owner's decisions of 2026-12-05: the PC stage never scrolls; the empty centre holds cases while none is selected, tables get shorter legs where room is tight, the prize row slims on low windows, owner names show at least ten characters where the room allows, the most cases is 31 (§3.1, §7, §9). |
+| 1.26 | 2026-12-05 | Task SC-N31, from the owner's decisions of 2026-12-05: 30 cases fit on the PC stage at every PC size as the owner sees it, with no arena or page scrolling; the cases stand in a studio set on lit steps (default), at one long desk, or on small tables (setting "Stage look"); the case may be taller than wide; the artifact is opaque; the dev stack shows what production shows (§3.1, §7, §9, §10). |
+| 1.27 | 2026-12-06 | Task SC-N32, from the owner's decisions of 2026-12-06: the circle of single tables is the only stage look (the steps and desk looks and the setting "Stage look" are gone); the back wall is one large softly glowing studio screen with the game's emblem and darker side walls; up to three rings, shorter legs and curved podiums where tables cannot hold 30 cases; an opened case keeps its headroom (§7, §9). |
 
 This document is the single valid concept. Every revision replaces it whole and adds a row above.
 Decisions in it are facts with a date; proposals are marked as proposals until the owner confirms them.
@@ -67,7 +75,10 @@ SETUP → REGISTRATION → SEALED → LIVE → ENDED
 
 ### 3.1 Setup (organiser)
 - Number of cases **N** and number of winners **W** (W ≤ N). Both are chosen per show before it
-  starts (decided 2026-11-21). Defaults are settings (proposal: N = 24, W = 3).
+  starts (decided 2026-11-21). Defaults are settings (proposal: N = 24, W = 3). The largest N is
+  the number of cases the stage shows in full, clear of each other, at every check size within the
+  kit's floors, measured, at most 99; it is **32** (decided 2026-12-05, D114, measured again for
+  the stage of D120; the binding size is 1024x600 with the website's chat dock).
 - Prize slots 1…W. Each slot has an optional label (free text, e.g. "Prize 1"). Prizes are managed
   outside the game; the game only shows the labels (decided 2026-11-21). Labels may be empty when
   the prizes are not yet known; the show then says "Prize 1", "Prize 2", …
@@ -95,13 +106,15 @@ SETUP → REGISTRATION → SEALED → LIVE → ENDED
 - The server publishes a **commitment**: a hash over the sealed assignment and a server secret.
   After the show the secret is revealed, so anyone can check that no case was changed during the
   show (fairness, §8).
-- From sealing on, the stage shows: all cases with their owners' names and badges, the artifact
-  table, and the scoreboard (§7).
+- From sealing on, the stage shows: all cases, the artifact table, and the prize plaques (§7). A
+  case's owner stays secret until that case's **Owner** step (§3.4): the server sends no owner of
+  a case to a player or a guest before then, and the direction holder's stage hides it too. A
+  player always knows his own case (§7).
 
 ### 3.4 Live (moderator)
 **The opening** (decided 2026-11-21): after "Start show" the stage shows the opening for everyone:
 the show's title, the number of cases and prizes, the artifact table, and the cases with their
-owners rolling in. Only the direction holder sees **Begin**; until then no case can be selected.
+cases standing ready (no owner is shown). Only the direction holder sees **Begin**; until then no case can be selected.
 
 The moderator opens cases one at a time, in any order. Only the moderator moves the show; no
 timer does (decided 2026-11-21). A case takes a click and three steps:
@@ -110,15 +123,20 @@ timer does (decided 2026-11-21). A case takes a click and three steps:
   dim. The moderator talks as long as they want.
 - **Open** — the case opens; the artifact appears in its season colour, and its meaning with it:
   "Prize 1 · <label>", "Prize 1" when the slot has no label, or "No prize".
-- **Owner** — the lower third shows the owner's name and Discord badge, or "Unclaimed"; confetti
-  on the main prize. A prize in an unclaimed case is **not won** (decided 2026-11-22).
+- **Owner** — the owner becomes public here, for every case on its own step: the lower third
+  shows the owner's name and Discord badge, or "Unclaimed", and from then on the name stands under
+  the case, on the plaques and in the players' list; confetti on the main prize. A prize in an unclaimed case is **not won** (decided 2026-11-22).
 - **Back to stage** — the case returns to the stage as "opened".
 
 Between any two steps the moderator can talk as long as they want. A choice can be changed only
 before "Open" (click another case); after "Open" the content is public and stays public.
 
 The direction bar also offers **hand over direction** to another signed-in moderator and **end the
-show**.
+show**. Any signed-in organiser or admin who does not hold the direction of a live show can **take it
+over** (decided 2026-12-05): the stage's direction line offers "Take over the direction", a click asks
+"Take over the direction?", and on yes the direction is theirs whether or not the holder is connected;
+the former holder's screen says "You no longer direct this show" and shows the stage as a viewer. Players
+and guests are never offered it.
 
 ### 3.5 Ended
 - The show ends when the moderator ends it. The game offers "End show" once the last prize has been
@@ -172,12 +190,18 @@ adopted as the proposal below). Before the show, the table says which artifact m
 
 The current season of a new show is the date's (meteorological, by the UTC month); in website mode it is the website's season (its public season feed, read server to server), and the date's while the feed has not answered or is stale (decided 2026-11-24, D62).
 
-Artifact names and their order are settings, not code (§9). The halving is the ecosystem's high
+Every artifact has an **image** from a fixed set of twelve (stone, key, crystal, acorn, blossom,
+sun, star, crown, leaf, snowflake, moon, bell). Each prize slot has a default image, the blank
+artifact has the leaf, and an admin may pick another per artifact (decided 2026-12-05, D115). The
+image is drawn in the artifact's season colours; the name stays beside it.
+
+Artifact names, their images and their order are settings, not code (§9). The halving is the ecosystem's high
 point, so the main prize is the Halving Stone.
 
 ## 7. The stage (look and feel)
 
-Target: a TV-studio feel with small means — SVG, icons, gradients, glow, CSS animation, no 3D.
+Target: a TV-studio feel with small means — SVG, icons, gradients, glow, CSS animation; the
+case itself is built in CSS 3D (§7, "The case").
 
 - **Start page** (decided 2026-11-21): the game's name and the Seasonal Entertainment logo (the
   full logo in light theme, its emblem without lettering in dark, as the website's forms show it;
@@ -192,20 +216,57 @@ Target: a TV-studio feel with small means — SVG, icons, gradients, glow, CSS a
   the theme toggle at the far right; in development also "Quick Test" and "Dev sign-in". When the
   items do not fit one row, as on a phone, the pages and the account fold into one "Menu" button
   (this replaces the wrapping menu of 2026-11-22).
-- **Focus mode:** during a live show the kit's game bar replaces the app header: "Seasonal
-  Cases", the cases left and the prizes left, full screen where offered, and panels for the
-  players (the owners), the chat (website mode) and, for the direction holder on a phone, the
-  direction. On a desktop the direction bar stays under the stage.
+- **During a live show** the app header stays, as in Seasonal Bingo Royale (decided 2026-12-05): the
+  emblem, the way back in website mode, the menu, the account and the theme. The show's buttons are
+  one row directly above the stage, built from the kit's game bar without its back link and its lead:
+  the cases left and the prizes left, full screen where offered (the stage with that row, never the
+  header), the sound, "Applaud", and panels for the players and, for the direction holder on a phone,
+  the direction. There is no Chat button: the website's own chat dock keeps its bar and its unread
+  count. The players' list names everyone alphabetically without case numbers; a name gets its case
+  number once that case's owner is public (§3.4). The row also says "Your case N" to the player who
+  owns case N, and to him alone. On a desktop the direction bar stays under the stage; an organiser
+  who does not hold the direction sees the take-over line there instead (§3.4).
 
-- **Stage:** the cases in a half circle (two rows on a phone), each with its number, its owner's name
-  and a soft season glow. The selected case moves large into the centre; the rest dims.
-- **Light:** a spotlight cone and glow on the selected case; the background keeps the website's
-  night blue (dark) or cream white (light) with the four season shimmers, never flat black or white.
-- **Scoreboard** (decided 2026-11-21): above the stage, every artifact with its prize, visible to
-  everyone from sealing on. A prize lights up when its case opens; once the next case is selected
-  it is struck through with its owner's name, so everyone sees which prizes are taken and which
-  are still open. The commitment stays visible beside it.
+- **Stage** (decided 2026-12-05, D118, D119, D120; 2026-12-06, D122): on a PC the cases stand in a circle of
+  single tables on a studio set, in up to three rings (half ellipses, boxier on a low and wide stage), the
+  outer ring first. The circle is the only look: every case always has its place, whatever the show's
+  settings were when it was made. The PC stage does not scroll: neither the arena nor the page, idle, with a
+  case at the front, in a flight and on the way back, at every PC size as the owner sees it (website mode with
+  the chat dock and call place: 1920x950, 1280x720, 1024x600). **30 cases fit at every PC size**, and the size
+  of the cases is planned as if at least 30 stood on the stage, so a show of fewer cases never gets larger
+  ones. Where room is tight the tables' legs shorten before the cases shrink; where single tables cannot hold
+  30 cases at a window size (1024x600) the cases there stand on **curved podiums** instead: one low riser per
+  ring, following its arc, and the cases may be a little narrower (36 px instead of 40). An opened case's lid
+  and risen artifact keep their headroom: nothing is cut at the arena's top. The front case is as wide as the
+  arena's height allows with its label above and its meaning under it. While a case is selected the others stand clear of its box
+  (at a smaller size where they must) and return after "Back to stage"; the move is one smooth glide of each case
+  in the show's travel time (instant under reduced motion). Owner names stand on plates up to ten characters
+  wide, clear of every case picture and other plate; where the room cannot give a plate ten characters it is cut
+  shorter (the full name stays in its title and accessible name). On a phone (below 700 px) the cases fill the
+  arena's height in straight rows of as many columns as fit, each case at least the kit's touch target wide;
+  where more cases exist than fit, the arena scrolls down, never sideways (D118). Each case shows its number and
+  a soft season glow, and its owner's name once that case's Owner step has passed (§3.4); the player's own case
+  shows "Yours" until then. The selected case moves large into the centre; the rest dims. An artifact is never
+  see-through.
+- **Light and the studio** (decided 2026-12-05, D113; the screen 2026-12-06, D122): the stage follows the
+  app's theme. Dark is the website's night blue, light a warm cream wall with a wooden floor, each with a
+  spotlight cone and a glow on the selected case and the four season shimmers, never flat black or white.
+  The back wall is one large, softly glowing studio screen in the centre, in the show's season colour, with
+  the game's emblem on it; the side walls are darker; a truss with its spotlights hangs over the set and the
+  floor is glossy. The set is calm: the cases and their numbers stay the clearest things. Every case
+  stands on its own table (a top at least 1.1 case widths wide, a visible leg and foot, drawn behind the
+  opaque case), or where tables cannot hold 30 cases on a curved podium (see Stage). The owner's name is a small plate with a colour dot in the case's
+  glow colour. The plate always shows the name at the text floor or larger, cut with an ellipsis
+  where the room is short; the full name is its accessible name and its title.
+- **Prize plaques** (decided 2026-11-21, as plaques 2026-12-05): above the stage, one plaque per
+  prize with its image, its name and "Prize N", visible to everyone from sealing on; they replace
+  the scoreboard. A plaque says "in play" until its case is found; it lights up when that case
+  opens, then names the case, and its owner once that case's Owner step has passed. "x of y found"
+  and the commitment stay beside them.
 - **Open:** the artifact appears with its meaning under it (§3.4).
+- **Models** (decided 2026-12-05, D117): at least eight case models (ten are built: other
+  colours, trims and fronts), varied from case to case, fixed for a show: the model follows from
+  the show and the case number, so every viewer sees the same.
 - **The case** (decided 2026-11-23): every case is a real case, seen a little from above and in
   front: a body with a season-coloured trim, a handle on its lid, two latches at the front, and a
   lid hinged at the body's back edge. At Open the latches flip, the lid swings slowly open towards
@@ -213,15 +274,19 @@ Target: a TV-studio feel with small means — SVG, icons, gradients, glow, CSS a
   rises straight up out of the centre of the case (centred from its first visible frame to its
   last, only its height and size change, its name and the meaning centred under it) and the
   meaning appears last, over the opening's duration (a setting,
-  §9). On the stage an opened case stands with its lid open and the artifact's small gem inside.
+  §9). The lid's lining is velvet and the artifact's name and "Prize N" stand under it. On the stage an opened case stands with its lid open and the artifact's small gem inside.
 - **The moving case** (decided 2026-11-21): after the click the closed case travels from its place
-  on the half circle to the front in one continuous motion while the others dim, and opens there
+  in its row to the front in one continuous motion while the others dim, and opens there
   at Open. After Back to stage it travels home with its lid open and stays there opened
-  (decided 2026-11-23; durations: settings, §9).
+  (decided 2026-11-23; durations: settings, §9). The settings' travel and opening durations stay
+  the averages; each case varies around them (0.65 to 1.35 times) with one of five flights (arc,
+  spin, hop, rise, flip), a golden trail, and one of three ways of opening (snap, slow, stuck), all
+  fixed by the show and the case number, so every viewer sees the same (decided 2026-12-05,
+  D116). Under reduced motion the case moves straight in 200 ms, with no trail.
 - **Lower third:** owner's name and Discord badge at the "Owner" step.
 - **Confetti** only on the main prize.
 - **The main prize's gem** (the four seasons) turns only in the centre case and in the ceremony;
-  in the scoreboard and everywhere else it is still (decided 2026-11-22).
+  on the plaques and everywhere else it is still (decided 2026-11-22).
 - **Fonts:** Luxora Grotesk from the kit for the frame (Book for text, Bold for headings). The stage
   may use a playful show font for case numbers and artifact names (decided 2026-11-21); proposal:
   Fredoka, as Seasonal Party uses it.
@@ -257,7 +322,8 @@ Target: a TV-studio feel with small means — SVG, icons, gradients, glow, CSS a
 Everything adjustable without touching code (ecosystem rule), each value with a description,
 min/max where technically needed and a warning on delicate values. Changes apply to new shows only.
 
-Proposed catalogue for the full build: default N and W; min/max N; artifact names and order; the
+Proposed catalogue for the full build: default N and W; min/max N (the largest is 32, §3.1);
+artifact names, images and order; the blank artifact's image; the
 blank artifact name; step animation durations; confetti on/off; whether registration shows the
 current claimants (default: yes, decided 2026-11-21); chronicle length; rank source (website /
 manual).
@@ -306,7 +372,8 @@ the direction and hand it to any signed-in organiser or admin.
 
 The **development sign-in** (name, role and rank, no password) stays in local mode with
 `NODE_ENV=development` and `SC_DEV=1`, so the owner can run the Quick Test and play as a player in
-one tab and hold the direction in another (decided 2026-11-21).
+one tab and hold the direction in another (decided 2026-11-21). The same name and role is the same
+account on every development sign-in; another name or role is another one (decided 2026-12-05).
 
 ## 11. Technology
 

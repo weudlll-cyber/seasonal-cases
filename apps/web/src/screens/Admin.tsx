@@ -60,10 +60,12 @@ function ShowList({ shows, busy, act, dev }: ShowListProps) {
       <ul className="admin-shows">
         {shows.map((s) => (
           <li key={s.id} data-show={s.id}>
-            <span className="admin-show-id">{s.id}</span>
+            <span className="admin-show-id" data-sk-volatile>
+              {s.id}
+            </span>
             <span>
               {s.state} · {counted(s.caseCount, 'case')} · {counted(s.winnerCount, 'winner')} ·{' '}
-              {formatTime(s.createdAt)}
+              <span data-sk-volatile>{formatTime(s.createdAt)}</span>
             </span>
             <span className="admin-steps">
               {steps.map(([path, label, tip]) => (

@@ -43,30 +43,29 @@
   --season-tint: var(--sk-color-summer);
 }
 
-/* The studio: a card over the page's season glows, never flat black or white (CONCEPT §7). */
+/* The studio: a room with a soft spotlight cone, the wall above the floor, the season's glow on
+   the floor; its tones follow the theme (./studio.css). Never flat black or white (CONCEPT §7). */
 .stage {
   position: relative;
   flex: 1;
-  min-height: 0;
+  /* The studio takes what the screen leaves it (the dock's reserve and the plaques are out of it): a
+     minimum of 22 rem made it 38 px taller than the screen at 1024x600 with the dock, so the front case's
+     foot lay under the dock (SC-N31 piece 10). Only a stage squeezed below 14 rem keeps that much. */
+  min-height: 14rem;
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius-card);
   background:
+    radial-gradient(
+      ellipse 42% 85% at 50% -5%,
+      color-mix(in srgb, var(--studio-spot) 38%, transparent),
+      transparent 75%
+    ),
     radial-gradient(
       ellipse at 50% 105%,
       color-mix(in srgb, var(--season-tint) 30%, transparent),
       transparent 55%
     ),
-    radial-gradient(
-      ellipse at 10% 0%,
-      color-mix(in srgb, var(--sk-color-winter) 16%, transparent),
-      transparent 45%
-    ),
-    radial-gradient(
-      ellipse at 90% 0%,
-      color-mix(in srgb, var(--sk-color-summer) 14%, transparent),
-      transparent 45%
-    ),
-    var(--sk-color-card);
+    linear-gradient(var(--studio-wall) 0 56%, var(--studio-floor) 56% 100%);
   overflow: hidden;
 }
 
@@ -124,31 +123,47 @@
 .arena-scroll {
   position: absolute;
   inset: 0;
-  overflow: auto;
+  /* The PC arena never scrolls: the plan fits every case in its whole box (D120). A phone's scrolls down
+     (./stageParts.css). */
+  overflow: hidden;
 }
 
 .arena {
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 260px;
+  /* The rings' height where the stage is too low for them (./useArenaLayout.ts): the area scrolls. */
+  min-height: var(--arena-min, 260px);
+  /* A case's box height in picture widths: the picture, the table's foot and its leg. */
+  --box-k: calc(var(--ratio, 1.15) + 0.02 + var(--leg, 0.62));
   margin: 0;
   padding: 0;
   list-style: none;
+  /* A case's glow reaches a little past its box: at the arena's side walls it is clipped, it never widens the area. */
+  overflow-x: clip;
 }
 
-/* One case on the half circle; --x, --y from src/stage/arc.ts, --token from the count. */
+/* One case on the half circle; --x, --y (px) from src/stage/arc.ts, --token from the count. */
 .case-token {
   --glow: var(--sk-color-winter);
   position: absolute;
   left: var(--x);
-  top: var(--y);
-  /* 62 px at least: an owner name like "bot-24" stays whole at the 14 px floor. */
-  width: max(62px, calc(var(--fit, 1) * var(--token, 80px)));
-  translate: -50% -50%;
-  transition:
-    opacity var(--sk-duration-base) var(--sk-ease-out),
-    filter var(--sk-duration-base) var(--sk-ease-out);
+  /* --y is the centre of the case's box: its stand and a plate line (./stagePlan.ts `boxOf`), so
+     the case does not move when its plate appears. */
+  top: calc(var(--y) - (var(--box-k) * (var(--stand-w) - 8px) + 6px + var(--plate-h, 25px)) / 2);
+  /* The narrowest case on the half circle: 40 px (./stagePlan.ts `TOKEN_LEAST`), 36 on podiums. */
+  --stand-w: max(var(--stand-least, 40px), calc(var(--fit, 1) * var(--token, 80px)));
+  width: var(--stand-w);
+  translate: -50% 0;
+  transition: opacity var(--sk-duration-base) var(--sk-ease-out);
+}
+
+/* The cases move to the other plan (D119) as a FLIP (./flip.ts): the plan is in place at once and each
+   case plays one animation of `transform` from its old box, about its top-left corner, in the show's
+   travel time. A resize or the first plan puts them in place at once; so does reduced motion. */
+.case-token {
+  transform-origin: 0 0;
+  will-change: transform;
 }
 
 .case-token:nth-child(4n + 2) {
@@ -187,25 +202,37 @@ button.case-body:focus-visible {
 }
 
 .case-owner {
-  /* Wider than a small case where that is needed, so "Unclaimed" stays whole at the 14 px floor
-     (88 px, as the phone's columns). */
+  /* The plate is wide enough for ten characters at the text floor or larger, centred under its case
+     and wider than it where need be (D119); ./plates.ts sets how wide it may be (`--plate-w`: it
+     keeps clear of the cases, the other plates and the arena's walls) and whether it stands one
+     line lower (`--plate-dy`). Its name is cut with an ellipsis where it does not fit (D118); the
+     whole name is the plate's accessible name and its title. */
   width: max-content;
-  max-width: max(100%, 5.5rem);
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
-  /* A long owner's name wraps to a second line; it is never cut with an ellipsis (D60). */
-  overflow-wrap: anywhere;
+  max-width: var(--plate-w, calc(max(var(--stand-w), (var(--stand-w) - 8px) * 1.2) + 8px));
+  margin-top: var(--plate-dy, 0px);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   text-align: center;
-  /* Three step icons stay inside the narrowest case. */
-  --sk-step-icon: 1rem;
 }
 
-/* The case's picture (./case.css) fills the token; its glow is the token's season colour. The
-   room above is the same closed and open, so opening a case does not move it on the arc. */
+/* The case's picture (./case.css) fills the token; its glow is the token's season colour: a soft round halo
+   painted behind it, not a filter (thirty filters made every frame of a glide cost the rasteriser a re-draw
+   of every case, SC-N32). */
 .case-token .case-picture {
-  --cw: calc(max(62px, calc(var(--fit, 1) * var(--token, 80px))) - 8px);
-  filter: drop-shadow(
-    0 0 calc(var(--fit, 1) * 6px) color-mix(in srgb, var(--glow) 55%, transparent)
+  --cw: calc(var(--stand-w) - 8px);
+}
+
+.case-token .case-picture::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--cw) * -0.12);
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--glow) 50%, transparent),
+    transparent
   );
+  pointer-events: none;
 }
 
 /* Named with the open state, so it outranks ./case.css's own room for an open case. */
@@ -216,7 +243,7 @@ button.case-body:focus-visible {
 
 /* An opened case: the lid stands open, the artifact's gem sits inside. */
 .case-token .cp-content .artifact {
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 /* The rest dims while a case is at the front. The case at the front (or on its way back) is
@@ -224,7 +251,6 @@ button.case-body:focus-visible {
    never shows twice (./front.css). */
 .stage-screen[data-dimmed='true'] .case-token:not(.is-away) {
   opacity: 0.4;
-  filter: saturate(0.6);
 }
 
 .case-token.is-away {

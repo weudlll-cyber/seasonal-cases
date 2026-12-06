@@ -11,8 +11,62 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 
 ## Where things stand
 
-- **Now (2026-12-01):** PR #5 is merged and tagged `v1.1.0` (D96); master is `1.1.0` with kit
-  v0.40.0. The next chain is SC-N17: kit v0.41.0 to v0.44.1 on `kit/v0.44-adoption`, not merged.
+- **Now (2026-12-03):** PR #5 is merged (merge commit `30c3842`) and tagged `v1.1.0` (D96); master
+  is `1.1.0` with kit v0.40.0. Night chain SC-N17 adopted kit v0.41.0 to v0.44.1 on
+  `kit/v0.44-adoption` ([NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md)); night chain
+  SC-N18 built the owner's stage decision (the stage scrolls at a large root font, D98, BACKLOG 87
+  closed) and adopted kit v0.45.0 to v0.48.0 on the same branch (draft PR #8, `1.2.0-rc.18` at its head, not
+  merged): its sheet is [NIGHT-2026-12-03-kit-0.48.md](NIGHT-2026-12-03-kit-0.48.md). Night chain
+  SC-N19 adopted kit v0.48.1 and v0.49.0: the reveal box is the kit's tab stop and the game's text
+  sizes are the kit's scaled tokens (D100, BACKLOG 88 and 89 closed); its sheet is
+  [NIGHT-2026-12-03-kit-0.49.md](NIGHT-2026-12-03-kit-0.49.md). Night chain SC-N20 (`1.2.0-rc.18`)
+  adopted kit v0.49.1 and v0.49.2: the sweep is green with no named allowance but the confetti
+  (BACKLOG 74, 90 and 91 closed), the sweep workflow takes the input `checks`; its sheet is
+  [NIGHT-2026-12-03-kit-0.49.2.md](NIGHT-2026-12-03-kit-0.49.2.md). SC-N21 and SC-N22 (`1.2.0-rc.20`)
+  followed on the same branch: "Back to the call" at the end of the ceremony (D101) and kit v0.49.3
+  (K138: the result's first three placings floored in the sweep). SC-N23 (`1.2.0-rc.21`) adopted
+  kit v0.51.0: the SC-N22 work-arounds are gone, the kit's before/after capture is wired
+  (`e2e/compare.spec.ts`), and the sweep's one open finding was the result's first part 8 px past
+  the docked screen at six sizes (a kit finding). SC-N24 (`1.2.0-rc.22`) adopted kit v0.52.0 and
+  v0.52.1: that finding is fixed by the kit (BACKLOG 92), the sweep is green, the capture test has
+  fixed data, and the test rounds (K139) are not built (BACKLOG 93, the owner's word); sheet's
+  SC-N24 section. SC-N25 (`1.2.0-rc.23`, no kit move): owners are secret until their Owner step with
+  "Yours" and "Your case N" for the owner (D103, D104), the start card's emblem inside its circle,
+  the stage's cases without overlaps (207 pairs before, none after), no focus-bar Chat button and a
+  standalone dev server (D105, D106, BACKLOG 94 closed); the sheet's SC-N25 section lists what needs
+  the owner's word. SC-N26 (`1.2.0-rc.24`) took the straight rows back: the stage is the half circle
+  again, fitted to the stage by measured boxes without overlaps (idle 0, at the front 47 pairs
+  where the stage is low, BACKLOG 95 closed, 96 open), the game's emblem is in the focus bar, and
+  a failed read of the signed-in user is retried so the organiser's direction bar returns after a
+  server restart (D107 to D109); the sheet's SC-N26 section lists what needs the owner's word. SC-N27 (`1.2.0-rc.25`) kept the
+  app header during a live show with the show's buttons in one row above the stage, lets an
+  organiser or admin take the direction over, and made the development sign-in return the same
+  account for the same name and role (D110 to D112, BACKLOG 97 closed); the sheet's SC-N27 section
+  lists what needs the owner's word. SC-N28 (`1.2.0-rc.26`) rebuilt the stage as "design C": it follows the
+  app's theme, ten case models each on its own table, five flights and three openings varied per
+  case, twelve artifact images with an admin picker, prize plaques instead of the scoreboard, and
+  the most cases measured at 36 (D113 to D117, BACKLOG 96 closed, 98 and 99 open); the sheet's
+  SC-N28 section lists what needs the owner's word. SC-N29 (`1.2.0-rc.27`) repaired that stage to
+  match design C: visible tables, the half circle planned from the arena's box alone with cases as
+  large as it allows, the owner's name always on its plate (ellipsis), a phone grid of rows that
+  scrolls down, no case under the front case, and the most cases measured again at 25 (D118,
+  BACKLOG 98 closed; 99 and 100 open); the sheet's SC-N29 section has the table of the largest N
+  per size and what needs the owner's word. SC-N30 (`1.2.0-rc.28`) made the PC stage hold more cases
+  without scrolling (D119): the hollow holds cases while none is selected, tables get shorter legs,
+  the prize row slims at 800 px height or less, owner plates reach ten characters where room allows,
+  and the most cases is 31 (BACKLOG 101 open: names versus count); the sheet's SC-N30 section has
+  the tables. SC-N31 (`1.2.0-rc.29`) adopted kit v0.53.0, made the dev stack show what production shows
+  (D121), measured the stage as the owner sees it (with the chat dock) and rebuilt it as a studio (D120):
+  kit text sizes, a studio set, redrawn taller cases, 30 cases fit at every PC size with no scrolling, a
+  smooth glide, an opaque artifact, and the most cases is 32 (bound by 1024x600 with the dock); the sheet's
+  SC-N31 section has the tables of pieces 3, 7, 9 and 10. SC-N32 (`1.2.0-rc.30`) made the circle of single
+  tables the only stage look (D122: the steps and desk looks and the setting "Stage look" are gone; the 4 Dec
+  collapse of all cases to the arena's centre came from a stored show replayed without the setting and is
+  fixed at its cause), gave the stage one large softly glowing studio screen with the game's emblem, fits 30
+  cases at every PC size with up to three rings, shorter legs and, at 1024x600, curved podiums, keeps an
+  opened case's headroom, closed BACKLOG 102 (the front case fits by its width), measured the glide in a
+  headed Chromium with the GPU (BACKLOG 103 stays open: frames over 50 ms remain; BACKLOG 104 holds the cut text the sweep still reports), and added the Quick Test
+  seed `sc-n32-30`; the most cases stays 32. The sheet's SC-N32 section has the tables of pieces 3, 5 and 7.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -172,11 +226,22 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.40.0, newest v0.40.0, current` (`pnpm kit:check`,
-  2026-11-27, end of night chain SC-N16; master pins v0.40.0 since the merge of 2026-12-01). The
-  pin moves only on the owner's word.
+- **Kit:** `kit: pinned v0.53.0, newest v0.53.0, current` (`pnpm kit:check`, 2026-12-06,
+  end of task SC-N32; the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+  result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
+  placings (K138). v0.50.0's test rounds (K139) are not used yet and wait for the owner's word
+  (BACKLOG 93). Left for the kit: the scaled text
+  tokens exist only inside a fitted root, so the game's shared parts keep the fallback form
+  `var(--sk-fit-font-size-X, var(--sk-font-size-X))`. Waits for the owner: the look of the four
+  size steps (D100). "Back to the call" stands at the end of the stage ceremony too (D101,
+  SC-N21, `1.2.0-rc.19`); the game's name for the kit's frames is `cases` on the result and the
+  start card.
 - **Morning sheets:** the newest chain's is
-  [NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md), the ones before it
+  [NIGHT-2026-12-03-kit-0.49.2.md](NIGHT-2026-12-03-kit-0.49.2.md), the ones before it
+  [NIGHT-2026-12-03-kit-0.49.md](NIGHT-2026-12-03-kit-0.49.md),
+  [NIGHT-2026-12-03-kit-0.48.md](NIGHT-2026-12-03-kit-0.48.md),
+  [NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md),
+  [NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md),
   [NIGHT-2026-11-27-kit-0.39.md](NIGHT-2026-11-27-kit-0.39.md),
   [NIGHT-2026-11-27-kit-0.38.md](NIGHT-2026-11-27-kit-0.38.md),
   [NIGHT-2026-11-26-kit-0.34.md](NIGHT-2026-11-26-kit-0.34.md) and
@@ -197,8 +262,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   http://192.168.0.66:5470 on the home Wi-Fi), on PostgreSQL. No test, sweep or measurement
   writes its database (K125); it was emptied on 2026-11-27 (D95) and then given one ended show.
   Quick Test seed `sc-n1-01`. What is left running after the newest chain is in its sheet.
-- The local website-mode preview (`sk-preview`, README) runs the game in website mode on a
-  database of its own.
+- The local website-mode preview (`sk-preview`, README, port 4420) runs the game in website mode
+  on a database of its own, with the kit's three default members, "Preview Host", "Preview Player" and "Preview Tester".
 - The development services: `docker compose --env-file ops/compose.dev.env -f
 ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   http://localhost:8570); they restart by themselves. `pnpm dev:reset-db` empties the database.
@@ -206,9 +271,10 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   their events on start. Without `DATABASE_URL` the server uses `.local/data/*.jsonl` and memory.
 - `pnpm e2e --project=chromium`: the journeys on their own stack (3980/5480; 3990/5485 for
   website mode), without a database.
-- `pnpm e2e --project=screens`: every screen at CONCEPT §7's sizes in both themes into
-  `.local/screens/sc-n16/`, and each walked by the kit's `sweep` (about half an hour); the
-  website-mode header's run beside it.
+- `pnpm sweep`: every screen at CONCEPT §7's sizes in both themes into `.local/screens/sc-n17/`,
+  and each walked by the kit's `sweep` (about 20 minutes; the findings are in `findings.txt`).
+  `.github/workflows/sweep.yml` runs it by hand and nightly on master, never for a push.
+  `pnpm e2e --project=screens` runs the website-mode header's spec beside it.
 - `pnpm e2e --project=<p>` for `chromium-mobile`, `firefox`, `firefox-mobile`, `webkit` and
   `webkit-mobile`: the journeys in every browser and size (nightly on master); all 36 passed on
   2026-11-23, one project per run.

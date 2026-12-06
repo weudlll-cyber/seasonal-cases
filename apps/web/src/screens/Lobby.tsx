@@ -44,7 +44,7 @@ export function Lobby({ signature }: { signature: string }) {
       <ul className="lobby-list">
         {shows.map((s) => (
           <li key={s.id}>
-            <span>{formatTime(s.createdAt)}</span>
+            <span data-sk-volatile>{formatTime(s.createdAt)}</span>
             <span>{s.state}</span>
             <span>
               {counted(s.caseCount, 'case')} · {counted(s.winnerCount, 'prize')}

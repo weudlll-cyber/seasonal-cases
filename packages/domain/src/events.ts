@@ -70,6 +70,8 @@ export type ShowEvent =
       readonly step: DirectionStep;
     }
   | { readonly type: 'handedOver'; readonly at: string; readonly by: string; readonly to: Actor }
+  // An organiser took the direction from whoever held it (D111); `by` is the new holder.
+  | { readonly type: 'tookOver'; readonly at: string; readonly by: Actor }
   | { readonly type: 'ended'; readonly at: string; readonly by: string };
 
 export type ShowEventType = ShowEvent['type'];

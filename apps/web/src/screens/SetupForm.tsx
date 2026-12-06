@@ -3,7 +3,7 @@
  * @brief  The admin area's setup form: N cases, W winners, one label per prize, a slot for the
  *         development-only Quick Test (./QuickTestParts.tsx), and the button Create show.
  *
- * Responsibility: collect a setup; the server checks its limits (2 ≤ N ≤ 99, 1 ≤ W ≤ N). It
+ * Responsibility: collect a setup; the server checks its limits (2 ≤ N ≤ 32, 1 ≤ W ≤ N; `CASES_RANGE`). It
  *                 starts from the settings' defaults (D25; the catalogue's are the concept's
  *                 proposal N = 24, W = 3, CONCEPT §3.1, §14). "Show on the website" lists the
  *                 open registration among the website's open sign-ups (OPEN-ROUNDS.md). The Quick
@@ -11,7 +11,7 @@
  *                 parts, so a production bundle has none of its words (D63).
  * Depends on:     react, @sc/contracts, ./fields.js
  */
-import { DEFAULT_SETTINGS } from '@sc/contracts';
+import { CASES_RANGE, DEFAULT_SETTINGS } from '@sc/contracts';
 import { useState, type ReactNode } from 'react';
 
 import { NumberField, TextField } from './fields.js';
@@ -71,7 +71,7 @@ export function SetupForm({ busy, quick, onCreate, defaults = START }: SetupForm
   const [winners, setWinners] = useState(defaults.winners);
   const [labels, setLabels] = useState<string[]>([]);
   const [listed, setListed] = useState(false);
-  const slots = Math.max(0, Math.min(winners, 99));
+  const slots = Math.max(0, Math.min(winners, CASES_RANGE.max));
   const current = Array.from({ length: slots }, (_, i) => labels[i] ?? '');
   const setLabel = (i: number, label: string) => {
     const next = [...current];
@@ -90,10 +90,10 @@ export function SetupForm({ busy, quick, onCreate, defaults = START }: SetupForm
     >
       <NumberField
         label="Cases (N)"
-        tip="Number of cases, 2 to 99"
+        tip={`Number of cases, ${String(CASES_RANGE.min)} to ${String(CASES_RANGE.max)}`}
         value={cases}
-        min={2}
-        max={99}
+        min={CASES_RANGE.min}
+        max={CASES_RANGE.max}
         onChange={setCases}
       />
       <NumberField

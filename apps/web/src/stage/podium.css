@@ -1,0 +1,44 @@
+/**
+ * @file   apps/web/src/stage/podium.css
+ * @brief  The curved podiums (./Podiums.tsx): a low wooden riser along each ring of cases.
+ *
+ * Responsibility: CSS only. The riser takes the tables' wood tones (./studio.css) so a show with podiums
+ *                 reads like one with tables. It lies under the cases and takes no pointer.
+ * Depends on:     ./studio.css (`--wood`, `--wood-edge`)
+ */
+
+.podiums {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.podiums-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pd-base,
+.pd-top {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pd-base {
+  stroke: var(--wood-edge);
+}
+
+.pd-top {
+  stroke: var(--wood);
+}
+
+/* On a podium the case has no table: the riser is under it (./podium.ts). */
+.arena[data-podium='true'] .case-table {
+  display: none;
+}

@@ -1,55 +1,64 @@
 /**
  * @file   apps/web/src/stage/Stage.tsx
- * @brief  The stage: every case on the half circle, the scoreboard, the opening, the case at the
+ * @brief  The stage: every case on the half circle, the prize plaques, the opening, the case at the
  *         front with the lower third, the ceremony after the end, and the direction bar for the
  *         direction holder only (CONCEPT §3.4, §7).
  *
- * Responsibility: a `main` with a hidden heading (axe: one landmark, one h1); render the show's view; the stage is the same for everyone, and only the
+ * Responsibility: a `main` with a hidden heading (axe: one landmark, one h1); render the show's view; the stage is the same for everyone (an owner's name under
+ *                 a case only from its Owner step on, D103; the viewer's own case reads "Yours",
+ *                 D104), and only the
  *                 direction holder gets the bar, "Begin" and clickable cases (once begun). The
  *                 screen scales down evenly where there is no room (the kit's `useFitScale`, the
  *                 cases' floors of `data-sk-game="cases"`, fitted again once the show font has
  *                 loaded: `afterFonts`) and keeps the dock's height free
  *                 (DECISIONS D7); the cases sit in a named scroll area that takes what does not
- *                 fit. On a phone the bar lives in the game bar's direction panel (`barInline`).
+ *                 fit. On a phone the bar lives in the direction panel of the show's row above the stage
+ *                 (`barInline`, ../shell/FocusBar.tsx, D110). An organiser or admin who does not
+ *                 hold the direction gets the take-over line instead (./TakeOver.tsx, D111).
  *                 The applause count shows once someone claps, and the confetti grows with it.
- * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./arc.js,
- *                 ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
- *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./Scoreboard.js, ./travel.js
+ *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
+ * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
+ *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
+ *                 ./flip.js, ./Podiums.js, ./StudioSet.js, ./travel.js, ./useArenaLayout.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
-import type {
-  Ack,
-  Applause,
-  ClientToServerEvents,
-  Me,
-  OrganiserView,
-  PublicShowView,
-} from '@sc/contracts';
-import type { CSSProperties } from 'react';
+import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { useApplauseStep, type ApplauseStep } from './applause.js';
-import { arcSpots, tokenSize } from './arc.js';
+import { FocusBar } from '../shell/FocusBar.js';
 import { CaseToken } from './CaseToken.js';
 import { CentreStage } from './CentreStage.js';
 import { Ceremony } from './Ceremony.js';
 import { DirectionBar } from './DirectionBar.js';
+import { holderView, takeOverOf, type Direct } from './holder.js';
 import { Confetti, LowerThird } from './LowerThird.js';
+import { useFlip } from './flip.js';
 import { motionOf, motionVars } from './motion.js';
 import { Opening } from './Opening.js';
-import { Scoreboard } from './Scoreboard.js';
+import { ownerLabel } from './ownerRule.js';
+import { Plaques } from './Plaques.js';
+import { TakeOver, useLostDirection } from './TakeOver.js';
+import { Podiums } from './Podiums.js';
+import { StudioSet } from './StudioSet.js';
 import { useReturn } from './travel.js';
-
-export type Direct = (event: keyof ClientToServerEvents, payload: object) => Promise<Ack>;
+import { arenaStyles } from './arenaStyle.js';
+import { useArenaLayout } from './useArenaLayout.js';
 
 export interface StageProps {
   readonly show: PublicShowView;
   readonly organiser: OrganiserView | null;
   readonly me: Me | null;
   readonly direct: Direct;
-  // False on a phone, where the bar sits in the game bar's direction panel.
+  // False on a phone, where the bar sits in the direction panel of the show's row.
   readonly barInline?: boolean;
   // The show's latest applause count (D39); the stage shows it and the confetti grows with it.
   readonly applause?: Applause | null;
+  // The shared call's id in website mode while the call is live (the value the result page gets,
+  // D101); the ceremony's end offers "Back to the call" with it. Null: no call.
+  readonly call?: number | null;
+  // The stage's sound; with it a live show gets its row of buttons above the stage (D110).
+  readonly sound?: { readonly on: boolean; readonly toggle: () => void };
 }
 
 function ApplauseCount({ applause }: { applause: Applause | null }) {
@@ -61,13 +70,11 @@ function ApplauseCount({ applause }: { applause: Applause | null }) {
   );
 }
 
+// The glide's mark outlasts the cases' glide (the show's travel time) by this much.
+const GLIDE_MARGIN_MS = 300;
+
 // Selecting another case is possible until the case is open (CONCEPT §3.4).
 const SELECTABLE = new Set(['idle', 'selected']);
-
-/** The direction holder's view while the show is live; null for everyone else. */
-export function holderView(show: PublicShowView, organiser: OrganiserView | null, me: Me | null) {
-  return show.state === 'live' && me !== null && organiser?.holder?.id === me.id ? organiser : null;
-}
 
 function StateNote({ show }: { show: PublicShowView }) {
   if (show.state !== 'sealed' && show.state !== 'registration' && show.state !== 'setup') {
@@ -89,9 +96,10 @@ function Middle(props: {
   show: PublicShowView;
   returning: number | null;
   step: ApplauseStep;
+  call: number | null | undefined;
   begin?: () => Promise<Ack>;
 }) {
-  const { show, returning, step, begin } = props;
+  const { show, returning, step, call, begin } = props;
   if (show.state === 'ended' && show.result !== null) {
     return (
       <Ceremony
@@ -99,6 +107,7 @@ function Middle(props: {
         result={show.result}
         confetti={show.presentation.confetti}
         applause={step}
+        call={call}
       />
     );
   }
@@ -136,63 +145,149 @@ function useStageFit(caseCount: number, step: string) {
   });
 }
 
+/**
+ * True while the cases move between the idle plan and the plan beside the front case: only then do they
+ * glide (./stage.css); a resize or a first plan puts them in place at once.
+ */
+function useGlide(held: boolean, travelMs: number): boolean {
+  const [glide, setGlide] = useState(false);
+  const last = useRef(held);
+  if (last.current !== held) {
+    last.current = held;
+    setGlide(true);
+  }
+  useEffect(() => {
+    if (!glide) return undefined;
+    const timer = window.setTimeout(() => {
+      setGlide(false);
+    }, travelMs + GLIDE_MARGIN_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [glide, travelMs]);
+  return glide;
+}
+
+/** Every case on the half circle of the arena, in its named scroll area; the holder's click selects one. */
+function Arena(props: {
+  show: PublicShowView;
+  me: Me | null;
+  returning: number | null;
+  motion: ReturnType<typeof motionOf>;
+  onSelect: ((caseNumber: number) => void) | undefined;
+}) {
+  const { show, me, returning, motion, onSelect } = props;
+  // While a case is at the front or on its way back, the others stand clear of its box (D119).
+  const held = show.live.selected !== null || returning !== null;
+  const { scroller, layout } = useArenaLayout(show.caseCount, held);
+  const glide = useGlide(held, motion.travelMs);
+  useFlip(scroller, layout, held, motion);
+  const { arenaStyle, scrollStyle } = arenaStyles(layout);
+  return (
+    <div
+      className="arena-scroll"
+      role="region"
+      aria-label="Cases"
+      tabIndex={0}
+      ref={scroller}
+      style={scrollStyle}
+    >
+      <ol
+        className="arena"
+        style={arenaStyle}
+        data-glide={glide}
+        data-podium={String(layout?.podium === true)}
+      >
+        <Podiums shape={layout?.podiums ?? null} />
+        {show.cases.map((c, i) => (
+          <CaseToken
+            key={c.number}
+            showId={show.id}
+            view={c}
+            owner={ownerLabel(show, c, me)}
+            spot={layout?.spots[i] ?? null}
+            plate={layout?.plates[i] ?? null}
+            ratio={layout?.ratio}
+            away={c.number === show.live.selected || c.number === returning}
+            {...(onSelect === undefined ? {} : { onSelect })}
+          />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** What stands under the stage: the holder's bar, or the take-over line for another organiser. */
+function DirectionLine(props: StageProps & { lost: boolean }) {
+  const { show, organiser, me, direct, barInline = true, lost } = props;
+  const holder = holderView(show, organiser, me);
+  if (holder !== null && me !== null) {
+    return show.live.begun && barInline ? (
+      <DirectionBar view={holder} me={me} direct={direct} />
+    ) : null;
+  }
+  const taking = takeOverOf(show, organiser, me);
+  if (taking === null) return null;
+  return <TakeOver showId={show.id} holder={taking.name} lost={lost} direct={direct} />;
+}
+
 export function Stage(props: StageProps) {
-  const { show, organiser, me, direct, barInline = true, applause = null } = props;
+  const { show, organiser, me, direct, applause = null, sound } = props;
   const reserve = useDockReserve();
   const cheer = useApplauseStep(applause);
   const { selected, step, begun } = show.live;
   const fitRef = useStageFit(show.caseCount, step);
   // The bar exists only while the show is live: after the end only "See the result" stays.
-  const holder = holderView(show, organiser, me);
-  const spots = arcSpots(show.caseCount);
-  const { onSelect, begin } = holderActions(show, holder !== null, direct);
+  const holding = holderView(show, organiser, me) !== null;
+  const lost = useLostDirection(holding);
+  const column = useRef<HTMLDivElement>(null);
+  const { onSelect, begin } = holderActions(show, holding, direct);
   const motion = motionOf(show.presentation);
   const returning = useReturn(selected, motion.travelMs);
   const style = stageStyle(motion, reserve);
-  const arenaStyle = { '--token': `${String(tokenSize(show.caseCount))}px` } as CSSProperties;
   const opening = show.state === 'live' && !begun;
   return (
-    <main
-      className="stage-screen"
-      data-sk-game="cases"
-      data-step={step}
-      data-season={show.season ?? undefined}
-      data-dimmed={selected !== null || opening || show.state === 'ended'}
-      data-opening={opening}
-      ref={fitRef}
-      style={style}
-      aria-label="Stage"
-    >
-      <h1 className="sk-visually-hidden">Seasonal Cases: the stage</h1>
-      <Scoreboard show={show} />
-      <StateNote show={show} />
-      <ApplauseCount applause={applause} />
-      <div className="stage" data-sk-fit-fixed>
-        <div className="spotlight" aria-hidden="true" />
-        <div className="arena-scroll" role="region" aria-label="Cases" tabIndex={0}>
-          <ol className="arena" style={arenaStyle}>
-            {show.cases.map((c, i) => (
-              <CaseToken
-                key={c.number}
-                view={c}
-                spot={spots[i] ?? { x: 50, y: 50 }}
-                away={c.number === selected || c.number === returning}
-                {...(onSelect === undefined ? {} : { onSelect })}
-              />
-            ))}
-          </ol>
-        </div>
-        <Middle
+    <div className="stage-column" ref={column}>
+      {show.state === 'live' && sound !== undefined && (
+        <FocusBar
           show={show}
-          returning={returning}
-          step={cheer}
-          {...(begin === undefined ? {} : { begin })}
+          organiser={organiser}
+          me={me}
+          direct={direct}
+          target={column}
+          sound={sound}
         />
-      </div>
-      <Confetti show={show} step={cheer} />
-      {holder !== null && me !== null && begun && barInline && (
-        <DirectionBar view={holder} me={me} direct={direct} />
       )}
-    </main>
+      <main
+        className="stage-screen"
+        data-sk-game="cases"
+        data-step={step}
+        data-season={show.season ?? undefined}
+        data-dimmed={selected !== null || opening || show.state === 'ended'}
+        data-opening={opening}
+        ref={fitRef}
+        style={style}
+        aria-label="Stage"
+      >
+        <h1 className="sk-visually-hidden">Seasonal Cases: the stage</h1>
+        <Plaques show={show} />
+        <StateNote show={show} />
+        <ApplauseCount applause={applause} />
+        <div className="stage" data-sk-fit-fixed>
+          <StudioSet />
+          <div className="spotlight" aria-hidden="true" />
+          <Arena show={show} me={me} returning={returning} motion={motion} onSelect={onSelect} />
+          <Middle
+            show={show}
+            returning={returning}
+            step={cheer}
+            call={props.call}
+            {...(begin === undefined ? {} : { begin })}
+          />
+        </div>
+        <Confetti show={show} step={cheer} />
+        <DirectionLine {...props} lost={lost} />
+      </main>
+    </div>
   );
 }

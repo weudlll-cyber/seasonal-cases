@@ -13,9 +13,14 @@
  */
 import { z } from 'zod';
 
-import { ArtifactSeasonSchema } from './artifact.js';
+import { ArtifactImageSchema, ArtifactSeasonSchema } from './artifact.js';
 
-export const CASES_RANGE = { min: 2, max: 99 } as const;
+// The most cases a show has: the largest N the stage shows in full, clear of each other and of the
+// front case, in the arena's whole box with no scrolling at the three PC sizes, the cases at least 40 px
+// wide (36 px on podiums) so their numbers stay at the text floor (measured, SC-N32 piece 7; the binding
+// size is 1024 x 600). A phone's arena scrolls down, so it holds as many. The setup's limit
+// (packages/domain/src/setup.ts) and the setup form follow this one number.
+export const CASES_RANGE = { min: 2, max: 32 } as const;
 export const TRAVEL_RANGE = { min: 200, max: 3000 } as const;
 export const OPEN_RANGE = { min: 400, max: 5000 } as const;
 const NAME_MAX = 40;
@@ -37,6 +42,8 @@ export const PrizeArtifactSchema = z.object({
   name: z.string().trim().min(1).max(NAME_MAX),
   // 'current': the season of the show's date.
   season: z.union([ArtifactSeasonSchema, z.literal('current')]),
+  // Missing: the default image of the slot (D115).
+  image: ArtifactImageSchema.optional(),
 });
 export type PrizeArtifact = z.infer<typeof PrizeArtifactSchema>;
 
@@ -48,6 +55,8 @@ export const SettingsSchema = z
     prizeArtifacts: z.array(PrizeArtifactSchema).min(1).max(CASES_RANGE.max),
     relicName: z.string().trim().min(1).max(NAME_MAX).includes('{n}'),
     blankName: z.string().trim().min(1).max(NAME_MAX),
+    // Missing: the leaf (D115).
+    blankImage: ArtifactImageSchema.optional(),
     presentation: PresentationSchema,
   })
   .refine((s) => s.defaultWinners <= s.defaultCases, {
@@ -102,7 +111,8 @@ export const SETTINGS_CATALOGUE: readonly SettingEntry[] = [
   {
     key: 'prizeArtifacts',
     label: 'Prize artifacts',
-    description: 'The artifact of prize 1, 2, … in this order, each with its season colour.',
+    description:
+      'The artifact of prize 1, 2, … in this order, each with its season colour and its image.',
     warning: 'Prize 1 is the main prize: it gets the confetti and the ceremony.',
   },
   {
@@ -114,7 +124,8 @@ export const SETTINGS_CATALOGUE: readonly SettingEntry[] = [
   {
     key: 'blankName',
     label: 'No prize',
-    description: 'The artifact in every case without a prize.',
+    description:
+      'The artifact in every case without a prize, with its image (the leaf unless set).',
   },
   {
     key: 'presentation.travelMs',

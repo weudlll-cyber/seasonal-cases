@@ -4,7 +4,7 @@
  *
  * Responsibility: an admin signs in and runs Quick Test (N = 12, W = 3, seed `sc-n1-01`); the
  *                 same user holds the direction and opens four cases through the click and the
- *                 three steps (a blank and the main prize among them), the scoreboard striking
+ *                 three steps (a blank and the main prize among them), the plaques saying where each prize went
  *                 each prize through once its case is back; hands over to a second organiser in a
  *                 second browser context, who ends the show; the result verifies. Each step is
  *                 asserted as visible; the lower third shows the owner. Then a real show of two
@@ -21,7 +21,13 @@ const STEPS = ['Open', 'Owner', 'Back to stage'] as const;
 async function revealCase(page: Page, caseNumber: number): Promise<void> {
   const stage = page.locator('.stage-screen');
   const place = page.locator(`.case-token[data-case="${String(caseNumber)}"] .case-body`);
-  const owner = await place.locator('.case-owner').innerText();
+  // The stage shows no name under a case before its Owner step (D103); the direction's own view
+  // still carries it, so the lower third can be checked against it.
+  await expect(place.locator('.case-owner')).toHaveCount(0);
+  const current = (await (await page.request.get('/api/shows/current')).json()) as {
+    show: { cases: { number: number; ownerName: string | null }[] };
+  };
+  const owner = current.show.cases.find((c) => c.number === caseNumber)?.ownerName ?? '';
   const atPlace = await place.boundingBox();
   await place.click();
   await expect(stage).toHaveAttribute('data-step', 'selected');
@@ -92,11 +98,11 @@ test('journey 1: Quick Test, four cases through the three steps, hand-over, veri
   const commitment = await page.locator('.stage-commitment').getAttribute('title');
 
   await revealCase(page, blank);
-  await expect(page.locator('.score-row.is-taken')).toHaveCount(0);
+  await expect(page.locator('.plaque:not(.is-play)')).toHaveCount(0);
   await revealCase(page, main);
   await revealCase(page, second);
   await revealCase(page, third);
-  await expect(page.locator('.score-row.is-taken')).toHaveCount(3);
+  await expect(page.locator('.plaque:not(.is-play)')).toHaveCount(3);
   await direct(page, (bar) =>
     expect(bar.getByRole('button', { name: 'End show' })).toHaveClass(/is-ready/),
   );
@@ -128,8 +134,7 @@ test('journey 1: Quick Test, four cases through the three steps, hand-over, veri
   );
   await expect(noah.locator('.result-winners li')).toHaveCount(3);
   await expect(noah.locator('.result-winners li').first()).toContainText('Halving Stone');
-  // Standalone has no website, so no shared call is framed (D91).
-  await expect(noah.getByTestId('shared-call-slot')).toHaveCount(0);
+  // The dev stack shows the call place with the kit's stand-in (D121), so nothing is asserted about it here.
   await other.close();
 
   await unclaimedShow(page);
@@ -147,7 +152,8 @@ async function unclaimedShow(page: Page): Promise<void> {
   }
   await page.goto('/show');
   await page.getByRole('button', { name: 'Begin' }).click();
-  await expect(page.getByLabel('Case 1, Unclaimed')).toBeVisible();
+  // Nothing says it is unclaimed before its Owner step (D103).
+  await expect(page.getByLabel('Select Case 1', { exact: true })).toBeVisible();
   await page.locator('.case-token[data-case="1"] .case-body').click();
   await direct(page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
   const prizeFound = (await page.locator('.centre-meaning').innerText()) !== 'No prize';
@@ -155,7 +161,7 @@ async function unclaimedShow(page: Page): Promise<void> {
   await expect(page.locator('.lower-third')).toHaveText('Case 1Unclaimed');
   await direct(page, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
   if (prizeFound) {
-    await expect(page.locator('.score-row.is-taken')).toContainText('not won');
+    await expect(page.locator('.plaque:not(.is-play)')).toContainText('not won');
     await direct(page, (bar) => bar.getByRole('button', { name: 'End show' }).click());
   } else {
     await endEarly(page, 1);

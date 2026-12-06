@@ -3,6 +3,380 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.30 (kit v0.53.0)
+
+- **The circle of single tables is the only stage look (D122):** the steps and desk looks, the setting
+  "Stage look" (`presentation.stageLook`), `stage/rowsPlan.ts`, `LookArt.tsx` and `stageLook.ts` are gone;
+  a stored `stageLook` is ignored when read. Cause of the 4 Dec collapse (all cases at the arena's centre):
+  a show stored before the setting existed replayed without the field, so the look was undefined and the
+  planner returned no positions; the planner now always places every case.
+- **The studio is one large softly glowing screen with the game's emblem,** darker side walls, the truss and
+  spotlights as before (`stage/StudioSet.tsx`).
+- **30 cases fit at every PC size:** up to three rings (`stage/arc.ts`, `stage/ring.ts`: boxier rings on a
+  low stage, inner rings give up only where they meet an outer one), shorter legs, and where single tables
+  cannot hold 30 cases (1024x600) curved podiums (`stage/podium.ts`, `stage/Podiums.tsx`); an opened case
+  keeps its headroom at the arena's top.
+- **The cases' glow is a painted halo, not thirty filters,** which cut the frames over 50 ms of the glide
+  (measured in a headed Chromium with the GPU, docs/NIGHT-2026-12-03-kit-0.49.2.md, SC-N32 piece 5).
+- **Quick Test seed `sc-n32-30`** (30 cases, 3 prizes, a bot in every case); the most cases stays 32.
+
+## 1.2.0-rc.29 (kit v0.53.0)
+
+- **Kit v0.53.0 adopted;** the project's command guard now judges substitutions and backticks, and the
+  `minimatch` override is `>=11.0.10 <12`.
+- **The dev stack shows what production shows (D121):** `pnpm dev` starts the kit's stand-in website
+  (5380) and proxies `/embed`, so the chat dock and call place are there (`apps/web/devSite.ts`).
+- **The stage is a studio (D120):** a set behind it (`stage/StudioSet.tsx`), redrawn taller cases
+  (`stage/CasePicture.tsx`, ratio 1.45 on steps and desk), every game text size is the kit's token.
+- **Three looks, one setting ("Stage look", `presentation.stageLook`):** steps (default), desk and tables
+  (`stage/rowsPlan.ts`, `stage/LookArt.tsx`, `stage/stageLook.ts`); every size is planned for at least
+  30 cases; the box model moved to `stage/caseBox.ts`.
+- **The PC stage never scrolls:** the arena has no scroll bar on a PC and the stage takes what the screen
+  leaves it (its 22 rem minimum went); the front case's width fits the arena's height
+  (`e2e/noScroll.spec.ts`).
+- **The cases glide as a FLIP of `transform`** (`stage/flip.ts`); the empty case's artifact is opaque.
+- **The most cases is 32 (was 31),** bound by 1024x600 with the dock.
+
+## 1.2.0-rc.28 (kit v0.52.1)
+
+- **The PC stage holds more cases without scrolling (D119):** while no case is selected the half
+  circle is planned over the whole arena, the front's hollow included; with a case selected the
+  others move to a plan clear of its box and return after Back to stage (`stage/stagePlan.ts`
+  `planIdle`/`planStage`, `stage/useArenaLayout.ts`).
+- **Tables get shorter legs where room is tight** (0.62 down to 0.25 case widths) before a case
+  shrinks (`stage/studio.css`).
+- **The prize row slims** to one line per prize on windows 800 px high or less (`stage/plaques.css`).
+- **Owner plates up to ten characters wide,** clear of every case picture and other plate
+  (`stage/plates.ts`); the phone's rows moved to `stage/phonePlan.ts`.
+- **The most cases is 31 (D119, was 25):** binding size 1024x600; 1280x720 holds 50, 1920x950 99.
+
+## 1.2.0-rc.27 (kit v0.52.1)
+
+- **The stage is repaired to match design C (D118):** each case's table has a visible top (at least
+  1.1 case widths), leg and foot behind the opaque case (`stage/studio.css`); the half circle is
+  planned from the arena's box alone, with up to five rings, and the case size is the largest at
+  which every case with its table and plate fits without overlap, monotone in the arena's size and
+  never in the count (`stage/arc.ts`, `stage/stagePlan.ts`); the front case's hollow is sized from
+  its measured parts (`stage/frontBox.ts`, `stage/frontGhost.ts`), so no case lies under it (BACKLOG
+  98 closed). `tokenSizeFor` is gone.
+- **The owner's plate always shows the name** (ellipsis to the room, the full name as accessible name
+  and title); the dot-only rule is gone.
+- **A phone shows straight rows** that fill the arena's height, as many columns as fit, scrolling
+  down, never sideways (`stagePlan.ts` `planPhone`).
+- **The most cases is 25 (D118, was 36):** measured again at the five sweep sizes in both themes;
+  the binding size is 1024x600. 1280x720 holds 40, 1920x950 99, the phones all.
+
+## 1.2.0-rc.26 (kit v0.52.1)
+
+- **The stage is rebuilt as "design C" (D113, D117):** it follows the app's light and dark theme
+  (`stage/studio.css`: wall, floor, spotlight, wood and velvet tokens per theme); ten case models
+  (`stage/caseModels.css`) chosen per case from the show's id and the case number
+  (`stage/variety.ts`); each case stands on its own small table; the owner's name is a plate with
+  a colour dot, the dot alone where the cases are narrower than a name needs.
+- **Flights and openings vary per case (D116):** five flights with a golden trail (`stage/flight.ts`,
+  `stage/travel.ts`), three ways of opening (snap, slow, stuck, `stage/caseOpening.css`), a speed
+  factor of 0.65 to 1.35 per case around the settings' averages; velvet lid lining; the prize's name
+  and "Prize N" under the rising artifact; reduced motion moves the case straight in 200 ms. The
+  case at the front is sized from the measured box and from the free height on a phone
+  (`useArenaLayout.ts` `fitFront`); BACKLOG 96 is closed, what stays is BACKLOG 98.
+- **Artifact images (D115):** twelve silhouettes (`stage/artifactImages.ts`), a default per slot,
+  an optional `image` per artifact and `blankImage` in the settings (no migration), a picker in the
+  admin settings (`screens/ImagePicker.tsx`).
+- **Prize plaques replace the scoreboard** (`stage/Plaques.tsx`, `plaques.css`): image, name,
+  "Prize N" and the state of its case; `Scoreboard` is removed.
+- **The most cases is 36 (D114):** measured at the five sweep sizes (the binding one is 1024x600);
+  one source, `CASES_RANGE` in `packages/contracts`, for the setup limit and the form; stored
+  settings above it are clamped when read (`apps/server/src/settings.ts`). Tokens shrink down to 40
+  px where many cases need it (`arc.ts` `tokenSizeFor`). This lowers D3's 99; the default 24 stays.
+
+## 1.2.0-rc.25 (kit v0.52.1)
+
+- **The app header stays during a live show (D110),** as in Seasonal Bingo Royale: the emblem, the
+  way back in website mode, the menu, the account and the theme are on every screen, and the kit's
+  focus mode (`useFocusMode`) is no longer used. The show's buttons (Sound, Applaud, Players, Full
+  screen, and for the direction holder on a phone the direction panel) and the facts "cases left",
+  "prizes left" and "Your case N" are one row directly above the stage, the kit's `GameBar` without
+  `back` and `lead` (`shell/FocusBar.tsx`, drawn by `stage/Stage.tsx` inside a `stage-column`). Full
+  screen shows the stage with that row, never the header; the emblem in the bar's lead (D108) is
+  gone with the lead. The `.focus-lead` and `html[data-sk-focus]` rules are removed.
+- **An organiser or admin can take the direction over (D111):** "Take over the direction" in the
+  stage's direction line (`stage/TakeOver.tsx`), asked first; the server moves the direction at once
+  whether or not the holder is connected (`takeOver` command, `tookOver` event,
+  `direction:takeOver` message, `apps/server/src/directionHandlers.ts`, split out of
+  `realtime.ts`). The former holder is told "You no longer direct this show." and watches as a
+  viewer. Players and guests never see it. `e2e/journey7.spec.ts` runs it in the six browser
+  projects.
+- **The development sign-in returns the same account for the same name and role (D112),**
+  replacing D24's fresh account per sign-in; the real sign-in is untouched.
+- **`engine.io` is overridden to 6.6.13 or later** (GHSA-c8pq-854x-25q2, D97), found by the local
+  audit.
+
+## 1.2.0-rc.24 (kit v0.52.1)
+
+- **The stage's half circle is back (D107):** the cases stand on one to four concentric half
+  ellipses, two rings up to 32 cases, laid out in pixels from the measured boxes
+  (`stage/arc.ts`, `stage/useArenaLayout.ts`) so that no two cases overlap at any size; the rings
+  fill the stage's width and height and the case at the front keeps the hollow at the arc's foot.
+  `e2e/stageOverlap.spec.ts` keeps measuring (the sheet's SC-N26 table). The three straight rows of
+  `1.2.0-rc.23` are gone.
+- **The game's emblem before the name in the focus bar (D108),** in the kit's `lead` part of the
+  game bar.
+- **A failed read of the signed-in user is retried (D109):** the page stays loading and asks
+  api/me again every 2 s, so an organiser whose page loaded while the server was restarting gets
+  the direction bar back without a reload (`lib/session.ts`).
+
+## 1.2.0-rc.23 (kit v0.52.1)
+
+- **Owners are secret until their Owner step (D103):** the server sends a case's owner (id, name,
+  steps, rank) to a player or a guest only once that case reached its Owner step, the result
+  included; a player always gets his own case. The show view carries a new `players` roster (names
+  sorted alphabetically, a case number only for a revealed case). The stage, the scoreboard and the
+  players' panel read the same rule (`stage/ownerRule.ts`); the registration board after the close
+  shows no owner but the viewer's own. The direction holder's view and the claimants during
+  registration are unchanged.
+- **The player's own case (D104):** "Yours" under it on the stage until its Owner step, and the fact
+  "Your case N" in the focus bar.
+- **The start card's emblem lies inside its circle (both themes)**, no new asset (`BrandLogo`
+  `emblemOnly`).
+- **The stage's cases do not overlap (piece 3):** rows spread edge to edge over the stage's height,
+  laid out from measured boxes (`stage/arc.ts`, `stage/useArenaLayout.ts`); the case at the front
+  keeps its column free. `e2e/stageOverlap.spec.ts` measures overlaps by element boxes: 207
+  overlapping pairs over 54 size and state rows before, none after.
+- **No Chat button in the focus bar (D106)**; the dock's own bar stays and shows the unread count.
+  `apps/server/dev.env` no longer sets `SC_CHAT_ORIGIN`, so the dev server runs standalone (D105);
+  the README says how to set it when the website's dev server runs.
+
+## 1.2.0-rc.22 (kit v0.52.1)
+
+- **Kit v0.52.1 (with v0.52.0):** the pin moves in all packages and the lockfile. The result's first
+  part follows the box it scrolls in, so the 8 px finding of SC-N23 is gone with the game's
+  `<main>` wrapper as it is (BACKLOG 92). `mappedRoles(who)` is called without options, so the
+  `tester` role stays off (v0.52.1); the test rounds (K139) are not built (BACKLOG 93).
+- **The capture test's data is fixed:** the server's times and show ids carry `data-sk-volatile`
+  (`Result.tsx`, `ArtifactTable.tsx`, `Lobby.tsx`, `Admin.tsx`); no visible change.
+
+## 1.2.0-rc.21 (kit v0.51.0)
+
+- **Kit v0.51.0 (with v0.49.3, v0.50.0, v0.50.1):** the pin moves in all packages and the lockfile.
+  v0.50.1 (K138 amended): the kit measures the first three placings by their real row height, so
+  `NOT_WHOLE_AT_32` and the floors by size and font are gone from `e2e/sweepSettings.ts` (one floor
+  with `first: true`, least 3), and the compact placings of SC-N22 are gone from `result.css`.
+  v0.50.0: the preview signs in three members ("Preview Tester" too; the README and HANDOVER say
+  three). v0.49.3: the game's own scrolling boxes stay as they are.
+- **The kit's before/after capture (K140):** `e2e/compare.spec.ts` calls `captureScreens` with ten
+  screens of the sweep that stand on their own, each building its state again; it does nothing
+  without `SK_COMPARE_OUT`. `sk-compare` has to be told to put the spec into the base clone (the
+  old kit has no `captureScreens`), see the SC-N20 sheet's SC-N23 section.
+- **Open:** the sweep finds the result's first part 8 px past the docked screen at six sizes at 16 px
+  (a kit finding, SC-N20 sheet).
+
+## 1.2.0-rc.20 (kit v0.49.3)
+
+- **Kit v0.49.3 (K138):** the result keeps its first three placings wholly in view. The sweep floors
+  them (`e2e/sweepSettings.ts`, `RESULT_FLOORS`: `first: true`, least 3, at 16 px at every size and
+  at 32 px at the sizes where the rows hold). The placings' rows are compact where the kit's result
+  is one column (`result.css`, a container query on the kit's `sk-result`): the small text, tight
+  padding and lines. The sizes at 32 px where they still do not hold are named in the spec and
+  reported (SC-N22 sheet). The sweep takes `SK_SWEEP_ONLY` (a comma list of screen names) beside
+  `SK_SWEEP_CHECKS`, for a narrowed re-check of one screen.
+
+## 1.2.0-rc.19 (kit v0.49.2)
+
+- **"Back to the call" ends the stage ceremony too (SC-N21, D101):** the kit's `BackToCall` stands
+  in the ceremony's end paragraph after "See the result", with the call id the result page gets
+  (`App.tsx` → `Routes` → `Stage` → `Ceremony`, prop `call`); nothing is drawn without a live call.
+  The two buttons sit side by side with a gap (`moments.css`). `Stage.tsx` gave its case arena to a
+  small `Arena` part (the function limits). Two tests in `moments.test.tsx` (with and without a call).
+- **The game's name for the kit's frames:** `ResultFrame` and `StartCard` were given
+  `game="mini-games"`, the kit's name for another game; both say `cases`.
+- **A test made steady:** `ShellBar.test.tsx` waits up to 5 s for the lazily loaded dev tools (it was
+  red once in a full parallel run, green alone).
+
+## 1.2.0-rc.18 (kit v0.49.2)
+
+- **The checks and the documents of SC-N20 (pieces 3 to 6):** the preview's and the dev server's
+  WebSocket measured (no `WebSocket connection ... failed`, socket.io stays on its WebSocket; the dev
+  server logs a `postMessage` origin error of its chat frame, 5380 against 5470); BACKLOG 74, 90
+  and 91 closed (the nightly Browsers run of 2026-12-03 on master green; the kit's v0.49.1 and
+  v0.49.2); the sweep once on the pin: no finding and no named allowance but the confetti. The sheet
+  is docs/NIGHT-2026-12-03-kit-0.49.2.md. No code changed.
+
+## 1.2.0-rc.17 (kit v0.49.2)
+
+- **Kit v0.49.2 (SC-N20 piece 1; the tag was there at 07:07 UTC on 2026-12-03, v0.49.1 and v0.49.2
+  in one pin):** the result's headline is never cut (v0.49.1) and the result is one column below
+  42 rem, so the reveal never gets 0 px (v0.49.2, K137). Both named allowances in
+  `e2e/screens.spec.ts` are gone (`cut text: [result-first] h1 "The winners"` and `axe:
+scrollable-region-focusable: .sk-result-reveal`); the sweep of piece 6 is what answers. No
+  `@container` rule in the game, no ops bundle pinned: nothing else to take. Neither release
+  declares the scaled text tokens outside a fitted root, so the fallback form
+  `var(--sk-fit-font-size-X, var(--sk-font-size-X))` stays.
+
+## 1.2.0-rc.16 (kit v0.49.0)
+
+- **The sweep's `checks` input (SC-N20 piece 2, kit v0.49.1 template):** `.github/workflows/sweep.yml`
+  has the `workflow_dispatch` input `checks` (a comma list of probe, floors, axe, contrast; the
+  nightly run has none and stays full), refuses anything else and hands it over as
+  `SK_SWEEP_CHECKS`; `e2e/screens.spec.ts` passes it to the kit's `checks`. A narrowed re-check is
+  `gh workflow run sweep.yml -f checks=<kind>` (CLAUDE.md "How we check"). The report line "Test
+  timeout of 90000ms exceeded" came from the game's own `timeout: 90_000` in
+  `e2e/playwright.config.ts`: the project `screens` has the hour its spec means now.
+
+## 1.2.0-rc.15 (kit v0.49.0)
+
+- **The checks of SC-N19 (piece 3):** the sweep found 97 + 109 + 31 + 140 + 578 texts off the
+  tokens, all of one kind: the scaled tokens `--sk-fit-font-size-*` exist only inside a fitted
+  root (`data-sk-fit-scale`: the stage and the board), so on the result, the admin and the other
+  docked screens the sizes of piece 2 fell back to the inherited one. Fixed in the form: `result.css`
+  uses the plain tokens (`--sk-font-size-*`; the result is no fitted root), and the declarations that
+  a screen outside a fitted root can reach (`shell.css` h2, `artifact.css`, `board.css`, `case.css`,
+  `.ceremony-slot`) read `var(--sk-fit-font-size-X, var(--sk-font-size-X))`, both the kit's tokens,
+  no formula of the game's own. Three sizes outside the form joined them: `.sign-in label,
+.admin-setup label` (0.95rem), `.result-reveal` (15px) and `.ceremony-slot` (15px) are the body
+  token. The one allowance for the reveal box (`axe: scrollable-region-focusable`) is back: the
+  kit's v0.48.1 fix looks at the box's height only, and at a 32 px root font on 900x800 and 1024x600
+  the reveal's column is 0 px wide (BACKLOG 91).
+
+## 1.2.0-rc.14 (kit v0.49.0)
+
+- **Kit v0.49.0 (SC-N19 piece 2, D100):** the pin moves from v0.48.1. All 19 scaled font sizes of
+  the form `max(var(--sk-floor-*), calc(var(--fit, 1) * Npx))` (board, result, shell, artifact,
+  front, moments, scoreboard, stage, stageParts, and the room above a risen case in `case.css`)
+  are now the kit's scaled tokens `--sk-fit-font-size-small`, `-body`, `-lead` or `-title`,
+  whichever is nearest to N at a 16 px root font (the sheet `docs/NIGHT-2026-12-03-kit-0.49.md`
+  has the table). The case number (`.cp-number`) keeps its size and is declared as
+  `intendedTextSizes` with D100. `OWN_SIZES`, `FITTED` and their allow lines are gone from
+  `e2e/screens.spec.ts`. Closes BACKLOG 88.
+
+## 1.2.0-rc.13 (kit v0.48.1)
+
+- **Kit v0.48.1 (SC-N19 piece 1):** the pin moves from v0.48.0. The result's reveal box is a Tab
+  stop and a named region ("The reveal") while it scrolls, which answers the finding of SC-N17
+  (BACKLOG 89): the sweep's allowance for `axe: scrollable-region-focusable: .sk-result-reveal`
+  is gone. The game sets no `tabIndex` on the reveal (the `tabIndex` in `RegistrationBoard.tsx`,
+  `Scoreboard.tsx` and `Stage.tsx` are its own scroll areas), and its reveal list has an
+  `aria-label` but no heading, so `revealLabel` is not passed and the default stays.
+
+## 1.2.0-rc.12 (kit v0.48.0)
+
+- **The checks of SC-N18 (piece 6), on the final tree:** the audit is clean; journeys and
+  accessibility in Chromium 8 of 8; the sweep once: one finding, the kit's result headline cut at
+  32 px on 1024x600 (BACKLOG 90), now allowed by name in `e2e/screens.spec.ts` with the kit's
+  `file:line`; the stage has none. The preview as host and as player and the development server
+  were walked once in a fresh browser: no console error. Nothing else changed in the game.
+
+## 1.2.0-rc.11 (kit v0.48.0)
+
+- **Kit v0.48.0 (SC-N18 piece 5):** the pin moves from v0.47.0. The Renovate rule for the kit is
+  the one in ADOPTION.md, "Renovate and the kit", after the group rule; it replaces the game's own
+  rule, which differed (a group of its own, "seasonal kit", on its own schedule): the kit is now in
+  no group and never automerged, and its PR follows the weekly schedule and the three days' wait of
+  the other updates. The game has no bar of its own for the back link (`FocusBar` gives the kit's
+  `GameBar`), so `inBar` is not needed. `dry_run` of the release image and the ops bundle wait with
+  BACKLOG 86 (the way to the server). The sweep's allowance for `.sk-result-reveal` stays (kit,
+  unfixed at v0.48.0: `src/react/ResultFrame.tsx:99`; v0.48.1 fixes it, not taken without the
+  owner's word).
+
+## 1.2.0-rc.10 (kit v0.47.0)
+
+- **Kit v0.47.0 (SC-N18 piece 4):** the pin moves from v0.46.0. The call slot is now the dock's
+  last child and the view is kept across layout and theme: the game styles neither
+  `.sk-chat-dock-row` nor `.sk-call-slot` (no match in `apps/`), so there is none to fix and
+  nothing to change. The offers `ScrollBox`, `checks` and `sharedSetup` are taken by none. The
+  frame's own fix for `.sk-result-first` at large text needs nothing: the game has no rule for
+  it and lays out no `.sk-result` of its own. The sweep's axe now waits where a fade runs; any new
+  finding there is fixed in piece 6.
+
+## 1.2.0-rc.9 (kit v0.46.0)
+
+- **Kit v0.46.0 (SC-N18 piece 3):** the pin moves from v0.45.0. `sk-preview` signs in two members
+  by default, "Preview Host" and "Preview Player", at `/preview/` with a bar to change member; the
+  game had no `--role` argument, and its `--can-host` is gone from the command so the pair comes
+  (a host cannot pick a case, only a player can). `README.md` "The local website-mode preview"
+  matches the kit's ADOPTION.md, "The local preview" for Cases (the variables, the pair, the
+  address per member, how a show reaches its result, `startPreview`). The wait page and the empty
+  account feed need nothing; the game has no account-feed workaround to drop.
+
+## 1.2.0-rc.8 (kit v0.45.0)
+
+- **Kit v0.45.0 (SC-N18 piece 2):** the pin moves from v0.44.1. The kit's PC backup standard (K133)
+  and its shared Windows pull script (`ops/pull-backups.ps1`: `-LocalDir`, `-KeyFile`, `-Keep` 30,
+  `-LogFile`) are for "every game on its way to the server": nothing is built here, it is noted in
+  BACKLOG 86 (waits for the server). No change to the game's code.
+
+## 1.2.0-rc.7 (kit v0.44.1)
+
+- **The stage at a large root font (SC-N18 piece 1, D98):** the desktop stage scrolls as the phone
+  one does (`.stage-screen { overflow-y: auto }` at every width, `stageParts.css`), the studio
+  keeps `22rem` (`stage.css`) and the case at the front has a floor of `9.375rem` (`front.css`).
+  At 16 px the stage's pictures on 1024x600, 1280x720 and 1536x768 are byte-identical before and
+  after; at 32 px on 1024x600 and 900x800 the studio and its cases are whole and the screen
+  scrolls. Closes BACKLOG 87. The text sizes of the game stay (D99, BACKLOG 88).
+
+## 1.2.0-rc.6 (kit v0.44.1)
+
+- **Kit v0.44.1 (SC-N17 piece 6):** the pin moves from v0.44.0; no code change in the kit. Its
+  rule, a local audit before a task's first push and after every red security job (K132), is in
+  `CLAUDE.md` "How we check": `pnpm audit --audit-level high`, no hook. Run once on this tree
+  (all dependencies, development included): no known vulnerabilities. Owner decision D97
+  (2026-12-02) on overrides for advisories is in `docs/DECISIONS.md`.
+
+## 1.2.0-rc.5 (kit v0.44.0)
+
+- **Kit v0.44.0 (SC-N17 piece 5):** the pin moves from v0.43.0. Migration "every game": the
+  header's brand on 320 × 568 (the kit's compact brand below 360 px) is a size in the sweep's
+  default walk, so the sweep at the end of the chain looks at it, light and dark; the game sets
+  no big button of its own (`.sk-btn--big` is in no file of `apps/web/src`), and the kit's now
+  grows only as far as its words need at a 32 px root font, which the sweep walks too; the
+  sweep's `KNOWN` list holds no allowance for a small link at a scroll edge, so none goes. Also
+  in this kit: `cross-spawn` 7.1.2 in the kit's own lockfile, which a game does not inherit: this
+  game has the same fix since 1.1.0 by its pnpm override (`pnpm-workspace.yaml`), which stays.
+
+## 1.2.0-rc.4 (kit v0.43.0)
+
+- **Kit v0.43.0 (SC-N17 piece 4):** the pin moves from v0.42.1. Migration "every game": the
+  kit's template is `.github/workflows/sweep.yml` (by hand on a branch and nightly on master,
+  03:17 UTC, never for a push or a pull request; Mailpit beside it, as the sweep's registration
+  page reads a mail) with the new script `pnpm sweep` (`package.json`: the screens spec alone). The
+  sweep was in no push or pull-request run before either (`ci.yml` runs the project `chromium`,
+  `browsers.yml` the other browsers), so nothing was taken out. `EDGES` in `e2e/screens.spec.ts`
+  keep one size just below each layout switch (699, 640, 480 wide and 900 × 800), four instead of
+  ten (K129). The preview port is 4420 (`README.md`, "The local website-mode preview", now with
+  `--port 4420`). The open chat sheet on 320 × 568: the sweep has no allowance for a target under
+  it (its `KNOWN` list holds the confetti only); `setupPerSize` has no use, as no screen has a
+  `setup`. The sweep's pictures go under `.local/screens/sc-n17/` from now on.
+
+## 1.2.0-rc.3 (kit v0.42.1)
+
+- **Kit v0.42.1 (SC-N17 piece 3):** the pin moves from v0.42.0; `--sk-floor-target` is a fixed
+  44 px again. The game sizes with it in two places, both `min-height`, never `height`
+  (`apps/web/src/board/board.css:69`, `apps/web/src/stage/stage.css:170`), so a button grows with
+  its own text at a 32 px root font; no other rule sets a height of 44 px. Piece 2 noted no
+  break, so there is nothing to fix; each button's text at 32 px is judged by the sweep at the
+  end of the chain.
+
+## 1.2.0-rc.2 (kit v0.42.0)
+
+- **Kit v0.42.0 (SC-N17 piece 2):** the pin moves from v0.41.0. Migration "Seasonal Cases" (1 to 7):
+  the game has no floors, workarounds or text-size allowances of its own, so there is nothing to
+  drop: every size is `max(var(--sk-floor-*), …)` of the kit's tokens, which now follow the root
+  font (2); no screen-reader text workaround (3) and no padding for a first line's ascent (4) is
+  in the code (searched in `apps/web/src`); the sweep's `KNOWN` list holds only the confetti
+  (decision D30), so no `intendedTextSizes` or `intendedTargets` replaces an allowance (5, 6); the
+  root font's event (7) needs no listener, the shell height already watches with a
+  `ResizeObserver` (`apps/web/src/shell/useShellHeight.ts:32`) and none is added. The screens at
+  a 32 px root font are looked at by the sweep at the end of the chain.
+
+## 1.2.0-rc.1 (kit v0.41.0)
+
+- **Kit v0.41.0 (SC-N17 piece 1):** the pin moves from v0.40.0. Migration "Seasonal Cases" (1 and 3
+  to 6): the 100 px strip and the call slot reach the game through `useDockReserve`, which
+  answers 100 (the game has no number of its own: `apps/web/src/board/RegistrationBoard.tsx:137`,
+  `apps/web/src/stage/Stage.tsx:141`); the sweep walks the kit's default five sizes plus `EDGES`
+  at the widths and heights where a layout switches (`e2e/screens.spec.ts`); no screen has
+  `floors`, so `first: true` has no place. The text-size findings (5) come with the sweep at the
+  end of the chain.
+
 ## Unreleased
 
 - **A command guard for Claude Code sessions (SC-G1, D102):** `.claude/hooks/command-guard.mjs`, a

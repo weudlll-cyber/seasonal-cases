@@ -18,6 +18,7 @@ export {
   showResult,
   type People,
   type Person,
+  type Viewer,
 } from './projection.js';
 export { seededRandom, type RandomPort } from './random.js';
 export { redactPlayer } from './redact.js';

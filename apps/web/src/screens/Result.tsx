@@ -44,7 +44,7 @@ function Placings({ result }: { result: ShowResult }) {
 function Proof({ result }: { result: ShowResult }) {
   return (
     <p className="result-seal" title={`Commitment ${result.commitment}, secret ${result.secret}`}>
-      sealed at {formatTime(result.sealedAt)} · commitment{' '}
+      sealed at <span data-sk-volatile>{formatTime(result.sealedAt)}</span> · commitment{' '}
       <span className="commitment" data-commitment={result.commitment}>
         {shortCommitment(result.commitment)}
       </span>{' '}
@@ -88,7 +88,7 @@ export function ResultView({ result, call }: { result: ShowResult; call: number 
   return (
     <main className="page result-page" data-sk-game="cases">
       <ResultFrame
-        game="mini-games"
+        game="cases"
         headline="The winners"
         lines={<BackToCall callId={call} className="sk-btn result-call" />}
         proof={<Proof result={result} />}

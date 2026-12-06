@@ -74,7 +74,10 @@ describe('found prizes', () => {
     show.run({ type: 'step', at: at(), by: MOD.id, step: 'open' });
     view = publicView(show.model());
     expect(view.cases[main - 1]?.artifact?.name).toBe('Halving Stone');
-    expect(view.cases[main - 1]?.ownerName).not.toBeNull();
+    // Its owner stays secret until the Owner step (D103).
+    expect(view.cases[main - 1]?.ownerName).toBeNull();
+    show.run({ type: 'step', at: at(), by: MOD.id, step: 'owner' });
+    expect(publicView(show.model()).cases[main - 1]?.ownerName).not.toBeNull();
     expect(view.allPrizesFound).toBe(false);
   });
 
@@ -86,9 +89,73 @@ describe('found prizes', () => {
     }
     const view = publicView(show.model());
     expect(view.allPrizesFound).toBe(true);
-    expect(view.cases[6]).toMatchObject({ ownerName: 'Ana', ownerRank: 3 });
     expect(view.board).toBeNull();
     expect(view.commitment).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe('the owners stay secret until their Owner step (D103, D104)', () => {
+  const none = { ownerId: null, ownerName: null, ownerSteps: [], ownerRank: null };
+  const ana = { id: 'ana', direction: false };
+
+  it('tells nothing about another case owner before that case reached the Owner step', () => {
+    const show = sealedShow();
+    const main = caseOf(show.model(), 'prize-1');
+    show.run({ type: 'select', at: at(), by: MOD.id, caseNumber: main });
+    show.run({ type: 'step', at: at(), by: MOD.id, step: 'open' });
+    for (const view of [publicView(show.model()), publicView(show.model(), undefined, ana)]) {
+      for (const c of view.cases) {
+        if (c.number !== 7) expect(c).toMatchObject(none);
+      }
+    }
+    expect(JSON.stringify(publicView(show.model()))).not.toContain('"ownerName":"Ana"');
+  });
+
+  it('tells all of it from the Owner step on, and keeps telling it after "return"', () => {
+    const show = sealedShow();
+    const main = caseOf(show.model(), 'prize-1');
+    show.run({ type: 'select', at: at(), by: MOD.id, caseNumber: main });
+    show.run({ type: 'step', at: at(), by: MOD.id, step: 'open' });
+    show.run({ type: 'step', at: at(), by: MOD.id, step: 'owner' });
+    expect(publicView(show.model()).cases[main - 1]?.ownerName).not.toBeNull();
+    show.run({ type: 'step', at: at(), by: MOD.id, step: 'return' });
+    const view = publicView(show.model());
+    expect(view.cases[main - 1]?.ownerId).not.toBeNull();
+    expect(view.cases.filter((c) => c.ownerName !== null)).toHaveLength(1);
+  });
+
+  it('always tells a viewer their own case, and the direction every case', () => {
+    const show = sealedShow();
+    expect(publicView(show.model()).cases[6]).toMatchObject(none);
+    expect(publicView(show.model(), undefined, ana).cases[6]).toMatchObject({
+      ownerName: 'Ana',
+      ownerRank: 3,
+    });
+    const direction = organiserView(show.model(), [MOD]).show;
+    expect(direction.cases.filter((c) => c.ownerName !== null)).toHaveLength(12);
+  });
+
+  it('lists the players by name in alphabetical order, a number only once revealed', () => {
+    const show = sealedShow();
+    const main = caseOf(show.model(), 'prize-1');
+    const names = (): string[] => publicView(show.model()).players.map((p) => p.name);
+    expect(names()).toHaveLength(12);
+    expect(names()).toEqual([...names()].sort((a, b) => a.localeCompare(b, 'en')));
+    expect(publicView(show.model()).players.every((p) => p.caseNumber === null)).toBe(true);
+    show.run({ type: 'select', at: at(), by: MOD.id, caseNumber: main });
+    show.run({ type: 'step', at: at(), by: MOD.id, step: 'open' });
+    expect(publicView(show.model()).players.every((p) => p.caseNumber === null)).toBe(true);
+    show.run({ type: 'step', at: at(), by: MOD.id, step: 'owner' });
+    expect(
+      publicView(show.model())
+        .players.filter((p) => p.caseNumber !== null)
+        .map((p) => p.caseNumber),
+    ).toEqual([main]);
+  });
+
+  it('is open once the show has ended', () => {
+    const view = publicView(playedShow().model());
+    expect(view.cases.every((c) => c.ownerName !== null)).toBe(true);
   });
 });
 

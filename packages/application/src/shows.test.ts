@@ -96,6 +96,21 @@ describe('quickTest', () => {
     expect(model.owners?.every((o) => o?.player.id.startsWith('bot-'))).toBe(true);
   });
 
+  it('builds the 30-case show of the seed sc-n32-30 (3 prizes, a bot in every case)', () => {
+    const outcome = service().quickTest(
+      { cases: 30, winners: 3, labels: [], seed: 'sc-n32-30' },
+      MOD,
+    );
+    if (!outcome.ok) throw new Error(outcome.error);
+    const { model } = outcome;
+    expect(model.state).toBe('live');
+    expect(model.owners).toHaveLength(30);
+    expect(model.owners?.every((o) => o?.player.id.startsWith('bot-'))).toBe(true);
+    expect(model.sealing?.assignment.filter((a) => a.artifactId.startsWith('prize-'))).toHaveLength(
+      3,
+    );
+  });
+
   it('gives the same show for the same seed', () => {
     const a = service().quickTest({ ...setup, seed: 'sc-n1-01' }, MOD);
     const b = service().quickTest({ ...setup, seed: 'sc-n1-01' }, MOD);

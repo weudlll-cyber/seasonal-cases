@@ -3,10 +3,11 @@
  * @brief  The views of a show: public, organiser, personal, and the result.
  *
  * Responsibility: the only way a show's state leaves the server. The public view holds a
- *                 case's artifact only once that case is open, and never the assignment or the
- *                 secret before the show has ended (CONCEPT §8). The organiser view adds the
- *                 direction and the organisers to hand over to, never the contents
- *                 (CONCEPT §3.3). Names and steps come from the `people` lookup where it knows
+ *                 case's artifact only once that case is open, a case's owner only once that case
+ *                 has reached its Owner step (the viewer's own case always, D103, D104), and never the
+ *                 assignment or the secret before the show has ended (CONCEPT §8). The organiser
+ *                 view adds the direction and the organisers to hand over to, never the contents
+ *                 (CONCEPT §3.3); it keeps every owner, as the direction holder always saw them. Names and steps come from the `people` lookup where it knows
  *                 the player (the server's accounts: a renamed or deleted account shows its
  *                 current name), else from the name recorded with the claim.
  * Depends on:     @sc/contracts (types), ./model.js, ./registration.js, ./sealing.js, ./setup.js
@@ -23,6 +24,7 @@ import {
   type PersonalView,
   type PublicShowView,
   type Rank,
+  type RosterEntry,
   type ShowResult,
   type Step,
 } from '@sc/contracts';
@@ -58,9 +60,32 @@ const nameOf = (people: People, claim: Claim | null): string | null =>
 const stepsOf = (people: People, id: string | undefined): Step[] =>
   id === undefined ? [] : [...(people(id)?.steps ?? [])];
 
-function caseView(model: ShowModel, caseNumber: number, people: People): CaseView {
-  const owner = ownerOf(model, caseNumber);
+/** Who looks at a view: the viewer's own case is whole to them, and the direction sees every owner. */
+export interface Viewer {
+  readonly id: string | null;
+  readonly direction: boolean;
+}
+const ANYONE: Viewer = { id: null, direction: false };
+
+/**
+ * Whether a case's owner is public: the case has reached its Owner step (it is open, and the stage
+ * is no longer between "Open" and "Owner" on it), or the show has ended (D103).
+ */
+function ownerRevealed(model: ShowModel, caseNumber: number): boolean {
+  if (model.state === 'ended') return true;
+  if (!model.opened.includes(caseNumber)) return false;
+  return model.selected !== caseNumber || model.step === 'owner';
+}
+
+function caseView(model: ShowModel, caseNumber: number, people: People, viewer: Viewer): CaseView {
+  const owned = ownerOf(model, caseNumber);
   const opened = model.opened.includes(caseNumber);
+  // The redaction of the owner: another's case tells nothing about its owner before its Owner step.
+  const shown =
+    viewer.direction ||
+    ownerRevealed(model, caseNumber) ||
+    (owned !== null && owned.player.id === viewer.id);
+  const owner = shown ? owned : null;
   return {
     number: caseNumber,
     ownerId: owner?.player.id ?? null,
@@ -71,6 +96,16 @@ function caseView(model: ShowModel, caseNumber: number, people: People): CaseVie
     // The redaction: an unopened case's content never leaves the server.
     artifact: opened ? sealedArtifact(model, caseNumber) : null,
   };
+}
+
+/** The owners by name, alphabetical; a case number only where that case's owner is public (D103). */
+function roster(model: ShowModel, people: People): RosterEntry[] {
+  const entries: RosterEntry[] = [];
+  for (let n = 1; n <= model.caseCount; n += 1) {
+    const name = nameOf(people, ownerOf(model, n));
+    if (name !== null) entries.push({ name, caseNumber: ownerRevealed(model, n) ? n : null });
+  }
+  return entries.sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 
 function foundPrize(
@@ -136,7 +171,11 @@ function namedBoard(model: ShowModel, people: People): BoardCase[] {
 }
 
 /** What everybody may see. */
-export function publicView(model: ShowModel, people: People = nobody): PublicShowView {
+export function publicView(
+  model: ShowModel,
+  people: People = nobody,
+  viewer: Viewer = ANYONE,
+): PublicShowView {
   return {
     id: model.id,
     state: model.state,
@@ -146,7 +185,10 @@ export function publicView(model: ShowModel, people: People = nobody): PublicSho
     winnerCount: model.prizes.length,
     prizeSlots: [...model.prizeSlots],
     artifactTable: [...model.prizes, model.blank],
-    cases: Array.from({ length: model.caseCount }, (_, i) => caseView(model, i + 1, people)),
+    cases: Array.from({ length: model.caseCount }, (_, i) =>
+      caseView(model, i + 1, people, viewer),
+    ),
+    players: roster(model, people),
     board: model.registrationOpen ? namedBoard(model, people) : null,
     commitment: model.sealing?.commitment ?? null,
     sealedAt: model.sealing?.at ?? null,
@@ -168,7 +210,11 @@ export function organiserView(
     model.holder === null
       ? null
       : { id: model.holder.id, name: people(model.holder.id)?.name ?? model.holder.name };
-  return { show: publicView(model, people), holder, organisers: [...organisers] };
+  return {
+    show: publicView(model, people, { id: null, direction: true }),
+    holder,
+    organisers: [...organisers],
+  };
 }
 
 /** Where one player stands: their claim, whether it holds, and their standing per case. */

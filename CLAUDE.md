@@ -110,6 +110,12 @@ A small task: before each push, the fast tests of the changed files
 checks, that one spec in one browser. The full checks run on GitHub through the draft PR; look at
 CI once at the end and before every merge, not between pieces.
 
+Every task: a local audit before the task's first push and after every red security job
+(`pnpm audit --audit-level high`: high and critical advisories over all dependencies, development
+ones included, K132); what it reports is fixed in the same push, as the owner's word allows
+(DECISIONS D97 for a transitive override). It is no hook: the pre-commit hook stays fast and
+offline. Long logs: "Working cheaply" below.
+
 A big move (a kit adoption, a migration, many known changes):
 
 1. Build all changes first; between them only the typecheck, the lint of the touched files and the
@@ -118,7 +124,9 @@ A big move (a kit adoption, a migration, many known changes):
    fault is fixed and only what the fix can have changed is checked again.
 2. The sweep runs once, at the end. What it finds is fixed together and only that is checked
    again (a colour: the contrast of the screens concerned; a shared part's size or spacing: the
-   screens that show it; anything else: the one screen). No further full run.
+   screens that show it; anything else: the one screen). No further full run. A narrowed
+   re-check on GitHub is `gh workflow run sweep.yml -f checks=<kind>` (probe, floors, axe or
+   contrast); locally `SK_SWEEP_CHECKS=<kind> pnpm sweep`.
 3. No walks or measurements between the pieces; a walk of its own only for what the sweep cannot
    check, named with its reason.
 4. The report says how many full runs there were and why. An exemption names its reason: a kit

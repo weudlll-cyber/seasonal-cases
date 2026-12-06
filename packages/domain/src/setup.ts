@@ -4,14 +4,19 @@
  *
  * Responsibility: say whether a setup is valid and, if not, why (CONCEPT §3.1); build the
  *                 artifact table from the settings (CONCEPT §6).
- * Depends on:     @sc/contracts (types), ./settings.js
+ * Depends on:     @sc/contracts, ./settings.js
  */
-import type { Artifact, PrizeSlot, Season } from '@sc/contracts';
+import { CASES_RANGE, type Artifact, type PrizeSlot, type Season } from '@sc/contracts';
 
 import type { ShowSettings } from './settings.js';
 
-// 2 ≤ N ≤ 99 and 1 ≤ W ≤ N (DECISIONS D3).
-export const CASE_LIMITS = { minCases: 2, maxCases: 99, minWinners: 1 } as const;
+// 2 ≤ N ≤ 32 and 1 ≤ W ≤ N (DECISIONS D3; the largest N is measured, D114, D120, and lives in the settings
+// catalogue, @sc/contracts `CASES_RANGE`).
+export const CASE_LIMITS = {
+  minCases: CASES_RANGE.min,
+  maxCases: CASES_RANGE.max,
+  minWinners: 1,
+} as const;
 
 export interface SetupInput {
   readonly cases: number;
@@ -51,7 +56,7 @@ export const prizeId = (slot: number): string => `prize-${String(slot)}`;
 
 /** The prize artifacts for slots 1…W and the blank, from the settings. */
 export function artifactTable(
-  settings: Pick<ShowSettings, 'prizeArtifacts' | 'relicName' | 'blankName'>,
+  settings: Pick<ShowSettings, 'prizeArtifacts' | 'relicName' | 'blankName' | 'blankImage'>,
   winners: number,
   season: Season,
 ): ArtifactTable {
@@ -60,8 +65,21 @@ export function artifactTable(
     const setting = settings.prizeArtifacts[i];
     const name = setting?.name ?? settings.relicName.replace('{n}', String(slot));
     const own = setting?.season ?? 'current';
-    return { id: prizeId(slot), name, season: own === 'current' ? season : own, prizeSlot: slot };
+    const image = setting?.image === undefined ? {} : { image: setting.image };
+    return {
+      id: prizeId(slot),
+      name,
+      season: own === 'current' ? season : own,
+      prizeSlot: slot,
+      ...image,
+    };
   });
-  const blank: Artifact = { id: BLANK_ID, name: settings.blankName, season, prizeSlot: null };
+  const blank: Artifact = {
+    id: BLANK_ID,
+    name: settings.blankName,
+    season,
+    prizeSlot: null,
+    ...(settings.blankImage === undefined ? {} : { image: settings.blankImage }),
+  };
   return { prizes, blank };
 }

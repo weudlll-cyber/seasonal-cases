@@ -27,7 +27,7 @@ owner confirms them.
   organiser knows it. A commitment is published at sealing and the secret revealed after the show
   (CONCEPT §3.3, §8).
 - **D7 — The dock's height stays free.** At PC sizes the stage screens (registration board,
-  stage, result) keep the kit's dock height free at the bottom (190 px, 150 px under 760 px high;
+  stage, result) keep the kit's dock height free at the bottom (190 px, 100 px under 760 px high since kit v0.41.0, 150 px before;
   the kit's `CALL_SLOT` constants), so the chat dock fits later without a re-layout (night chain
   SC-N1, piece 3).
 - **D8 — The moderator ends the show.** "End show" is offered once the last prize has been
@@ -421,6 +421,47 @@ the owner confirmed them on 2026-11-23 (D46).
   a merge commit and tagged `v1.1.0`. The chain SC-N17 adopts kit v0.41.0 to v0.44.1 on a
   fresh branch, `kit/v0.44-adoption`, and is not merged until the owner has looked at it.
 
+## 2026-12-02, night chain SC-N17: advisories
+
+- **D97 — A high or critical advisory is fixed by a pnpm override (owner, 2026-12-02).** Every
+  high or critical finding that the `security` job reports (`pnpm audit --prod`, osv-scanner on
+  the lockfile) is fixed by a pnpm override to the first patched version in
+  `pnpm-workspace.yaml`, development dependencies included, one commit per finding. If no patched
+  version exists, or the override breaks the typecheck, the lint or the unit tests of the touched
+  package, the override is reverted, the finding goes to the owner and the work stops there. Done
+  on `kit/v0.17-adoption` before the merge: `ws` (GHSA-37g9-w4hg-h9qr) and `cross-spawn`
+  (GHSA-ghv9-86vm-4v8m).
+
+## 2026-12-02, night chain SC-N18: the stage and the text sizes
+
+- **D98 — At a large root font the desktop stage scrolls (owner, 2026-12-02).** Below the floors
+  the screen itself is the named scroll area ("Stage") at every width, not only on a phone
+  (`.stage-screen { overflow-y: auto }`, `apps/web/src/stage/stageParts.css`); the studio keeps
+  `22rem` (`stage.css`), so a large root font leaves it room and the screen scrolls; the case at
+  the front has a floor of `9.375rem` instead of `150px` (`front.css`). At a 16 px root font
+  nothing moves.
+- **D99 — The kit resolves fitted text sizes for all games (owner, 2026-12-02).** The game's own
+  text sizes (`OWN_SIZES`, `e2e/screens.spec.ts`, BACKLOG 88) stay as built and no
+  `intendedTextSizes` is declared; the list goes when the kit's rule for fitted text sizes
+  arrives.
+
+## 2026-12-03, night chain SC-N19: the scaled text tokens
+
+- **D100 — Fitted text uses the kit's scaled text tokens (owner, 2026-12-03).** Every font size of
+  the form `max(var(--sk-floor-*), calc(var(--fit, 1) * Npx))` in `apps/web/src` is the scaled
+  token nearest to N at a 16 px root font (`--sk-fit-font-size-small`, `-body`, `-lead`, `-title`;
+  a tie goes to the larger); the game keeps no scaled base of its own, and `OWN_SIZES` is gone from
+  `e2e/screens.spec.ts`. The case number (`.cp-number`, 22 % of the case's width) keeps its size and
+  is declared once as `intendedTextSizes` with this decision's number. Supersedes D99.
+
+## 2026-12-03, night chain SC-N21: the way back to the call
+
+- **D101 — "Back to the call" also ends the stage ceremony (owner, 2026-12-03; extends D91).** While
+  the website's shared call is live, the kit's `BackToCall` stands in the ceremony's end paragraph
+  beside "See the result" (second, `sk-btn`), as on the result page. The call id is the value the
+  result page gets (`App.tsx` passes it through `Routes` and `Stage` to `Ceremony`); without a live
+  call (normal mode, or website mode without one) nothing is drawn.
+
 ## 2026-12-03, task SC-G1: the command rules are enforced
 
 - **D102 — The command rules are enforced by a hook (owner, 2026-12-03, every project).** "One
@@ -431,3 +472,100 @@ the owner confirmed them on 2026-11-23 (D46).
 worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git replace` and an
   agent with `isolation: "worktree"`. The `deny` rules of the settings stay. The number follows
   D101, which stands on `kit/v0.44-adoption` (D97 to D101 reach master with that branch).
+
+## 2026-12-04, night chain SC-N25: the owners stay secret, the player's own case, the chat
+
+- **D103 — An owner stays secret until their case's Owner step (owner, 2026-12-04).** The public
+  view tells nothing about a case's owner (`ownerId`, `ownerName`, `ownerSteps`, `ownerRank` are
+  empty) until that case has reached its Owner step, the way `artifact` is held back until Open;
+  from the Owner step on the owner is public and stays public, the result included. The stage shows
+  the case number alone under a closed or unrevealed case and the owner's name under a revealed one.
+  The Players panel lists the players' names in alphabetical order without case numbers, a name
+  getting its number once its case is revealed (the view's `players` roster). The registration
+  board after the close shows no owner beside any case but the viewer's own. The direction holder's
+  view and the claimants list during registration stay as they were. The admin pages are not
+  touched.
+- **D104 — A player sees which case is theirs (owner, 2026-12-04).** A signed-in player who owns a
+  case sees "Yours" under it on the stage instead of a name, and one more fact "Your case N" in the
+  focus bar beside "23 cases left" and "3 prizes left". Only the owner sees it; no one else sees
+  "Yours". The viewer always receives their own case in full. From the case's Owner step on it shows
+  as for everyone.
+- **D105 — The development server runs as a standalone install (owner, 2026-12-04).**
+  `SC_CHAT_ORIGIN` is no longer set in `apps/server/dev.env`, so localhost:5470 shows no docked
+  chat (`DockedScreen withoutChat`). The website's dev server is the way to see the chat while developing
+  (README). The preview (127.0.0.1:4420) keeps its stand-in chat.
+- **D106 — The focus bar has no "Chat" button (owner, 2026-12-04).** The dock's own bar stays and
+  shows the unread count; the bar's "Chat" button, its hand-over and the dock bridge are gone.
+
+## 2026-12-04, task SC-N26: the arc back, the emblem in the focus bar
+
+- **D107 — The stage shows its cases on the half circle, as before SC-N25 (owner, 2026-12-04).**
+  The three straight rows with a hole in the middle are withdrawn. The cases stand on one to four
+  concentric half ellipses in two rows up to 32 cases (CONCEPT §7), laid out in pixels from the
+  measured boxes (`stage/arc.ts`, `stage/useArenaLayout.ts`) so that no two cases' boxes overlap
+  at any size; the arc fills the stage's width and height, the case at the front keeps the hollow at
+  its foot, and the arena grows and scrolls only where no ring count keeps the cases themselves
+  apart. Where the stage is too low for the hollow, the front case may lie over cases while it is
+  there (the rest is dimmed).
+- **D108 — The focus bar's lead shows the game's emblem before the name (owner, 2026-12-04).** As the
+  app header does, in the kit's `lead` part of the game bar; it hides with the lead on a phone.
+- **D109 — A failed read of the signed-in user is not "signed out" (SC-N26 piece 3, 2026-12-04).** The
+  measurement: on a PostgreSQL-backed server the session, the show and its direction holder survive
+  a restart (they are in the database), and an organiser who reloads gets the direction bar. A page
+  that loaded while the server was still starting read api/me, failed, took that for "nobody" and
+  never asked again, so the socket delivered the organiser view to a page that believed it was a
+  guest and the bar stayed away until the next reload. The page now stays loading and asks again
+  every 2 s until the server answers (`lib/session.ts`). A server without a database keeps shows
+  and sessions in memory only, so a restart there ends them: that is the development stand-in, not
+  a fault of the game.
+- **D110 — The app header stays during a live show (owner, 2026-12-05).** As in Seasonal Bingo
+  Royale: the header (icon, the way back in website mode, menu, account, theme) is on every screen,
+  and the focus mode that swapped it for the kit's game bar is gone (`useFocusMode` is no longer
+  called, D56 and D62 changed in this respect, D108 is replaced). The show's buttons (Sound,
+  Applaud, Players, Full screen, for the direction holder on a phone the direction panel) and the
+  facts "cases left", "prizes left" and "Your case N" are one row directly above the stage, the
+  kit's `GameBar` without `back` and `lead` (`shell/FocusBar.tsx`, drawn by the stage); its panel
+  is a sheet under that row. Full screen shows the stage with its row, never the header.
+- **D111 — An organiser or admin can take the direction over (owner, 2026-12-05).** One who does
+  not hold the direction of a live show sees "Take over the direction" in the stage's direction
+  line; a click asks "Take over the direction?" and on "Yes, take over" the server moves the
+  direction to them whether or not the holder is connected: the command `takeOver`, the event
+  `tookOver`, the message `direction:takeOver` (naming the show only; the server takes the id and
+  name from the session). The former holder's screen says "You no longer direct this show." and
+  shows the stage as a viewer's, with the same button to take it back. Players and guests never
+  see it. The kit has no confirm part, so the question is the game's own, as "End show" asks.
+- **D112 — The development sign-in returns the same account for the same name and role (owner,
+  2026-12-05).** It replaces D24's fresh account per sign-in: a second tab with the same name and
+  role is the same person, another name or role another one, and a player's rank follows the
+  latest sign-in. Only `POST /api/dev/sign-in` changes; the real sign-in is untouched, and the
+  duplicate "Ada" accounts already in the development database are left as they are.
+- **D113 — The stage follows the app's theme (owner, 2026-12-05).** The stage is drawn in the
+  app's light or dark theme, not in one fixed look: a warm studio with a wooden floor in light, the
+  website's night blue in dark, each with its spotlight. The studio's colours are tokens with a
+  value per theme (`apps/web/src/stage/studio.css`).
+- **D114 — The most cases is measured (owner, 2026-12-05).** The largest number of cases is as many
+  as every sweep size shows within the kit's floors (all cases inside the arena, none over another,
+  numbers at the text floor, targets at least 24 px), measured, and at most 99. Measured at the
+  five sweep sizes, the binding one is 1024x600: it fits up to 36 cases and not 37 to 40. The
+  maximum is 36, one source in the settings catalogue (`CASES_RANGE` in `packages/contracts`); the
+  setup's limit and the setup form follow it, and stored settings above it are clamped when read.
+  This lowers D3's 99. The default of 24 cases stays.
+- **D115 — Every artifact has an image (owner, 2026-12-05).** An image from a fixed set of twelve
+  (stone, key, crystal, acorn, blossom, sun, star, crown, leaf, snowflake, moon, bell). Defaults:
+  the prize slots take stone, key, crystal, acorn, blossom, sun, star, crown in turn; the blank
+  artifact takes the leaf. An admin may pick another per artifact, and one for the blank artifact,
+  in the settings; a show copies them when it is created (D25).
+- **D116 — Flights and openings vary per case (owner, 2026-12-05).** The settings' travel and
+  opening durations stay the averages. Each case varies around them (0.65 to 1.35 times), with one
+  of five flight paths and one of three ways of opening, all drawn from the show's id and the case
+  number, so every viewer sees the same. Under reduced motion a case moves straight in 200 ms.
+- **D117 — At least eight case models (owner, 2026-12-05).** The cases come in at least eight
+  models, varied from case to case and fixed for a show. Ten are built (`stage/caseModels.css`,
+  chosen by `stage/variety.ts` from the show's id and the case number).
+- **D118 — The stage matches design C (owner, 2026-12-05).** On a phone the cases fill the arena's height in several rows and the arena scrolls down, not sideways, when more cases exist than fit; on the PC the half circle with tables stays. The prize plaques show prizes only, and the owner dot keeps the case's glow colour. The blossom and snowflake drawings stay as they are for now. Built: the case size is the largest at which all cases with their tables and plates stand apart (a function of the arena's box, not of the count), the plate always shows the name (ellipsis; D60's no-cut rule is replaced for the plate), and the most cases, measured again, is 25 (binding size 1024x600, both themes), which lowers D114's 36.
+
+- **D119 — The PC stage does not scroll; more cases use the empty space (owner, 2026-12-05).** To fit more cases on a PC the empty space is used: the front case's hollow holds cases while no case is selected, tables get shorter legs where room is tight, and the prize row slims on low windows. On a phone the arena keeps scrolling down (D118). Owner names under opened cases show at least ten characters before an ellipsis. Built: two plans (idle over the whole arena, held clear of the front box, moved with an animation), the leg shortens from 0.62 to 0.25 case widths before a case shrinks, the prize row is one line per prize at 800 px height or less, plates are placed clear of case pictures and other plates (a later plate moves down, else all are cut a step), and the most cases, measured again, is 31 (binding size 1024x600, both themes; 1280x720 holds 50, 1920x950 99, the phones all). At 1024x600 the ten-character rule holds only where the count is modest; with the most cases plates are cut shorter (BACKLOG).
+
+- **D120 — 30 cases fit on the PC stage at every PC size; a studio look (owner, 2026-12-05).** 30 cases fit on the PC stage at every PC size as the owner sees it (1920x950, 1280x720 and 1024x600, with the chat dock and call place), with no arena or page scrolling; on phones the arena keeps scrolling down (D118). The case may be taller than wide. The cases need not stand on single tables: one shared table, a continuous plinth or steps are allowed; the look should be as real as possible, like a TV studio. The case size is planned as if at least 30 cases stood on the stage. The flights to the front stay as they are. Built: a studio set behind the stage, three looks chosen by the catalogued setting "Stage look" (`presentation.stageLook`): steps (default), desk, tables; steps and desk stand the cases in rows (`rowsPlan.ts`), tables keep the half circles; every size is planned for at least 30 cases; the PC arena has no scroll bar and the stage takes what the screen leaves it; the cases' glide is a FLIP of `transform`; the empty case's artifact is opaque; the most cases is 32, bound by 1024x600 (D119's 31 lowered nothing: it rises by one). Measured numbers: docs/NIGHT-2026-12-03-kit-0.49.2.md, SC-N31 pieces 7 and 10. The three looks and their setting were removed again by D122.
+- **D121 — The dev stack shows everything production shows (owner, 2026-12-05).** The dev stack shows the kit's chat dock and call place (with the same stand-ins the preview uses where no real service exists) and every other website-mode part. This replaces the earlier rule that dev runs without the chat strip, which is D105. Built: `pnpm dev` starts the kit's stand-in website on 5380 and proxies `/embed` to it (`apps/web/devSite.ts`).
+- **D122 — The circle of single tables is the only stage look; a studio screen; 30 cases at every PC size (owner, 2026-12-06).** The stage look is the circle of single tables (concept C of SC-N31); the steps and desk looks and the setting "Stage look" are removed. The back wall is one large, softly glowing studio screen in the centre showing the game's emblem, with darker studio side walls and the spotlights. To fit 30 cases the circle may use three rings and shorter table legs where room is tight; where single tables still cannot fit 30 cases at a window size, the cases there stand on curved podiums that follow the same rings instead of tables. 30 cases fit at every PC size as the owner sees it (D120 stays). Built: `presentation.stageLook` is gone from the contracts, the catalogue, the admin form and the server (a stored `stageLook` in old settings or shows is ignored when read); the planner places every case (a layout that fits no ring falls back to plain rows on a growing arena, never to the arena's centre); rings are superellipses that grow boxier on a low and wide stage, step in across and up apart, and an inner ring gives up only the slots that touch an outer one; up to three rings; the PC floor of a case is 40 px on tables and 36 px on podiums (`PODIUM_LEAST`); the top ring keeps headroom for an opened lid; podiums are drawn by `podium.ts` and `Podiums.tsx`; the most cases stays 32 (33 fails at 1024x600 beside the front case). Measured numbers: docs/NIGHT-2026-12-03-kit-0.49.2.md, SC-N32.

@@ -14,13 +14,13 @@
   margin-left: auto;
   color: var(--sk-color-text-muted);
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: max(var(--sk-floor-text), 14px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
 .stage-note {
   margin: 0;
   text-align: center;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 17px));
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 /* The applause count (./Stage.tsx, D39): a small pill at the right, once someone claps. */
@@ -30,7 +30,7 @@
   padding: 2px 12px;
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-glass);
-  font-size: max(var(--sk-floor-text), 14px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
   font-variant-numeric: tabular-nums;
 }
 
@@ -63,12 +63,12 @@
 
 .lower-third-case {
   grid-column: 1 / -1;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 14px));
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
   opacity: 0.85;
 }
 
 .lower-third-name {
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * 32px));
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   font-weight: var(--sk-font-weight-heading);
   /* A long name wraps to a second line; it is never cut with an ellipsis (D60). */
   overflow-wrap: anywhere;
@@ -79,7 +79,7 @@
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-autumn);
   color: var(--sk-color-on-season);
-  font-size: max(var(--sk-floor-text), 14px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
   font-weight: var(--sk-font-weight-strong);
   white-space: nowrap;
 }
@@ -136,7 +136,7 @@
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface);
-  font-size: max(var(--sk-floor-text), 14px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
 .direction-hint {
@@ -172,7 +172,14 @@
   color: var(--sk-color-danger);
 }
 
-/* Phone widths: two rows of cases in their scroll area, the centre stage below them. */
+/* Below the floors the screen itself is the named scroll area ("Stage"), at every width: at a
+   large root font the desktop stage scrolls as the phone one does (DECISIONS D98). */
+.stage-screen {
+  overflow-y: auto;
+}
+
+/* Phone widths: straight rows of cases that fill the arena's height (./stagePlan.ts `planPhone`); the
+   arena scrolls down, never sideways, and the centre stage stands below it. */
 @media (max-width: 699px) {
   .stage {
     display: flex;
@@ -185,32 +192,9 @@
     position: relative;
     inset: auto;
     flex: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-
-  /* 88 px columns: "Unclaimed" stays whole at the 14 px text floor (66 px inside a 78 px
-     column cut it); three columns fit a 360 px phone, more scroll sideways as before. */
-  .arena {
-    display: grid;
-    grid-auto-columns: 88px;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, auto);
-    gap: 8px;
-    width: max-content;
-    height: auto;
-    min-height: 0;
-    padding: 4px var(--sk-space-1);
-  }
-
-  .case-token {
-    position: static;
-    width: auto;
-    translate: none;
-  }
-
-  .case-token .case-picture {
-    --cw: 80px;
+    height: var(--arena-h, 260px);
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   .centre,
@@ -233,11 +217,6 @@
 
   .spotlight {
     inset: 0 5%;
-  }
-
-  /* Below the floors the screen itself is the named scroll area ("Stage"). */
-  .stage-screen {
-    overflow-y: auto;
   }
 
   .stage {

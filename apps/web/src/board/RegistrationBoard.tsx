@@ -5,14 +5,16 @@
  *
  * Responsibility: render the conflict view and the player's standings exactly as the server
  *                 sent them; a player picks or changes a case with one click. After the close the
- *                 board shows each case's owner. The screen scales down evenly and keeps the
+ *                 board shows no owner but the viewer's own, until a case's Owner step (D103). The screen scales down evenly and keeps the
  *                 dock's height free (DECISIONS D7); the cases sit in a named scroll area.
- * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./ArtifactTable.js
+ * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./ArtifactTable.js,
+ *                 ../stage/ownerRule.js
  */
 import { StepBadges, useDockReserve, useFitScale } from '@seasonal/kit/react';
 import {
   ownerText,
   type BoardCase,
+  type Me,
   type PersonalView,
   type PublicShowView,
   type Standing,
@@ -20,6 +22,7 @@ import {
 import { formatTime } from '@sc/ui';
 import type { CSSProperties } from 'react';
 
+import { isOwnCase, ownerRevealed } from '../stage/ownerRule.js';
 import { ArtifactTable } from './ArtifactTable.js';
 
 const HINTS: Record<Standing, string> = {
@@ -30,8 +33,13 @@ const HINTS: Record<Standing, string> = {
   lower: 'Your rank is lower: the holder keeps it',
 };
 
+// A board case; `secret` only after the close, where the owner is not yet public.
+type Entry = BoardCase & { readonly secret?: boolean };
+
 export interface BoardProps {
   readonly show: PublicShowView;
+  // The viewer: after the close their own case alone shows its owner.
+  readonly me: Me | null;
   readonly personal: PersonalView | null;
   // Present for a signed-in player while registration is open.
   readonly onClaim?: (caseNumber: number) => void;
@@ -52,7 +60,9 @@ function PickLine({ personal }: { personal: PersonalView | null }) {
 }
 
 // Before the close a case without a holder is free; after it, nobody claimed it (D34).
-function Claimants({ entry, closed }: { entry: BoardCase; closed: boolean }) {
+function Claimants({ entry, closed }: { entry: Entry; closed: boolean }) {
+  // A case whose owner is still secret says nothing beside its number.
+  if (entry.secret === true) return null;
   if (entry.holder === null) {
     return <span className="board-free">{closed ? ownerText(null) : 'free'}</span>;
   }
@@ -81,7 +91,7 @@ function BoardCaseCard({
   onClaim,
   closed,
 }: {
-  entry: BoardCase;
+  entry: Entry;
   standing: Standing | undefined;
   onClaim: ((caseNumber: number) => void) | undefined;
   closed: boolean;
@@ -115,12 +125,16 @@ function BoardCaseCard({
   );
 }
 
-/** After the close: the owner of each case. */
-function owners(show: PublicShowView): BoardCase[] {
-  return show.cases.map((c) => ({
-    number: c.number,
-    holder:
-      c.ownerId === null || c.ownerName === null
+/**
+ * After the close: the viewer's own case with its owner, a case already at its Owner step with its
+ * owner, and every other case with the number alone (D103). `secret` marks those, so a case
+ * nobody claimed does not read "Unclaimed" before its Owner step either.
+ */
+function owners(show: PublicShowView, me: Me | null): Entry[] {
+  return show.cases.map((c) => {
+    const shown = ownerRevealed(show, c) || isOwnCase(c, me);
+    const holder =
+      !shown || c.ownerId === null || c.ownerName === null
         ? null
         : {
             playerId: c.ownerId,
@@ -128,18 +142,18 @@ function owners(show: PublicShowView): BoardCase[] {
             steps: c.ownerSteps,
             rank: c.ownerRank ?? 0,
             at: show.createdAt,
-          },
-    others: [],
-  }));
+          };
+    return { number: c.number, holder, others: [], secret: !shown };
+  });
 }
 
-export function RegistrationBoard({ show, personal, onClaim, error }: BoardProps) {
+export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardProps) {
   const reserve = useDockReserve();
   const fitRef = useFitScale<HTMLElement>('cases', `${show.id}:${String(show.caseCount)}`, true, {
     afterFonts: true,
   });
   const standings = new Map(personal?.standings.map((s) => [s.number, s.standing]) ?? []);
-  const entries = show.board ?? owners(show);
+  const entries: Entry[] = show.board ?? owners(show, me);
   const style = { '--dock-reserve': `${String(reserve)}px` } as CSSProperties;
   return (
     <section
