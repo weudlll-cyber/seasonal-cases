@@ -28,6 +28,7 @@
 | 1.23 | 2026-12-05 | Task SC-N28, from the owner's decisions of 2026-12-05: the stage follows the app's theme, every case is one of ten models on its own table, flights and openings vary per case, every artifact has an image, the prize plaques replace the scoreboard, the most cases is 36 (§3.1, §6, §7, §9). |
 | 1.24 | 2026-12-05 | Task SC-N29, from the owner's decisions of 2026-12-05: the stage matches design C: tables with a visible top, leg and foot, cases as large as the arena allows in a half circle, the owner's name always on its plate, a phone grid of rows that scrolls down, the most cases is 25 (§3.1, §7, §9). |
 | 1.25 | 2026-12-05 | Task SC-N30, from the owner's decisions of 2026-12-05: the PC stage never scrolls; the empty centre holds cases while none is selected, tables get shorter legs where room is tight, the prize row slims on low windows, owner names show at least ten characters where the room allows, the most cases is 31 (§3.1, §7, §9). |
+| 1.26 | 2026-12-05 | Task SC-N31, from the owner's decisions of 2026-12-05: 30 cases fit on the PC stage at every PC size as the owner sees it, with no arena or page scrolling; the cases stand in a studio set on lit steps (default), at one long desk, or on small tables (setting "Stage look"); the case may be taller than wide; the artifact is opaque; the dev stack shows what production shows (§3.1, §7, §9, §10). |
 
 This document is the single valid concept. Every revision replaces it whole and adds a row above.
 Decisions in it are facts with a date; proposals are marked as proposals until the owner confirms them.
@@ -75,8 +76,8 @@ SETUP → REGISTRATION → SEALED → LIVE → ENDED
 - Number of cases **N** and number of winners **W** (W ≤ N). Both are chosen per show before it
   starts (decided 2026-11-21). Defaults are settings (proposal: N = 24, W = 3). The largest N is
   the number of cases the stage shows in full, clear of each other, at every check size within the
-  kit's floors, measured, at most 99; it is **31** (decided 2026-12-05, D114, measured again for
-  the stage of D119; the binding size is 1024x600).
+  kit's floors, measured, at most 99; it is **32** (decided 2026-12-05, D114, measured again for
+  the stage of D120; the binding size is 1024x600 with the website's chat dock).
 - Prize slots 1…W. Each slot has an optional label (free text, e.g. "Prize 1"). Prizes are managed
   outside the game; the game only shows the labels (decided 2026-11-21). Labels may be empty when
   the prizes are not yet known; the show then says "Prize 1", "Prize 2", …
@@ -225,28 +226,29 @@ case itself is built in CSS 3D (§7, "The case").
   owns case N, and to him alone. On a desktop the direction bar stays under the stage; an organiser
   who does not hold the direction sees the take-over line there instead (§3.4).
 
-- **Stage** (decided 2026-12-05, D118, D119): on a PC the cases stand in a half circle of up to five
-  concentric rings that uses the arena's whole width. The PC stage does not scroll. While no case is
-  selected the half circle is planned over the whole arena, the hollow of the front case included;
-  when a case is selected the others move to a second plan that keeps clear of its box and return
-  after "Back to stage" (instant under reduced motion). The cases are as large as the arena
-  allows: the size is the largest at which all cases, each with its table and name plate, stand
-  apart without overlap. The size follows the arena's box alone, never the count of cases. Where
-  room is tight a table's leg shortens before its case shrinks (to a quarter of a case width at
-  least). On windows 800 px high or less the prize row is one line per prize. Owner names stand on
-  plates up to ten characters wide, clear of every case picture and other plate; where the room
-  cannot give a plate ten characters it is cut shorter (the full name stays in its title and
-  accessible name). Where even the least size does not hold the cases, the arena scrolls down,
-  never sideways. On a phone (below 700 px) the cases fill the arena's height in straight rows of
-  as many columns as fit, each case at least the kit's touch target wide; where more cases exist
-  than fit, the arena scrolls down. Each case shows its number and a soft season glow, and its
-  owner's name once that case's Owner step has passed (§3.4); the player's own case shows "Yours"
-  until then. The selected case moves large into the centre; the rest dims.
+- **Stage** (decided 2026-12-05, D118, D119, D120): on a PC the cases stand in rows on a studio set (an LED
+  wall in the season colour, a truss with lamps, a glossy floor). The PC stage does not scroll: neither the
+  arena nor the page, idle, with a case at the front, in a flight and on the way back, at every PC size as the
+  owner sees it (website mode with the chat dock and call place: 1920x950, 1280x720, 1024x600). **30 cases fit
+  at every PC size**, and the size of the cases is planned as if at least 30 stood on the stage, so a show of
+  fewer cases never gets larger ones. The look is a setting (§9, "Stage look"): **steps** (default: lit risers in
+  a gentle curve, the rows staggered), **desk** (one long studio desk of at most three rows) or **tables** (each
+  case on a small table of its own, on half circles). The case may be taller than wide (its picture's
+  height-to-width ratio is 1.45 on steps and desk). While a case is selected the others stand clear of its box
+  (at a smaller size where they must) and return after "Back to stage"; the move is one smooth glide of each case
+  in the show's travel time (instant under reduced motion). Owner names stand on plates up to ten characters
+  wide, clear of every case picture and other plate; where the room cannot give a plate ten characters it is cut
+  shorter (the full name stays in its title and accessible name). On a phone (below 700 px) the cases fill the
+  arena's height in straight rows of as many columns as fit, each case at least the kit's touch target wide;
+  where more cases exist than fit, the arena scrolls down, never sideways (D118). Each case shows its number and
+  a soft season glow, and its owner's name once that case's Owner step has passed (§3.4); the player's own case
+  shows "Yours" until then. The selected case moves large into the centre; the rest dims. An artifact is never
+  see-through.
 - **Light and the studio** (decided 2026-12-05, D113): the stage follows the app's theme. Dark is
   the website's night blue, light a warm cream wall with a wooden floor, each with a spotlight cone
-  and a glow on the selected case and the four season shimmers, never flat black or white. Every
-  case stands on its own table (a top at least 1.1 case widths wide, a visible leg and foot, drawn
-  behind the opaque case), and the owner's name is a small plate with a colour dot in the case's
+  and a glow on the selected case and the four season shimmers, never flat black or white. In the
+  tables look every case stands on its own table (a top at least 1.1 case widths wide, a visible leg and foot,
+  drawn behind the opaque case); in the other two looks the cases stand on the steps or at the desk. The owner's name is a small plate with a colour dot in the case's
   glow colour. The plate always shows the name at the text floor or larger, cut with an ellipsis
   where the room is short; the full name is its accessible name and its title.
 - **Prize plaques** (decided 2026-11-21, as plaques 2026-12-05): above the stage, one plaque per
@@ -313,7 +315,7 @@ case itself is built in CSS 3D (§7, "The case").
 Everything adjustable without touching code (ecosystem rule), each value with a description,
 min/max where technically needed and a warning on delicate values. Changes apply to new shows only.
 
-Proposed catalogue for the full build: default N and W; min/max N (the largest is 31, §3.1);
+Proposed catalogue for the full build: default N and W; min/max N (the largest is 32, §3.1); the stage look (steps, desk or tables, §7);
 artifact names, images and order; the blank artifact's image; the
 blank artifact name; step animation durations; confetti on/off; whether registration shows the
 current claimants (default: yes, decided 2026-11-21); chronicle length; rank source (website /

@@ -14,10 +14,12 @@
  *                 Everything else passes, an input that is no JSON too.
  *                 Other quoted text is never judged, so `grep "a|b" file` passes. The rules are
  *                 CLAUDE.md "Git" and DECISIONS D102; a session loads the hook at its start.
- * Depends on:     node (no dependencies); runs the same on Windows and Linux.
+ * Depends on:     node, ./gitRules.mjs (the git rules); runs the same on Windows and Linux.
  */
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
+
+import { gitCommand, gitRule } from './gitRules.mjs';
 
 const NAMES = {
   separator: 'Run one command per tool call: split the steps into separate calls',
@@ -245,29 +247,6 @@ class Scanner {
       if ((strip ? line.replace(/^\t+/, '') : line) === delim) return;
     }
   }
-}
-
-/** The git command in a word list, with its subcommand and arguments, or null. */
-function gitCommand(words) {
-  let i = 0;
-  while (i < words.length && (words[i] === '&' || /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i]))) i += 1;
-  if (words[i] === undefined || !/(^|[\\/])git(\.exe)?$/.test(words[i])) return null;
-  i += 1;
-  while (i < words.length && words[i].startsWith('-')) {
-    i += ['-C', '-c', '--git-dir', '--work-tree', '--namespace'].includes(words[i]) ? 2 : 1;
-  }
-  return { sub: words[i], args: words.slice(i + 1) };
-}
-
-const forcing = (arg) =>
-  arg.startsWith('--force') || /^-[A-Za-z]*f[A-Za-z]*$/.test(arg) || arg.startsWith('+') || arg.includes(':+');
-
-/** The rule a git command breaks, or null. */
-function gitRule({ sub, args }) {
-  if (sub === 'worktree') return 'worktree';
-  if (sub === 'filter-branch' || sub === 'filter-repo' || sub === 'replace') return 'rewrite';
-  if (sub === 'push' && args.some(forcing)) return 'force';
-  return null;
 }
 
 /** The rule a shell command breaks, or null. */

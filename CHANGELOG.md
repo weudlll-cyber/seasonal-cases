@@ -3,6 +3,23 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.29 (kit v0.53.0)
+
+- **Kit v0.53.0 adopted;** the project's command guard now judges substitutions and backticks, and the
+  `minimatch` override is `>=11.0.10 <12`.
+- **The dev stack shows what production shows (D121):** `pnpm dev` starts the kit's stand-in website
+  (5380) and proxies `/embed`, so the chat dock and call place are there (`apps/web/devSite.ts`).
+- **The stage is a studio (D120):** a set behind it (`stage/StudioSet.tsx`), redrawn taller cases
+  (`stage/CasePicture.tsx`, ratio 1.45 on steps and desk), every game text size is the kit's token.
+- **Three looks, one setting ("Stage look", `presentation.stageLook`):** steps (default), desk and tables
+  (`stage/rowsPlan.ts`, `stage/LookArt.tsx`, `stage/stageLook.ts`); every size is planned for at least
+  30 cases; the box model moved to `stage/caseBox.ts`.
+- **The PC stage never scrolls:** the arena has no scroll bar on a PC and the stage takes what the screen
+  leaves it (its 22 rem minimum went); the front case's width fits the arena's height
+  (`e2e/noScroll.spec.ts`).
+- **The cases glide as a FLIP of `transform`** (`stage/flip.ts`); the empty case's artifact is opaque.
+- **The most cases is 32 (was 31),** bound by 1024x600 with the dock.
+
 ## 1.2.0-rc.28 (kit v0.52.1)
 
 - **The PC stage holds more cases without scrolling (D119):** while no case is selected the half

@@ -55,7 +55,13 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   without scrolling (D119): the hollow holds cases while none is selected, tables get shorter legs,
   the prize row slims at 800 px height or less, owner plates reach ten characters where room allows,
   and the most cases is 31 (BACKLOG 101 open: names versus count); the sheet's SC-N30 section has
-  the tables.
+  the tables. SC-N31 (`1.2.0-rc.29`) adopted kit v0.53.0, made the dev stack show what production shows
+  (D121), measured the stage as the owner sees it (with the chat dock) and rebuilt it as a studio (D120):
+  kit text sizes, a studio set, redrawn taller cases, three looks by the setting "Stage look" (steps,
+  default; desk; tables), 30 cases fit at every PC size with no scrolling, a smooth glide, an opaque
+  artifact, and the most cases is 32 (bound by 1024x600 with the dock); the sheet's SC-N31 section has the
+  tables of pieces 3, 7, 9 and 10 and what needs the owner's word (the front case is about 12 px taller than
+  the stage at 1024x600).
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -215,8 +221,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.52.1, newest v0.53.0, 1 release behind` (`pnpm kit:check`, 2026-12-05,
-  end of task SC-N30; the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+- **Kit:** `kit: pinned v0.53.0, newest v0.53.0, current` (`pnpm kit:check`, 2026-12-06,
+  end of task SC-N31; the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139) are not used yet and wait for the owner's word
   (BACKLOG 93). Left for the kit: the scaled text

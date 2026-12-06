@@ -57,7 +57,7 @@ const RESTING = 0.5;
 
 async function expectNone(page: Page, when: string, tolerance = RESTING): Promise<void> {
   const o = await overflow(page);
-  expect(o, when).toEqual({ arena: [0, 0], page: [0, 0], past: expect.any(Number) as number });
+  expect({ arena: o.arena, page: o.page }, when).toEqual({ arena: [0, 0], page: [0, 0] });
   expect(o.past, `${when}: a case past the arena`).toBeLessThanOrEqual(tolerance);
 }
 
