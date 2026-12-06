@@ -65,7 +65,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   fixed at its cause), gave the stage one large softly glowing studio screen with the game's emblem, fits 30
   cases at every PC size with up to three rings, shorter legs and, at 1024x600, curved podiums, keeps an
   opened case's headroom, closed BACKLOG 102 (the front case fits by its width), measured the glide in a
-  headed Chromium with the GPU (BACKLOG 103 stays open: frames over 50 ms remain), and added the Quick Test
+  headed Chromium with the GPU (BACKLOG 103 stays open: frames over 50 ms remain; BACKLOG 104 holds the cut text the sweep still reports), and added the Quick Test
   seed `sc-n32-30`; the most cases stays 32. The sheet's SC-N32 section has the tables of pieces 3, 5 and 7.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
