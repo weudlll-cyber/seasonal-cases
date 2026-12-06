@@ -149,8 +149,8 @@
   /* --y is the centre of the case's box: its stand and a plate line (./stagePlan.ts `boxOf`), so
      the case does not move when its plate appears. */
   top: calc(var(--y) - (var(--box-k) * (var(--stand-w) - 8px) + 6px + var(--plate-h, 25px)) / 2);
-  /* 40 px is the narrowest case on the half circle (./stagePlan.ts `TOKEN_LEAST`). */
-  --stand-w: max(40px, calc(var(--fit, 1) * var(--token, 80px)));
+  /* The narrowest case on the half circle: 40 px (./stagePlan.ts `TOKEN_LEAST`), 36 on podiums. */
+  --stand-w: max(var(--stand-least, 40px), calc(var(--fit, 1) * var(--token, 80px)));
   width: var(--stand-w);
   translate: -50% 0;
   transition:

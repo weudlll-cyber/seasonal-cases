@@ -39,6 +39,7 @@ import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
 import { Plaques } from './Plaques.js';
 import { TakeOver, useLostDirection } from './TakeOver.js';
+import { Podiums } from './Podiums.js';
 import { StudioSet } from './StudioSet.js';
 import { useReturn } from './travel.js';
 import { arenaStyles } from './arenaStyle.js';
@@ -191,7 +192,13 @@ function Arena(props: {
       ref={scroller}
       style={scrollStyle}
     >
-      <ol className="arena" style={arenaStyle} data-glide={glide}>
+      <ol
+        className="arena"
+        style={arenaStyle}
+        data-glide={glide}
+        data-podium={String(layout?.podium === true)}
+      >
+        <Podiums shape={layout?.podiums ?? null} />
         {show.cases.map((c, i) => (
           <CaseToken
             key={c.number}

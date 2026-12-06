@@ -28,6 +28,7 @@ import './shell/shell.css';
 import './stage/artifact.css';
 import './stage/stage.css';
 import './stage/studio.css';
+import './stage/podium.css';
 import './stage/studioSet.css';
 import './stage/front.css';
 import './stage/case.css';

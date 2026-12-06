@@ -19,11 +19,13 @@
  *                 and lays its n cases on that one's slots.
  * Depends on:     ./arc.js, ./caseBox.js
  */
-import { boxOf, LEG_FULL, LEG_LEAST } from './caseBox.js';
+import { boxOf, LEG_FULL, LEG_LEAST, leastOf, TOKEN_MOST } from './caseBox.js';
+import { planPhone } from './phonePlan.js';
 import {
   capacityOf,
   configsOf,
   placeCases,
+  ringSizes,
   NO_BLOCK,
   ARC_FROM,
   type Block,
@@ -31,9 +33,6 @@ import {
   type Layout,
 } from './arc.js';
 
-// The narrowest case on the half circle and the widest (px, the case's stand, fit scale included).
-export const TOKEN_LEAST = 40;
-export const TOKEN_MOST = 128;
 // The front case is at least this many times as wide as a case on the arc.
 const FRONT_OVER_TOKEN = 1.4;
 // The cases keep this share of the size they would have beside the narrowest front case.
@@ -55,6 +54,8 @@ export interface PlanInput {
   // Where the arc starts and ends (`ARC_FROM` unless given), and the picture's ratio (`CASE_RATIO`).
   readonly from?: number;
   readonly ratio?: number;
+  // The cases stand on curved podiums, one riser per ring, instead of tables: no leg (D122, `needsPodium`).
+  readonly podium?: boolean;
 }
 
 export interface Plan {
@@ -63,6 +64,8 @@ export interface Plan {
   readonly front: number;
   // The table's leg in case widths, between `LEG_LEAST` and `LEG_FULL`.
   readonly leg: number;
+  // Whether the cases stand on podiums (the leg is then 0).
+  readonly podium: boolean;
   readonly layout: Layout;
 }
 
@@ -97,12 +100,25 @@ function triedAt(input: PlanInput, at: Try): Tried {
     leg,
     from,
     input.ratio,
+    input.podium,
   ].join(':');
   const known = TRIED.get(key);
   if (known !== undefined) return known;
-  const box = boxOf(size, input.fontPx, input.fit, { leg, ratio: input.ratio });
+  const box = boxOf(size, input.fontPx, input.fit, {
+    leg,
+    ratio: input.ratio,
+    podium: input.podium,
+  });
   const configs = configsOf(
-    { width: input.width, height, tokenW: box.w, rowH: box.h, block: input.blockFor(front), from },
+    {
+      width: input.width,
+      height,
+      tokenW: box.w,
+      rowH: box.h,
+      rise: box.rise,
+      block: input.blockFor(front),
+      from,
+    },
     height,
   );
   if (TRIED.size > TRIED_LIMIT) TRIED.clear();
@@ -118,7 +134,7 @@ function triedAt(input: PlanInput, at: Try): Tried {
  */
 function largestSize(input: PlanInput, front: number, n: number): number | null {
   let high = Math.min(TOKEN_MOST, Math.floor(front / FRONT_OVER_TOKEN));
-  let low = TOKEN_LEAST;
+  let low = leastOf(input);
   // Sizes are searched with the shortest leg: a leg shortens before a case shrinks.
   const at = (size: number): number =>
     triedAt(input, { front, size, height: input.height, leg: LEG_LEAST }).capacity;
@@ -165,6 +181,7 @@ function pickFor(input: PlanInput, n: number): Pick | null {
     input.fit,
     input.from,
     input.ratio,
+    input.podium,
     input.fronts.join(','),
     n,
   ].join(':');
@@ -179,11 +196,12 @@ function pickOf(input: PlanInput, n: number): Pick | null {
   const least = input.fronts[input.fronts.length - 1];
   const best = least === undefined ? null : largestSize(input, least, n);
   if (best === null) return null;
-  const target = Math.max(TOKEN_LEAST, Math.ceil(best * KEEP));
+  const target = Math.max(leastOf(input), Math.ceil(best * KEEP));
   for (const front of input.fronts) {
     const size = largestSize(input, front, n);
     if (size !== null && size >= target) {
-      return { size, front, count: n, leg: longestLeg(input, front, size, n) };
+      const leg = input.podium === true ? 0 : longestLeg(input, front, size, n);
+      return { size, front, count: n, leg };
     }
   }
   return null;
@@ -199,32 +217,31 @@ function bestPick(input: PlanInput, n: number, ceiling: number): Pick | null {
   return best === null ? null : { ...best, count: n };
 }
 
-/** `n` cases in plain rows of the least size, left to right and top to bottom; the arena grows to hold them. */
-function gridOf(n: number, width: number, box: { w: number; h: number }, height: number): Layout {
-  const columns = Math.max(1, Math.floor(width / box.w));
-  const rows = Math.ceil(n / columns);
-  const spots = Array.from({ length: n }, (_, i) => ({
-    x: Math.min(width - box.w / 2, box.w / 2 + (i % columns) * box.w),
-    y: box.h / 2 + Math.floor(i / columns) * box.h,
-  }));
-  return { spots, height: Math.max(height, rows * box.h), rings: rows };
-}
-
 /** No width fits: the least of both, on an arena that grows (and scrolls) until the cases fit. */
 function grown(input: PlanInput, n: number): Plan {
-  const front = input.fronts[input.fronts.length - 1] ?? TOKEN_LEAST * FRONT_OVER_TOKEN;
-  const box = boxOf(TOKEN_LEAST, input.fontPx, input.fit, { ratio: input.ratio });
+  const front = input.fronts[input.fronts.length - 1] ?? leastOf(input) * FRONT_OVER_TOKEN;
+  const podium = input.podium === true;
+  const box = boxOf(leastOf(input), input.fontPx, input.fit, { ratio: input.ratio, podium });
   for (let step = 0; step <= 80; step += 1) {
     const height = input.height + step * 0.5 * box.h;
-    const tried = triedAt(input, { front, size: TOKEN_LEAST, height, leg: LEG_LEAST });
+    const tried = triedAt(input, { front, size: leastOf(input), height, leg: LEG_LEAST });
     const spots = placeCases(n, tried.configs);
     if (spots !== null) {
-      return { size: TOKEN_LEAST, front, leg: LEG_LEAST, layout: { spots, height, rings: 1 } };
+      return {
+        size: leastOf(input),
+        front,
+        leg: LEG_LEAST,
+        podium,
+        layout: { spots, height, rings: 1, ringSizes: ringSizes(n, tried.configs) ?? [] },
+      };
     }
   }
-  // Never no place: plain rows at the least size, the arena as tall as they need (it scrolls).
-  const layout = gridOf(n, input.width, box, input.height);
-  return { size: TOKEN_LEAST, front, leg: LEG_LEAST, layout };
+  // Never no place: the phone's plain rows (./phonePlan.ts), the arena as tall as they need (it scrolls).
+  const rows = planPhone(
+    { width: input.width, height: input.height, fontPx: input.fontPx, fit: input.fit },
+    n,
+  );
+  return { size: rows.size, front, leg: LEG_FULL, podium: false, layout: rows.layout };
 }
 
 /**
@@ -249,7 +266,8 @@ export function planStage(input: PlanInput, n: number, ceiling: number, sizeFor 
     size: pick.size,
     front: pick.front,
     leg: pick.leg,
-    layout: { spots, height: input.height, rings },
+    podium: input.podium === true,
+    layout: { spots, height: input.height, rings, ringSizes: ringSizes(n, tried.configs) ?? [] },
   };
 }
 
@@ -266,4 +284,13 @@ const IDLE_FROM = 0.01;
 export function planIdle(input: PlanInput, n: number, ceiling: number, sizeFor = n): Plan {
   const idle = { ...input, fronts: [IDLE_FRONT], blockFor: () => NO_BLOCK, from: IDLE_FROM };
   return planStage(idle, n, ceiling, sizeFor);
+}
+
+/**
+ * Whether the cases of this screen stand on curved podiums instead of tables (D122): where the tables,
+ * with the shortest legs, cannot hold `count` cases beside the front case at the least size, the whole
+ * screen takes podiums, which have no leg. Decided by the screen alone, so a show never switches look.
+ */
+export function needsPodium(input: PlanInput, count: number, ceiling: number): boolean {
+  return bestPick({ ...input, podium: false }, count, ceiling) === null;
 }

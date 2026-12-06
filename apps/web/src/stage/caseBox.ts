@@ -24,6 +24,19 @@ export const LEG_LEAST = 0.25;
 const TABLE_WIDTH = 1.2;
 // The case's picture is its stand's width less this much (./stage.css `--cw`).
 export const PICTURE_INSET = 8;
+// An opened case's lid and risen artifact reach this many widths above its box (./case.css): the room the
+// arc keeps over its top ring so that nothing is cut at the arena's top (SC-N32).
+const LID_HEADROOM = 0.45;
+
+// The narrowest case on the half circle and the widest (px, the case's stand, fit scale included).
+export const TOKEN_LEAST = 40;
+// On podiums, where the cases have no leg and the tables cannot hold them, the narrowest is a little less (D122).
+export const PODIUM_LEAST = 36;
+
+/** The narrowest case of this plan: the tables' or, on podiums, the podiums'. */
+export const leastOf = (input: { podium?: boolean }): number =>
+  input.podium === true ? PODIUM_LEAST : TOKEN_LEAST;
+export const TOKEN_MOST = 128;
 
 export interface Box {
   // The widest part (the table) and the whole height: stand, then `PLATE_LINES` line for the plate.
@@ -34,6 +47,8 @@ export interface Box {
   readonly pictureH: number;
   readonly stand: number;
   readonly plate: number;
+  // The room an opened case needs above its box, px.
+  readonly rise: number;
 }
 
 // Every case reserves one plate line under its stand; a plate that would meet another moves down
@@ -54,9 +69,15 @@ export function boxOf(
   size: number,
   fontPx: number,
   fit: number,
-  shape: { leg?: number | undefined; ratio?: number | undefined } = {},
+  shape: {
+    leg?: number | undefined;
+    ratio?: number | undefined;
+    podium?: boolean | undefined;
+  } = {},
 ): Box {
-  const { leg = LEG_FULL, ratio = CASE_RATIO } = shape;
+  const { ratio = CASE_RATIO, podium = false } = shape;
+  // On a podium (D122) there is no leg: the case stands on a low riser along its ring.
+  const leg = podium ? 0 : (shape.leg ?? LEG_FULL);
   const picture = Math.max(0, size - PICTURE_INSET);
   const body = Math.max(14, fontPx * fit);
   // 4 px of the case body's padding, the plate's line and its border.
@@ -64,7 +85,8 @@ export function boxOf(
   // The case body's padding (2 px above, 2 px below) and its 2 px gap between the stand and the plate.
   const high = ratio - PICTURE_LESS;
   const stand = (high + FOOT_HEIGHT + leg) * picture + 4;
-  const w = Math.max(size, TABLE_WIDTH * picture);
+  // A podium is no wider than the case; a table is 1.2 widths wide.
+  const w = podium ? size : Math.max(size, TABLE_WIDTH * picture);
   return {
     w,
     h: stand + PLATE_LINES * plate + 2,
@@ -72,5 +94,6 @@ export function boxOf(
     pictureH: high * picture + 2,
     stand,
     plate,
+    rise: LID_HEADROOM * picture,
   };
 }

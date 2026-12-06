@@ -8,7 +8,12 @@
  */
 import type { CSSProperties } from 'react';
 
+import { PODIUM_LEAST } from './caseBox.js';
 import type { ArenaLayout } from './useArenaLayout.js';
+
+/** The narrowest case on podiums (./caseBox.ts), where it is less than the tables' (D122). */
+const podiumStyle = (layout: ArenaLayout | null): Record<string, string> =>
+  layout?.podium === true ? { '--stand-least': `${String(PODIUM_LEAST)}px` } : {};
 
 /**
  * The arena's CSS variables and the scroll area's. Before the first plan (and in a test's DOM) a case is
@@ -22,6 +27,7 @@ export function arenaStyles(layout: ArenaLayout | null): {
   const arenaStyle = {
     '--token': `${String(layout?.token ?? 64)}px`,
     '--leg': String(layout?.leg ?? 0.62),
+    ...podiumStyle(layout),
     '--ratio': String(layout?.ratio ?? 1.15),
     '--plate-h': `${String(layout?.plateH ?? 25)}px`,
     ...(layout === null ? {} : { '--arena-min': `${String(layout.height)}px` }),

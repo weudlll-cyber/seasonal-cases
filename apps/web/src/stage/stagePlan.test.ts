@@ -8,8 +8,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_PARTS, frontBlock, frontWidths, isShort, preferredFront } from './frontBox.js';
 import { planPhone, PHONE_LEAST } from './phonePlan.js';
-import { boxOf, LEG_FULL, LEG_LEAST } from './caseBox.js';
-import { planIdle, planStage, TOKEN_LEAST, type PlanInput } from './stagePlan.js';
+import { boxOf, LEG_FULL, LEG_LEAST, TOKEN_LEAST } from './caseBox.js';
+import { planIdle, planStage, type PlanInput } from './stagePlan.js';
 
 // The arena boxes (px, less the scrollbar) the five sweep sizes give the PC layout, measured.
 const DESKTOP = [
