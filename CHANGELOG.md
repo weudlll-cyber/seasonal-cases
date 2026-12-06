@@ -3,6 +3,15 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.33 (kit v0.54.0)
+
+- **Kit v0.54.0 adopted** (pin and lockfile in the root and the three packages that use it): "More below" is a
+  fade (the game has no scroll-box styling of its own to remove), the start title is limited by the window's
+  height, the sweep can run in parts (K145). Nothing else in the game changed.
+- **The sweep runs in three parts (D123):** `.github/workflows/sweep.yml` (landed on master on its own, PR #12)
+  walks three parts side by side and merges them in a summary job; the engine.io override
+  (GHSA-c8pq-854x-25q2) is on master too.
+
 ## 1.2.0-rc.32 (kit v0.53.0)
 
 - **The full sweep runs on GitHub by hand only (D123):** `.github/workflows/sweep.yml` takes the branch and

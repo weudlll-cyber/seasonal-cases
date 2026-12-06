@@ -229,8 +229,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.53.0, newest v0.53.0, current` (`pnpm kit:check`, 2026-12-06,
-  end of task SC-N34 (`pnpm kit:check`: pinned v0.53.0, newest v0.53.0, current); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+- **Kit:** `kit: pinned v0.54.0, newest v0.54.0, current` (`pnpm kit:check`, 2026-12-06,
+  end of task SC-N35); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139) are not used yet and wait for the owner's word
   (BACKLOG 93). Left for the kit: the scaled text
@@ -279,11 +279,12 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   The full sweep runs on GitHub, never on the owner's PC (D123): start it with
   `gh workflow run sweep.yml --ref <branch>` (optional `-f checks=probe` for a narrowed one), find the run
   with `gh run list --workflow sweep.yml --limit 1` and wait with `gh run watch <id> --exit-status` (about
-  an hour); the report and the pictures are the artifacts `sweep-report` and `sweep-screens`. It has no push,
-  pull request or schedule trigger. GitHub lists a manual-only workflow from the default branch alone:
-  until `sweep.yml` is on master, `gh workflow run` answers "not found on the default branch" (found in
-  SC-N34, the workflow is not yet proven by a run; see the sheet). On the PC only a narrowed re-check: `SK_SWEEP_CHECKS=<kind>
-SK_SWEEP_ONLY=<screens> pnpm sweep`.
+  an hour in one piece; since SC-N35 it runs in three parts side by side, each its own job with its own stack,
+  and a summary job); the merged report and the pictures are the artifacts `sweep-report` and
+  `sweep-screens-0` to `-2` (one per part). It has no push, pull request or schedule trigger. GitHub lists a
+  manual-only workflow from the default branch alone, so `sweep.yml` lives on master (PR #12) and is started
+  with `--ref <branch>`. The latest run, its link and duration are in the sheet's SC-N35 section. On the PC
+  only a narrowed re-check: `SK_SWEEP_CHECKS=<kind> SK_SWEEP_ONLY=<screens> pnpm sweep`.
   `pnpm e2e --project=screens` runs the website-mode header's spec beside it.
 - `pnpm e2e --project=<p>` for `chromium-mobile`, `firefox`, `firefox-mobile`, `webkit` and
   `webkit-mobile`: the journeys in every browser and size (nightly on master); all 36 passed on
