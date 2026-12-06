@@ -4,7 +4,7 @@
 # Responsibility: one place for the toolchain setup every Node job repeats; versions come
 #                 from package.json "packageManager" and .nvmrc, never from the workflow.
 #                 Action SHAs as in seasonal-mini-games .github/actions/setup/action.yml.
-# Used by:        .github/workflows/ci.yml, .github/workflows/browsers.yml
+# Used by:        .github/workflows/ci.yml, .github/workflows/browsers.yml, .github/workflows/sweep.yml
 name: Setup
 description: Install pnpm and Node, restore the pnpm store cache and install dependencies.
 runs:

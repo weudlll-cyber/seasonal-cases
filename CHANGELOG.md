@@ -5,6 +5,10 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
 ## Unreleased
 
+- **Tooling: the sweep's own workflow (D123):** `.github/workflows/sweep.yml` is started by hand
+  (`gh workflow run sweep.yml --ref <branch>`); GitHub lists a manual-only workflow from the default
+  branch alone, so it lands on master on its own.
+
 - **A command guard for Claude Code sessions (SC-G1, D102):** `.claude/hooks/command-guard.mjs`, a
   PreToolUse hook registered in `.claude/settings.json`, blocks a command with `&&`, `||`, `;`, a
   pipe or a second line outside quotes, `git worktree`, a forced push, `git filter-branch`,

@@ -1,0 +1,102 @@
+# @file   .github/workflows/sweep.yml
+# @brief  The sweep's own workflow: started by hand on a branch (gh workflow run sweep.yml --ref <branch>),
+#         at the end of a chain that changes screens (DECISIONS D123). Copied from the kit's
+#         docs/templates/sweep.yml (kit v0.43.0), with the input `checks` of v0.49.1.
+#
+# Responsibility: check out the branch asked for (without one, the branch the run was started on),
+#                 install, run the game's sweep in full (`pnpm sweep`: the screens spec alone, project
+#                 `screens`, e2e/screens.spec.ts, on the same website-mode stack with the chat dock and
+#                 call place as the e2e job, which the spec's Playwright config starts, D121) and keep
+#                 what it found and its pictures as artifacts. The job fails when the sweep reports
+#                 findings. The sweep runs on GitHub, never on the owner's PC (D123); the repository is
+#                 public, so the standard runner costs nothing. It has no `push`, `pull_request` or
+#                 `schedule` trigger: the sweep is never part of a push's or a pull request's run
+#                 (./ci.yml runs the project `chromium` only, ./browsers.yml the other browsers), and is
+#                 no required check.
+# This game's changes to the template: Mailpit beside the job, which the registration's pending page of
+#                 the sweep reads its mail from, as in ./ci.yml and ./browsers.yml; the shared setup
+#                 (../actions/setup) instead of its own copy of the steps; no nightly run (D123).
+# Depends on:     .github/actions/setup, e2e/playwright.config.ts, e2e/screens.spec.ts, package.json
+#                 script `sweep`
+name: Sweep
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch to sweep (empty, the branch chosen above)
+        type: string
+        default: ''
+      checks:
+        description: >-
+          What the run checks, a comma list of probe, floors, axe, contrast (empty, the full run).
+          A narrowed re-check after a fix is one command: gh workflow run sweep.yml -f checks=probe
+        type: string
+        default: ''
+
+# Read-only: the sweep writes nothing to the repository.
+permissions:
+  contents: read
+
+concurrency:
+  # A newer run of the same branch replaces an older one.
+  group: sweep-${{ inputs.branch || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    # Several times what the sweep takes (about an hour on a runner): a hung step must not hold a
+    # runner for hours.
+    timeout-minutes: 120
+    # The mails of the registration's pending page (ops/compose.dev.yml: SMTP 1170, API 8570).
+    # The same image, pinned by digest, as in ./browsers.yml.
+    services:
+      mailpit:
+        image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+        ports:
+          - 1170:1025
+          - 8570:8025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+          # The job token stays off the disk: no step pushes.
+          persist-credentials: false
+      # pnpm, Node and the frozen-lockfile install, as every job of ./ci.yml has them.
+      - uses: ./.github/actions/setup
+      - name: Playwright browser (Chromium)
+        run: pnpm exec playwright install --with-deps chromium
+      # One script that runs the sweep's spec alone; the HTML reporter writes the report kept below.
+      # `checks` reaches e2e/screens.spec.ts as SK_SWEEP_CHECKS (through env, never into the command
+      # line); a run without the input is the full one.
+      - name: The sweep
+        run: |
+          if [[ -n $SK_SWEEP_CHECKS && ! $SK_SWEEP_CHECKS =~ ^(probe|floors|axe|contrast)(,(probe|floors|axe|contrast))*$ ]]; then
+            echo 'checks is a comma list of probe, floors, axe, contrast.' >&2
+            exit 1
+          fi
+          pnpm sweep --reporter=list,html
+        env:
+          SK_SWEEP_CHECKS: ${{ inputs.checks }}
+          # The report's folder is named here, so it does not depend on where the config sits.
+          PLAYWRIGHT_HTML_REPORT: ${{ github.workspace }}/playwright-report
+          PLAYWRIGHT_HTML_OPEN: never
+      # Kept also where the sweep failed: its findings are in the report. A report holds only
+      # what the test environment showed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: sweep-report
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore
+      # The findings (findings.txt) and the pictures of every screen, size and theme.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: sweep-screens
+          include-hidden-files: true
+          path: .local/screens/sc-n17/
+          retention-days: 14
+          if-no-files-found: ignore
