@@ -280,7 +280,9 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   `gh workflow run sweep.yml --ref <branch>` (optional `-f checks=probe` for a narrowed one), find the run
   with `gh run list --workflow sweep.yml --limit 1` and wait with `gh run watch <id> --exit-status` (about
   an hour); the report and the pictures are the artifacts `sweep-report` and `sweep-screens`. It has no push,
-  pull request or schedule trigger. On the PC only a narrowed re-check: `SK_SWEEP_CHECKS=<kind>
+  pull request or schedule trigger. GitHub lists a manual-only workflow from the default branch alone:
+  until `sweep.yml` is on master, `gh workflow run` answers "not found on the default branch" (found in
+  SC-N34, the workflow is not yet proven by a run; see the sheet). On the PC only a narrowed re-check: `SK_SWEEP_CHECKS=<kind>
 SK_SWEEP_ONLY=<screens> pnpm sweep`.
   `pnpm e2e --project=screens` runs the website-mode header's spec beside it.
 - `pnpm e2e --project=<p>` for `chromium-mobile`, `firefox`, `firefox-mobile`, `webkit` and
