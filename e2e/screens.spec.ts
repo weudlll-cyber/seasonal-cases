@@ -17,7 +17,7 @@
  *                 probe (sideways scroll, boxes past the window, cut text, controls under 44 px,
  *                 text outside the size tokens, a cut fitted screen) and axe, with the game's own
  *                 checks beside them (./measure.ts). `pnpm sweep` runs this spec alone, and
- *                 .github/workflows/sweep.yml runs that, by hand and nightly, never for a push
+ *                 .github/workflows/sweep.yml runs that, by hand on GitHub only (D123), never for a push
  *                 (`SK_SWEEP_CHECKS` narrows what a by-hand run checks, `SK_SWEEP_ONLY` which
  *                 screens it walks). All findings are written to `findings.txt` and fail the run.
  *                 No screen has a `setup`: the game limits no page read per session, so no walk

@@ -98,7 +98,7 @@ The owner is addressed in German by the planning chat, never by files in this re
 - Before the owner tests: play the show through yourself, on a server of its own (start, every
   step, end; light and dark; PC and phone sizes from `docs/CONCEPT.md` §7), look at every picture,
   fix known defects first.
-  In a big move the sweep is that look for what it covers ("How we check", 3).
+  In a big move the sweep is that look for what it covers ("How we check", 3); it runs on GitHub (D123).
 
 ## How we check
 
@@ -120,13 +120,16 @@ A big move (a kit adoption, a migration, many known changes):
 
 1. Build all changes first; between them only the typecheck, the lint of the touched files and the
    unit tests of the touched package. Then one round of the real checks, each once: the browser
-   specs that cover the changes, the sweep, a rehearsal where ops changed, the draft PR's CI. A
-   fault is fixed and only what the fix can have changed is checked again.
-2. The sweep runs once, at the end. What it finds is fixed together and only that is checked
-   again (a colour: the contrast of the screens concerned; a shared part's size or spacing: the
-   screens that show it; anything else: the one screen). No further full run. A narrowed
-   re-check on GitHub is `gh workflow run sweep.yml -f checks=<kind>` (probe, floors, axe or
-   contrast); locally `SK_SWEEP_CHECKS=<kind> pnpm sweep`.
+   specs that cover the changes, the sweep on GitHub, a rehearsal where ops changed, the draft PR's
+   CI. A fault is fixed and only what the fix can have changed is checked again.
+2. The full sweep runs on GitHub, never on the owner's PC (D123, owner rule of 2026-11-23: full checks
+   on GitHub only), once, at the end of a chain that changes screens: `gh workflow run sweep.yml
+   --ref <branch>`, then `gh run watch <id> --exit-status`. What it finds is fixed together and only
+   that is checked again (a colour: the contrast of the screens concerned; a shared part's size or
+   spacing: the screens that show it; anything else: the one screen). No further full run. A
+   narrowed re-check on GitHub is `gh workflow run sweep.yml -f checks=<kind>` (probe, floors, axe
+   or contrast); on the PC only a narrowed one: `SK_SWEEP_CHECKS=<kind> SK_SWEEP_ONLY=<screens>
+   pnpm sweep`.
 3. No walks or measurements between the pieces; a walk of its own only for what the sweep cannot
    check, named with its reason.
 4. The report says how many full runs there were and why. An exemption names its reason: a kit

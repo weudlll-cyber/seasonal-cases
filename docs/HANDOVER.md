@@ -272,8 +272,13 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 - `pnpm e2e --project=chromium`: the journeys on their own stack (3980/5480; 3990/5485 for
   website mode), without a database.
 - `pnpm sweep`: every screen at CONCEPT §7's sizes in both themes into `.local/screens/sc-n17/`,
-  and each walked by the kit's `sweep` (about 20 minutes; the findings are in `findings.txt`).
-  `.github/workflows/sweep.yml` runs it by hand and nightly on master, never for a push.
+  and each walked by the kit's `sweep` (about an hour; the findings are in `findings.txt`).
+  The full sweep runs on GitHub, never on the owner's PC (D123): start it with
+  `gh workflow run sweep.yml --ref <branch>` (optional `-f checks=probe` for a narrowed one), find the run
+  with `gh run list --workflow sweep.yml --limit 1` and wait with `gh run watch <id> --exit-status` (about
+  an hour); the report and the pictures are the artifacts `sweep-report` and `sweep-screens`. It has no push,
+  pull request or schedule trigger. On the PC only a narrowed re-check: `SK_SWEEP_CHECKS=<kind>
+SK_SWEEP_ONLY=<screens> pnpm sweep`.
   `pnpm e2e --project=screens` runs the website-mode header's spec beside it.
 - `pnpm e2e --project=<p>` for `chromium-mobile`, `firefox`, `firefox-mobile`, `webkit` and
   `webkit-mobile`: the journeys in every browser and size (nightly on master); all 36 passed on
