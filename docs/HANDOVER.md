@@ -67,6 +67,9 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   opened case's headroom, closed BACKLOG 102 (the front case fits by its width), measured the glide in a
   headed Chromium with the GPU (BACKLOG 103 stays open: frames over 50 ms remain; SC-N33 closed BACKLOG 104), and added the Quick Test
   seed `sc-n32-30`; the most cases stays 32. The sheet's SC-N32 section has the tables of pieces 3, 5 and 7.
+- **SC-N34 (2026-12-06):** `1.2.0-rc.32`; the full sweep runs on GitHub by hand only (D123, `sweep.yml`);
+  the glide measured in the production build is no better than in the development build (BACKLOG 103 stays
+  open; the sheet's SC-N34 section has the table). No game code changed.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -227,7 +230,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
 - **Kit:** `kit: pinned v0.53.0, newest v0.53.0, current` (`pnpm kit:check`, 2026-12-06,
-  end of task SC-N33; the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+  end of task SC-N34 (`pnpm kit:check`: pinned v0.53.0, newest v0.53.0, current); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139) are not used yet and wait for the owner's word
   (BACKLOG 93). Left for the kit: the scaled text

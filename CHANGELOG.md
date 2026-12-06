@@ -3,6 +3,13 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.32 (kit v0.53.0)
+
+- **The full sweep runs on GitHub by hand only (D123):** `.github/workflows/sweep.yml` takes the branch and
+  an optional `checks` list, uses the shared setup, runs up to 120 minutes, keeps the report and the
+  pictures, and has no nightly run. No game code changed; the glide in the production build was measured
+  (BACKLOG 103 stays open).
+
 ## 1.2.0-rc.31 (kit v0.53.0)
 
 - **The emblem on the studio screen is much more transparent** (opacity 0.15 in both themes, D122); its
