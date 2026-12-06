@@ -10,7 +10,7 @@ import { CASES_RANGE, type Artifact, type PrizeSlot, type Season } from '@sc/con
 
 import type { ShowSettings } from './settings.js';
 
-// 2 ≤ N ≤ 31 and 1 ≤ W ≤ N (DECISIONS D3; the largest N is measured, D114, and lives in the settings
+// 2 ≤ N ≤ 32 and 1 ≤ W ≤ N (DECISIONS D3; the largest N is measured, D114, D120, and lives in the settings
 // catalogue, @sc/contracts `CASES_RANGE`).
 export const CASE_LIMITS = {
   minCases: CASES_RANGE.min,

@@ -15,10 +15,12 @@ import { z } from 'zod';
 
 import { ArtifactImageSchema, ArtifactSeasonSchema } from './artifact.js';
 
-// The most cases a show has: the largest N the stage shows in full, clear of each other, at the five
-// sweep sizes within the kit's floors (measured, D114; the binding size is 1024 x 600). The setup's
-// limit (packages/domain/src/setup.ts) and the setup form follow this one number.
-export const CASES_RANGE = { min: 2, max: 31 } as const;
+// The most cases a show has: the largest N the steps stage shows in full, clear of each other and of the
+// front case, in the arena's whole box with no scrolling at the three PC sizes, the cases at least 40 px
+// wide so their numbers stay at the text floor (measured, SC-N31 piece 10; the binding size is
+// 1024 x 600). A phone's arena scrolls down, so it holds as many. The setup's limit
+// (packages/domain/src/setup.ts) and the setup form follow this one number.
+export const CASES_RANGE = { min: 2, max: 32 } as const;
 export const TRAVEL_RANGE = { min: 200, max: 3000 } as const;
 export const OPEN_RANGE = { min: 400, max: 5000 } as const;
 const NAME_MAX = 40;

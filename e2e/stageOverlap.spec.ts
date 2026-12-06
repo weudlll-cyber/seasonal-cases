@@ -40,7 +40,7 @@ const SIZES = [
 const SHOWS = [
   { cases: 12, open: [2, 6, 11], front: 7 },
   { cases: 24, open: [2, 5, 9, 13, 16, 19, 22], front: 14 },
-  { cases: 31, open: [3, 11, 17, 24, 30], front: 16 },
+  { cases: 32, open: [3, 11, 17, 24, 30], front: 16 },
 ];
 
 interface Overlap {

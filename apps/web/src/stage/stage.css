@@ -48,10 +48,10 @@
 .stage {
   position: relative;
   flex: 1;
-  /* The studio keeps 22 rem, so at a large root font it keeps room for the half circle and the
-     case at the front and the screen scrolls (./stageParts.css, D98). At 16 px it is 352 px,
-     less than the stage has on the smallest check size (1024x600). */
-  min-height: 22rem;
+  /* The studio takes what the screen leaves it (the dock's reserve and the plaques are out of it): a
+     minimum of 22 rem made it 38 px taller than the screen at 1024x600 with the dock, so the front case's
+     foot lay under the dock (SC-N31 piece 10). Only a stage squeezed below 14 rem keeps that much. */
+  min-height: 14rem;
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius-card);
   background:

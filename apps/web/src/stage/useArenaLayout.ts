@@ -157,15 +157,18 @@ function planFor(count: number, r: Reading, look: StageLook): Plans {
     return { idle: laid, held: laid, front };
   }
   const ratio = RATIO_OF[look];
+  const arena = { width: r.width, height: r.height, short, parts: r.parts };
+  // Only the front widths whose case, label and meaning stand inside the arena's height; none: the least.
+  const widths = frontWidths(preferred);
+  const fitting = widths.filter((w) => frontBlock(arena, w).height <= r.height);
   const input: PlanInput = {
     width: r.width,
     height: r.height,
     fontPx: r.fontPx,
     fit: r.fit,
     ratio,
-    fronts: frontWidths(preferred),
-    blockFor: (front) =>
-      frontBlock({ width: r.width, height: r.height, short, parts: r.parts }, front),
+    fronts: fitting.length > 0 ? fitting : widths.slice(-1),
+    blockFor: (front) => frontBlock(arena, front),
   };
   return isRows(look) ? rowsPlans(input, look, count, r) : tablePlans(input, count, r, short);
 }

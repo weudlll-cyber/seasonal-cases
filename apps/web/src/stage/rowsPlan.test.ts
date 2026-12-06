@@ -9,11 +9,11 @@ import { describe, expect, it } from 'vitest';
 import { frontBlock, frontWidths, preferredFront } from './frontBox.js';
 import { planRows, rowBox, type RowsInput, type RowsLook } from './rowsPlan.js';
 
-// The arena boxes of the three PC sizes with the dock (e2e/ownerView.spec.ts), less the scrollbar.
+// The arena boxes of the three PC sizes with the dock (measured, SC-N31 piece 10); a PC keeps no scrollbar.
 const SIZES = [
-  { name: '1920x950', width: 1837, height: 454, short: false },
-  { name: '1280x720', width: 1197, height: 350, short: true },
-  { name: '1024x600', width: 948, height: 350, short: true },
+  { name: '1920x950', width: 1854, height: 454, short: false },
+  { name: '1280x720', width: 1214, height: 340, short: true },
+  { name: '1024x600', width: 965, height: 222, short: true },
 ] as const;
 const PARTS = { gem: 129, label: 19, meaning: 40 };
 
