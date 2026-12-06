@@ -161,7 +161,10 @@ function planFor(count: number, r: Reading): Plans {
   // lower than 14 rem and the text scales with the root font, so the least width, 96 px, always does); else
   // the least width.
   const widths = frontWidths(preferred);
-  const fitting = widths.filter((w) => frontBlock(arena, w).height <= r.height);
+  const fitting = widths.filter((w) => {
+    const block = frontBlock(arena, w);
+    return block.height + block.bottom <= r.height;
+  });
   const input: PlanInput = {
     width: r.width,
     height: r.height,

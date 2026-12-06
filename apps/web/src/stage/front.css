@@ -65,7 +65,9 @@
 
 .centre-meaning {
   display: flex;
-  max-width: calc(var(--front-cw, 230px) * 1.5);
+  /* One line up to 20 rem, like the label above it: a prize named "Golden Ticket" must not wrap at a narrow front
+     case and push the label above the stage (SC-N33); a longer name wraps (D60). */
+  max-width: max(calc(var(--front-cw, 230px) * 1.5), 20rem);
   text-align: center;
   flex-direction: column;
   align-items: center;

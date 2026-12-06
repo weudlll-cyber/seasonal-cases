@@ -4,7 +4,7 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
 
 - **Now:** version `1.1.0` on master, tag `v1.1.0` (PR #5 merged and tagged 2026-12-01, D96;
   kit v0.40.0). Night chains SC-N17 to SC-N24 adopted kit v0.41.0 to v0.52.1 on `kit/v0.44-adoption`
-  (draft PR #8, `1.2.0-rc.30`, not merged; SC-N25 closed BACKLOG 94, SC-N26 BACKLOG 95, SC-N27 BACKLOG 97, SC-N28 BACKLOG 96 SC-N29 BACKLOG 98 and SC-N30 the PC stage (D119), SC-N31 the studio stage (D120), SC-N32 the circle as the only look and BACKLOG 102 (D122), the open ones (BACKLOG 99, 100, 101, 103, 104) are in the sheets' SC-N29 and SC-N30 sections; the sheets are docs/NIGHT-2026-12-02-kit-0.44.md,
+  (draft PR #8, `1.2.0-rc.31`, not merged; SC-N25 closed BACKLOG 94, SC-N26 BACKLOG 95, SC-N27 BACKLOG 97, SC-N28 BACKLOG 96 SC-N29 BACKLOG 98 and SC-N30 the PC stage (D119), SC-N31 the studio stage (D120), SC-N32 the circle as the only look and BACKLOG 102 (D122), the open ones (BACKLOG 99, 100, 101, 103, 104) are in the sheets' SC-N29 and SC-N30 sections; the sheets are docs/NIGHT-2026-12-02-kit-0.44.md,
   docs/NIGHT-2026-12-03-kit-0.48.md, docs/NIGHT-2026-12-03-kit-0.49.md and
   docs/NIGHT-2026-12-03-kit-0.49.2.md); the first show on a server is next after it (docs/RELEASING.md).
   Built: website mode, the docked chat, PostgreSQL, standalone accounts with 2FA, roles, ranks,

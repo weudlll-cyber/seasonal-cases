@@ -3,6 +3,21 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.31 (kit v0.53.0)
+
+- **The emblem on the studio screen is much more transparent** (opacity 0.15 in both themes, D122); its
+  size and the screen's glow are as built.
+- **Cut text at the PC sizes (BACKLOG 104):** the opening card is never taller than the stage and scrolls
+  inside itself (`stage/moments.css`); the front case on a short stage stands at least 0.35 rem above the
+  stage's foot (`stage/front.css`); the meaning pill is one line up to 20 rem like the label (a prize named
+  "Golden Ticket" no longer wraps at a narrow front case and pushes the label above the stage); the front
+  case's width is chosen with its foot and half a label line counted (`stage/frontBox.ts`,
+  `stage/useArenaLayout.ts`: at the 32 px root font the old block was 17 px too small). Measured at
+  1920x950, 1280x720, 1024x600 and 900x800, 16 and 32 px, fresh load: no text is cut.
+- **The return glide is translate-only** (the size change applies at the start, `stage/flip.ts`), and the
+  cases, their pictures, the studio set and the podiums are drawn again only when they changed
+  (`memo`); the glide cancels its own animations instead of asking the page for all of them.
+
 ## 1.2.0-rc.30 (kit v0.53.0)
 
 - **The circle of single tables is the only stage look (D122):** the steps and desk looks, the setting
