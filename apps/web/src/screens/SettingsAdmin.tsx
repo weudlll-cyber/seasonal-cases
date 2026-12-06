@@ -10,12 +10,12 @@
  * Depends on:     react, @sc/contracts, ../lib/*, ./fields.js, ./ImagePicker.js,
  *                 ./SettingsParts.js
  */
-import { SettingsSchema, STAGE_LOOKS, type Settings, type StageLook } from '@sc/contracts';
+import { SettingsSchema, STAGE_LOOKS, type Settings } from '@sc/contracts';
 import { useEffect, useState } from 'react';
 
 import { api, post } from '../lib/base.js';
 import { useAction } from '../lib/useAction.js';
-import { TextField } from './fields.js';
+import { ChoiceField, TextField } from './fields.js';
 import { ImagePicker } from './ImagePicker.js';
 import { Artifacts, entry, Num, Setting } from './SettingsParts.js';
 
@@ -97,21 +97,15 @@ function Motion({ draft, change }: PartProps) {
         }}
       />
       <Setting name="presentation.stageLook">
-        <label className="setting-check">
-          {entry('presentation.stageLook')?.label}
-          <select
-            value={draft.presentation.stageLook}
-            onChange={(e) => {
-              motion({ stageLook: e.target.value as StageLook });
-            }}
-          >
-            {STAGE_LOOKS.map((look) => (
-              <option key={look} value={look}>
-                {look}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ChoiceField
+          label={entry('presentation.stageLook')?.label ?? ''}
+          tip="How the cases stand on the stage"
+          value={draft.presentation.stageLook}
+          choices={STAGE_LOOKS.map((look) => ({ value: look, text: look }))}
+          onChange={(stageLook) => {
+            motion({ stageLook });
+          }}
+        />
       </Setting>
       <Setting name="presentation.confetti">
         <label className="setting-check">
