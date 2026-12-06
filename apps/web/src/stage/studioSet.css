@@ -116,7 +116,6 @@
   display: grid;
   height: 40%;
   place-items: center;
-  overflow: hidden;
   pointer-events: none;
   background: radial-gradient(
     ellipse at 50% 50%,

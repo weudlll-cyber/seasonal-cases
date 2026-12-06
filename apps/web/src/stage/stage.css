@@ -153,9 +153,7 @@
   --stand-w: max(var(--stand-least, 40px), calc(var(--fit, 1) * var(--token, 80px)));
   width: var(--stand-w);
   translate: -50% 0;
-  transition:
-    opacity var(--sk-duration-base) var(--sk-ease-out),
-    filter var(--sk-duration-base) var(--sk-ease-out);
+  transition: opacity var(--sk-duration-base) var(--sk-ease-out);
 }
 
 /* The cases move to the other plan (D119) as a FLIP (./flip.ts): the plan is in place at once and each
@@ -214,13 +212,25 @@ button.case-body:focus-visible {
   text-align: center;
 }
 
-/* The case's picture (./case.css) fills the token; its glow is the token's season colour. The
-   room above is the same closed and open, so opening a case does not move it on the arc. */
+/* The case's picture (./case.css) fills the token; its glow is the token's season colour: a soft round halo
+   painted behind it, not a filter (thirty filters made every frame of a glide cost the rasteriser a re-draw
+   of every case, SC-N32). */
 .case-token .case-picture {
   --cw: calc(var(--stand-w) - 8px);
-  filter: drop-shadow(
-    0 0 calc(var(--fit, 1) * 6px) color-mix(in srgb, var(--glow) 55%, transparent)
+}
+
+.case-token .case-picture::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--cw) * -0.12);
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--glow) 50%, transparent),
+    transparent
   );
+  pointer-events: none;
 }
 
 /* Named with the open state, so it outranks ./case.css's own room for an open case. */
@@ -239,7 +249,6 @@ button.case-body:focus-visible {
    never shows twice (./front.css). */
 .stage-screen[data-dimmed='true'] .case-token:not(.is-away) {
   opacity: 0.4;
-  filter: saturate(0.6);
 }
 
 .case-token.is-away {
