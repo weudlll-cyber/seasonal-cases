@@ -4,8 +4,9 @@
  *         the bench, the front row on the lower level; with a case at the front only the front row makes
  *         room.
  *
- * Responsibility: pure. One composition for every PC size (./rowsShape.ts): the rows are planned for
- *                 max(N, 30) cases (D120), evenly spaced across their spans. A case is as wide as the
+ * Responsibility: pure. One composition for every PC size (./rowsShape.ts): a case's size is planned
+ *                 for max(N, 30) cases (D120), and the N cases stand evenly across their rows' full spans,
+ *                 the outermost at the spans' ends (D127). A case is as wide as the
  *                 least of: 0.78 of the front row's pitch (and the back row's), the width that keeps a closed
  *                 case with its handle within 0.155 H, and the width at which the front case (1.7 times a
  *                 row case) stands below the back row's feet with its label and meaning under it inside
@@ -143,19 +144,16 @@ export function planRows(input: RowsInput, n: number, sizeFor = 30): RowsPlan {
   const size = picture + PICTURE_INSET;
   const box = boxOf(size, fontPx, fit, ratio);
   const cx = w / 2;
-  const plannedFor = rowCounts(m);
   const halfB = spanOf(w, 'back');
   const halfF = spanOf(w, 'front');
   const counts = rowCounts(n);
   const backFoot = footLine(h, AT.backFoot, halfB);
   const frontFoot = footLine(h, AT.frontFoot, halfF);
-  const back = rowSpots(
-    { count: counts.back, d: pitch(halfB, plannedFor.back), cx },
-    backFoot,
-    box,
-  );
+  // The cases are as large as for max(N, 30), but always spread over their rows' full spans (D127): the
+  // outermost stand at the spans' ends, the others evenly between them.
+  const back = rowSpots({ count: counts.back, d: pitch(halfB, counts.back), cx }, backFoot, box);
   const front = rowSpots(
-    { count: counts.front, d: pitch(halfF, plannedFor.front), cx },
+    { count: counts.front, d: pitch(halfF, counts.front), cx },
     frontFoot,
     box,
   );

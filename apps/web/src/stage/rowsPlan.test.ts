@@ -4,7 +4,8 @@
  *         (`CASES_RANGE.max`, 36): every
  *         case inside the arena, no case, plate or front block over another, both rows at their
  *         fractions, the front case 1.7 row cases below the back row; the back row never moves and the
- *         front row keeps its order clear of the front case; more cases are never larger.
+ *         front row keeps its order clear of the front case; fewer cases spread over the full spans
+ *         (D127); more cases are never larger.
  */
 import { CASES_RANGE } from '@sc/contracts';
 import { describe, expect, it, vi } from 'vitest';
@@ -186,6 +187,24 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
         true,
       );
     });
+  });
+
+  it("spreads 12, 20, 24 and 30 cases over the rows' full spans, evenly (D127)", () => {
+    // The spans: 0.84 of the width for the bench, 0.90 for the front row, about the middle.
+    const halves = [0.42 * a.width, 0.45 * a.width];
+    for (const n of [12, 20, 24, 30]) {
+      const plan = planRows(input, n);
+      [plan.idle.slice(0, plan.back), plan.idle.slice(plan.back)].forEach((row, k) => {
+        const xs = row.map((s) => s.x);
+        const half = halves[k] ?? 0;
+        expect(Math.abs(Math.min(...xs) - (a.width / 2 - half))).toBeLessThanOrEqual(2);
+        expect(Math.abs(Math.max(...xs) - (a.width / 2 + half))).toBeLessThanOrEqual(2);
+        const steps = xs.slice(1).map((x, i) => x - (xs[i] ?? 0));
+        steps.forEach((d) => {
+          expect(d).toBeCloseTo((2 * half) / (xs.length - 1), 5);
+        });
+      });
+    }
   });
 
   it('never gives fewer cases larger ones, and more cases no larger ones', () => {
