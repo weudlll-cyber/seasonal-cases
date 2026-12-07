@@ -25,7 +25,7 @@ const FOUR = ['spring', 'summer', 'autumn', 'winter'] as const;
 function Figure({ season }: { season: ArtifactSeason }) {
   if (season === 'all' || season === 'none') {
     return (
-      <span className="owner-four">
+      <span className="badge-four">
         {FOUR.map((s) => (
           <SeasonIcon key={s} season={s} size="100%" decorative />
         ))}
@@ -41,18 +41,18 @@ export function OwnerBadge({ show }: { show: PublicShowView }) {
   const season = view.artifact?.season ?? 'none';
   return (
     <div className="owner-badge" role="status" data-season={season}>
-      <span className="owner-medal" aria-hidden="true">
-        <span className="owner-trail" />
-        <span className="owner-figure">
+      <span className="badge-medal" aria-hidden="true">
+        <span className="badge-trail" />
+        <span className="badge-figure">
           <Figure season={season} />
         </span>
       </span>
-      <p className="owner-plate">
-        <span className="owner-case">
+      <p className="badge-plate">
+        <span className="badge-case">
           Case {view.number}
           {view.ownerName === null ? '' : ' belongs to'}
         </span>
-        <span className="owner-name">
+        <span className="badge-name">
           {ownerText(view.ownerName)}
           <StepBadges steps={view.ownerSteps} />
         </span>

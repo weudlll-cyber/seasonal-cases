@@ -53,7 +53,7 @@ async function revealCase(page: Page, caseNumber: number): Promise<void> {
     }
     if (label === 'Owner') {
       await expect(page.locator('.owner-badge')).toBeVisible();
-      await expect(page.locator('.owner-name')).toHaveText(owner);
+      await expect(page.locator('.badge-name')).toHaveText(owner);
     }
   }
   await expect(stage).toHaveAttribute('data-step', 'idle');

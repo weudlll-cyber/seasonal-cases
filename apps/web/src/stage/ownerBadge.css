@@ -44,7 +44,7 @@
   }
 }
 
-.owner-medal {
+.badge-medal {
   position: relative;
   display: grid;
   flex: none;
@@ -60,7 +60,7 @@
 }
 
 /* The trail: a soft streak behind the medal, bright in the flight and faint at rest. */
-.owner-trail {
+.badge-trail {
   position: absolute;
   top: 50%;
   right: 50%;
@@ -85,14 +85,14 @@
   }
 }
 
-.owner-figure {
+.badge-figure {
   display: grid;
   width: 70%;
   height: 70%;
 }
 
 /* No single season ("all", "none"): the four figures in a 2x2. */
-.owner-four {
+.badge-four {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px;
@@ -100,7 +100,7 @@
   height: 100%;
 }
 
-.owner-plate {
+.badge-plate {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -114,11 +114,11 @@
   box-shadow: var(--sk-shadow-raised);
 }
 
-.owner-case {
+.badge-case {
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
-.owner-name {
+.badge-name {
   font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   font-weight: var(--sk-font-weight-heading);
   /* A long name wraps to a second line; it is never cut with an ellipsis (D60). */
@@ -126,7 +126,7 @@
 }
 
 /* On the orange plate the rank chip takes the solid colour. */
-.owner-plate .rank-badge {
+.badge-plate .rank-badge {
   background: var(--sk-color-solid);
   color: var(--sk-color-on-solid);
 }
