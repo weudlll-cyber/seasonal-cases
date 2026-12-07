@@ -41,7 +41,7 @@ export interface ErasureDeps {
 }
 
 /** The account without a trace of the person: what the tombstone row holds. */
-export const tombstone = (account: Account): Account => ({
+const tombstone = (account: Account): Account => ({
   ...account,
   name: goneName(account),
   role: 'player',

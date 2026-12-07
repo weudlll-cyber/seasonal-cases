@@ -12,7 +12,7 @@ import type { StandInMember } from '@seasonal/kit/testing';
 export const GAME_PORT = 3990;
 // The website-mode client (Vite), which the stand-in website serves under /games/cases/; the game
 // server is told this address as its website's.
-export const APP_PORT = 5485;
+const APP_PORT = 5485;
 export const APP_ORIGIN = `http://127.0.0.1:${String(APP_PORT)}`;
 export const STUB_PROXY_SECRET = 'e2e-proxy-secret-not-for-production';
 

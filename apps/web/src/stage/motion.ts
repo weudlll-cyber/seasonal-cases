@@ -45,8 +45,6 @@ export const OPEN_PHASES = {
   meaning: { from: 0.85, to: 1 },
 } as const satisfies Record<string, OpenPhase>;
 
-export type OpenPhaseName = keyof typeof OPEN_PHASES;
-
 /** How far the lid stands open: a little past upright, its inner face to the viewer. */
 export const LID_OPEN_DEG = 105;
 

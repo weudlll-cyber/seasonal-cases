@@ -34,8 +34,7 @@ export interface Current {
 }
 
 export const refused = (error: string): Ack => ({ ok: false, error });
-export const ackOf = (outcome: Outcome): Ack =>
-  outcome.ok ? { ok: true } : refused(outcome.error);
+const ackOf = (outcome: Outcome): Ack => (outcome.ok ? { ok: true } : refused(outcome.error));
 
 type Guard = (ack: (a: Ack) => void, act: (me: Me) => Ack) => void;
 

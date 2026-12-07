@@ -22,7 +22,7 @@
  */
 import type { ReactNode } from 'react';
 
-export type CaseState = 'closed' | 'opening' | 'open';
+type CaseState = 'closed' | 'opening' | 'open';
 
 // The whole picture's height-to-width ratio less the body's: the open lid, the risen artifact and the
 // table's top stand over the body (./case.css `--ch`), so the body is this much shorter than the box.

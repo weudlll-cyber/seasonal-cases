@@ -21,7 +21,7 @@ import { useScrollTabStop } from '@seasonal/kit/react';
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { ownerRevealed } from './ownerRule.js';
 
-export type PlaqueState = 'play' | 'found' | 'lit';
+type PlaqueState = 'play' | 'found' | 'lit';
 
 export interface Plaque {
   readonly artifact: Artifact;

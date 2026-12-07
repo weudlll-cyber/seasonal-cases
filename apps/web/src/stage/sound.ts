@@ -44,7 +44,7 @@ export function cuesFor(prev: PublicShowView | null, next: PublicShowView): Cue[
 }
 
 /** Plays cues on one AudioContext, made on the first gesture that turns the sound on. */
-export class Synth {
+class Synth {
   private ctx: AudioContext | null = null;
 
   start(): void {
@@ -152,7 +152,7 @@ const CUES: Record<Cue, Builder> = {
 };
 
 /** Whether this browser asked for the sound; off unless it did. */
-export function soundWanted(): boolean {
+function soundWanted(): boolean {
   try {
     return window.localStorage.getItem(STORAGE_KEY) === 'on';
   } catch {

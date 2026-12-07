@@ -27,13 +27,13 @@ import { useArrival, useHomeward, type FlightPlan } from './travel.js';
 import { factorOf, flightOf, modelOf, openingOf } from './variety.js';
 
 /** What a screen reader hears at "Open": the case, the artifact's name and its meaning. */
-export function openedText(show: PublicShowView, view: CaseView): string {
+function openedText(show: PublicShowView, view: CaseView): string {
   if (view.artifact === null) return '';
   return `Case ${String(view.number)}: ${view.artifact.name}, ${meaningText(show, view)}`;
 }
 
 /** The meaning shown with an opened artifact. */
-export function meaningText(show: PublicShowView, view: CaseView): string {
+function meaningText(show: PublicShowView, view: CaseView): string {
   const slot = show.prizeSlots.find((s) => s.slot === view.artifact?.prizeSlot);
   return slot === undefined ? 'No prize' : prizeTitle(slot);
 }

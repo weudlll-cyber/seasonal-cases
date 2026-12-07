@@ -46,7 +46,7 @@ export const openingOf = (showId: string, caseNumber: number): Opening =>
   OPENINGS[hashOf(showId, caseNumber, 'opening') % OPENINGS.length] ?? 'snap';
 
 /** The factors' bounds: a duration varies from 0.65 to 1.35 times its average. */
-export const FLIGHT_FACTOR_MIN = 0.65;
+const FLIGHT_FACTOR_MIN = 0.65;
 export const FLIGHT_FACTOR_MAX = 1.35;
 
 /** A factor from 0.65 to 1.35 for a duration, by the hash of the choice it is for. */

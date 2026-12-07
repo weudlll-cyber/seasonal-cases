@@ -15,7 +15,7 @@ import { boxOf, PICTURE_INSET } from './caseBox.js';
 // A phone's case button (the picture, the stand less the picture's inset of 8 px) is at least 44 px
 // wide: the kit's touch target (`--sk-floor-target`).
 export const PHONE_LEAST = 44 + PICTURE_INSET;
-export const PHONE_MOST = 96;
+const PHONE_MOST = 96;
 
 /** What the phone's grid needs: the arena's width, the height it shows and the owner's plate. */
 export interface PhoneInput {

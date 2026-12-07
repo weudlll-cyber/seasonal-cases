@@ -39,19 +39,19 @@ type NextQuery = { Querystring: { next?: string } };
 const RATE = { limit: 30, windowMs: 60_000 };
 
 /** The game role of a website identity: admin → admin, may host → organiser, else player. */
-export function roleOf(who: Pick<WebsiteIdentity, 'roles' | 'canHost'>): AccountRole {
+function roleOf(who: Pick<WebsiteIdentity, 'roles' | 'canHost'>): AccountRole {
   const mapped = mappedRoles(who);
   if (mapped.includes('game_admin')) return 'admin';
   return mapped.includes('organizer') ? 'organiser' : 'player';
 }
 
 /** The rank in website mode: the number of valid Discord steps, at most RANK_MAX. */
-export function rankOf(who: Pick<WebsiteIdentity, 'steps'>): number {
+function rankOf(who: Pick<WebsiteIdentity, 'steps'>): number {
   return Math.min(RANK_MAX, who.steps.length);
 }
 
 /** The member's account, created on the first sign-in and brought up to date on each. */
-export async function websiteAccount(
+async function websiteAccount(
   accounts: AccountStore,
   origin: string,
   who: WebsiteIdentity,

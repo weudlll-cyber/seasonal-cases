@@ -32,7 +32,7 @@ const AFTER: Record<DirectionStep, RevealStep> = {
 const BEFORE_OPEN: readonly RevealStep[] = ['idle', 'selected'];
 
 /** Null when `by` may direct the live show now, else the reason. */
-export function directionProblem(model: ShowModel, by: string): string | null {
+function directionProblem(model: ShowModel, by: string): string | null {
   if (model.state !== 'live') return 'the show is not live';
   if (model.holder?.id !== by) return 'only the direction holder can do this';
   return null;

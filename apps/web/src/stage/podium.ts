@@ -18,7 +18,7 @@ const FLOOR = 0.09;
 const FOOT = 0.14;
 const OVER = 0.03;
 
-export interface Riser {
+interface Riser {
   // The SVG path of the riser's centre line, px from the arena's top left.
   readonly path: string;
 }

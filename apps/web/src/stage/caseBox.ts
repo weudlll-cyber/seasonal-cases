@@ -53,7 +53,7 @@ export interface Box {
 
 // Every case reserves one plate line under its stand; a plate that would meet another moves down
 // (D119, ./plates.ts), by at most this many lines, over whatever room is free there.
-export const PLATE_LINES = 1;
+const PLATE_LINES = 1;
 export const PLATE_DROP_LINES = 2;
 
 // The widest an owner plate is, in em of the text: a dot, ten wide letters of a name and the padding.

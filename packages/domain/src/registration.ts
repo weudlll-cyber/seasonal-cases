@@ -30,14 +30,14 @@ export function currentClaims(claims: readonly Claim[]): Claim[] {
 }
 
 /** Negative when `a` wins the case over `b`: higher rank, then earlier time, then made first. */
-export function compareClaims(a: Claim, b: Claim): number {
+function compareClaims(a: Claim, b: Claim): number {
   if (a.rank !== b.rank) return b.rank - a.rank;
   const time = Date.parse(a.at) - Date.parse(b.at);
   return time !== 0 ? time : a.seq - b.seq;
 }
 
 /** The current claims on one case, the winning claim first. */
-export function claimsOn(claims: readonly Claim[], caseNumber: number): Claim[] {
+function claimsOn(claims: readonly Claim[], caseNumber: number): Claim[] {
   return currentClaims(claims)
     .filter((c) => c.caseNumber === caseNumber)
     .sort(compareClaims);

@@ -47,7 +47,7 @@ export function currentShow(shows: ShowService): ShowModel | null {
 }
 
 /** The chronicle: ended shows, newest first, each with its winners and its proof. */
-export function chronicle(shows: ShowService, people: People): ChronicleEntry[] {
+function chronicle(shows: ShowService, people: People): ChronicleEntry[] {
   const entries: ChronicleEntry[] = [];
   for (const model of shows.list()) {
     const result = showResult(model, people);

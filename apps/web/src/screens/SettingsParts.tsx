@@ -25,10 +25,7 @@ const SEASON_CHOICES: { value: PrizeArtifact['season']; text: string }[] = [
 ];
 
 /** An artifact with the image set, or with none (the default of its slot). */
-export function withImage(
-  artifact: PrizeArtifact,
-  image: ArtifactImage | undefined,
-): PrizeArtifact {
+function withImage(artifact: PrizeArtifact, image: ArtifactImage | undefined): PrizeArtifact {
   const { image: _old, ...rest } = artifact;
   return image === undefined ? rest : { ...rest, image };
 }

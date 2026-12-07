@@ -26,7 +26,7 @@ import { eraseAccount } from './erasure.js';
 import type { SessionStore } from './sessions.js';
 import type { TwoFactorStore } from './twoFactor.js';
 
-export const FEED_EVERY_MS = 15_000;
+const FEED_EVERY_MS = 15_000;
 const KINDS = new Set(['deleted', 'locked', 'unlocked', 'rights']);
 
 export interface AccountChange {
@@ -76,7 +76,7 @@ export interface FeedSource {
 }
 
 /** Asks the feed until caught up; answers the new cursor. */
-export async function pollOnce(deps: FeedDeps, source: FeedSource, since: string): Promise<string> {
+async function pollOnce(deps: FeedDeps, source: FeedSource, since: string): Promise<string> {
   const { hostname, origin } = new URL(source.localOrigin);
   const send = guardedFetch({ allowedHosts: [hostname], localOrigins: [origin] });
   let cursor = since;
