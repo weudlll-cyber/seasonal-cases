@@ -119,7 +119,8 @@ test('capture for sk-compare', async ({ page }) => {
     stage('opening', 'opening', '.stage-screen'),
     stage('selected', 'selected', '.stage-screen[data-step="selected"]'),
     stage('open', 'open', '.stage-screen[data-step="open"]'),
-    stage('owner', 'owner', '.owner-badge'),
+    // The owner's badge since SC-N38 (D125); a base before it shows the lower third.
+    stage('owner', 'owner', '.owner-badge, .lower-third'),
     {
       name: 'result',
       setup: async (p) => {

@@ -15,7 +15,8 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   risen artifact is at most 0.6 case widths, so it stays clear of the back row.
 - **The owner's badge** replaces the black lower third: a round medal with the season figure of the found
   artifact (the four for "all four") flies in with a soft trail, beside it the orange plate "Case N
-  belongs to <name>" with the rank.
+  belongs to <name>" with the rank. On the phone it stands above the centre case at the full width, the
+  plate under the medal where both do not fit side by side.
 - **Plates:** owner names keep ten characters at 1920x950 and 1280x720 (the cut "●t" is gone); plates drop
   by whole lines.
 - **Open:** at 1024x600 thirty cases do not keep every rule of the new stage (the screen goes, the risen

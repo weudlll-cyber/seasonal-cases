@@ -91,8 +91,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   badge with the artifact's season figure (`OwnerBadge.tsx`), plates of ten characters (the cut "●t":
   the ring plan's plates, the sheet's SC-N38 section). Renovate #18 and #19 taken into the branch.
   **Needs the owner's word:** at 1024x600 thirty cases do not keep every rule of the new stage (no count
-  does there); the most cases stays 32. The sheet's SC-N38 section has the table per size, the sweep
-  and CI runs and the pictures.
+  does there); the most cases stays 32 (BACKLOG 105). The sweep on GitHub: three runs with findings on the
+  owner's badge on the phone (fixed), the fourth green (47826286503, 11:21). sk-compare:
+  `C:\Users\weudl\SeasonalCompare\cases\0.56.0\`; pictures (seed `sc-n32-30`):
+  `C:\Users\weudl\SeasonalCompare\cases\SC-N38-pictures\`. The sheet's SC-N38 section has the table
+  per size and the checks.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
