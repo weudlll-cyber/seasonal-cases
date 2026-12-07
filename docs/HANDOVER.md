@@ -78,6 +78,12 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 - **SC-N36 (2026-12-07):** `1.2.0-rc.34`, kit v0.55.0 (pin only); the cases are drawn with fewer parts
   while they glide (`stage/glide.css`), which lowered the frames over 50 ms but left some (BACKLOG 103 stays
   open, no proposal left; the sheet's SC-N36 section has the table).
+- **SC-N37 (2026-12-07):** `1.2.0-rc.35`, kit v0.56.0. Merged on master: #10 (minimatch override), #16
+  (upload-artifact v7), #17 (@fastify/static v11); #6 closed for PR #8; #14 and #15 left open (the sheet's
+  SC-N37 section says why); master merged into this branch. The kit parts the sweep now (the game's own
+  split is gone; `walked.txt` stays as the proof). Check tiers (D124, CLAUDE.md "Check tiers"): a
+  docs-only change runs only `docs` and `security` in CI, the image only when its files change and
+  nightly. knip (D124) reports nightly; its first run's findings are fixed.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -237,11 +243,12 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.55.0, newest v0.55.0, current` (`pnpm kit:check`, 2026-12-07,
-  end of task SC-N36); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+- **Kit:** `kit: pinned v0.56.0, newest v0.56.0, current` (`pnpm kit:check`, 2026-12-07,
+  end of task SC-N37); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
-  placings (K138). v0.50.0's test rounds (K139) are not used yet and wait for the owner's word
-  (BACKLOG 93). Left for the kit: the scaled text
+  placings (K138). v0.50.0's test rounds (K139, the website's GAME-INTEGRATION.md §4) are not used
+  yet; they are planned as the next task (BACKLOG 93). v0.56.0's check tiers (K150) and knip (K151)
+  are adopted (D124). Left for the kit: the scaled text
   tokens exist only inside a fitted root, so the game's shared parts keep the fallback form
   `var(--sk-fit-font-size-X, var(--sk-font-size-X))`. Waits for the owner: the look of the four
   size steps (D100). "Back to the call" stands at the end of the stage ceremony too (D101,
@@ -268,7 +275,12 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 - On a server: the compose stack (`ops/compose.yml`: the game, its one-shot migration and
   PostgreSQL), installed and checked by `ops/install.sh`; the installed command `scases`
   updates, rolls back, backs up, restores and uninstalls. CI job `deploy` tests both, job
-  `image` the image.
+  `image` the image (only when a Dockerfile, a compose file or the lockfile changed; every night in
+  `browsers.yml`).
+- What runs where (CLAUDE.md "Check tiers", D124): locally only the touched files' lint and format, the
+  typecheck and the touched packages' fast tests; in CI a docs-only change runs only `docs` and
+  `security` (the job `changes`, the kit's changes.yml). `pnpm exec knip` lists unused files, exports
+  and dependencies (`knip.json`); `.github/workflows/knip.yml` reports them nightly and never fails.
 - `pnpm dev`: server 127.0.0.1:3970, client 0.0.0.0:5470 (http://localhost:5470; the phone at
   http://192.168.0.66:5470 on the home Wi-Fi), on PostgreSQL. No test, sweep or measurement
   writes its database (K125); it was emptied on 2026-11-27 (D95) and then given one ended show.
@@ -291,7 +303,8 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   and a summary job); the merged report and the pictures are the artifacts `sweep-report` and
   `sweep-screens-0` to `-2` (one per part). It has no push, pull request or schedule trigger. GitHub lists a
   manual-only workflow from the default branch alone, so `sweep.yml` lives on master (PR #12) and is started
-  with `--ref <branch>`. The latest run, its link and duration are in the sheet's SC-N35 section. On the PC
+  with `--ref <branch>`. The kit divides the screens among the parts (since v0.56.0, over all the spec's
+  `sweep` calls). The latest run, its link and duration are in the sheet's SC-N37 section. On the PC
   only a narrowed re-check: `SK_SWEEP_CHECKS=<kind> SK_SWEEP_ONLY=<screens> pnpm sweep`.
   `pnpm e2e --project=screens` runs the website-mode header's spec beside it.
 - `pnpm e2e --project=<p>` for `chromium-mobile`, `firefox`, `firefox-mobile`, `webkit` and
@@ -332,6 +345,13 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   - website mode shares one origin with the website and the other games;
   - plain SMTP and an `http://` feed origin belong on a trusted network or behind TLS;
   - the TOTP brute-force rate under Mini Games' 10 per 15 minutes.
+- Renovate PR #15 (minor and patch) sets `engines.node` to v26 while CI and the image run Node 22, so
+  its install fails (ERR_PNPM_UNSUPPORTED_ENGINE). Proposal: a `renovate.json` rule that leaves
+  `engines` alone, or a decision to move to Node 26. PR #14 (pin Node.js) is green but waits for
+  Renovate's minimum release age.
+- CLAUDE.md "Before reporting" asks for `pnpm verify`, while "Check tiers" (K150) says never a full
+  local run. Kept as it is (the tasks still ask for `verify`); proposal: "Before reporting" points at
+  the tiers.
 - A write right for a sibling clone of this repository (for example
   `C:\Users\weudl\seasonal-cases-2`) would let future night chains run independent pieces in
   parallel; tonight's permissions cover this folder only.

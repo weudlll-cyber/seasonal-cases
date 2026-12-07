@@ -3,6 +3,25 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.35 (kit v0.56.0)
+
+- **Kit v0.56.0 adopted**, pin and lockfile: the privacy page's list already shows its bullets without the
+  kit's plain.css, which the game does not load; nothing opt-in imported. Nothing looks different.
+- **The sweep is parted by the kit:** v0.56.0 counts the screens over all `sweep` calls of a run, so the
+  game's own split (`e2e/sweepPart.ts`, its test and `shard: ''`) is gone. Each part still lists the
+  screens it walked in `walked.txt`, written at a screen's first look; `.github/workflows/sweep.yml`
+  follows the v0.56.0 template.
+- **Check tiers (K150, D124):** CLAUDE.md takes the kit's four tiers. In CI the job `changes` (the kit's
+  changes.yml) lets a docs-only change run only the docs job (with the changed files' format check) and
+  the security job; the production image is built and scanned only when a Dockerfile, a compose file or
+  the lockfile changed, and every night in `browsers.yml` (one copy of its steps in
+  `.github/actions/image`).
+- **knip (K151, D124):** knip 6.49.0, `knip.json` and the nightly report `.github/workflows/knip.yml`. Its
+  first run's findings were fixed: 40 exports used only in their own file are no longer exported, an unused
+  type is gone, and `packages/ui` no longer lists `@sc/contracts`, `react-dom` and `@types/react-dom`.
+- Merged on master in this run: the minimatch security override (#10), upload-artifact v7 (#16) and
+  @fastify/static v11 (#17); master is merged into this branch.
+
 ## 1.2.0-rc.34 (kit v0.55.0)
 
 - **Kit v0.55.0 adopted**, pin and lockfile only: its ball, caption, plain list and bare panel are opt-in
