@@ -7,9 +7,11 @@
 #                 by hand on the branch chosen (CLAUDE.md "Tests and checks"). Journey 5 reads its
 #                 mails from Mailpit's API, so the same service as in ./ci.yml runs beside it. A
 #                 failure is listed in docs/BACKLOG.md under the Firefox/WebKit findings; nothing
-#                 waits for this run.
+#                 waits for this run. The job `image` builds and scans the production image every
+#                 night, which ./ci.yml does only when the image's files changed (the check tiers,
+#                 kit HANDBOOK "Check tiers", K150).
 #                 After seasonal-mini-games .github/workflows/browsers.yml, with its action SHAs.
-# Depends on:     .github/actions/setup, e2e/
+# Depends on:     .github/actions/setup, .github/actions/image, e2e/
 name: Browsers
 
 on:
@@ -50,3 +52,9 @@ jobs:
           name: playwright-results-firefox-webkit
           path: test-results
           retention-days: 7
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/image

@@ -105,6 +105,37 @@ The owner is addressed in German by the planning chat, never by files in this re
 The working rule of the kit HANDBOOK "How we check" (K82, K110). "Done" for a piece means built,
 pushed and quick-checked.
 
+### Check tiers
+
+The kit HANDBOOK "Check tiers" (K150, kit v0.56.0), the single source of what runs where:
+
+1. **Every change, locally:** lint and format check of the touched files; typecheck; the fast tests
+   of the touched packages with a quiet reporter (dot); a browser spec only when the change touches
+   what that spec checks (a UI text, test id, route, event wording), that one spec in one browser.
+   The dependency audit (`pnpm audit --audit-level high`, K132) before a task's first push and after
+   a red security job. **Never a full local run** (`verify`, the whole browser suite, full
+   coverage), unless a GitHub run is red and its log cannot explain why.
+2. **On GitHub, per pull request:** the full `verify`; the browser journeys in Chromium (`e2e`); the
+   production image's build and scan only when a Dockerfile, a compose file or the lockfile
+   changed. A **docs-only change** (Markdown at the root, `docs/**`, `reports/**`,
+   `.github/**/*.md`) runs only the docs job, with the format check of the changed files, and the
+   security job with gitleaks; the other jobs report as skipped, which satisfies a required check.
+   The change detection fails closed: no base, a base it cannot fetch or a failed diff runs every
+   job. Both rules come from the kit's `.github/workflows/changes.yml` (`.github/workflows/ci.yml`,
+   job `changes`). CodeQL runs as before.
+3. **Nightly:** the whole browser suite (`.github/workflows/browsers.yml`), the image's build and
+   scan (the same workflow), knip (`.github/workflows/knip.yml`, report only, K151) and the tools
+   that come later (mutation testing).
+4. **Before any production release:** everything, including the sweep (in parts, K145), the
+   before/after images for the owner (`sk-compare`, K140) and ZAP.
+
+**Sabotage proofs** (break the behaviour once, see the test go red, restore) only for the tests that
+guard sign-in and sessions, 2FA and recovery, roles and rights, encryption, CSRF, Origin and proxy
+trust, deletion and personal data. Everywhere else a new test needs none.
+
+**Reports are short:** the commits, the CI run and its result, what was checked locally, the open
+questions. A per-file line table only for files that grew by more than 30 lines or crossed 300.
+
 A small task: before each push, the fast tests of the changed files
 (`pnpm exec vitest run <files> --reporter=dot`) and, when the change touches what a browser spec
 checks, that one spec in one browser. The full checks run on GitHub through the draft PR; look at
