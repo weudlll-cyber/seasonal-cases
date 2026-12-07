@@ -25,6 +25,23 @@
   animation: sc-badge-in var(--sk-duration-slow) var(--sk-ease-out);
 }
 
+/* Phone widths (the media query of ./stageParts.css): the badge stands in the stage's column above the
+   centre case, so it is in sight without scrolling. Here, after the base rule, so it wins over it.
+   Where the medal and the plate do not fit side by side (a large root font), the plate drops under
+   the medal rather than shrinking below its words. */
+@media (max-width: 699px) {
+  .owner-badge {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    order: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+}
+
 .owner-badge[data-season='winter'] {
   --badge-ring: var(--sk-color-winter);
 }

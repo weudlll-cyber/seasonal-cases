@@ -198,9 +198,9 @@
     overflow-y: auto;
   }
 
+  /* The owner's badge has its own phone rules after its base rule (./ownerBadge.css). */
   .centre,
-  .lower-third,
-  .owner-badge {
+  .lower-third {
     position: relative;
     left: auto;
     bottom: auto;
@@ -209,17 +209,8 @@
     translate: none;
   }
 
-  /* The owner's badge above the centre case, so it is in sight without scrolling. */
-  .lower-third,
-  .owner-badge {
+  .lower-third {
     order: 1;
-  }
-
-  /* Where the medal and the plate do not fit side by side (a large root font), the plate drops
-     under the medal rather than shrinking below its words. */
-  .owner-badge {
-    flex-wrap: wrap;
-    justify-content: center;
   }
 
   .centre {
