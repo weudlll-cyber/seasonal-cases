@@ -3,7 +3,7 @@
  * @brief  Measures the stage's arena and returns the plan: where each case sits, how wide a case is, how
  *         wide the case at the front is, and on a PC the stage set the rows stand on.
  *
- * Responsibility: read the arena's visible box (on a phone the height the screen leaves it), the root
+ * Responsibility: read the arena's box (on a phone its width and the screen's height in sight), the root
  *                 font and the screen's fit scale, hand them to the plan (./rowsPlan.ts on a PC, D126;
  *                 ./phonePlan.ts on a phone, D118), give the front case's width to ./front.css as
  *                 `--front-cw` on the stage (on a PC also its column's place, `--front-bottom`), and plan
@@ -12,7 +12,7 @@
  *                 follows from its size. A PC plan has two sets of spots, idle and held (the back row
  *                 stays, the front row makes room for the case at the front), and the hook returns the one
  *                 the stage's step asks for (D119), with the plates for it. Returns the spots in px, the
- *                 arena's height, the size to set as `--token`, and on a phone the arena's visible height;
+ *                 arena's height, the size to set as `--token`, and on a phone the rows' shelves;
  *                 null where nothing can be measured (a test's DOM has no size), so the cases then stand
  *                 in the middle.
  * Depends on:     react, ./rowsPlan.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
@@ -33,13 +33,11 @@ import type { StageShape } from './rowsShape.js';
 const SIZE_FOR = 30;
 // The scrollbar's width is always kept free, so the layout does not flip when one appears.
 const SCROLLBAR = 17;
-// A phone (CSS: under 700 px): the arena shows this share of what the screen has under the plaques,
-// at least 240 px; the front case stands under it in the page's flow and takes what is left, less
-// the owner's caption, the label and the meaning (about 150 px) and a margin.
+// A phone (CSS: under 700 px): the rows scroll down with the screen; the front case stands over them in
+// the part of the screen in sight under the prize row (./stageParts.css), with its label and meaning
+// (about 150 px) and the owner's badge under it (about 96 px).
 const PHONE_BELOW = 700;
-const PHONE_SHARE = 0.52;
-const PHONE_ARENA_LEAST = 240;
-const PHONE_EXTRAS = 150;
+const PHONE_EXTRAS = 150 + 96;
 
 interface Reading {
   readonly width: number;
@@ -48,7 +46,7 @@ interface Reading {
   readonly reserve: number;
   readonly fontPx: number;
   readonly fit: number;
-  // On a phone: the height left in the screen under the arena, for the front case; else null.
+  // On a phone: the screen's height in sight under the prize row, for the front case; else null.
   readonly free: number | null;
   // The text parts of the front case, as the page's CSS sizes them.
   readonly parts: FrontParts;
@@ -58,8 +56,8 @@ interface Reading {
 export type ArenaLayout = Layout & {
   // The value of `--token`: the case's stand width before the fit scale.
   token: number;
-  // On a phone: the arena's visible height (it scrolls down inside it); else null.
-  visible: number | null;
+  // On a phone: each row's shelf, the y of the cases' feet (./phonePlan.ts); else null.
+  shelves: readonly number[] | null;
   // Each case's owner plate: its widest width and its line (./plates.ts), in the cases' order.
   plates: PlateSlot[];
   // The value of `--plate-h`: one plate line's height in px.
@@ -81,14 +79,13 @@ function read(scroller: HTMLElement, count: number): Reading | null {
   const screen = scroller.closest<HTMLElement>('.stage-screen');
   const stage = scroller.closest<HTMLElement>('.stage');
   if (width <= 0 || screen === null || stage === null) return null;
-  const left = screen.clientHeight - stage.offsetTop;
-  const height = phone
-    ? Math.max(PHONE_ARENA_LEAST, Math.round(left * PHONE_SHARE))
-    : scroller.offsetHeight;
+  const left = Math.round(screen.clientHeight - stage.offsetTop);
+  // A phone's rows take the height they need: the screen scrolls (./phonePlan.ts).
+  const height = phone ? left : scroller.offsetHeight;
   if (height <= 0) return null;
   const fontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
-  const free = phone ? Math.round(left - height - 16) : null;
+  const free = phone ? left : null;
   const parts = measureFrontParts(stage) ?? DEFAULT_PARTS;
   const key = [count, width, height, fontPx, fit, free, parts.gem, parts.label, parts.meaning].join(
     ':',
@@ -111,7 +108,7 @@ function laid(
   plan: { spots: readonly Spot[]; height: number; box: Box; above: number },
   r: Reading,
   blocks: readonly Block[],
-): Pick<ArenaLayout, 'spots' | 'height' | 'plates' | 'plateH' | 'visible' | 'reserve'> {
+): Pick<ArenaLayout, 'spots' | 'height' | 'plates' | 'plateH' | 'shelves' | 'reserve'> {
   const { spots, height, box, above } = plan;
   const room = { width: r.width, height, blocks, above };
   return {
@@ -119,22 +116,19 @@ function laid(
     height,
     plates: platesFor(spots, box, room, widestPlate(r.fontPx, r.fit)),
     plateH: box.plate,
-    visible: null,
+    shelves: null,
     reserve: r.reserve,
   };
 }
 
-/** The phone's grid: one plan serves both, as the front case stands under the arena. */
+/** The phone's rows: one plan serves both, as the front case stands over the dimmed rows (D126). */
 function phonePlans(count: number, r: Reading, preferred: number, free: number): Plans {
-  const phone = planPhone(
-    { width: r.width, height: r.height, fontPx: r.fontPx, fit: r.fit },
-    count,
-  );
+  const phone = planPhone({ width: r.width, fontPx: r.fontPx, fit: r.fit }, count);
   const front = Math.min(preferred, Math.max(FRONT_LEAST, (free - PHONE_EXTRAS) / 1.25));
   const box = boxOf(phone.size, r.fontPx, r.fit);
   const layout: ArenaLayout = {
     ...laid({ ...phone.layout, box, above: 0 }, r, []),
-    visible: r.height,
+    shelves: phone.shelves,
     token: phone.size / r.fit,
     ratio: CASE_RATIO,
     shape: null,

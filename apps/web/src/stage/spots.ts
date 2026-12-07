@@ -25,10 +25,10 @@ export interface Block {
 
 export interface Layout {
   readonly spots: readonly Spot[];
-  // The arena's height: the visible height, or more where a phone's grid does not fit it (it scrolls).
+  // The arena's height: a PC's whole box, a phone's rows (the screen scrolls).
   readonly height: number;
 }
 
-// Between two boxes across and down (the phone's grid).
+// Between two boxes across and down (the phone's rows).
 export const GAP_X = 6;
 export const GAP_Y = 2;

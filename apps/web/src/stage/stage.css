@@ -123,8 +123,8 @@
 .arena-scroll {
   position: absolute;
   inset: 0;
-  /* The PC arena never scrolls: the plan fits every case in its whole box (D120). A phone's scrolls down
-     (./stageParts.css). */
+  /* The PC arena never scrolls: the plan fits every case in its whole box (D120). A phone's is as high as
+     its rows, and the screen scrolls (./stageParts.css). */
   overflow: hidden;
 }
 
@@ -132,7 +132,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  /* The plan's height (./useArenaLayout.ts): a phone's grid that is taller than its area scrolls. */
+  /* The plan's height (./useArenaLayout.ts): a phone's rows as high as they need. */
   min-height: var(--arena-min, 260px);
   /* A case's box height in picture widths: the picture's room and the shadow (./caseBox.ts `boxOf`). */
   --box-k: calc(var(--ratio, 1.15) - 0.06);

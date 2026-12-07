@@ -1,6 +1,6 @@
 /**
  * @file   apps/web/src/stage/Stage.tsx
- * @brief  The stage: every case in its row on the stage set (on a phone in the grid), the prize plaques,
+ * @brief  The stage: every case in its row on the stage set (on a phone on its shelf), the prize plaques,
  *         the opening, the case at the front with the owner's badge, the ceremony after the end, and the
  *         direction bar for the direction holder only (CONCEPT §3.4, §7).
  *
@@ -11,15 +11,17 @@
  *                 screen scales down evenly where there is no room (the kit's `useFitScale`, the
  *                 cases' floors of `data-sk-game="cases"`, fitted again once the show font has
  *                 loaded: `afterFonts`) and keeps the dock's height free
- *                 (DECISIONS D7); the cases sit in a named scroll area that takes what does not
- *                 fit. On a phone the bar lives in the direction panel of the show's row above the stage
+ *                 (DECISIONS D7); the cases sit in a named area ("Cases"). On a phone the rows scroll
+ *                 down with the screen and the front case with the owner's badge stands over them in
+ *                 the part in sight (D126). On a phone the bar lives in the direction panel of the show's row above the stage
  *                 (`barInline`, ../shell/FocusBar.tsx, D110). An organiser or admin who does not
  *                 hold the direction gets the take-over line instead (./TakeOver.tsx, D111).
  *                 The applause count shows once someone claps, and the confetti grows with it.
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./Confetti.js, ./OwnerBadge.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
- *                 ./flip.js, ./StageSet.js, ./StudioSet.js, ./travel.js, ./useArenaLayout.js
+ *                 ./flip.js, ./StageSet.js, ./StudioSet.js, ./travel.js, ./arenaStyle.js,
+ *                 ./useArenaLayout.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
@@ -40,10 +42,10 @@ import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
 import { Plaques } from './Plaques.js';
 import { TakeOver, useLostDirection } from './TakeOver.js';
-import { StageSet } from './StageSet.js';
+import { PhoneShelves, StageSet } from './StageSet.js';
 import { StudioSet } from './StudioSet.js';
 import { useReturn } from './travel.js';
-import { arenaStyles } from './arenaStyle.js';
+import { arenaStyle } from './arenaStyle.js';
 import { useArenaLayout } from './useArenaLayout.js';
 
 export interface StageProps {
@@ -115,11 +117,13 @@ function Middle(props: {
   if (show.state === 'live' && !show.live.begun) {
     return <Opening show={show} {...(begin === undefined ? {} : { onBegin: begin })} />;
   }
+  // One layer: on a PC it adds no box (./stageParts.css); on a phone it stands over the dimmed rows in
+  // the part of the screen in sight (D126).
   return (
-    <>
+    <div className="front-layer">
       <CentreStage show={show} returning={returning} />
       <OwnerBadge show={show} />
-    </>
+    </div>
   );
 }
 
@@ -183,18 +187,11 @@ function Arena(props: {
   const { scroller, layout } = useArenaLayout(show.caseCount, held);
   const glide = useGlide(held, motion.travelMs);
   useFlip(scroller, layout, held, motion);
-  const { arenaStyle, scrollStyle } = arenaStyles(layout);
   return (
-    <div
-      className="arena-scroll"
-      role="region"
-      aria-label="Cases"
-      tabIndex={0}
-      ref={scroller}
-      style={scrollStyle}
-    >
-      <ol className="arena" style={arenaStyle} data-glide={glide}>
+    <div className="arena-scroll" role="region" aria-label="Cases" tabIndex={0} ref={scroller}>
+      <ol className="arena" style={arenaStyle(layout)} data-glide={glide}>
         <StageSet shape={layout?.shape ?? null} />
+        <PhoneShelves shelves={layout?.shelves ?? null} />
         {show.cases.map((c, i) => (
           <CaseToken
             key={c.number}

@@ -7,7 +7,7 @@
  *                 scroll box equals its client box and the page's scroll box equals the window, while
  *                 idle, while a case flies to the front and is held, and while it returns. Nothing the
  *                 stage draws may reach past the arena's box either. Phones are not asserted: their
- *                 arena scrolls down (D118).
+ *                 screen scrolls down (D118, D126).
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./helpers.ts. Runs only as the project `screens`.
  */
 import { expect, test, type Page } from '@playwright/test';

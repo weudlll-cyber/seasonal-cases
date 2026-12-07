@@ -7,7 +7,8 @@
  *                 things (the sweep checks the text over it). The screen, the light strip and the pillars
  *                 glow in `--season-tint`, the show's season colour; the emblem keeps `--set-emblem`
  *                 (./studioSet.css, D122). Where the set is drawn, the old studio backdrop
- *                 (./StudioSet.tsx, still the phone's) is not. Nothing here moves.
+ *                 (./StudioSet.tsx, still the phone's) is not. A phone's shelves (./StageSet.tsx
+ *                 `PhoneShelves`) take the same tones. Nothing here moves.
  * Depends on:     ./stage.css (`--season-tint`), ./studioSet.css (`--set-*` tokens), @seasonal/kit/tokens.css
  */
 
@@ -219,4 +220,30 @@
   stroke: var(--sg-edge-light);
   stroke-width: 2;
   stroke-opacity: 0.85;
+}
+
+/* A phone's shelves (D126): a straight plank under each row of five, its lit top edge on the cases'
+   feet, its face and its shadow under it. The studio's screen and lamps stay off, so no row stands
+   before them. */
+.phone-shelves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.phone-shelf {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  height: 7px;
+  border-top: 2px solid var(--sg-edge-light);
+  border-radius: 2px;
+  background: linear-gradient(var(--sg-bench-top), var(--sg-bench-face));
+  box-shadow: 0 4px 6px color-mix(in srgb, var(--sg-shadow) 35%, transparent);
+}
+
+.stage:has(.phone-shelves) :is(.ss-rig, .ss-screen) {
+  display: none;
 }

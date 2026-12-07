@@ -1,9 +1,9 @@
 /**
  * @file   apps/web/src/stage/arenaStyle.ts
- * @brief  The CSS variables the plan gives the arena and its scroll area.
+ * @brief  The CSS variables the plan gives the arena.
  *
  * Responsibility: pure; turns the layout (./useArenaLayout.ts) into the arena's `--token`, `--ratio`,
- *                 `--plate-h` and `--arena-min`, and the scroll area's phone height.
+ *                 `--plate-h` and `--arena-min`.
  * Depends on:     react (types), ./useArenaLayout.js (type)
  */
 import type { CSSProperties } from 'react';
@@ -11,22 +11,14 @@ import type { CSSProperties } from 'react';
 import type { ArenaLayout } from './useArenaLayout.js';
 
 /**
- * The arena's CSS variables and the scroll area's. Before the first plan (and in a test's DOM) a case is
- * 64 px wide and stands in the middle; on a phone the area has the height the plan gives it and scrolls
- * down inside it (./stageParts.css).
+ * The arena's CSS variables. Before the first plan (and in a test's DOM) a case is 64 px wide and stands
+ * in the middle; on a phone the arena is as high as its rows and the screen scrolls (./stageParts.css).
  */
-export function arenaStyles(layout: ArenaLayout | null): {
-  arenaStyle: CSSProperties;
-  scrollStyle: CSSProperties;
-} {
-  const arenaStyle = {
+export function arenaStyle(layout: ArenaLayout | null): CSSProperties {
+  return {
     '--token': `${String(layout?.token ?? 64)}px`,
     '--ratio': String(layout?.ratio ?? 1.15),
     '--plate-h': `${String(layout?.plateH ?? 25)}px`,
     ...(layout === null ? {} : { '--arena-min': `${String(layout.height)}px` }),
   } as CSSProperties;
-  const scrollStyle = (
-    layout?.visible == null ? {} : { '--arena-h': `${String(layout.visible)}px` }
-  ) as CSSProperties;
-  return { arenaStyle, scrollStyle };
 }

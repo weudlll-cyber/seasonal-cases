@@ -8,7 +8,8 @@
  *                 plaque's number and name, or its full state, the
  *                 plaque shows the dot, the number and the short state (./plaques.css). The full name and
  *                 state stay in the plaque's text, visually hidden, so their widths are measured in both
- *                 forms. Measures again when the row's size or the plaques' texts (`key`) change.
+ *                 forms. Gives the screen the row's height (`--plaques-h`) for a phone's front layer.
+ *                 Measures again when the row's size or the plaques' texts (`key`) change.
  * Depends on:     react
  */
 import { useLayoutEffect, useRef, type RefObject } from 'react';
@@ -51,6 +52,13 @@ export function usePlaqueFit(key: string): RefObject<HTMLOListElement | null> {
     if (list === null) return undefined;
     const fit = (): void => {
       list.style.setProperty('--cols', String(columns(list)));
+      // The row's height for a phone's front layer, which stands in sight under it (./stageParts.css).
+      const row = list.closest<HTMLElement>('.plaques');
+      const screen = list.closest<HTMLElement>('.stage-screen');
+      const high = `${String(row?.offsetHeight ?? 0)}px`;
+      if (screen !== null && screen.style.getPropertyValue('--plaques-h') !== high) {
+        screen.style.setProperty('--plaques-h', high);
+      }
       list.querySelectorAll<HTMLElement>('.plaque').forEach((li) => {
         li.dataset['short'] = String(tooNarrow(li));
       });

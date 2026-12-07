@@ -10,7 +10,8 @@
  *                 and a front face, the lit spot in the front's middle, and along the back the curved
  *                 bench: its lighter top, end walls, panelled front face, lit front edge and its shadow.
  *                 Nothing in it moves or carries text; it is hidden from assistive technology. Colours
- *                 are tokens of ./stageSet.css with a light and a dark value.
+ *                 are tokens of ./stageSet.css with a light and a dark value. On a phone only the
+ *                 shelves under the rows of five are drawn (`PhoneShelves`, ./phonePlan.ts).
  * Depends on:     react (JSX, memo), ./rowsShape.js (type), ./stageSet.css, assets/brand/emblem.webp
  */
 import { memo } from 'react';
@@ -222,6 +223,22 @@ function Defs() {
     </defs>
   );
 }
+
+/** A phone's shelves (D126): one straight plank under each row of five, at the cases' feet. */
+export const PhoneShelves = memo(function PhoneShelves({
+  shelves,
+}: {
+  shelves: readonly number[] | null;
+}) {
+  if (shelves === null) return null;
+  return (
+    <li className="phone-shelves" aria-hidden="true">
+      {shelves.map((y) => (
+        <span key={y} className="phone-shelf" style={{ top: `${f(y)}px` }} />
+      ))}
+    </li>
+  );
+});
 
 export const StageSet = memo(function StageSet({ shape }: { shape: StageShape | null }) {
   if (shape === null) return null;
