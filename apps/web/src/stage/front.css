@@ -62,9 +62,11 @@
   }
 }
 
-/* The artifact's label: its name and prize, a pill under the case over the meaning (D125), appearing with
-   the meaning. */
-.rise-label {
+/* The artifact's label (its name and prize) and the meaning under it: two pills under the case (D125),
+   appearing together. The meaning is no larger than the label (D127): one rule gives both the same text
+   token, padding and so height. */
+.rise-label,
+.centre-meaning {
   margin: 0;
   padding: 0 var(--sk-space-3);
   border-radius: var(--sk-radius-pill);
@@ -72,29 +74,11 @@
   color: var(--sk-color-on-solid);
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   font-weight: var(--sk-font-weight-strong);
-  /* One line up to 20 rem; a longer name wraps (D60: never cut with an ellipsis). */
+  /* One line up to 20 rem: a prize named "Golden Ticket" must not wrap at a narrow front case and push the
+     case above the stage (SC-N33); a longer name wraps (D60: never cut with an ellipsis). */
   width: max-content;
   max-width: max(calc(var(--front-cw, 230px) * 1.5), 20rem);
   text-align: center;
-  animation: sc-fade-in var(--meaning-ms, 240ms) var(--sk-ease-out) var(--meaning-delay, 1360ms)
-    backwards;
-}
-
-.centre-meaning {
-  display: flex;
-  /* One line up to 20 rem, like the label above it: a prize named "Golden Ticket" must not wrap at a narrow front
-     case and push the label above the stage (SC-N33); a longer name wraps (D60). */
-  max-width: max(calc(var(--front-cw, 230px) * 1.5), 20rem);
-  text-align: center;
-  flex-direction: column;
-  align-items: center;
-  margin: 0;
-  padding: var(--sk-space-1) var(--sk-space-3);
-  border-radius: var(--sk-radius-pill);
-  background: var(--sk-color-solid);
-  color: var(--sk-color-on-solid);
-  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
-  font-weight: var(--sk-font-weight-strong);
   animation: sc-fade-in var(--meaning-ms, 240ms) var(--sk-ease-out) var(--meaning-delay, 1360ms)
     backwards;
 }

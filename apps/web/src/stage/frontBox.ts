@@ -27,8 +27,9 @@ export interface FrontParts {
   readonly meaning: number;
 }
 
-/** What they are at the root font of 16 px and no fit scale, where nothing can be measured. */
-export const DEFAULT_PARTS: FrontParts = { gem: 129, label: 19, meaning: 40 };
+/** What they are at the root font of 16 px and no fit scale, where nothing can be measured; the meaning is
+ * as high as the label (./front.css, D127). */
+export const DEFAULT_PARTS: FrontParts = { gem: 129, label: 19, meaning: 19 };
 
 /** The arena the front case stands in: its box, its text parts, and where the plan sets the front case's
  * column (its bottom px above the arena's bottom, ./rowsPlan.ts). */
