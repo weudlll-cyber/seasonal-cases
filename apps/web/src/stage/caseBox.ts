@@ -5,7 +5,7 @@
  * Responsibility: pure. A case stands on the stage without a table (D126), over a low shadow. Its box
  *                 follows from its stand width: the case's picture (the room an opened lid needs included,
  *                 the picture's height-to-width ratio less 0.12 widths), the shadow under it, and one line
- *                 for the owner's plate (D119). The closed case itself, its handle included, is the lower
+ *                 for the owner's plate at the kit's small text token (D119, D127). The closed case itself, its handle included, is the lower
  *                 `CLOSED_HIGH` widths of the picture; the room above it is for an opened lid. The least
  *                 size is 36 px. `widestPlate` is the widest a plate may be (ten characters). The plans
  *                 (./rowsPlan.ts the PC's rows, ./phonePlan.ts the phone's shelves) and the plates
@@ -27,6 +27,9 @@ export const PICTURE_INSET = 8;
 // An opened case's lid and risen artifact reach this many widths above its box (./case.css): the room the
 // rows keep over each case so that nothing is cut or covered (SC-N32).
 const LID_HEADROOM = 0.45;
+// An opened case's lid reaches this many picture widths above its picture's box (a margin found by
+// e2e/stageOverlap.spec.ts at 31 cases, SC-N30): the phone's rows keep it free under the plates above.
+export const LID_RISE = 0.08;
 
 // The narrowest case and the widest (px, the case's stand, fit scale included).
 export const TOKEN_LEAST = 36;
@@ -46,26 +49,24 @@ export interface Box {
   readonly rise: number;
 }
 
-// A plate that would meet another moves by whole lines (D119, ./plates.ts), at most this many.
-export const PLATE_DROP_LINES = 2;
-// A moved line may be this much (px) more than a plate's height: the cases of a row on an arc stand a
-// few px apart in height, so a plate beside a lower neighbour moves a little further.
-export const PLATE_SLACK = 4;
-
 // The widest an owner plate is, in em of the text: a dot, ten wide letters of a name and the padding.
 const WIDEST_EM = 7.6;
 
-/** The widest a plate may be, px, at the text size the plate has (the body font, never under 14 px). */
+/** The plate's text size, px: the kit's small text token as the fit scale makes it (`--sk-fit-font-size-
+ * small`: 0.875 rem scaled, never under the text floor of 14 px and 0.875 rem; ./stage.css, D127). */
+export const plateText = (fontPx: number, fit: number): number =>
+  Math.max(14, 0.875 * fontPx, fit * 0.875 * fontPx);
+
+/** The widest a plate may be, px, at the text size the plate has. */
 export function widestPlate(fontPx: number, fit: number): number {
-  return Math.round(WIDEST_EM * Math.max(14, fontPx * fit));
+  return Math.round(WIDEST_EM * plateText(fontPx, fit));
 }
 
 /** The box one case takes at stand width `size`: its picture, its shadow and the owner's plate. */
 export function boxOf(size: number, fontPx: number, fit: number, ratio = CASE_RATIO): Box {
   const picture = Math.max(0, size - PICTURE_INSET);
-  const body = Math.max(14, fontPx * fit);
   // The plate's line and its border.
-  const plate = Math.ceil(body * 1.4) + 2;
+  const plate = Math.ceil(plateText(fontPx, fit) * 1.4) + 2;
   const high = ratio - PICTURE_LESS;
   // The case body's padding (2 px above) and its 2 px gap between the stand and the plate.
   const stand = (high + SHADOW) * picture + 4;

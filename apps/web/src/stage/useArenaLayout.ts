@@ -58,8 +58,10 @@ export type ArenaLayout = Layout & {
   token: number;
   // On a phone: each row's shelf, the y of the cases' feet (./phonePlan.ts); else null.
   shelves: readonly number[] | null;
-  // Each case's owner plate: its widest width and its line (./plates.ts), in the cases' order.
+  // Each case's owner plate: its widest width and its lift (./plates.ts), in the cases' order.
   plates: PlateSlot[];
+  // How many of the cases (the first ones) stand in the PC's back row; 0 on a phone.
+  back: number;
   // The value of `--plate-h`: one plate line's height in px.
   plateH: number;
   // The picture's ratio (`--ratio`).
@@ -102,15 +104,16 @@ interface Plans {
   readonly frontBottom: number | null;
 }
 
-/** A plan's layout with its plates: clear of the cases, each other, the parts `blocks` and the walls; the
- * first `above` cases have their plates over them (the PC's back row, D126). */
+/** A plan's layout with its plates, each right under its case (D127): clear of the other cases, each other,
+ * the parts `blocks` and the walls; `back` the cases of the PC's back row (their plates are drawn over the
+ * front row). */
 function laid(
-  plan: { spots: readonly Spot[]; height: number; box: Box; above: number },
+  plan: { spots: readonly Spot[]; height: number; box: Box; back: number },
   r: Reading,
   blocks: readonly Block[],
-): Pick<ArenaLayout, 'spots' | 'height' | 'plates' | 'plateH' | 'shelves' | 'reserve'> {
-  const { spots, height, box, above } = plan;
-  const room = { width: r.width, height, blocks, above };
+): Pick<ArenaLayout, 'spots' | 'height' | 'plates' | 'plateH' | 'shelves' | 'reserve' | 'back'> {
+  const { spots, height, box, back } = plan;
+  const room = { width: r.width, height, blocks };
   return {
     spots,
     height,
@@ -118,6 +121,7 @@ function laid(
     plateH: box.plate,
     shelves: null,
     reserve: r.reserve,
+    back,
   };
 }
 
@@ -127,7 +131,7 @@ function phonePlans(count: number, r: Reading, preferred: number, free: number):
   const front = Math.min(preferred, Math.max(FRONT_LEAST, (free - PHONE_EXTRAS) / 1.25));
   const box = boxOf(phone.size, r.fontPx, r.fit);
   const layout: ArenaLayout = {
-    ...laid({ ...phone.layout, box, above: 0 }, r, []),
+    ...laid({ ...phone.layout, box, back: 0 }, r, []),
     shelves: phone.shelves,
     token: phone.size / r.fit,
     ratio: CASE_RATIO,
@@ -152,7 +156,7 @@ function planFor(count: number, r: Reading): Plans {
     SIZE_FOR,
   );
   const common = { token: plan.size / r.fit, ratio: CASE_RATIO, shape: plan.shape };
-  const at = { height: r.height, box: plan.box, above: plan.back };
+  const at = { height: r.height, box: plan.box, back: plan.back };
   // Held, the plates keep clear of the front case: the case with its risen artifact, its label and meaning.
   const blocks = [plan.frontAt.upper, plan.frontAt.lower];
   return {

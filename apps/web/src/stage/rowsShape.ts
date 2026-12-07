@@ -7,8 +7,10 @@
  *                 on the wall to 0.26 H (up to 0.30 H where the back row leaves room), the bench's back
  *                 edge at 0.415 H, the back row's feet on its top at 0.44 H, the front row's feet on the
  *                 lower level at 0.64 H, the lower level's lit front edge at 0.90 H; each row and the bench
- *                 bend down by `SAG` H at their ends. The back row holds round(N x 14/30) cases across
- *                 0.84 of the width, the front row the rest across 0.90 (`rowCounts`, `spanOf`). Knows no
+ *                 bend down by `SAG` H at their ends. Where the back row's owner plates need the room
+ *                 above the front row, the back row with the bench stands up to `SHIFT_MOST` H higher and
+ *                 then the front row up to as much lower (D127, ./rowsPlan.ts). The back row holds round(N
+ *                 x 14/30) cases across 0.84 of the width, the front row the rest across 0.90 (`rowCounts`, `spanOf`). Knows no
  *                 DOM and no case size: ./rowsPlan.ts sizes the cases, ./StageSet.tsx draws the set.
  * Depends on:     nothing
  */
@@ -32,6 +34,9 @@ export const AT = {
 } as const;
 // How much lower a row's ends stand than its middle, as a share of the height.
 const SAG = 0.08;
+// Where the back row's plates need the room, the back row (with the bench) stands up to this share of the
+// height higher and then the front row up to this share lower (D127, ./rowsPlan.ts).
+export const SHIFT_MOST = 0.03;
 // The rows' spans (the outermost centres apart) as shares of the width.
 const BACK_SPAN = 0.84;
 const FRONT_SPAN = 0.9;
@@ -87,14 +92,17 @@ export function footLine(h: number, share: number, half: number): (x: number) =>
 
 /**
  * The set for an arena: `backTop` is the back row's top (its closed cases' handles) in the middle, which
- * the screen keeps clear of; `spot` where the front case stands.
+ * the screen keeps clear of; `spot` where the front case stands; `lift` how much higher (px) the back row
+ * stands than its fraction, which the bench and the wall's foot follow (D127).
  */
 export function shapeOf(
   arena: { width: number; height: number },
   backTop: number,
   spot: StageShape['spot'],
+  lift = 0,
 ): StageShape {
   const { width: w, height: h } = arena;
+  const wall = AT.wall * h - lift;
   const screenTop = AT.screenTop * h;
   // Spare height over the back row grows the screen, up to 0.30 H.
   const screenBottom = Math.max(
@@ -106,14 +114,14 @@ export function shapeOf(
   return {
     width: w,
     height: h,
-    wallY: AT.wall * h,
+    wallY: wall,
     screenTop,
     screenBottom: screenBottom - screenTop >= SCREEN_SHOWN ? screenBottom : screenTop,
     screenWidth,
     bench: {
       half,
       halfFront: half - 0.012 * w,
-      y0: AT.wall * h,
+      y0: wall,
       sag: SAG * h,
       depth: (AT.benchFront - AT.wall) * h,
       face: AT.benchFace * h,

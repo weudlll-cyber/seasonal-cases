@@ -7,7 +7,7 @@
  *                 stage), or opened (the lid standing open, the artifact's small emblem inside;
  *                 ./CasePicture.tsx), standing on the stage over its shadow (D126), in the model the show and
  *                 the case number fix (./variety.ts); the owner's name is a small plate with a
- *                 colour dot under it, always the name, cut with an ellipsis to the room (D118). For the direction holder it is a
+ *                 colour dot right under it (D127), always the name, cut with an ellipsis to the room (D118). For the direction holder it is a
  *                 button that selects the case; for everyone else plain content. A case, and its picture
  *                 within it, are drawn again only when what they show changed (`memo`, SC-N33).
  * Depends on:     react (memo), @seasonal/kit/react, @sc/contracts, ./ArtifactEmblem.js,
@@ -39,6 +39,8 @@ export interface CaseTokenProps {
   readonly ratio?: number | undefined;
   // At the front now, or on its way back: its place stays, the case itself is away.
   readonly away: boolean;
+  // In the PC's back row: drawn over the front row, so its plate stays over an open front-row lid (D127).
+  readonly back?: boolean | undefined;
   // Present only for the direction holder while a case may be selected.
   readonly onSelect?: (caseNumber: number) => void;
 }
@@ -102,6 +104,7 @@ function CaseTokenView({
   spot,
   plate,
   away,
+  back = false,
   onSelect,
   ratio,
 }: CaseTokenProps) {
@@ -124,7 +127,7 @@ function CaseTokenView({
       )}
     </>
   );
-  const className = `case-token${away ? ' is-away' : ''}${view.opened ? ' is-opened' : ''}`;
+  const className = `case-token${away ? ' is-away' : ''}${view.opened ? ' is-opened' : ''}${back ? ' is-back' : ''}`;
   return (
     <li className={className} style={style} data-case={view.number}>
       {onSelect !== undefined && !view.opened ? (
@@ -159,6 +162,7 @@ function sameCase(a: CaseTokenProps, b: CaseTokenProps): boolean {
   return (
     sameDrawn(a, b) &&
     a.away === b.away &&
+    a.back === b.back &&
     (a.onSelect === undefined) === (b.onSelect === undefined) &&
     sameJson(a.owner, b.owner) &&
     sameJson(a.spot, b.spot) &&

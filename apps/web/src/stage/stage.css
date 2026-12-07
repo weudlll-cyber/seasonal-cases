@@ -202,16 +202,23 @@ button.case-body:focus-visible {
 }
 
 .case-owner {
-  /* The plate is wide enough for ten characters at the text floor or larger, centred under its case
-     and wider than it where need be (D119); ./plates.ts sets how wide it may be (`--plate-w`: it
-     keeps clear of the cases, the other plates and the arena's walls) and whether it stands one
-     line lower (`--plate-dy`). Its name is cut with an ellipsis where it does not fit (D118); the
-     whole name is the plate's accessible name and its title. */
+  /* The plate stands right under its case, centred on it (D127), wide enough for ten characters at the
+     kit's small text token where its row's pitch allows and wider than its case where need be (D119);
+     ./plates.ts sets how wide it may be (`--plate-w`: it keeps clear of the other cases, the other plates,
+     the front case and the arena's walls) and how far it is lifted to stay within 0.15 case heights of the
+     case's foot (`--plate-dy`, 0 or less). Its name is cut with an ellipsis where it does not fit (D118);
+     the whole name is the plate's accessible name and its title. */
   width: max-content;
   max-width: var(--plate-w, calc(max(var(--stand-w), (var(--stand-w) - 8px) * 1.2) + 8px));
   margin-top: var(--plate-dy, 0px);
-  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
   text-align: center;
+}
+
+/* The PC's back row is drawn over the front row: its plates hang into the front row's room under the bench
+   and stay readable over an open front-row lid (D127). */
+.case-token.is-back {
+  z-index: 1;
 }
 
 /* The case's picture (./case.css) fills the token; its glow is the token's season colour: a soft round halo

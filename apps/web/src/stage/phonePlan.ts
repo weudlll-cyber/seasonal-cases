@@ -10,7 +10,7 @@
  * Depends on:     ./spots.js, ./caseBox.js
  */
 import { GAP_X, GAP_Y, type Layout, type Spot } from './spots.js';
-import { boxOf, footOf, PICTURE_INSET } from './caseBox.js';
+import { boxOf, footOf, LID_RISE, PICTURE_INSET } from './caseBox.js';
 
 // A phone's case button (the picture, the stand less the picture's inset of 8 px) is at least 44 px
 // wide: the kit's touch target (`--sk-floor-target`).
@@ -55,7 +55,9 @@ export function planPhone(input: PhoneInput, n: number): PhonePlan {
   }
   const cols = Math.min(PER_ROW, columnsAt(size, input));
   const box = boxOf(size, input.fontPx, input.fit);
-  const step = box.h + GAP_Y;
+  // An opened case's lid reaches a little above its box: the rows keep that room, so it never lies over
+  // the plates of the row above (D127: each plate stays right under its case).
+  const step = box.h + GAP_Y + Math.ceil(LID_RISE * box.picture);
   const rows = Math.ceil(n / cols);
   const spots: Spot[] = Array.from({ length: n }, (_, i) => ({
     x: ((i % cols) + 0.5) * (input.width / cols),

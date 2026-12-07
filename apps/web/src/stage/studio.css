@@ -58,8 +58,8 @@
   background: radial-gradient(closest-side, color-mix(in srgb, #000 40%, transparent), transparent);
 }
 
-/* The owner's name plate under an opened case (over it in the PC's back row, ./plates.ts): a small card
-   with the owner's colour dot. */
+/* The owner's name plate right under an opened case (./plates.ts, D127): a small card with the owner's
+   colour dot. */
 .case-owner {
   position: relative;
   display: inline-flex;

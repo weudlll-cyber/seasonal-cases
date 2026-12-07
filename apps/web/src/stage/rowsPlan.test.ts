@@ -134,7 +134,7 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
         const plates = platesFor(
           spots,
           plan.box,
-          { width: a.width, height: a.height, blocks: held ? blocks : [], above: plan.back },
+          { width: a.width, height: a.height, blocks: held ? blocks : [] },
           widestPlate(16, 1),
         );
         const tags = spots.map((s, i) => plateRect(s, plan.box, plates[i] ?? { width: 0, dy: 0 }));
@@ -149,9 +149,16 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
     }
   });
 
-  it('stands both rows at their fractions and the front case 1.7 row cases wide', () => {
+  it('stands both rows at their fractions, each shifted by at most 0.03 H, the front case 1.7 row cases wide', () => {
     for (const n of [2, 13, 30, MOST]) {
       const plan = planRows(input, n);
+      const { lift, drop } = plan.shift;
+      expect(lift).toBeGreaterThanOrEqual(0);
+      expect(lift).toBeLessThanOrEqual(0.03 * a.height + 1e-9);
+      expect(drop).toBeGreaterThanOrEqual(0);
+      expect(drop).toBeLessThanOrEqual(0.03 * a.height + 1e-9);
+      // The front row is lowered only once the back row is as high as it may stand.
+      if (drop > 0) expect(lift).toBeCloseTo(0.03 * a.height, 9);
       const middle = (spots: readonly Spot[]): Spot => {
         const x = spots.reduce((m, s) =>
           Math.abs(s.x - a.width / 2) < Math.abs(m.x - a.width / 2) ? s : m,
@@ -162,17 +169,18 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
       const front = middle(plan.idle.slice(plan.back));
       const sag = (s: Spot, half: number): number =>
         0.08 * a.height * ((s.x - a.width / 2) / half) ** 2;
+      const backAt = AT.backFoot * a.height - lift;
       expect(
-        Math.abs(footOf(back.y, plan.box) - sag(back, 0.42 * a.width) - AT.backFoot * a.height),
+        Math.abs(footOf(back.y, plan.box) - sag(back, 0.42 * a.width) - backAt),
       ).toBeLessThanOrEqual(2);
       expect(
-        Math.abs(footOf(front.y, plan.box) - sag(front, 0.45 * a.width) - AT.frontFoot * a.height),
+        Math.abs(
+          footOf(front.y, plan.box) - sag(front, 0.45 * a.width) - AT.frontFoot * a.height - drop,
+        ),
       ).toBeLessThanOrEqual(2);
       expect(plan.front).toBeCloseTo(FRONT_TIMES * plan.box.picture, 5);
       // The front case's body stands below the back row's feet.
-      expect(plan.frontAt.foot - FRONT_BODY * plan.front).toBeGreaterThanOrEqual(
-        AT.backFoot * a.height,
-      );
+      expect(plan.frontAt.foot - FRONT_BODY * plan.front).toBeGreaterThanOrEqual(backAt);
     }
   });
 

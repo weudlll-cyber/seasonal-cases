@@ -202,6 +202,7 @@ function Arena(props: {
             plate={layout?.plates[i] ?? null}
             ratio={layout?.ratio}
             away={c.number === show.live.selected || c.number === returning}
+            back={layout !== null && i < layout.back}
             {...(onSelect === undefined ? {} : { onSelect })}
           />
         ))}

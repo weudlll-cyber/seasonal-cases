@@ -6,7 +6,8 @@
  * Responsibility: drives a Quick Test show (fixed seed) until a spread of cases is open, then at
  *                 each size takes the painted boxes of every case on the arc (its body, its lid,
  *                 the risen artifact) and the boxes of every case's number and name, and counts
- *                 every pair where one case's painted box covers the other's number or name. A
+ *                 every pair where one case's painted box covers the other's number or name and is
+ *                 painted over it (the PC's back row is drawn over the front row, D127). A
  *                 normal run asserts there is none on the idle stage; with a case at the front it
  *                 may lie over dimmed cases where the stage is too low for its hollow (SC-N26,
  *                 BACKLOG 96), so those rows are only recorded.
@@ -59,7 +60,7 @@ interface Row {
   readonly overlaps: Overlap[];
 }
 
-/** Every pair where a case's painted box covers another case's number or name. */
+/** Every pair where a case's painted box covers another case's number or name, painted over it. */
 async function overlapsOf(page: Page): Promise<Overlap[]> {
   return page.evaluate(() => {
     interface Box {
@@ -73,7 +74,7 @@ async function overlapsOf(page: Page): Promise<Overlap[]> {
       return { l: left, t: top, r: right, b: bottom };
     };
     const tokens = Array.from(document.querySelectorAll<HTMLElement>('.case-token:not(.is-away)'));
-    const cases = tokens.map((token) => ({
+    const cases = tokens.map((token, order) => ({
       n: Number(token.dataset['case']),
       // What the case paints: its body, its lid, the risen artifact.
       painted: ['.cp-scene', '.cp-lid', '.cp-content']
@@ -81,6 +82,9 @@ async function overlapsOf(page: Page): Promise<Overlap[]> {
         .map(box),
       number: token.querySelector('.cp-number'),
       name: token.querySelector('.case-owner'),
+      // Its place in the paint order: the PC's back row (`is-back`, z-index 1) over the front row, so its
+      // plates stay over an open front-row lid (D127); then the page's order.
+      paint: (token.classList.contains('is-back') ? tokens.length : 0) + order,
     }));
     // The case at the front (open lid, risen artifact, meaning) is painted over the
     // arena too: it counts as "case 0", which no number or name may lie under. (The lower third,
@@ -97,6 +101,7 @@ async function overlapsOf(page: Page): Promise<Overlap[]> {
       ]),
       number: null,
       name: null,
+      paint: Number.POSITIVE_INFINITY,
     };
     const area = (a: Box, b: Box): number => {
       const w = Math.min(a.r, b.r) - Math.max(a.l, b.l);
@@ -106,7 +111,8 @@ async function overlapsOf(page: Page): Promise<Overlap[]> {
     const found: { cover: number; covered: number; what: 'number' | 'name'; area: number }[] = [];
     for (const a of [...cases, front]) {
       for (const b of cases) {
-        if (a.n === b.n) continue;
+        // A case covers only what it is painted over.
+        if (a.n === b.n || a.paint < b.paint) continue;
         for (const [what, el] of [
           ['number', b.number],
           ['name', b.name],
