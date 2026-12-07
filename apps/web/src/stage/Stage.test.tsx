@@ -50,7 +50,7 @@ describe('the step states', () => {
       'Halving Stone',
     );
     expect(container.querySelector('.centre-meaning')?.textContent).toBe('Prize 1 · Gold');
-    expect(container.querySelector('.lower-third')).toBeNull();
+    expect(container.querySelector('.owner-badge')).toBeNull();
   });
 
   it('open on a prize without a label: "Prize 2"; on a blank: "No prize"', () => {

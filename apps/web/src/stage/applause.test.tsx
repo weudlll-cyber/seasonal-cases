@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ANA, liveView } from '../testing/views.js';
 import { applauseStep, confettiPieces, QUIET_AFTER_MS, useApplauseStep } from './applause.js';
-import { Confetti } from './LowerThird.js';
+import { Confetti } from './Confetti.js';
 import { Stage } from './Stage.js';
 
 afterEach(() => {

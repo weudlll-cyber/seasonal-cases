@@ -13,7 +13,7 @@
  *                 motion the steps still follow each other, without motion.
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), ../lib/router.js,
  *                 ./applause.js (types),
- *                 ./ArtifactEmblem.js, ./CasePicture.js, ./LowerThird.js
+ *                 ./ArtifactEmblem.js, ./CasePicture.js, ./Confetti.js
  */
 import { BackToCall } from '@seasonal/kit/react';
 import { prizeName, winnerText, type FoundPrize, type ShowResult } from '@sc/contracts';
@@ -23,7 +23,7 @@ import { Link } from '../lib/router.js';
 import type { ApplauseStep } from './applause.js';
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
-import { ConfettiPieces } from './LowerThird.js';
+import { ConfettiPieces } from './Confetti.js';
 
 export const CEREMONY_STEP_MS = 2500;
 const MAIN_PRIZE = 1;

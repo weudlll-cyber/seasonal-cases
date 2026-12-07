@@ -34,7 +34,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The lower third: the owner's name and rank badge at the "Owner" step. */
+/* The lower third: the ceremony's caption of the winner (./Ceremony.tsx); the "Owner" step has the owner's
+   badge (./ownerBadge.css, D125). */
 .lower-third {
   position: absolute;
   left: 4%;
@@ -178,7 +179,7 @@
   overflow-y: auto;
 }
 
-/* Phone widths: straight rows of cases that fill the arena's height (./stagePlan.ts `planPhone`); the
+/* Phone widths: straight rows of cases that fill the arena's height (./phonePlan.ts `planPhone`); the
    arena scrolls down, never sideways, and the centre stage stands below it. */
 @media (max-width: 699px) {
   .stage {
@@ -198,16 +199,19 @@
   }
 
   .centre,
-  .lower-third {
+  .lower-third,
+  .owner-badge {
     position: relative;
     left: auto;
     bottom: auto;
+    max-width: 100%;
     margin: 0 auto;
     translate: none;
   }
 
-  /* The owner's caption above the centre case, so it is in sight without scrolling. */
-  .lower-third {
+  /* The owner's badge above the centre case, so it is in sight without scrolling. */
+  .lower-third,
+  .owner-badge {
     order: 1;
   }
 

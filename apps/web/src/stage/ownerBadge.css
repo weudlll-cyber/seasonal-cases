@@ -1,0 +1,132 @@
+/**
+ * @file   apps/web/src/stage/ownerBadge.css
+ * @brief  The owner's badge (./OwnerBadge.tsx): a round medal with the season figure, its short soft
+ *         trail, and the orange plate beside it.
+ *
+ * Responsibility: CSS only. The badge sits bottom left over the stage's lower level and ends before the
+ *                 front case's widest part (its label and meaning: 0.8 of `--front-cw`, at least 6.5 rem,
+ *                 either side of the middle), so it never covers it. It flies in from the left; the trail
+ *                 fades to a faint rest. Colours are the kit's tokens: the medal's ring in the artifact's
+ *                 season colour (autumn for all four), the plate in autumn with the kit's text on it.
+ *                 Reduced motion: the kit's motion.css stops the flight, the badge stands at its place.
+ * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/seasons.css, ./stageParts.css (`.rank-badge`)
+ */
+
+.owner-badge {
+  --badge-ring: var(--sk-color-autumn);
+  position: absolute;
+  left: 3%;
+  bottom: 4%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-2);
+  max-width: calc(47% - max(var(--front-cw, 230px) * 0.8, 6.5rem) - 12px);
+  animation: sc-badge-in var(--sk-duration-slow) var(--sk-ease-out);
+}
+
+.owner-badge[data-season='winter'] {
+  --badge-ring: var(--sk-color-winter);
+}
+
+.owner-badge[data-season='spring'] {
+  --badge-ring: var(--sk-color-spring);
+}
+
+.owner-badge[data-season='summer'] {
+  --badge-ring: var(--sk-color-summer);
+}
+
+@keyframes sc-badge-in {
+  from {
+    opacity: 0;
+    transform: translateX(-140%);
+  }
+}
+
+.owner-medal {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 3px solid var(--badge-ring);
+  border-radius: 50%;
+  background: var(--sk-color-card);
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--badge-ring) 60%, transparent),
+    var(--sk-shadow-raised);
+}
+
+/* The trail: a soft streak behind the medal, bright in the flight and faint at rest. */
+.owner-trail {
+  position: absolute;
+  top: 50%;
+  right: 50%;
+  z-index: -1;
+  width: 8rem;
+  height: 62%;
+  translate: 0 -50%;
+  border-radius: var(--sk-radius-pill);
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--badge-ring) 55%, transparent),
+    transparent
+  );
+  opacity: 0.45;
+  animation: sc-trail calc(var(--sk-duration-slow) * 2.5) var(--sk-ease-out);
+}
+
+@keyframes sc-trail {
+  from {
+    opacity: 1;
+    width: 14rem;
+  }
+}
+
+.owner-figure {
+  display: grid;
+  width: 70%;
+  height: 70%;
+}
+
+/* No single season ("all", "none"): the four figures in a 2x2. */
+.owner-four {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+}
+
+.owner-plate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 0.4em;
+  min-width: 0;
+  margin: 0;
+  padding: var(--sk-space-1) var(--sk-space-3);
+  border-radius: var(--sk-radius);
+  background: var(--sk-color-autumn);
+  color: var(--sk-color-on-season);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+.owner-case {
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+}
+
+.owner-name {
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
+  font-weight: var(--sk-font-weight-heading);
+  /* A long name wraps to a second line; it is never cut with an ellipsis (D60). */
+  overflow-wrap: anywhere;
+}
+
+/* On the orange plate the rank chip takes the solid colour. */
+.owner-plate .rank-badge {
+  background: var(--sk-color-solid);
+  color: var(--sk-color-on-solid);
+}

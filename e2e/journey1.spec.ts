@@ -52,8 +52,8 @@ async function revealCase(page: Page, caseNumber: number): Promise<void> {
       await expect(page.locator('.centre-meaning')).toBeVisible();
     }
     if (label === 'Owner') {
-      await expect(page.locator('.lower-third')).toBeVisible();
-      await expect(page.locator('.lower-third-name')).toHaveText(owner);
+      await expect(page.locator('.owner-badge')).toBeVisible();
+      await expect(page.locator('.owner-name')).toHaveText(owner);
     }
   }
   await expect(stage).toHaveAttribute('data-step', 'idle');
@@ -158,7 +158,7 @@ async function unclaimedShow(page: Page): Promise<void> {
   await direct(page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
   const prizeFound = (await page.locator('.centre-meaning').innerText()) !== 'No prize';
   await direct(page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
-  await expect(page.locator('.lower-third')).toHaveText('Case 1Unclaimed');
+  await expect(page.locator('.owner-badge')).toHaveText('Case 1Unclaimed');
   await direct(page, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
   if (prizeFound) {
     await expect(page.locator('.plaque:not(.is-play)')).toContainText('not won');

@@ -297,9 +297,9 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
   await shoot(page, 'open');
   await walk(page, 'open', onStage(page.locator('.stage-screen[data-step="open"]')));
   await bar.getByRole('button', { name: 'Owner' }).click();
-  await expect(page.locator('.lower-third')).toBeVisible();
+  await expect(page.locator('.owner-badge')).toBeVisible();
   await shoot(page, 'owner');
-  await walk(page, 'owner', onStage(page.locator('.lower-third')));
+  await walk(page, 'owner', onStage(page.locator('.owner-badge')));
 
   // The direction on a phone: the game bar's Direction panel, open (one size, both themes).
   for (const theme of THEMES) {

@@ -18,7 +18,7 @@
  *                 The applause count shows once someone claps, and the confetti grows with it.
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
- *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
+ *                 ./Confetti.js, ./OwnerBadge.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
  *                 ./flip.js, ./StageSet.js, ./StudioSet.js, ./travel.js, ./useArenaLayout.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
@@ -32,7 +32,8 @@ import { CentreStage } from './CentreStage.js';
 import { Ceremony } from './Ceremony.js';
 import { DirectionBar } from './DirectionBar.js';
 import { holderView, takeOverOf, type Direct } from './holder.js';
-import { Confetti, LowerThird } from './LowerThird.js';
+import { Confetti } from './Confetti.js';
+import { OwnerBadge } from './OwnerBadge.js';
 import { useFlip } from './flip.js';
 import { motionOf, motionVars } from './motion.js';
 import { Opening } from './Opening.js';
@@ -117,7 +118,7 @@ function Middle(props: {
   return (
     <>
       <CentreStage show={show} returning={returning} />
-      <LowerThird show={show} />
+      <OwnerBadge show={show} />
     </>
   );
 }

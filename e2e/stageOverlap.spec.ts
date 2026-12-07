@@ -143,7 +143,7 @@ async function bringToFront(page: Page, n: number): Promise<void> {
     await direct(page, (bar) => bar.getByRole('button', { name: label }).click());
     if (label === 'Open') await page.waitForTimeout(1800);
   }
-  await expect(page.locator('.lower-third')).toBeVisible();
+  await expect(page.locator('.owner-badge')).toBeVisible();
 }
 
 async function startShow(page: Page, cases: number): Promise<void> {

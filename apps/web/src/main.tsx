@@ -23,6 +23,8 @@ import '@seasonal/kit/header.css';
 import '@seasonal/kit/steps.css';
 import '@seasonal/kit/dock.css';
 import '@seasonal/kit/call.css';
+// The season figures of the owner's badge (./stage/OwnerBadge.tsx, D125).
+import '@seasonal/kit/seasons.css';
 import './shell/fonts.css';
 import './shell/shell.css';
 import './stage/artifact.css';
@@ -36,6 +38,7 @@ import './stage/caseModels.css';
 import './stage/caseOpening.css';
 import './stage/glide.css';
 import './stage/stageParts.css';
+import './stage/ownerBadge.css';
 import './stage/plaques.css';
 import './stage/moments.css';
 import './board/board.css';

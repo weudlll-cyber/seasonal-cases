@@ -119,7 +119,7 @@ test('capture for sk-compare', async ({ page }) => {
     stage('opening', 'opening', '.stage-screen'),
     stage('selected', 'selected', '.stage-screen[data-step="selected"]'),
     stage('open', 'open', '.stage-screen[data-step="open"]'),
-    stage('owner', 'owner', '.lower-third'),
+    stage('owner', 'owner', '.owner-badge'),
     {
       name: 'result',
       setup: async (p) => {
