@@ -25,6 +25,16 @@
   animation: sc-badge-in var(--sk-duration-slow) var(--sk-ease-out);
 }
 
+/* On a PC the stage is a size container: the medal and the name follow its height (`cqh`), so in a low
+   arena (1024x600, 900x800: about 230 px) the badge keeps to the band under the front row as far as it
+   can (D126); from about 330 px of stage height on they keep their full size. A phone's stage is as high
+   as its rows and no container: there `cqh` falls back to the screen's height, the full size. */
+@media (min-width: 700px) {
+  .stage {
+    container-type: size;
+  }
+}
+
 /* Phone widths (the media query of ./stageParts.css): the badge stands under the front case in the front
    layer over the dimmed rows, in sight (D126). Here, after the base rule, so it wins over it.
    Where the medal and the plate do not fit side by side (a large root font), the plate drops under
@@ -66,8 +76,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 4.5rem;
-  height: 4.5rem;
+  width: clamp(2.75rem, 22cqh, 4.5rem);
+  height: clamp(2.75rem, 22cqh, 4.5rem);
   border: 3px solid var(--badge-ring);
   border-radius: 50%;
   background: var(--sk-color-card);
@@ -123,7 +133,7 @@
   align-items: baseline;
   gap: 2px 0.4em;
   margin: 0;
-  padding: var(--sk-space-1) var(--sk-space-3);
+  padding: 2px var(--sk-space-2);
   border-radius: var(--sk-radius);
   background: var(--sk-color-autumn);
   color: var(--sk-color-on-season);
@@ -135,7 +145,8 @@
 }
 
 .badge-name {
-  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
+  font-size: min(var(--sk-fit-font-size-title, var(--sk-font-size-title)), max(1rem, 7.5cqh));
+  line-height: 1.15;
   font-weight: var(--sk-font-weight-heading);
   /* A long name wraps to a second line; it is never cut with an ellipsis (D60). */
   overflow-wrap: anywhere;
