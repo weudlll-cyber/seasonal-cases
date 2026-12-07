@@ -69,7 +69,10 @@ async function endedShow(page: Page): Promise<string> {
   const bar = page.getByRole('navigation', { name: 'Direction' });
   await bar.getByRole('button', { name: 'End show' }).click();
   await bar.getByRole('button', { name: 'End now' }).click();
-  await expect(page.getByRole('region', { name: 'The winners' })).toBeVisible();
+  // The end arrives over the socket. Where the dev proxy drops the socket here (SC-N37: once under
+  // load), the client reconnects and watches the show again (`lib/feed.ts`), which with socket.io's
+  // backoff of up to 5 s per try takes longer than the default 10 s.
+  await expect(page.getByRole('region', { name: 'The winners' })).toBeVisible({ timeout: 30_000 });
   return id;
 }
 

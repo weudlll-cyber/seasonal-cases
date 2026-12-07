@@ -87,6 +87,11 @@ const KNOWN = [
   'span.confetti-piece',
 ];
 
+// The kit counts the screens of a sweep in parts over all `sweep` calls in call order, so every
+// call stays in the one test below, on one worker (the config's `workers: 1`), never retried: a
+// retry or a second worker would shift the count (kit v0.56.0).
+test.describe.configure({ retries: 0 });
+
 /**
  * One screen through the kit's sweep; what it finds is kept, so the run goes on. In a sweep in parts
  * the kit walks only the screens of this part (SK_SWEEP_SHARD, counted over all calls since kit

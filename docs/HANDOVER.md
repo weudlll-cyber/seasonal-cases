@@ -83,7 +83,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   SC-N37 section says why); master merged into this branch. The kit parts the sweep now (the game's own
   split is gone; `walked.txt` stays as the proof). Check tiers (D124, CLAUDE.md "Check tiers"): a
   docs-only change runs only `docs` and `security` in CI, the image only when its files change and
-  nightly. knip (D124) reports nightly; its first run's findings are fixed.
+  nightly. knip (D124) reports nightly; its first run's findings are fixed. Sweep run 47736076191 green
+  (15 of 15 screens, 5 per part, 11:24); sk-compare: `C:\Users\weudl\SeasonalCompare\cases\0.56.0\`.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
