@@ -61,7 +61,7 @@ function varietyOf(show: PublicShowView, number: number, phase: FrontCaseProps['
   return { plan, opening, style };
 }
 
-/** The prize label over the risen artifact: its name and its prize, or just its name. */
+/** The artifact's label under the case: its name and its prize, or just its name. */
 function riseLabel(show: PublicShowView, artifact: NonNullable<CaseView['artifact']>): string {
   const slot = show.prizeSlots.find((p) => p.slot === artifact.prizeSlot);
   return slot === undefined ? artifact.name : `${artifact.name} · Prize ${String(slot.slot)}`;
@@ -91,18 +91,21 @@ function FrontCase({ show, view, phase }: FrontCaseProps) {
         <CasePicture state={state} model={modelOf(show.id, view.number)} number={view.number} risen>
           {artifact !== null ? (
             <span className="rise">
-              <span className="rise-label" aria-hidden="true">
-                {riseLabel(show, artifact)}
-              </span>
               <ArtifactEmblem artifact={artifact} size="large" nameHidden />
             </span>
           ) : undefined}
         </CasePicture>
       </div>
+      {/* The label and the meaning stand under the case (D125), at the front only: home, the case flies alone. */}
       {artifact !== null && phase === 'front' && (
-        <p className={`centre-meaning${artifact.prizeSlot === null ? ' is-blank' : ''}`}>
-          {meaningText(show, view)}
-        </p>
+        <>
+          <p className="rise-label" aria-hidden="true">
+            {riseLabel(show, artifact)}
+          </p>
+          <p className={`centre-meaning${artifact.prizeSlot === null ? ' is-blank' : ''}`}>
+            {meaningText(show, view)}
+          </p>
+        </>
       )}
     </div>
   );

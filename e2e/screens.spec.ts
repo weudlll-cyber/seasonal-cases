@@ -73,9 +73,9 @@ const onStage =
 // (DECISIONS D100), declared once for the whole sweep as the kit's `intendedTextSizes` provides.
 const INTENDED_TEXT_SIZES = [{ selector: '.cp-number', decision: 'D100' }];
 
-// A case's button on a PC may be as small as the least token (40 px): the most cases is the largest
+// A case's button on a PC may be as small as the least bare case (36 px): the most cases is the largest
 // N whose targets are at least 24 px at every sweep size (D114, D118). A phone's is 44 px by the
-// plan (`stagePlan.ts` PHONE_LEAST), which its unit test holds.
+// plan (`phonePlan.ts` PHONE_LEAST).
 const INTENDED_TARGETS = [{ selector: '.case-body', decision: 'D114' }];
 
 // What the sweep may report and the game accepts, by part of the finding's text:

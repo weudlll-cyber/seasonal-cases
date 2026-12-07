@@ -6,16 +6,16 @@
  * Responsibility: pure (D119). A plate is wide enough for ten characters at the text floor and may be
  *                 wider than its case, centred under it; it may lie over a neighbour's table (only drawn
  *                 behind it) but never over a case's picture, its number, another plate, the front case
- *                 or the arena's edge. Cases are taken in reading order; each plate is at the full width
- *                 on the line under its stand where nothing is in its way; where it would meet another
- *                 plate or a picture it moves down (to a free edge, or one line, at most
- *                 `PLATE_DROP_LINES`); where it still would, it is as wide as the room allows, all
+ *                 or the arena's edge. Cases are taken row by row, left to right; each plate is at the
+ *                 full width on the line under its stand where nothing is in its way; where it would meet
+ *                 another plate or a picture it moves down by whole lines (a line and `PLATE_SLACK`, at
+ *                 most `PLATE_DROP_LINES`); where it still would, it is as wide as the room allows, all
  *                 plates being cut together a step at a time until none is squeezed. The answer is for
  *                 every plate shown at once, so it never changes while the show goes on.
- * Depends on:     ./arc.js (types), ./stagePlan.js (Box)
+ * Depends on:     ./spots.js (types), ./caseBox.js
  */
-import type { Block, Spot } from './arc.js';
-import { PLATE_DROP_LINES, type Box } from './caseBox.js';
+import type { Block, Spot } from './spots.js';
+import { PLATE_DROP_LINES, PLATE_SLACK, type Box } from './caseBox.js';
 
 /** One plate: its widest width in px and how far down from the stand it stands (0 or a line). */
 export interface PlateSlot {
@@ -40,11 +40,11 @@ interface Rect {
 const meets = (a: Rect, b: Rect): boolean =>
   a.x0 < b.x1 - 0.5 && b.x0 < a.x1 - 0.5 && a.y0 < b.y1 - 0.5 && b.y0 < a.y1 - 0.5;
 
-/** What every plate has to keep clear of: the arena's walls and the front case's block. */
+/** What every plate has to keep clear of: the arena's walls and the parts the front case takes. */
 export interface Room {
   readonly width: number;
   readonly height: number;
-  readonly block: Block;
+  readonly blocks: readonly Block[];
 }
 
 /**
@@ -84,13 +84,15 @@ function layPlates(
     y0: s.y - box.h / 2 - LID_RISE * box.picture,
     y1: s.y - box.h / 2 + box.pictureH,
   }));
-  const front: Rect = {
-    x0: room.block.x0,
-    x1: room.block.x1,
-    y0: room.height - room.block.bottom - room.block.height,
-    y1: room.height - room.block.bottom,
-  };
-  const order = spots.map((_, i) => i).sort((a, b) => cmp(spots[a], spots[b]));
+  const front: Rect[] = room.blocks
+    .filter((b) => b.height > 0)
+    .map((b) => ({
+      x0: b.x0,
+      x1: b.x1,
+      y0: room.height - b.bottom - b.height,
+      y1: room.height - b.bottom,
+    }));
+  const order = readingOrder(spots, box.h / 2);
   const placed: Rect[] = [];
   const out: PlateSlot[] = spots.map(() => ({ width: widest, dy: 0 }));
   for (const i of order) {
@@ -102,8 +104,8 @@ function layPlates(
       r.y1 <= room.height &&
       !placed.some((p) => meets(p, r)) &&
       !stands.some((c, j) => j !== i && meets(c, r)) &&
-      !(room.block.height > 0 && meets(front, r));
-    const best = bestPlate({ s, i, stands, box, widest, free, ends: placed.map((p) => p.y1) });
+      !front.some((b) => meets(b, r));
+    const best = bestPlate({ s, box, widest, free });
     if (best.stuck) stuck = true;
     out[i] = best.slot;
     placed.push(best.rect);
@@ -111,24 +113,33 @@ function layPlates(
   return { slots: out, stuck };
 }
 
-const cmp = (a: Spot | undefined, b: Spot | undefined): number =>
-  a === undefined || b === undefined ? 0 : a.y - b.y || a.x - b.x;
+/**
+ * The cases row by row, top to bottom, left to right in each row: a row is the spots less than `step`
+ * below the one before (a row on an arc stands a few px higher in its middle than at its ends).
+ */
+function readingOrder(spots: readonly Spot[], step: number): number[] {
+  const byY = spots.map((_, i) => i).sort((a, b) => (spots[a]?.y ?? 0) - (spots[b]?.y ?? 0));
+  const rows: number[][] = [];
+  let last = Number.NEGATIVE_INFINITY;
+  for (const i of byY) {
+    const y = spots[i]?.y ?? 0;
+    if (y - last >= step || rows.length === 0) rows.push([]);
+    rows[rows.length - 1]?.push(i);
+    last = y;
+  }
+  return rows.flatMap((row) => row.sort((a, b) => (spots[a]?.x ?? 0) - (spots[b]?.x ?? 0)));
+}
 
 /**
- * The widest plate at the least shift down (none, a part of a line where a neighbour's lower edge
- * frees it, or one line), and where that is.
+ * The widest plate at the least shift down by whole lines, and where that is. A line is a plate and
+ * `PLATE_SLACK`: neighbours on an arc, a few px apart in height, then never meet on adjacent lines (SC-N38).
  */
-function bestPlate(c: {
-  s: Spot;
-  i: number;
-  stands: readonly Rect[];
-  box: Box;
-  widest: number;
-  free: (r: Rect) => boolean;
-  // The lower edges of the plates placed before.
-  ends: readonly number[];
-}): { slot: PlateSlot; rect: Rect; stuck: boolean } {
-  const { s, i, stands, box, widest, free, ends } = c;
+function bestPlate(c: { s: Spot; box: Box; widest: number; free: (r: Rect) => boolean }): {
+  slot: PlateSlot;
+  rect: Rect;
+  stuck: boolean;
+} {
+  const { s, box, widest, free } = c;
   const top = s.y - box.h / 2 + box.stand;
   const rectOf = (dy: number, width: number): Rect => ({
     x0: s.x - width / 2,
@@ -136,14 +147,10 @@ function bestPlate(c: {
     y0: top + dy,
     y1: top + dy + box.plate,
   });
-  // The shifts to try, least first: where a stand or a plate near by ends, and a whole line.
-  const edges = [
-    ...stands.flatMap((c, j) => (j === i ? [] : [c.y1 - top])),
-    ...ends.map((y) => y - top),
-  ];
-  const shifts = [0, ...edges, box.plate]
-    .filter((d) => d >= 0 && d <= PLATE_DROP_LINES * box.plate)
-    .sort((x, y) => x - y);
+  const shifts = Array.from(
+    { length: PLATE_DROP_LINES + 1 },
+    (_, k) => k * (box.plate + PLATE_SLACK),
+  );
   for (let width = widest; width > MIN_WIDTH; width -= SHRINK_STEP) {
     for (const dy of shifts) {
       if (free(rectOf(dy, width))) {

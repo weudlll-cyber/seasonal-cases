@@ -7,9 +7,9 @@
  *                 columns sharing the width evenly; where even the least size does not fit the height
  *                 the arena grows and scrolls down, never sideways (D118). The table keeps its full
  *                 leg here: the phone scrolls, so no room is tight.
- * Depends on:     ./arc.js, ./stagePlan.js (boxOf)
+ * Depends on:     ./spots.js, ./caseBox.js
  */
-import { GAP_X, GAP_Y, type Layout, type Spot } from './arc.js';
+import { GAP_X, GAP_Y, type Layout, type Spot } from './spots.js';
 import { boxOf, PICTURE_INSET } from './caseBox.js';
 
 // A phone's case button (the picture, the stand less the picture's inset of 8 px) is at least 44 px
@@ -57,5 +57,5 @@ export function planPhone(input: PhoneInput, n: number): PhonePlan {
     x: ((i % cols) + 0.5) * (input.width / cols),
     y: (Math.floor(i / cols) + 0.5) * each,
   }));
-  return { size, layout: { spots, height: Math.max(input.height, rows * each), rings: rows } };
+  return { size, layout: { spots, height: Math.max(input.height, rows * each) } };
 }

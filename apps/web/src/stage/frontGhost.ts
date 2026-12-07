@@ -3,8 +3,8 @@
  * @brief  The sizes of the parts of the case at the front that follow the text, measured from the
  *         page's own CSS.
  *
- * Responsibility: the front case's box is its body (a share of its width) plus the risen artifact, the
- *                 label above it and the meaning under it, which are as high as their fonts make them,
+ * Responsibility: the front case's box is its body (a share of its width) plus the risen artifact over
+ *                 it and the label and the meaning under it (D125), which are as high as their fonts make them,
  *                 and the kit's fit scale and a short window change those fonts (./front.css,
  *                 ./artifact.css). `measureFrontParts` puts one hidden copy of each part into the
  *                 stage, reads its height and removes it again, so the plan (./frontBox.ts) reserves
@@ -27,7 +27,7 @@ function ghost(host: HTMLElement, tag: string, className: string, inner = ''): H
 /** The heights of the risen gem, the label and one line of the meaning, or null with no layout. */
 export function measureFrontParts(host: HTMLElement): FrontParts | null {
   const gem = ghost(host, 'span', 'artifact artifact-large', '<span class="artifact-gem"></span>');
-  const label = ghost(host, 'span', 'rise-label', 'Prize');
+  const label = ghost(host, 'p', 'rise-label', 'Prize');
   const meaning = ghost(host, 'p', 'centre-meaning', 'Prize');
   const parts = {
     gem: gem.querySelector('.artifact-gem')?.getBoundingClientRect().height ?? 0,

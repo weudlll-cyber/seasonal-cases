@@ -40,15 +40,30 @@
   filter: drop-shadow(0 0 calc(var(--cw) * 0.12) color-mix(in srgb, var(--tint) 45%, transparent));
 }
 
-/* The risen artifact's label: its name and prize, a pill above the gem, appearing with the meaning. */
+/* The risen artifact. Its gem follows the front case: at most 0.6 of its width (./frontBox.ts `gemOf`,
+   SC-N38), so a smaller front case leaves the back row room above it. */
 .rise {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--sk-space-1);
 }
 
+.rise .artifact-large .artifact-gem {
+  width: min(3em, calc(var(--cw) * 0.6));
+  height: min(3em, calc(var(--cw) * 0.6));
+}
+
+@media (max-height: 640px) {
+  .rise .artifact-large .artifact-gem {
+    width: min(2.2em, calc(var(--cw) * 0.6));
+    height: min(2.2em, calc(var(--cw) * 0.6));
+  }
+}
+
+/* The artifact's label: its name and prize, a pill under the case over the meaning (D125), appearing with
+   the meaning. */
 .rise-label {
+  margin: 0;
   padding: 0 var(--sk-space-3);
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-solid);
@@ -57,7 +72,7 @@
   font-weight: var(--sk-font-weight-strong);
   /* One line up to 20 rem; a longer name wraps (D60: never cut with an ellipsis). */
   width: max-content;
-  max-width: max(calc(var(--cw) * 1.5), 20rem);
+  max-width: max(calc(var(--front-cw, 230px) * 1.5), 20rem);
   text-align: center;
   animation: sc-fade-in var(--meaning-ms, 240ms) var(--sk-ease-out) var(--meaning-delay, 1360ms)
     backwards;

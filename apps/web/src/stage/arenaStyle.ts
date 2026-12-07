@@ -2,18 +2,21 @@
  * @file   apps/web/src/stage/arenaStyle.ts
  * @brief  The CSS variables the plan gives the arena and its scroll area.
  *
- * Responsibility: pure; turns the layout (./useArenaLayout.ts) into the arena's `--token`, `--leg`, `--stand-least` (podiums),
- *                 `--ratio`, `--plate-h` and `--arena-min`, and the scroll area's phone height.
+ * Responsibility: pure; turns the layout (./useArenaLayout.ts) into the arena's `--token`, `--leg`,
+ *                 `--stand-least` (bare cases, D125), `--ratio`, `--plate-h` and `--arena-min`, and the
+ *                 scroll area's phone height.
  * Depends on:     react (types), ./caseBox.js, ./useArenaLayout.js (type)
  */
 import type { CSSProperties } from 'react';
 
-import { PODIUM_LEAST } from './caseBox.js';
+import { BARE_LEAST } from './caseBox.js';
 import type { ArenaLayout } from './useArenaLayout.js';
 
-/** The narrowest case on podiums (./caseBox.ts), where it is less than the tables' (D122). */
-const podiumStyle = (layout: ArenaLayout | null): Record<string, string> =>
-  layout?.podium === true ? { '--stand-least': `${String(PODIUM_LEAST)}px` } : {};
+/** The tables' leg, none for bare cases, and the narrowest bare case (./caseBox.ts), less than a table's (D125). */
+const legStyle = (layout: ArenaLayout | null): Record<string, string> =>
+  layout?.bare === true
+    ? { '--leg': '0', '--stand-least': `${String(BARE_LEAST)}px` }
+    : { '--leg': String(layout?.leg ?? 0.62) };
 
 /**
  * The arena's CSS variables and the scroll area's. Before the first plan (and in a test's DOM) a case is
@@ -26,8 +29,7 @@ export function arenaStyles(layout: ArenaLayout | null): {
 } {
   const arenaStyle = {
     '--token': `${String(layout?.token ?? 64)}px`,
-    '--leg': String(layout?.leg ?? 0.62),
-    ...podiumStyle(layout),
+    ...legStyle(layout),
     '--ratio': String(layout?.ratio ?? 1.15),
     '--plate-h': `${String(layout?.plateH ?? 25)}px`,
     ...(layout === null ? {} : { '--arena-min': `${String(layout.height)}px` }),

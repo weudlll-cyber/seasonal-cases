@@ -43,7 +43,9 @@ describe('the applause steps', () => {
 describe('the applause on the stage', () => {
   const direct = vi.fn(() => Promise.resolve({ ok: true as const }));
 
-  it('shows the count once someone clapped', () => {
+  // Two whole stages rendered in jsdom: under the parallel load of the web package's 14 jsdom files on the
+  // owner's PC this took more than the default 5 s once (SC-N38); alone it takes under 2 s.
+  it('shows the count once someone clapped', { timeout: 20000 }, () => {
     const quiet = render(
       <Stage show={liveView('idle')} organiser={null} me={ANA} direct={direct} />,
     );

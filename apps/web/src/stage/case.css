@@ -132,14 +132,14 @@
   transform-origin: 50% 100%;
 }
 
-/* Risen: room above for the large emblem (its size as in ./artifact.css, `.artifact-large`:
-   a 2.2em gem and its name, about 3.9em in all). */
+/* Risen: room above for the large emblem (./front.css `.rise`: a gem of 3em, 2.2em on a low window, at
+   most 0.6 case widths, and 0.6em of its own gap; the label stands under the case since D125). */
 .case-picture.is-risen {
   --above: max(
     calc(var(--cw) * 0.56),
     calc(
-      var(--sk-fit-font-size-title, var(--sk-font-size-title)) * 3.9 +
-        var(--sk-fit-font-size-body, var(--sk-font-size-body)) * 2
+      min(var(--sk-fit-font-size-title, var(--sk-font-size-title)) * 3, var(--cw) * 0.6) +
+        var(--sk-fit-font-size-title, var(--sk-font-size-title)) * 0.6
     )
   );
 }
@@ -149,8 +149,8 @@
     --above: max(
       calc(var(--cw) * 0.56),
       calc(
-        var(--sk-fit-font-size-title, var(--sk-font-size-title)) * 3.1 +
-          var(--sk-fit-font-size-body, var(--sk-font-size-body)) * 2
+        min(var(--sk-fit-font-size-title, var(--sk-font-size-title)) * 2.2, var(--cw) * 0.6) +
+          var(--sk-fit-font-size-title, var(--sk-font-size-title)) * 0.6
       )
     );
   }

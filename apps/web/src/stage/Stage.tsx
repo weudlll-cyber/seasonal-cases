@@ -1,8 +1,8 @@
 /**
  * @file   apps/web/src/stage/Stage.tsx
- * @brief  The stage: every case on the half circle, the prize plaques, the opening, the case at the
- *         front with the lower third, the ceremony after the end, and the direction bar for the
- *         direction holder only (CONCEPT §3.4, §7).
+ * @brief  The stage: every case in its row on the stage set (on a phone in the grid), the prize plaques,
+ *         the opening, the case at the front with the owner's badge, the ceremony after the end, and the
+ *         direction bar for the direction holder only (CONCEPT §3.4, §7).
  *
  * Responsibility: a `main` with a hidden heading (axe: one landmark, one h1); render the show's view; the stage is the same for everyone (an owner's name under
  *                 a case only from its Owner step on, D103; the viewer's own case reads "Yours",
@@ -19,7 +19,7 @@
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./LowerThird.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
- *                 ./flip.js, ./Podiums.js, ./StudioSet.js, ./travel.js, ./useArenaLayout.js
+ *                 ./flip.js, ./StageSet.js, ./StudioSet.js, ./travel.js, ./useArenaLayout.js
  */
 import { useDockReserve, useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
@@ -39,7 +39,7 @@ import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
 import { Plaques } from './Plaques.js';
 import { TakeOver, useLostDirection } from './TakeOver.js';
-import { Podiums } from './Podiums.js';
+import { StageSet } from './StageSet.js';
 import { StudioSet } from './StudioSet.js';
 import { useReturn } from './travel.js';
 import { arenaStyles } from './arenaStyle.js';
@@ -196,9 +196,9 @@ function Arena(props: {
         className="arena"
         style={arenaStyle}
         data-glide={glide}
-        data-podium={String(layout?.podium === true)}
+        data-bare={String(layout?.bare === true)}
       >
-        <Podiums shape={layout?.podiums ?? null} />
+        <StageSet shape={layout?.shape ?? null} />
         {show.cases.map((c, i) => (
           <CaseToken
             key={c.number}

@@ -20,7 +20,7 @@ import { memo, type CSSProperties } from 'react';
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
 import { modelOf } from './variety.js';
-import type { Spot } from './arc.js';
+import type { Spot } from './spots.js';
 import type { PlateSlot } from './plates.js';
 import type { OwnerLabel } from './ownerRule.js';
 

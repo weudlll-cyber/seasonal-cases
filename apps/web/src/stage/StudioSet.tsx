@@ -1,6 +1,7 @@
 /**
  * @file   apps/web/src/stage/StudioSet.tsx
- * @brief  The TV studio behind the cases, drawn as layered vector art (SC-N31 piece 5, D120; one screen, D122).
+ * @brief  The TV studio behind the cases, drawn as layered vector art (SC-N31 piece 5, D120; one screen, D122):
+ *         the phone's backdrop; on a PC the stage set of D125 (./StageSet.tsx) is drawn instead.
  *
  * Responsibility: one inline SVG that fills the stage and sits under the cases: a back wall, darker side
  *                 walls, a light truss and the soft beams of its spotlights, a glossy floor with streaks and
