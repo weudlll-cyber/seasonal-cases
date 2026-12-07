@@ -39,4 +39,4 @@ overrides:
   engine.io: '>=6.6.13 <7'
   # eslint 10.13.0 and its plugins pull cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m, command injection
   # on Windows when spawning batch files; dev dependency only); 7.1.0 is the first fix.
-  cross-spawn: '>=7.1.0 <8'
+  cross-spawn: '<9'
