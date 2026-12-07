@@ -25,10 +25,11 @@
   animation: sc-badge-in var(--sk-duration-slow) var(--sk-ease-out);
 }
 
-/* On a PC the stage is a size container: the medal and the name follow its height (`cqh`), so in a low
-   arena (1024x600, 900x800: about 230 px) the badge keeps to the band under the front row as far as it
-   can (D126); from about 330 px of stage height on they keep their full size. A phone's stage is as high
-   as its rows and no container: there `cqh` falls back to the screen's height, the full size. */
+/* On a PC the stage is a size container: the medal follows its height (`cqh`) and the name takes the
+   lead size on a low stage (below), so in a low arena (1024x600, 900x800: about 230 px) the badge keeps
+   to the band under the front row as far as it can (D126); from about 330 px of stage height on both
+   keep their full size. A phone's stage is as high as its rows and no container: there `cqh` falls back
+   to the screen's height, the full size. */
 @media (min-width: 700px) {
   .stage {
     container-type: size;
@@ -145,11 +146,19 @@
 }
 
 .badge-name {
-  font-size: min(var(--sk-fit-font-size-title, var(--sk-font-size-title)), max(1rem, 7.5cqh));
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   line-height: 1.15;
   font-weight: var(--sk-font-weight-heading);
   /* A long name wraps to a second line; it is never cut with an ellipsis (D60). */
   overflow-wrap: anywhere;
+}
+
+/* A low PC stage (the size container above, under 330 px high): the name a step smaller, in the kit's
+   lead size, so the badge keeps to the band under the front row. */
+@container (max-height: 330px) {
+  .badge-name {
+    font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+  }
 }
 
 /* On the orange plate the rank chip takes the solid colour. */
