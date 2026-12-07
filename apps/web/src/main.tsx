@@ -34,6 +34,7 @@ import './stage/front.css';
 import './stage/case.css';
 import './stage/caseModels.css';
 import './stage/caseOpening.css';
+import './stage/glide.css';
 import './stage/stageParts.css';
 import './stage/plaques.css';
 import './stage/moments.css';

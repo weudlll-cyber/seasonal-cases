@@ -11,10 +11,11 @@
  *                 boxes are read once per plan change and each case has one animation, run by the browser. A case still on its way when the plan flips again starts
  *                 from where it is (worked out from its animation's progress). A resize, a first plan or
  *                 reduced motion puts the cases in place at once. The number and the plate are inside the
- *                 case, so they move with it.
- * Depends on:     react, ./motion.js (`reducedMotion`)
+ *                 case, so they move with it. From a flip until the travel time is over the scroller carries
+ *                 `is-gliding`, which draws each case with fewer parts (./glide.css, BACKLOG 103 proposal 3).
+ * Depends on:     react, ./motion.js (`reducedMotion`), ./glide.css (the class's rules)
  */
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 
 import { reducedMotion } from './motion.js';
 
@@ -78,12 +79,28 @@ export function useFlip(
 ): void {
   const glides = useRef(new WeakMap<HTMLElement, Glide>());
   const lastHeld = useRef(held);
+  // Ends the picture's lighter form (`is-gliding`, ./glide.css) once the glide is over.
+  const settle = useRef<number | undefined>(undefined);
+  useEffect(
+    () => () => {
+      window.clearTimeout(settle.current);
+    },
+    [],
+  );
   useLayoutEffect(() => {
     const root = scroller.current;
     if (root === null || layoutKey === null) return;
     const cases = Array.from(root.querySelectorAll<HTMLElement>('.case-token'));
     const flipped = lastHeld.current !== held && !reducedMotion();
     lastHeld.current = held;
+    if (flipped) {
+      // While the cases move they are drawn with fewer parts (BACKLOG 103 proposal 3).
+      root.classList.add('is-gliding');
+      window.clearTimeout(settle.current);
+      settle.current = window.setTimeout(() => {
+        root.classList.remove('is-gliding');
+      }, motion.travelMs);
+    }
     // Where each case is seen before this plan, worked out before its animation is cancelled.
     const from = cases.map((el) => {
       const glide = glides.current.get(el);
