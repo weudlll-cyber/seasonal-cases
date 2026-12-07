@@ -6,7 +6,7 @@
  * Responsibility: for each size and each case count it starts a Quick Test show (fixed seed), reads
  *                 the start page and the idle stage and writes `.local/screens/n31-measure/` JSON:
  *                 every visible text with its computed size and the kit tokens that size equals (none:
- *                 a game-own size); the case, table and number sizes; the arena's and the page's scroll
+ *                 a game-own size); the case and number sizes; the arena's and the page's scroll
  *                 box against their client box; every element reaching past the arena or the window and
  *                 by how far. At 1920x950 with 30 cases it also records the frame times of the return
  *                 after "Back to stage" (the longest frame, frames over 50 ms) and the largest jump a
@@ -84,7 +84,7 @@ interface Stage {
   readonly arena: { client: number[]; scroll: number[]; rect: number[] } | null;
   readonly page: { client: number[]; scroll: number[] };
   readonly dock: number;
-  readonly case: { w: number; h: number; table: number[]; number: number; plate: number };
+  readonly case: { w: number; h: number; number: number; plate: number };
   readonly cases: number;
   readonly overArena: { what: string; px: number }[];
   readonly overPage: { what: string; px: number }[];
@@ -132,7 +132,7 @@ async function stage(page: Page): Promise<Stage> {
     const first = tokens[0];
     const body = size(first?.querySelector('.case-body'));
     const inArena = Array.from(
-      arena?.querySelectorAll('.case-token, .case-table, .case-owner, .case-body') ?? [],
+      arena?.querySelectorAll('.case-token, .case-owner, .case-body') ?? [],
     );
     const everything = Array.from(document.querySelectorAll('main *, .arena *')).filter((e) => {
       const r = e.getBoundingClientRect();
@@ -149,7 +149,6 @@ async function stage(page: Page): Promise<Stage> {
       case: {
         w: body[0],
         h: body[1],
-        table: size(first?.querySelector('.case-table')),
         number: fontOf(first?.querySelector('.cp-number')),
         plate: fontOf(first?.querySelector('.case-owner')),
       },

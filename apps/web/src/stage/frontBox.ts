@@ -1,34 +1,23 @@
 /**
  * @file   apps/web/src/stage/frontBox.ts
- * @brief  The case at the front in numbers: its preferred width, the widths tried when the stage is
- *         tight, and the part of the arena it takes.
+ * @brief  The case at the front in numbers: the phone's preferred width, and the part of the arena it
+ *         takes.
  *
- * Responsibility: the pure side of ./front.css for the plan (./rowsPlan.ts): a stage that is wide but
- *                 short (at least 900 px wide, at most 800 px high) has a smaller front case and
- *                 stands it lower. The case takes two parts of the arena (`frontShape`): the narrow
- *                 one of the case and its risen artifact over its foot, the wide one of the label and
- *                 the meaning under it (D125). Knows no window: the caller says whether the stage is short.
+ * Responsibility: the pure side of ./front.css for the plans. On a PC the plan (./rowsPlan.ts) sets the
+ *                 front case's width (1.7 row cases, D126) and its column's bottom (`Arena.bottom`); a
+ *                 phone's front case is the preferred width where the screen has room. The case takes two
+ *                 parts of the arena (`frontShape`): the narrow one of the case and its risen artifact over
+ *                 its foot, the wide one of the label and the meaning under it (D125).
  * Depends on:     ./spots.js (type)
  */
 import type { Block } from './spots.js';
 
-// The front case is never narrower than this (px): its number, lid and artifact stay readable.
+// The phone's front case is never narrower than this (px): its number, lid and artifact stay readable.
 export const FRONT_LEAST = 96;
-// The shares of the preferred width tried, largest first.
-const FRONT_STEPS = [1, 0.88, 0.76, 0.66, 0.56] as const;
 
-/** A stage wide but short: the window is at least 900 px wide and at most 800 px high. */
-export const isShort = (innerWidth: number, innerHeight: number): boolean =>
-  innerWidth >= 900 && innerHeight <= 800;
-
-/** The front case's preferred width in px (./front.css): 230 wide, or 160 on a wide but short stage. */
-export function preferredFront(fontPx: number, fit: number, short: boolean): number {
-  return short ? Math.max(130, fit * 160) : Math.max(9.375 * fontPx, fit * 230);
-}
-
-/** The widths to try, the widest first, none under `FRONT_LEAST`. */
-export function frontWidths(preferred: number): number[] {
-  return [...new Set(FRONT_STEPS.map((s) => Math.round(Math.max(FRONT_LEAST, preferred * s))))];
+/** The phone's preferred front case width in px (./front.css): 230 at the fit scale, at least 9.375 rem. */
+export function preferredFront(fontPx: number, fit: number): number {
+  return Math.max(9.375 * fontPx, fit * 230);
 }
 
 /** The heights of the front case's parts that follow the text (./frontGhost.ts measures them). */
@@ -41,17 +30,22 @@ export interface FrontParts {
 /** What they are at the root font of 16 px and no fit scale, where nothing can be measured. */
 export const DEFAULT_PARTS: FrontParts = { gem: 129, label: 19, meaning: 40 };
 
-/** The arena the front case stands in: its box, whether the stage is short, and its text parts. */
+/** The arena the front case stands in: its box, its text parts, and where the plan sets the front case's
+ * column (its bottom px above the arena's bottom, ./rowsPlan.ts). */
 export interface Arena {
   readonly width: number;
   readonly height: number;
-  readonly short: boolean;
   readonly parts: FrontParts;
+  readonly bottom?: number | undefined;
 }
 
-/** How far above the arena's bottom the case at the front stands on the stage (its bottom px). */
-const bottomOf = (arena: Arena): number =>
-  arena.short ? Math.max(0.3 * arena.parts.label, arena.height * 0.02) : arena.height * 0.06;
+/** How far above the arena's bottom the case at the front stands on the stage (its bottom px): where the
+ * plan sets it, else 6 % of the arena (./front.css). */
+const bottomOf = (arena: Arena): number => arena.bottom ?? arena.height * 0.06;
+
+// The closed front case above its foot, its handle included, in case widths (`frontBlock`: the body 0.443
+// and 0.16 over it).
+export const FRONT_BODY = 0.603;
 
 /**
  * Where the front case's foot stands, px from the arena's top: its label and its meaning stand under it
@@ -69,7 +63,7 @@ const gemOf = (parts: FrontParts, cw: number): number => Math.min(parts.gem, 0.6
 /** The part of the arena the case at the front takes, in px, for a case width `cw` (./front.css). */
 export function frontBlock(arena: Arena, cw: number): Block {
   const { width, parts } = arena;
-  // The case stands 6 % (2 %, at least 0.35 rem, on a short stage: the front of the case reaches below its box) above the bottom. Its real box runs from the risen
+  // The case's column stands `bottomOf` above the arena's bottom. Its real box runs from the risen
   // artifact's top to the meaning's end: the body 0.443 widths, 0.16 widths and 2 px between it and the
   // label (the front's room below the scene and the tilt), the three text parts (`parts`) and 11 px between
   // them; the label and the meaning stand under the case since D125, which leaves the sum as it was. Measured (SC-N29) at 1280x720 with 160 px: 297 px; at 1920x950 with 230 px: 344 px; at
@@ -83,7 +77,7 @@ export function frontBlock(arena: Arena, cw: number): Block {
     x0: width / 2 - half,
     x1: width / 2 + half,
     bottom: bottomOf(arena),
-    height: cw * 0.603 + gemOf(parts, cw) + 1.5 * parts.label + parts.meaning + 13,
+    height: cw * FRONT_BODY + gemOf(parts, cw) + 1.5 * parts.label + parts.meaning + 13,
   };
 }
 

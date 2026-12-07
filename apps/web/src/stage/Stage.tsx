@@ -193,12 +193,7 @@ function Arena(props: {
       ref={scroller}
       style={scrollStyle}
     >
-      <ol
-        className="arena"
-        style={arenaStyle}
-        data-glide={glide}
-        data-bare={String(layout?.bare === true)}
-      >
+      <ol className="arena" style={arenaStyle} data-glide={glide}>
         <StageSet shape={layout?.shape ?? null} />
         {show.cases.map((c, i) => (
           <CaseToken

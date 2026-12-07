@@ -220,25 +220,3 @@
   stroke-width: 2;
   stroke-opacity: 0.85;
 }
-
-/* Bare on the stage (D125): no table, a soft shadow under the case (./caseBox.ts `BARE_FOOT`); the box is
-   the picture (the ratio less 0.12) and the shadow's 0.06 high. */
-.arena[data-bare='true'] {
-  --box-k: calc(var(--ratio, 1.15) - 0.06);
-}
-
-.arena[data-bare='true'] .case-stand {
-  padding-bottom: calc(var(--cw, 80px) * 0.06);
-}
-
-.arena[data-bare='true'] :is(.ct-top, .ct-leg) {
-  display: none;
-}
-
-.arena[data-bare='true'] .ct-foot {
-  width: calc(var(--cw, 80px) * 0.95);
-  height: calc(var(--cw, 80px) * 0.1);
-  border: 0;
-  background: radial-gradient(closest-side, color-mix(in srgb, #000 40%, transparent), transparent);
-  box-shadow: none;
-}

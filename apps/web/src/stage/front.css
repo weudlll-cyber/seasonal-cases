@@ -15,7 +15,9 @@
 .centre {
   position: absolute;
   left: 50%;
-  bottom: 6%;
+  /* The plan's place (./rowsPlan.ts): the case stands on the spot just below the back row's feet, its
+     label and meaning under it (D126); 6 % before the first plan. */
+  bottom: var(--front-bottom, 6%);
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -34,8 +36,8 @@
 
 /* The case at the front; the room above it for the risen artifact is ./case.css's. */
 .centre .case-picture {
-  /* --front-cw: ./useArenaLayout.ts chooses it from the measured free box (BACKLOG 96); the
-     preferred width is the fallback before the first measure. */
+  /* --front-cw: ./useArenaLayout.ts sets it (on a PC 1.7 row cases, D126); the preferred width is the
+     fallback before the first measure. */
   --cw: var(--front-cw, max(9.375rem, calc(var(--fit, 1) * 230px)));
   filter: drop-shadow(0 0 calc(var(--cw) * 0.12) color-mix(in srgb, var(--tint) 45%, transparent));
 }
@@ -106,17 +108,5 @@
   from {
     opacity: 0;
     transform: translateY(8px);
-  }
-}
-
-/* A wide but short stage (1280 × 720): the front case sits lower and a little smaller, so it no
-   longer covers the inner row of the half circle (SC-N2 piece 8). */
-@media (min-width: 900px) and (max-height: 800px) {
-  .centre {
-    bottom: max(2%, 0.35rem);
-  }
-
-  .centre .case-picture {
-    --cw: var(--front-cw, max(130px, calc(var(--fit, 1) * 160px)));
   }
 }

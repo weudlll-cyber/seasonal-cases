@@ -4,20 +4,22 @@
  *         its number, another plate, the front case or the arena's edge.
  *
  * Responsibility: pure (D119). A plate is wide enough for ten characters at the text floor and may be
- *                 wider than its case, centred under it; it may lie over a neighbour's table (only drawn
- *                 behind it) but never over a case's picture, its number, another plate, the front case
- *                 or the arena's edge. Cases are taken row by row, left to right; each plate is at the
- *                 full width on the line under its stand where nothing is in its way; where it would meet
- *                 another plate or a picture it moves down by whole lines (a line and `PLATE_SLACK`, at
- *                 most `PLATE_DROP_LINES`); where it still would, it is as wide as the room allows, all
- *                 plates being cut together a step at a time until none is squeezed. The answer is for
- *                 every plate shown at once, so it never changes while the show goes on.
+ *                 wider than its case, centred under it, or over it for the cases the plan names
+ *                 (`Room.above`: the PC's back row, whose room under it is the front row's, D126); never
+ *                 over a case's picture (its lid's room included), its number, another plate, the front
+ *                 case or the arena's edge. Cases are taken row by row, left to right; each plate is at the
+ *                 full width on the line next to its case where nothing is in its way; where it would meet
+ *                 another plate or a picture it moves away from the case by whole lines (a line and
+ *                 `PLATE_SLACK`, at most `PLATE_DROP_LINES`); where it still would, it is as wide as the
+ *                 room allows, all plates being cut together a step at a time until none is squeezed. The
+ *                 answer is for every plate shown at once, so it never changes while the show goes on.
  * Depends on:     ./spots.js (types), ./caseBox.js
  */
 import type { Block, Spot } from './spots.js';
 import { PLATE_DROP_LINES, PLATE_SLACK, type Box } from './caseBox.js';
 
-/** One plate: its widest width in px and how far down from the stand it stands (0 or a line). */
+/** One plate: its widest width in px and how far down from its place under the stand it stands (whole
+ * lines; negative over the case). */
 export interface PlateSlot {
   readonly width: number;
   readonly dy: number;
@@ -40,11 +42,13 @@ interface Rect {
 const meets = (a: Rect, b: Rect): boolean =>
   a.x0 < b.x1 - 0.5 && b.x0 < a.x1 - 0.5 && a.y0 < b.y1 - 0.5 && b.y0 < a.y1 - 0.5;
 
-/** What every plate has to keep clear of: the arena's walls and the parts the front case takes. */
+/** What every plate has to keep clear of: the arena's walls and the parts the front case takes; the first
+ * `above` cases have their plates over them. */
 export interface Room {
   readonly width: number;
   readonly height: number;
   readonly blocks: readonly Block[];
+  readonly above?: number | undefined;
 }
 
 /**
@@ -101,11 +105,12 @@ function layPlates(
     const free = (r: Rect): boolean =>
       r.x0 >= 0 &&
       r.x1 <= room.width &&
+      r.y0 >= 0 &&
       r.y1 <= room.height &&
       !placed.some((p) => meets(p, r)) &&
       !stands.some((c, j) => j !== i && meets(c, r)) &&
       !front.some((b) => meets(b, r));
-    const best = bestPlate({ s, box, widest, free });
+    const best = bestPlate({ s, box, widest, free, over: i < (room.above ?? 0) });
     if (best.stuck) stuck = true;
     out[i] = best.slot;
     placed.push(best.rect);
@@ -131,15 +136,22 @@ function readingOrder(spots: readonly Spot[], step: number): number[] {
 }
 
 /**
- * The widest plate at the least shift down by whole lines, and where that is. A line is a plate and
- * `PLATE_SLACK`: neighbours on an arc, a few px apart in height, then never meet on adjacent lines (SC-N38).
+ * The widest plate at the least shift away from its case by whole lines, and where that is. A line is a
+ * plate and `PLATE_SLACK`: neighbours on an arc, a few px apart in height, then never meet on adjacent
+ * lines (SC-N38). Over its case (`over`) the first line ends `LID_RISE` above the picture's top.
  */
-function bestPlate(c: { s: Spot; box: Box; widest: number; free: (r: Rect) => boolean }): {
+function bestPlate(c: {
+  s: Spot;
+  box: Box;
+  widest: number;
+  free: (r: Rect) => boolean;
+  over: boolean;
+}): {
   slot: PlateSlot;
   rect: Rect;
   stuck: boolean;
 } {
-  const { s, box, widest, free } = c;
+  const { s, box, widest, free, over } = c;
   const top = s.y - box.h / 2 + box.stand;
   const rectOf = (dy: number, width: number): Rect => ({
     x0: s.x - width / 2,
@@ -147,9 +159,12 @@ function bestPlate(c: { s: Spot; box: Box; widest: number; free: (r: Rect) => bo
     y0: top + dy,
     y1: top + dy + box.plate,
   });
+  const line = box.plate + PLATE_SLACK;
+  // Over the case: the first line's top, as a shift from the place under the stand.
+  const first = over ? s.y - box.h / 2 - LID_RISE * box.picture - 2 - box.plate - top : 0;
   const shifts = Array.from(
     { length: PLATE_DROP_LINES + 1 },
-    (_, k) => k * (box.plate + PLATE_SLACK),
+    (_, k) => first + (over ? -k : k) * line,
   );
   for (let width = widest; width > MIN_WIDTH; width -= SHRINK_STEP) {
     for (const dy of shifts) {
@@ -159,5 +174,5 @@ function bestPlate(c: { s: Spot; box: Box; widest: number; free: (r: Rect) => bo
     }
   }
   // Nothing is free at any width (a dense stage): the dot alone, on the first line.
-  return { slot: { width: MIN_WIDTH, dy: 0 }, rect: rectOf(0, MIN_WIDTH), stuck: true };
+  return { slot: { width: MIN_WIDTH, dy: first }, rect: rectOf(first, MIN_WIDTH), stuck: true };
 }

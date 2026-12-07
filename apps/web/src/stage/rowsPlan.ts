@@ -1,169 +1,101 @@
 /**
  * @file   apps/web/src/stage/rowsPlan.ts
- * @brief  The PC stage of design D5/D6 (D125): two rows of cases on a raised stage, the back row on a
- *         curved bench, the front row on the lower level; with a case at the front only the front row
- *         makes room.
+ * @brief  The PC stage of design F (D126): two rows of cases scaled to the arena's box, the back row on
+ *         the bench, the front row on the lower level; with a case at the front only the front row makes
+ *         room.
  *
- * Responsibility: pure and monotone: the rows are planned for max(N, 30) cases (D120), and a size that
- *                 holds more cases holds fewer. The size is the largest at which the rows fit
- *                 (./rowsShape.ts); where they do not, the tables' legs shorten first, then the cases
- *                 stand bare on the bench and the lower level, then they shrink to their floor
- *                 (`pickRows`), the front case shrinking before them where that keeps them four fifths of
- *                 their size. Only where even that does not fit does the set give way: first the screen
- *                 (level 1), then the room over the back row for the risen artifact (level 2), then the
- *                 plates' ten characters and the room of the front case's label (level 3). With a
- *                 case at the front the back row stays and the front row moves out from the middle in its
- *                 own order (`spread`): x' = sign(dx) * (C + |dx| / L * (L - C)), L the row's planned half
- *                 width, C clear of the front case's label and meaning. Knows no DOM: ./useArenaLayout.ts
- *                 measures, ./StageSet.tsx and ./StudioSet.tsx draw the set.
- * Depends on:     ./spots.js (type), ./caseBox.js, ./rowsShape.js
+ * Responsibility: pure. One composition for every PC size (./rowsShape.ts): the rows are planned for
+ *                 max(N, 30) cases (D120), evenly spaced across their spans. A case is as wide as the
+ *                 least of: 0.78 of the front row's pitch (and the back row's), the width that keeps a closed
+ *                 case with its handle within 0.155 H, and the width at which the front case (1.7 times a
+ *                 row case) stands below the back row's feet with its label and meaning under it inside
+ *                 the arena; never under the least case. The front case stands on the spot with its body
+ *                 clear of the back row (its lid and risen artifact may reach into it); with a case at the
+ *                 front the back row stays and the front row moves out from the middle in its own order
+ *                 (`spread`): x' = sign(dx) * (C + |dx| / L * (L - C)), L the row's half span, C clear of
+ *                 the front case and its label. Knows no DOM: ./useArenaLayout.ts measures, ./StageSet.tsx
+ *                 draws the set.
+ * Depends on:     ./spots.js (type), ./caseBox.js, ./frontBox.js, ./rowsShape.js
  */
 import type { Spot } from './spots.js';
-import { BARE_LEAST, LEG_FULL, LEG_LEAST, TOKEN_LEAST, TOKEN_MOST, type Box } from './caseBox.js';
+import { boxOf, CLOSED_HIGH, PICTURE_INSET, TOKEN_LEAST, TOKEN_MOST, type Box } from './caseBox.js';
 import {
-  measures,
-  rowCounts,
-  rowsAt,
-  type Across,
-  type Rows,
-  type RowsInput,
-  type StageShape,
-  type Try,
-} from './rowsShape.js';
+  FRONT_BODY,
+  frontShape,
+  type Arena,
+  type FrontParts,
+  type FrontShape,
+} from './frontBox.js';
+import { AT, footLine, rowCounts, shapeOf, spanOf, type StageShape } from './rowsShape.js';
 
-// The front case is at least this many times as wide as a case in a row; the cases keep this share of the
-// size they have beside the narrowest front case (the front case shrinks before them).
-const FRONT_OVER_TOKEN = 1.4;
-const KEEP = 0.9;
-// Tables stay where the cases on them keep this share of the size they would have bare.
-const TABLES_KEEP = 0.85;
-const LEG_STEPS = 6;
-const LEVELS = [0, 1, 2, 3] as const;
+// The front case is this many times as wide as a case in a row (D126).
+export const FRONT_TIMES = 1.7;
+// A case in a row is at most this share of its row's pitch wide, its closed height at most this share
+// of the arena's height.
+const PITCH_SHARE = 0.78;
+const ROW_HIGH = 0.155;
+// Between boxes, px.
+const GAP = 6;
+
+/** What the plan needs of the screen, px. */
+export interface RowsInput {
+  readonly width: number;
+  readonly height: number;
+  readonly fontPx: number;
+  readonly fit: number;
+  readonly ratio: number;
+  // The front case's text parts (./frontGhost.ts measures them).
+  readonly parts: FrontParts;
+}
 
 export interface RowsPlan {
-  // The case's stand width (`--token` before the fit scale), the front case's width, the tables' leg, no
-  // tables at all, how far the set gave way (./rowsShape.ts `Try`).
+  // The case's stand width (`--token` before the fit scale) and the front case's width.
   readonly size: number;
   readonly front: number;
-  readonly leg: number;
-  readonly bare: boolean;
-  readonly level: Try['level'];
+  // The front case's place: its column's bottom above the arena's bottom (`--front-bottom`), its shape.
+  readonly frontBottom: number;
+  readonly frontAt: FrontShape;
   // How many of the cases stand in the back row (the first ones, left to right).
   readonly back: number;
   readonly box: Box;
   readonly idle: readonly Spot[];
   readonly held: readonly Spot[];
   readonly shape: StageShape;
-  // False where even the floor size does not hold the cases at the last level (its plan all the same).
+  // False where the least case is larger than the composition allows (its plan all the same).
   readonly fits: boolean;
 }
 
-/** The rows at one try for `m` planned cases, or null where they do not fit. */
-function fitsAt(input: RowsInput, at: Try, m: number): Rows | null {
-  const a = measures(input, at, m);
-  if (!a.ok) return null;
-  const rows = rowsAt(input, at, a);
-  return rows.ok ? rows : null;
-}
+const pitch = (half: number, count: number): number =>
+  count > 1 ? (2 * half) / (count - 1) : Number.POSITIVE_INFINITY;
 
-/** The largest bare size (to the floor) at which `m` cases fit beside a front case `front`, or null. */
-function largestSize(
-  input: RowsInput,
-  front: number,
-  level: Try['level'],
-  m: number,
-): number | null {
-  let low = BARE_LEAST;
-  let high = Math.min(TOKEN_MOST, Math.floor(front / FRONT_OVER_TOKEN));
-  // Sizes are searched without tables: the tables go before the cases shrink.
-  const holds = (size: number): boolean =>
-    fitsAt(input, { size, leg: 0, bare: true, front, level }, m) !== null;
-  if (high < low || !holds(low)) return null;
-  while (low < high) {
-    const mid = Math.ceil((low + high) / 2);
-    if (holds(mid)) low = mid;
-    else high = mid - 1;
-  }
-  return low;
-}
+/** The text under the front case's foot: the label, the meaning and their gaps (./frontBox.ts). */
+const underFront = (parts: FrontParts): number => parts.meaning + 1.5 * parts.label + 8;
 
-/**
- * The tables for a bare try: the largest size at which the shortest legs fit, with the longest leg that
- * fits there, where that size keeps `TABLES_KEEP` of the bare one; else the bare try.
- */
-function tablesAt(input: RowsInput, bare: Try, m: number): Try {
-  const holdsAt = (size: number, leg: number): boolean =>
-    fitsAt(input, { ...bare, size, leg, bare: false }, m) !== null;
-  let low = Math.max(TOKEN_LEAST, Math.ceil(bare.size * TABLES_KEEP));
-  let high = bare.size;
-  if (high < low || !holdsAt(low, LEG_LEAST)) return bare;
-  while (low < high) {
-    const mid = Math.ceil((low + high) / 2);
-    if (holdsAt(mid, LEG_LEAST)) low = mid;
-    else high = mid - 1;
-  }
-  return legAt(input, { ...bare, size: low, bare: false }, m);
-}
+/** The least room under the front case's column, px. */
+const bottomLeast = (h: number): number => Math.max(4, 0.02 * h);
 
-/** The longest leg that fits at a try with tables (the shortest is known to). */
-function legAt(input: RowsInput, tables: Try, m: number): Try {
-  const at = (leg: number): Try => ({ ...tables, leg });
-  const holds = (leg: number): boolean => fitsAt(input, at(leg), m) !== null;
-  if (holds(LEG_FULL)) return at(LEG_FULL);
-  let low = LEG_LEAST;
-  let high = LEG_FULL;
-  for (let step = 0; step < LEG_STEPS; step += 1) {
-    const mid = (low + high) / 2;
-    if (holds(mid)) low = mid;
-    else high = mid;
-  }
-  return at(low);
-}
+/** How far from the middle the front row moves out (C): clear of the front case's label and meaning
+ * (./frontBox.ts `frontBlock`'s half width, wider than its open lid's 0.6 widths), and a case's half and
+ * a gap beyond. */
+const clearOf = (parts: FrontParts, picture: number): number =>
+  Math.max(0.8 * FRONT_TIMES * picture, 5.3 * parts.label) + (picture + PICTURE_INSET) / 2 + GAP;
 
-/** The widest front case at which `m` cases keep four fifths of the size they have beside the narrowest. */
-function pickFor(input: RowsInput, m: number, level: Try['level']): Try | null {
-  const least = input.fronts[input.fronts.length - 1];
-  if (least === undefined) return null;
-  const best = largestSize(input, least, level, m);
-  if (best === null) return null;
-  const target = Math.max(BARE_LEAST, Math.ceil(best * KEEP));
-  for (const front of input.fronts) {
-    const size = largestSize(input, front, level, m);
-    if (size !== null && size >= target) {
-      return tablesAt(input, { size, leg: 0, bare: true, front, level }, m);
-    }
-  }
-  return tablesAt(input, { size: best, leg: 0, bare: true, front: least, level }, m);
-}
-
-const PICKS = new Map<string, Try | null>();
-const PICKS_LIMIT = 500;
-
-/** The try for `m` planned cases at the first level that holds them (each answer kept: a resize plans again). */
-function pickRows(input: RowsInput, m: number): Try | null {
-  const key = [
-    input.width,
-    input.height,
-    input.fontPx,
-    input.fit,
-    input.ratio,
-    input.plate,
-    input.fronts.join(','),
-    ...input.fronts.map((f) => {
-      const s = input.frontFor(f);
-      return `${String(s.upper.height)}/${String(s.lower.height)}/${String(s.foot)}`;
-    }),
-    m,
-  ].join(':');
-  if (PICKS.has(key)) return PICKS.get(key) ?? null;
-  let made: Try | null = null;
-  for (const level of LEVELS) {
-    made = pickFor(input, m, level);
-    if (made !== null) break;
-  }
-  if (PICKS.size > PICKS_LIMIT) PICKS.clear();
-  PICKS.set(key, made);
-  return made;
+/** The largest picture width (the case without its inset) the composition allows for `m` cases. */
+function pictureFor(input: RowsInput, m: number): number {
+  const { width: w, height: h, parts } = input;
+  const counts = rowCounts(m);
+  const halfF = spanOf(w, 'front');
+  const df = pitch(halfF, counts.front);
+  const byPitch = PITCH_SHARE * Math.min(pitch(spanOf(w, 'back'), counts.back), df);
+  const byHeight = (ROW_HIGH * h) / CLOSED_HIGH;
+  // The front case's body below the back row's feet, its label and meaning above the arena's bottom.
+  const free = h - bottomLeast(h) - underFront(parts) - GAP - AT.backFoot * h;
+  const byFront = free / (FRONT_TIMES * FRONT_BODY);
+  let picture = Math.min(byPitch, byHeight, byFront, TOKEN_MOST - PICTURE_INSET);
+  // Moved out around the front case, the front row's cases stay a gap apart (`spread` keeps the order).
+  const heldPitch = (p: number): number => (df * Math.max(0, halfF - clearOf(parts, p))) / halfF;
+  while (picture > 1 && heldPitch(picture) < picture + GAP) picture -= 0.5;
+  return picture;
 }
 
 /** Where a row of `count` cases stands: evenly `d` apart around the middle `cx`, on its arc. */
@@ -176,8 +108,7 @@ function rowSpots(
   const step = Number.isFinite(d) ? d : 0;
   return Array.from({ length: count }, (_, i) => {
     const x = (i - (count - 1) / 2) * step;
-    // The spot is the centre of the case's box: its stand ends at the foot, a plate line under it.
-    return { x: cx + x, y: foot(x) - box.stand + box.h / 2 };
+    return { x: cx + x, y: foot(x) - box.pictureH + box.h / 2 };
   });
 }
 
@@ -190,40 +121,62 @@ export function spread(spots: readonly Spot[], cx: number, l: number, c: number)
   });
 }
 
+/** The front case: its width, its foot on the spot at 0.72 H (never so high that its body meets the back
+ * row's feet, never so low that its label and meaning leave the arena), and its shape. */
+function frontOf(input: RowsInput, picture: number) {
+  const { width: w, height: h, parts } = input;
+  const cw = FRONT_TIMES * picture;
+  const lowest = h - bottomLeast(h) - underFront(parts);
+  const highest = AT.backFoot * h + FRONT_BODY * cw + GAP;
+  const foot = Math.min(lowest, Math.max(highest, AT.frontCase * h));
+  const bottom = h - foot - underFront(parts);
+  const arena: Arena = { width: w, height: h, parts, bottom };
+  return { cw, bottom, at: frontShape(arena, cw) };
+}
+
 /** The plan for n cases; `sizeFor` is the count every size is planned for at least (30, D120). */
 export function planRows(input: RowsInput, n: number, sizeFor = 30): RowsPlan {
+  const { width: w, height: h, fontPx, fit, ratio } = input;
   const m = Math.max(n, sizeFor);
-  const least = input.fronts[input.fronts.length - 1] ?? 0;
-  // More than `sizeFor` cases never stand larger than that many (a later level gives way for its size).
-  const found = pickRows(input, m);
-  const most = m > sizeFor ? pickRows(input, sizeFor) : null;
-  const pick =
-    found !== null && most !== null && found.size > most.size
-      ? { ...found, size: most.size }
-      : found;
-  const at: Try = pick ?? { size: BARE_LEAST, leg: 0, bare: true, front: least, level: 3 };
-  const a: Across = measures(input, at, m);
-  const rows = rowsAt(input, at, a);
-  const cx = input.width / 2;
+  const most = pictureFor(input, m);
+  const picture = Math.max(TOKEN_LEAST - PICTURE_INSET, most);
+  const size = picture + PICTURE_INSET;
+  const box = boxOf(size, fontPx, fit, ratio);
+  const cx = w / 2;
+  const plannedFor = rowCounts(m);
+  const halfB = spanOf(w, 'back');
+  const halfF = spanOf(w, 'front');
   const counts = rowCounts(n);
-  const back = rowSpots({ count: counts.back, d: a.db, cx }, rows.backFoot, a.box);
-  const front = rowSpots({ count: counts.front, d: a.df, cx }, rows.frontFoot, a.box);
+  const backFoot = footLine(h, AT.backFoot, halfB);
+  const frontFoot = footLine(h, AT.frontFoot, halfF);
+  const back = rowSpots(
+    { count: counts.back, d: pitch(halfB, plannedFor.back), cx },
+    backFoot,
+    box,
+  );
+  const front = rowSpots(
+    { count: counts.front, d: pitch(halfF, plannedFor.front), cx },
+    frontFoot,
+    box,
+  );
+  const f = frontOf(input, picture);
+  const c = Math.min(halfF, clearOf(input.parts, picture));
   // Moved out, a case keeps the height of its arc at its new place.
-  const held = spread(front, cx, a.lf, a.c).map((s) => ({
+  const held = spread(front, cx, halfF, c).map((s) => ({
     x: s.x,
-    y: rows.frontFoot(s.x - cx) - a.box.stand + a.box.h / 2,
+    y: frontFoot(s.x - cx) - box.pictureH + box.h / 2,
   }));
+  const spot = { y: f.at.foot, rx: Math.max(0.75 * f.cw, 40), ry: Math.max(0.1 * f.cw, 8) };
   return {
-    size: at.size,
-    front: at.front,
-    leg: at.bare ? 0 : at.leg,
-    bare: at.bare,
-    level: at.level,
+    size,
+    front: f.cw,
+    frontBottom: f.bottom,
+    frontAt: f.at,
     back: counts.back,
-    box: a.box,
+    box,
     idle: [...back, ...front],
     held: [...back, ...held],
-    shape: rows.shape,
-    fits: pick !== null,
+    shape: shapeOf({ width: w, height: h }, backFoot(0) - CLOSED_HIGH * picture, spot),
+    fits: most >= TOKEN_LEAST - PICTURE_INSET,
   };
 }

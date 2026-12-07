@@ -134,8 +134,8 @@
   height: 100%;
   /* The plan's height (./useArenaLayout.ts): a phone's grid that is taller than its area scrolls. */
   min-height: var(--arena-min, 260px);
-  /* A case's box height in picture widths: the picture, the table's foot and its leg (bare: ./stageSet.css). */
-  --box-k: calc(var(--ratio, 1.15) + 0.02 + var(--leg, 0.62));
+  /* A case's box height in picture widths: the picture's room and the shadow (./caseBox.ts `boxOf`). */
+  --box-k: calc(var(--ratio, 1.15) - 0.06);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -151,8 +151,8 @@
   /* --y is the centre of the case's box: its stand and a plate line (./caseBox.ts `boxOf`), so
      the case does not move when its plate appears. */
   top: calc(var(--y) - (var(--box-k) * (var(--stand-w) - 8px) + 6px + var(--plate-h, 25px)) / 2);
-  /* The narrowest case on a table: 40 px (./caseBox.ts `TOKEN_LEAST`), 36 bare (`BARE_LEAST`). */
-  --stand-w: max(var(--stand-least, 40px), calc(var(--fit, 1) * var(--token, 80px)));
+  /* The narrowest case: 36 px (./caseBox.ts `TOKEN_LEAST`). */
+  --stand-w: max(36px, calc(var(--fit, 1) * var(--token, 80px)));
   width: var(--stand-w);
   translate: -50% 0;
   transition: opacity var(--sk-duration-base) var(--sk-ease-out);

@@ -1,14 +1,14 @@
 /**
  * @file   apps/web/src/stage/studio.css
- * @brief  The studio's own tones in both themes, the small tables the cases stand on, the owner's
- *         name plate and the flight's golden trail (D113, D118, SC-N28, SC-N29).
+ * @brief  The studio's own tones in both themes, the case's stand and shadow, the owner's name plate and
+ *         the flight's golden trail (D113, D118, D126).
  *
  * Responsibility: the stage follows the app's theme: a dark studio in dark mode, a light one in light
- *                 mode (`:root[data-theme='dark']`, as the kit sets it). The kit has no tokens for wood,
- *                 wall or floor, so they are arena tokens here, each with a light and a dark value that
- *                 passes the sweep's contrast check where text sits on it. A table is a top (an
- *                 ellipse), one leg and a foot, drawn behind the case's picture (./CaseToken.tsx puts
- *                 the picture after it), so the table never shows through the opaque case.
+ *                 mode (`:root[data-theme='dark']`, as the kit sets it). The kit has no tokens for wall,
+ *                 floor or velvet, so they are arena tokens here, each with a light and a dark value. A
+ *                 case stands on the stage without a table (D126): its stand is the picture's room (the
+ *                 ratio less 0.12 widths, the closed case at its bottom, an opened lid's room over it) and
+ *                 a soft shadow under it (./caseBox.ts `boxOf`).
  * Depends on:     @seasonal/kit/tokens.css, ./stage.css (`.stage`, `.case-token`), ./case.css (`--cw`)
  */
 
@@ -16,8 +16,6 @@
   --studio-wall: #efe6d4;
   --studio-floor: #d8c7a8;
   --studio-spot: #fffaf0;
-  --wood: #b9854f;
-  --wood-edge: #7a5028;
   --velvet: #8c2748;
   --golden: #f2b630;
 }
@@ -26,78 +24,42 @@
   --studio-wall: #161b33;
   --studio-floor: #0c0f20;
   --studio-spot: #cfd8ff;
-  --wood: #6e4a2a;
-  --wood-edge: #3b2512;
   --velvet: #6b1d38;
   --golden: #ffd466;
 }
 
-/* The case's stand: the picture over its table. Sizes follow the case's width `--cw` alone, so the
-   table reads as a table at every size (SC-N29): its top is 1.2 widths wide (at least 1.1), the whole
-   table 0.95 widths high (the case's body is 0.5 high, so at least 0.45 of the case's height, and 0.76
-   of it shows below the picture), a leg and a foot visible under the top. The case's body stands on
-   the top: the picture's floor is 0.09 widths above its box's end, the top's middle 0.1 below that. */
+/* The case's stand: the picture's room, the closed case at its bottom, and the shadow's 0.06 widths
+   under it. */
 .case-stand {
   --cw: calc(var(--stand-w) - 8px);
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   width: 100%;
-  /* What of the table reaches below the picture's box: the leg (--leg case widths, 0.62 at most, 0.25
-     at least where room is tight, D119) and the foot's 0.14; the table's top is 0.19 over the box's end. */
-  padding-bottom: calc(var(--cw, 80px) * (0.14 + var(--leg, 0.62)));
+  height: calc(var(--cw, 80px) * (var(--ratio, 1.15) - 0.12));
+  padding-bottom: calc(var(--cw, 80px) * 0.06);
+  box-sizing: content-box;
 }
 
 .case-stand .case-picture {
-  /* In front of the table: the case is opaque and drawn after it. */
   z-index: 1;
   margin-inline: auto;
 }
 
-.case-table {
+.case-shadow {
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: calc(var(--cw, 80px) * 1.2);
-  /* The top's 0.2 above the leg, the leg, and the foot's 0.13 below it: 0.95 at the full leg. */
-  height: calc(var(--cw, 80px) * (0.33 + var(--leg, 0.62)));
+  width: calc(var(--cw, 80px) * 0.95);
+  height: calc(var(--cw, 80px) * 0.1);
   translate: -50% 0;
-}
-
-.ct-top {
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--cw, 80px) * 0.3);
-  border: 1px solid var(--wood-edge);
   border-radius: 50%;
-  background: var(--wood);
-  box-shadow: inset 0 -2px 0 var(--wood-edge);
+  background: radial-gradient(closest-side, color-mix(in srgb, #000 40%, transparent), transparent);
 }
 
-.ct-leg {
-  position: absolute;
-  top: calc(var(--cw, 80px) * 0.2);
-  left: 50%;
-  width: calc(var(--cw, 80px) * 0.12);
-  height: calc(var(--cw, 80px) * var(--leg, 0.62));
-  translate: -50% 0;
-  border-inline: 1px solid var(--wood-edge);
-  background: var(--wood);
-}
-
-.ct-foot {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: calc(var(--cw, 80px) * 0.6);
-  height: calc(var(--cw, 80px) * 0.14);
-  translate: -50% 0;
-  border: 1px solid var(--wood-edge);
-  border-radius: 50%;
-  background: var(--wood);
-  box-shadow: inset 0 -2px 0 var(--wood-edge);
-}
-
-/* The owner's name plate under an opened case: a small card with the owner's colour dot. */
+/* The owner's name plate under an opened case (over it in the PC's back row, ./plates.ts): a small card
+   with the owner's colour dot. */
 .case-owner {
   position: relative;
   display: inline-flex;

@@ -4,9 +4,10 @@
  *         wide the case at the front is, and on a PC the stage set the rows stand on.
  *
  * Responsibility: read the arena's visible box (on a phone the height the screen leaves it), the root
- *                 font and the screen's fit scale, hand them to the plan (./rowsPlan.ts on a PC, D125;
+ *                 font and the screen's fit scale, hand them to the plan (./rowsPlan.ts on a PC, D126;
  *                 ./phonePlan.ts on a phone, D118), give the front case's width to ./front.css as
- *                 `--front-cw` on the stage, and plan again whenever any of it changes (a resize, the fit
+ *                 `--front-cw` on the stage (on a PC also its column's place, `--front-bottom`), and plan
+ *                 again whenever any of it changes (a resize, the fit
  *                 scale, the root font). The plan needs no measuring of the cases themselves: a case's box
  *                 follows from its size. A PC plan has two sets of spots, idle and held (the back row
  *                 stays, the front row makes room for the case at the front), and the hook returns the one
@@ -14,29 +15,19 @@
  *                 arena's height, the size to set as `--token`, and on a phone the arena's visible height;
  *                 null where nothing can be measured (a test's DOM has no size), so the cases then stand
  *                 in the middle.
- * Depends on:     react, ./rowsPlan.js, ./rowsShape.js (types), ./phonePlan.js, ./plates.js,
+ * Depends on:     react, ./rowsPlan.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
  *                 ./frontBox.js, ./frontGhost.js, ./caseBox.js, ./spots.js (types)
  */
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 import type { Block, Layout, Spot } from './spots.js';
-import {
-  DEFAULT_PARTS,
-  FRONT_LEAST,
-  frontBlock,
-  frontShape,
-  frontWidths,
-  isShort,
-  preferredFront,
-  type Arena,
-  type FrontParts,
-} from './frontBox.js';
+import { DEFAULT_PARTS, FRONT_LEAST, preferredFront, type FrontParts } from './frontBox.js';
 import { measureFrontParts } from './frontGhost.js';
 import { planPhone } from './phonePlan.js';
 import { platesFor, type PlateSlot } from './plates.js';
-import { boxOf, CASE_RATIO, LEG_FULL, widestPlate, type Box } from './caseBox.js';
+import { boxOf, CASE_RATIO, widestPlate, type Box } from './caseBox.js';
 import { planRows } from './rowsPlan.js';
-import type { RowsInput, StageShape } from './rowsShape.js';
+import type { StageShape } from './rowsShape.js';
 
 // The count every size is planned for at least (D120): a show of fewer cases never gets larger ones.
 const SIZE_FOR = 30;
@@ -69,16 +60,12 @@ export type ArenaLayout = Layout & {
   token: number;
   // On a phone: the arena's visible height (it scrolls down inside it); else null.
   visible: number | null;
-  // The value of `--leg`: the tables' legs in case widths (shorter where room is tight, D119).
-  leg: number;
   // Each case's owner plate: its widest width and its line (./plates.ts), in the cases' order.
   plates: PlateSlot[];
   // The value of `--plate-h`: one plate line's height in px.
   plateH: number;
   // The picture's ratio (`--ratio`).
   ratio: number;
-  // The cases stand without tables on the stage (D125, ./rowsPlan.ts).
-  bare: boolean;
   // On a PC: the stage set the rows stand on (./StageSet.tsx); on a phone null.
   shape: StageShape | null;
   // The scrollbar's width kept free (the spots are shifted by half of it).
@@ -109,21 +96,24 @@ function read(scroller: HTMLElement, count: number): Reading | null {
   return { width, height, reserve, fontPx, fit, free, parts, key };
 }
 
-/** The two plans (idle: nothing at the front; held: a case at the front, D119) and the front's width. */
+/** The two plans (idle: nothing at the front; held: a case at the front, D119), the front's width and,
+ * on a PC, its column's bottom (px above the arena's bottom). */
 interface Plans {
   readonly idle: ArenaLayout;
   readonly held: ArenaLayout;
   readonly front: number;
+  readonly frontBottom: number | null;
 }
 
-/** A plan's layout with its plates: clear of the cases, each other, the parts `blocks` and the walls. */
+/** A plan's layout with its plates: clear of the cases, each other, the parts `blocks` and the walls; the
+ * first `above` cases have their plates over them (the PC's back row, D126). */
 function laid(
-  plan: { spots: readonly Spot[]; height: number; box: Box },
+  plan: { spots: readonly Spot[]; height: number; box: Box; above: number },
   r: Reading,
   blocks: readonly Block[],
 ): Pick<ArenaLayout, 'spots' | 'height' | 'plates' | 'plateH' | 'visible' | 'reserve'> {
-  const { spots, height, box } = plan;
-  const room = { width: r.width, height, blocks };
+  const { spots, height, box, above } = plan;
+  const room = { width: r.width, height, blocks, above };
   return {
     spots,
     height,
@@ -143,57 +133,39 @@ function phonePlans(count: number, r: Reading, preferred: number, free: number):
   const front = Math.min(preferred, Math.max(FRONT_LEAST, (free - PHONE_EXTRAS) / 1.25));
   const box = boxOf(phone.size, r.fontPx, r.fit);
   const layout: ArenaLayout = {
-    ...laid({ ...phone.layout, box }, r, []),
+    ...laid({ ...phone.layout, box, above: 0 }, r, []),
     visible: r.height,
     token: phone.size / r.fit,
-    leg: LEG_FULL,
     ratio: CASE_RATIO,
-    bare: false,
     shape: null,
   };
-  return { idle: layout, held: layout, front };
+  return { idle: layout, held: layout, front, frontBottom: null };
 }
 
 /** The plans for `count` cases: each layout, the stand width as `--token`, the front case's width. */
 function planFor(count: number, r: Reading): Plans {
-  const short = isShort(window.innerWidth, window.innerHeight);
-  const preferred = preferredFront(r.fontPx, r.fit, short);
-  if (r.free !== null) return phonePlans(count, r, preferred, r.free);
-  const arena: Arena = { width: r.width, height: r.height, short, parts: r.parts };
-  // Only the front widths whose case, label and meaning stand inside the arena's height (the arena is never
-  // lower than 14 rem and the text scales with the root font, so the least width, 96 px, always does); else
-  // the least width.
-  const widths = frontWidths(preferred);
-  const fitting = widths.filter((w) => {
-    const block = frontBlock(arena, w);
-    return block.height + block.bottom <= r.height;
-  });
-  const input: RowsInput = {
-    width: r.width,
-    height: r.height,
-    fontPx: r.fontPx,
-    fit: r.fit,
-    ratio: CASE_RATIO,
-    plate: widestPlate(r.fontPx, r.fit),
-    fronts: fitting.length > 0 ? fitting : widths.slice(-1),
-    frontFor: (front) => frontShape(arena, front),
-  };
-  const plan = planRows(input, count, SIZE_FOR);
-  const front = frontShape(arena, plan.front);
-  const common = {
-    token: plan.size / r.fit,
-    leg: plan.leg,
-    ratio: CASE_RATIO,
-    bare: plan.bare,
-    shape: plan.shape,
-  };
-  // Held, the plates keep clear of the front case: of its label and meaning, and of the case and its
-  // risen artifact where the plan keeps the back row clear of them (./rowsShape.ts `level`).
-  const blocks = plan.level >= 2 ? [front.lower] : [front.upper, front.lower];
+  if (r.free !== null) return phonePlans(count, r, preferredFront(r.fontPx, r.fit), r.free);
+  const plan = planRows(
+    {
+      width: r.width,
+      height: r.height,
+      fontPx: r.fontPx,
+      fit: r.fit,
+      ratio: CASE_RATIO,
+      parts: r.parts,
+    },
+    count,
+    SIZE_FOR,
+  );
+  const common = { token: plan.size / r.fit, ratio: CASE_RATIO, shape: plan.shape };
+  const at = { height: r.height, box: plan.box, above: plan.back };
+  // Held, the plates keep clear of the front case: the case with its risen artifact, its label and meaning.
+  const blocks = [plan.frontAt.upper, plan.frontAt.lower];
   return {
-    idle: { ...laid({ spots: plan.idle, height: r.height, box: plan.box }, r, []), ...common },
-    held: { ...laid({ spots: plan.held, height: r.height, box: plan.box }, r, blocks), ...common },
+    idle: { ...laid({ ...at, spots: plan.idle }, r, []), ...common },
+    held: { ...laid({ ...at, spots: plan.held }, r, blocks), ...common },
     front: plan.front,
+    frontBottom: plan.frontBottom,
   };
 }
 
@@ -224,11 +196,12 @@ export function useArenaLayout(
       const reading = read(el, count);
       if (reading === null || reading.key === seen.current) return;
       seen.current = reading.key;
-      const { idle, held: heldPlan, front } = planFor(count, reading);
-      el.closest<HTMLElement>('.stage')?.style.setProperty(
-        '--front-cw',
-        `${String(Math.round(front))}px`,
-      );
+      const { idle, held: heldPlan, front, frontBottom } = planFor(count, reading);
+      const stage = el.closest<HTMLElement>('.stage');
+      stage?.style.setProperty('--front-cw', `${String(Math.round(front))}px`);
+      // The front case's column on a PC (./front.css); a phone's stands in the page's flow.
+      if (frontBottom === null) stage?.style.removeProperty('--front-bottom');
+      else stage?.style.setProperty('--front-bottom', `${String(Math.round(frontBottom))}px`);
       setPlans({ idle: shifted(idle), held: shifted(heldPlan) });
     };
     lay();

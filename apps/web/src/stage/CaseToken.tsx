@@ -5,13 +5,13 @@
  *
  * Responsibility: render a case as the view says: closed, selected (it is on the centre
  *                 stage), or opened (the lid standing open, the artifact's small emblem inside;
- *                 ./CasePicture.tsx), standing on its own small table, in the model the show and
+ *                 ./CasePicture.tsx), standing on the stage over its shadow (D126), in the model the show and
  *                 the case number fix (./variety.ts); the owner's name is a small plate with a
  *                 colour dot under it, always the name, cut with an ellipsis to the room (D118). For the direction holder it is a
  *                 button that selects the case; for everyone else plain content. A case, and its picture
  *                 within it, are drawn again only when what they show changed (`memo`, SC-N33).
  * Depends on:     react (memo), @seasonal/kit/react, @sc/contracts, ./ArtifactEmblem.js,
- *                 ./CasePicture.js, ./arc.js, ./ownerRule.js (type)
+ *                 ./CasePicture.js, ./variety.js, ./spots.js, ./plates.js, ./ownerRule.js (types)
  */
 import { StepBadges } from '@seasonal/kit/react';
 import type { CaseView } from '@sc/contracts';
@@ -31,7 +31,7 @@ export interface CaseTokenProps {
   // What stands under the case: the owner's name once the case reached its Owner step, "Yours" for
   // the viewer's own case before that, else nothing but the number (./ownerRule.ts).
   readonly owner: OwnerLabel | null;
-  // Where it stands, in px (./arc.ts); null before the arena is measured: the middle.
+  // Where it stands, in px (./rowsPlan.ts, ./phonePlan.ts); null before the arena is measured: the middle.
   readonly spot: Spot | null;
   // How wide its owner plate may be and how far down it stands (./plates.ts); null before the plan.
   readonly plate: PlateSlot | null;
@@ -43,18 +43,7 @@ export interface CaseTokenProps {
   readonly onSelect?: (caseNumber: number) => void;
 }
 
-/** The small table: a top, one leg and a foot (./studio.css). */
-function Table() {
-  return (
-    <span className="case-table" aria-hidden="true">
-      <span className="ct-top" />
-      <span className="ct-leg" />
-      <span className="ct-foot" />
-    </span>
-  );
-}
-
-/** The case's stand: its picture on its own small table (./studio.css). */
+/** The case's stand: its picture standing on the stage over a soft shadow (./studio.css, D126). */
 function StandView(props: {
   showId: string;
   view: CaseTokenProps['view'];
@@ -63,7 +52,7 @@ function StandView(props: {
   const { showId, view, ratio } = props;
   return (
     <span className="case-stand">
-      <Table />
+      <span className="case-shadow" aria-hidden="true" />
       <CasePicture
         state={view.opened ? 'open' : 'closed'}
         model={modelOf(showId, view.number)}

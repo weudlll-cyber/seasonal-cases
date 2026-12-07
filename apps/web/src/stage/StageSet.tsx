@@ -1,6 +1,7 @@
 /**
  * @file   apps/web/src/stage/StageSet.tsx
- * @brief  The PC stage set of design D5/D6 (D125), drawn in the arena's own pixels from the rows plan.
+ * @brief  The PC stage set of design F (D126, after D5/D6 of D125), drawn in the arena's own pixels at
+ *         the composition's fractions (./rowsShape.ts).
  *
  * Responsibility: one SVG behind the cases (./rowsShape.ts `StageShape`): the back wall down to its
  *                 skirting line, a truss with lamps and soft light cones, two short glowing pillars, the
@@ -20,9 +21,8 @@ import { SCREEN_SHOWN, type StageShape } from './rowsShape.js';
 const f = (n: number): string => n.toFixed(1);
 // The lamps along the truss, as shares of the width.
 const LAMPS = [0.1, 0.25, 0.4, 0.6, 0.75, 0.9] as const;
-// The screen's share of the width, and the pillars' distance from the middle: at the wall's outer ends,
-// beyond the bench, so no case stands before them.
-const SCREEN_SHARE = 0.5;
+// The pillars' distance from the middle: at the wall's outer ends, beyond the bench, so no case stands
+// before them.
 const PILLAR_AT = 0.478;
 
 /** A parabola through (cx - half, end), (cx, mid) and (cx + half, end) as one quadratic curve. */
@@ -77,6 +77,7 @@ function Wall({ s }: { s: StageShape }) {
 function Screen({ s }: { s: StageShape }) {
   const cx = s.width / 2;
   const height = s.screenBottom - s.screenTop;
+  const sw = s.screenWidth;
   const pillarTop = s.screenTop + 0.3 * Math.max(0, s.wallY - s.screenTop);
   const pillarW = Math.max(6, 0.006 * s.width);
   const pillars = [cx - PILLAR_AT * s.width, cx + PILLAR_AT * s.width];
@@ -98,18 +99,18 @@ function Screen({ s }: { s: StageShape }) {
         <g>
           <rect
             className="sg-screen"
-            x={cx - (SCREEN_SHARE * s.width) / 2}
+            x={cx - sw / 2}
             y={s.screenTop}
-            width={SCREEN_SHARE * s.width}
+            width={sw}
             height={height}
             rx="8"
           />
           <image
             className="sg-emblem"
             href={emblem}
-            x={cx - (SCREEN_SHARE * s.width) / 2}
+            x={cx - sw / 2}
             y={s.screenTop + height * 0.13}
-            width={SCREEN_SHARE * s.width}
+            width={sw}
             height={height * 0.74}
             preserveAspectRatio="xMidYMid meet"
           />
@@ -122,8 +123,10 @@ function Screen({ s }: { s: StageShape }) {
 
 function Level({ s }: { s: StageShape }) {
   const cx = s.width / 2;
-  const { y0, lift, face } = s.edge;
-  const end = y0 - lift;
+  const { y0, sag } = s.edge;
+  const end = y0 + sag;
+  // The front face below the lit edge, its lower edge a darker line before the arena's bottom.
+  const face = Math.max(2, Math.min(0.03 * s.height, s.height - end - 1));
   return (
     <g>
       <path
@@ -134,7 +137,6 @@ function Level({ s }: { s: StageShape }) {
       <path className="sg-front" d={`${arc(cx, cx, y0, end)} V${f(s.height)} H0 Z`} />
       <path className="sg-strip-glow" d={arc(cx, cx, y0, end)} />
       <path className="sg-strip" d={arc(cx, cx, y0, end)} />
-      {/* The face's lower edge, a darker line over the arena's bottom. */}
       <path className="sg-front-line" d={arc(cx, cx, y0 + face, end + face)} />
     </g>
   );
