@@ -422,6 +422,14 @@ scrollable-region-focusable: .sk-result-reveal`); the sweep of piece 6 is what a
 
 ## Unreleased
 
+- **Tooling: the sweep's own workflow in three parts (D123):** `.github/workflows/sweep.yml` is started by
+  hand (`gh workflow run sweep.yml --ref <branch>`), walks three parts side by side (the kit's
+  `SK_SWEEP_SHARD`, kit v0.54.0 template) and merges them in a summary job; GitHub lists a manual-only
+  workflow from the default branch alone, so it lands on master on its own. Also the `engine.io`
+  override (GHSA-c8pq-854x-25q2) that the game branch already has, as its own commit.
+- **Tooling: each part of the sweep names its blob report** (`PLAYWRIGHT_BLOB_OUTPUT_NAME`): the first run
+  merged three files of one name and its summary failed on a broken archive.
+
 - **A command guard for Claude Code sessions (SC-G1, D102):** `.claude/hooks/command-guard.mjs`, a
   PreToolUse hook registered in `.claude/settings.json`, blocks a command with `&&`, `||`, `;`, a
   pipe or a second line outside quotes, `git worktree`, a forced push, `git filter-branch`,
