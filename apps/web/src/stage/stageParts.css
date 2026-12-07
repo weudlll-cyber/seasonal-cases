@@ -215,6 +215,13 @@
     order: 1;
   }
 
+  /* Where the medal and the plate do not fit side by side (a large root font), the plate drops
+     under the medal rather than shrinking below its words. */
+  .owner-badge {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
   .centre {
     order: 2;
   }
