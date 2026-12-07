@@ -104,7 +104,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   row, the opened case over the dimmed rows in sight (`phonePlan.ts`, the front layer in `Stage.tsx`);
   the owner's badge follows the stage's height on a PC. The most cases is 36 (900x800 binds; BACKLOG 105
   closed). Renovate #14 (waits for its stability days) and #15 (Node 26, the owner's word) stay open.
-  The sheet's SC-N39 section has the case-maximum table, the checks and the open questions.
+  Sweep run 47925613598 green after one round of fixes. The sheet's SC-N39 section has the case-maximum table, the checks and the open questions.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -265,7 +265,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
 - **Kit:** `kit: pinned v0.56.0, newest v0.56.0, current` (`pnpm kit:check`, 2026-12-07,
-  end of task SC-N38); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+  end of task SC-N39); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139, the website's GAME-INTEGRATION.md §4) are not used
   yet; they are planned as the next task (BACKLOG 93). v0.56.0's check tiers (K150) and knip (K151)
