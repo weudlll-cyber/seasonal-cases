@@ -141,7 +141,7 @@
   }
 }
 
-/* On a plaque (./plaques.css): a larger image beside the plaque's own lines. */
+/* In the image picker (../screens/ImagePicker.tsx): a larger image beside the option's own lines. */
 .artifact-plaque .artifact-gem {
   width: 2.6em;
   height: 2.6em;

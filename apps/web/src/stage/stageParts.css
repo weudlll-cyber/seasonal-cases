@@ -11,6 +11,7 @@
  */
 
 .stage-commitment {
+  flex: none;
   margin-left: auto;
   color: var(--sk-color-text-muted);
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;

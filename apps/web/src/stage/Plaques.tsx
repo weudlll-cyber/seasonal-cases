@@ -1,35 +1,42 @@
 /**
  * @file   apps/web/src/stage/Plaques.tsx
- * @brief  The prize plaques above the stage: one plaque per prize, in slot order, with the artifact's
- *         image, its name, "Prize n" and where it stands, and "x of y found" at the row's end.
+ * @brief  The slim prize row above the stage (D126): one plaque per prize, in slot order, with a dot in
+ *         the artifact's season colour, the prize's number, the artifact's name and where it stands.
  *
  * Responsibility: replaces the scoreboard (DECISIONS D20) with plaques for any number of prizes. A
  *                 plaque's state comes only from the received public view: "in play" (its artifact
  *                 is still in a closed case), "case 12 · owner next" (its case has been opened, its
  *                 owner is not public yet) and "case 9 · Ana" (its owner is public: the name is
  *                 written only where ./ownerRule.ts says so, D103; "not won" for a case nobody
- *                 claimed, D34). The plaque of the case open at the front glows. The row scrolls
- *                 sideways where it does not fit, a Tab stop while it does (the kit's
- *                 `useScrollTabStop`); the commitment stays at its end. Visible from sealing on, to
- *                 everyone. No plaque for the artifact without a prize: it has no prize to find.
- * Depends on:     @sc/contracts, @sc/ui, @seasonal/kit/react, ./ArtifactEmblem.js, ./ownerRule.js
+ *                 claimed, D34). The plaque of the case open at the front glows. Where a plaque is
+ *                 narrower than its full text (./usePlaqueFit.ts) it shows the dot, the number and the
+ *                 short state ("in play", "owner next" or the winner), with the full name and state as
+ *                 its text and title; on a phone every plaque is short and the row swipes sideways
+ *                 (./plaques.css). A tap shows the full name. Visible from sealing on, to everyone. No
+ *                 plaque for the artifact without a prize: it has no prize to find. The commitment
+ *                 stays at the row's end.
+ * Depends on:     react, @sc/contracts, @sc/ui, @seasonal/kit/react, ./ownerRule.js, ./usePlaqueFit.js
  */
 import { prizeTitle, winnerText, type Artifact, type PublicShowView } from '@sc/contracts';
 import { shortCommitment } from '@sc/ui';
 import { useScrollTabStop } from '@seasonal/kit/react';
+import { useState } from 'react';
 
-import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { ownerRevealed } from './ownerRule.js';
+import { usePlaqueFit } from './usePlaqueFit.js';
 
 type PlaqueState = 'play' | 'found' | 'lit';
 
 export interface Plaque {
   readonly artifact: Artifact;
-  // "Prize 1" or "Prize 1 · Gold".
+  // The prize's number (its slot) and "Prize 1" or "Prize 1 · Gold".
+  readonly number: number;
   readonly title: string;
   readonly state: PlaqueState;
-  // "in play", "case 12 · owner next" or "case 9 · Ana".
+  // "in play", "case 12 · owner next" or "case 9 · Ana", and its short form: "in play", "owner next"
+  // or "Ana".
   readonly status: string;
+  readonly short: string;
 }
 
 const OPEN_AT_FRONT = new Set(['open', 'owner']);
@@ -38,55 +45,84 @@ const OPEN_AT_FRONT = new Set(['open', 'owner']);
 export function plaques(show: PublicShowView): Plaque[] {
   const front = show.cases.find((c) => c.number === show.live.selected);
   const frontOpen = front !== undefined && OPEN_AT_FRONT.has(show.live.step);
-  return show.artifactTable
-    .filter((artifact) => artifact.prizeSlot !== null)
-    .map((artifact): Plaque => {
-      const slot = show.prizeSlots.find((s) => s.slot === artifact.prizeSlot);
-      const title = slot === undefined ? artifact.name : prizeTitle(slot);
-      const holder = show.cases.find((c) => c.artifact?.id === artifact.id);
-      if (holder === undefined) return { artifact, title, state: 'play', status: 'in play' };
-      const where = `case ${String(holder.number)}`;
-      const status = ownerRevealed(show, holder)
-        ? `${where} · ${winnerText(holder.ownerName)}`
-        : `${where} · owner next`;
-      const lit = frontOpen && holder.number === front.number;
-      return { artifact, title, state: lit ? 'lit' : 'found', status };
-    });
+  return show.artifactTable.flatMap((artifact): Plaque[] => {
+    if (artifact.prizeSlot === null) return [];
+    const number = artifact.prizeSlot;
+    const slot = show.prizeSlots.find((s) => s.slot === number);
+    const title = slot === undefined ? artifact.name : prizeTitle(slot);
+    const holder = show.cases.find((c) => c.artifact?.id === artifact.id);
+    if (holder === undefined) {
+      return [{ artifact, number, title, state: 'play', status: 'in play', short: 'in play' }];
+    }
+    const where = `case ${String(holder.number)}`;
+    const short = ownerRevealed(show, holder) ? winnerText(holder.ownerName) : 'owner next';
+    const lit = frontOpen && holder.number === front.number;
+    return [
+      {
+        artifact,
+        number,
+        title,
+        state: lit ? 'lit' : 'found',
+        status: `${where} · ${short}`,
+        short,
+      },
+    ];
+  });
+}
+
+/** One plaque: a button that shows the full name while pressed open (a short plaque, a phone). */
+function PlaqueItem({ p }: { p: Plaque }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li
+      className={`plaque is-${p.state}`}
+      data-state={p.state}
+      data-season={p.artifact.season}
+      data-open={open}
+      title={`${p.title}: ${p.artifact.name}, ${p.status}`}
+    >
+      <button
+        type="button"
+        className="plaque-body"
+        aria-expanded={open}
+        onClick={() => {
+          setOpen((o) => !o);
+        }}
+      >
+        <span className="plaque-dot" aria-hidden="true" />
+        <span className="plaque-text">
+          <span className="plaque-head">
+            <span className="plaque-number">{p.number}</span>
+            <span className="plaque-name show-font">{p.artifact.name}</span>
+          </span>
+          <span className="plaque-status">{p.status}</span>
+          <span className="plaque-short" aria-hidden="true">
+            {p.short}
+          </span>
+        </span>
+      </button>
+    </li>
+  );
 }
 
 export function Plaques({ show }: { show: PublicShowView }) {
-  // A row that does not fit scrolls sideways and is a Tab stop while it does (WCAG 2.1.1, axe
+  // A phone's row swipes sideways and is a Tab stop while it scrolls (WCAG 2.1.1, axe
   // `scrollable-region-focusable`); it names itself then.
   const row = useScrollTabStop(undefined, 'Prizes');
+  const list = show.commitment === null ? [] : plaques(show);
+  const fit = usePlaqueFit(list.map((p) => `${p.artifact.name}|${p.status}`).join('/'));
   if (show.commitment === null) return null;
-  const list = plaques(show);
-  const found = list.filter((p) => p.state !== 'play').length;
   return (
     <header className="plaques" data-sk-fit-fixed>
       {/* The scrolling box is its own element: the kit's hook gives it role "region" while it
           scrolls, which a list must not carry (axe `listitem`). */}
       <div className="plaque-row" ref={row}>
-        <ol className="plaque-list" aria-label="Prizes">
+        <ol className="plaque-list" aria-label="Prizes" ref={fit}>
           {list.map((p) => (
-            <li
-              key={p.artifact.id}
-              className={`plaque is-${p.state}`}
-              data-state={p.state}
-              title={`${p.title}: ${p.artifact.name}, ${p.status}`}
-            >
-              <ArtifactEmblem artifact={p.artifact} size="plaque" imageOnly />
-              <span className="plaque-text">
-                <span className="plaque-name show-font">{p.artifact.name}</span>
-                <span className="plaque-title">{p.title}</span>
-                <span className="plaque-status">{p.status}</span>
-              </span>
-            </li>
+            <PlaqueItem key={p.artifact.id} p={p} />
           ))}
         </ol>
       </div>
-      <span className="plaque-count">
-        {found} of {list.length} found
-      </span>
       <span className="stage-commitment" title={`Commitment ${show.commitment}`}>
         commitment {shortCommitment(show.commitment)}
       </span>

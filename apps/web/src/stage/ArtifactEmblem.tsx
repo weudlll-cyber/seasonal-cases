@@ -2,7 +2,7 @@
  * @file   apps/web/src/stage/ArtifactEmblem.tsx
  * @brief  An artifact as the stage shows it: its image in its season colour, glowing, and its name.
  *
- * Responsibility: one look for an artifact everywhere (stage, plaques, table, result). The image
+ * Responsibility: one look for an artifact everywhere (stage, image picker, table, result). The image
  *                 is one of the fixed set (D115; its own or the default of its prize slot, `imageOf`),
  *                 a silhouette cut out of the season gradient (./artifactImages.ts). The
  *                 colour comes from the season (`season-<name>` in ./stage.css, the kit's season
@@ -25,7 +25,8 @@ export function ArtifactEmblem({
   artifact: Artifact;
   size?: 'small' | 'large' | 'plaque';
   nameHidden?: boolean;
-  // Only the image: the caller writes the name itself (./Plaques.tsx), so it is read out once.
+  // Only the image: the caller writes the name itself (../screens/ImagePicker.tsx), so it is read
+  // out once.
   imageOnly?: boolean;
 }) {
   const blank = artifact.prizeSlot === null;
