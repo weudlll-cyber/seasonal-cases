@@ -19,6 +19,9 @@
   bottom: 4%;
   z-index: 4;
   display: flex;
+  /* Where the medal and the plate do not fit side by side (a narrow docked screen, a large root
+     font), the plate drops under the medal rather than shrinking below its words. */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sk-space-2);
   max-width: calc(47% - max(var(--front-cw, 230px) * 0.8, 6.5rem) - 12px);
@@ -105,7 +108,6 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 0.4em;
-  min-width: 0;
   margin: 0;
   padding: var(--sk-space-1) var(--sk-space-3);
   border-radius: var(--sk-radius);
