@@ -19,14 +19,14 @@
  *                 checks beside them (./measure.ts). `pnpm sweep` runs this spec alone, and
  *                 .github/workflows/sweep.yml runs that, by hand on GitHub only (D123), never for a push
  *                 (`SK_SWEEP_CHECKS` narrows what a by-hand run checks, `SK_SWEEP_ONLY` which
- *                 screens it walks, `SK_SWEEP_SHARD` the part of three, ./sweepPart.ts). All findings are written to `findings.txt` and fail the run.
+ *                 screens it walks, `SK_SWEEP_SHARD` the part of three, which the kit applies). All findings are written to `findings.txt` and fail the run.
  *                 No screen has a `setup`: the game limits no page read per session, so no walk
  *                 needs a fresh sign-in. The result has one floor: its first three placings
  *                 wholly in view at every size, at 16 px and 32 px, with and without the docked
  *                 chat (K138 for every game, 2026-12-03; no owner decision of the game's own).
  *                 Runs only as the project `screens`.
  * Depends on:     @playwright/test, @axe-core/playwright, @seasonal/kit/testing, node:fs,
- *                 ./helpers.ts, ./measure.ts, ./sweepPart.ts, ./sweepSettings.ts
+ *                 ./helpers.ts, ./measure.ts, ./sweepSettings.ts
  */
 import { appendFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -44,7 +44,6 @@ import {
   OWN_PAGE,
 } from './helpers.js';
 import { ownFindings } from './measure.js';
-import { parsePart, takesWalk } from './sweepPart.js';
 import { CHECKS, EDGES, ONLY, RESULT_FLOORS } from './sweepSettings.js';
 
 const DIR = fileURLToPath(new URL('../.local/screens/sc-n17/', import.meta.url));
@@ -88,14 +87,11 @@ const KNOWN = [
   'span.confetti-piece',
 ];
 
-// The part of a sweep in parts (SK_SWEEP_SHARD, `i/n`) and the number of the next walk, from 0.
-const PART = parsePart(process.env['SK_SWEEP_SHARD']);
-let walkNumber = 0;
-
 /**
- * One screen through the kit's sweep; what it finds is kept, so the run goes on. In a part of a sweep
- * in parts only the walks of that part run (./sweepPart.ts) and each is noted in `walked.txt`, which
- * is how the parts together are shown to be the whole walk.
+ * One screen through the kit's sweep; what it finds is kept, so the run goes on. In a sweep in parts
+ * the kit walks only the screens of this part (SK_SWEEP_SHARD, counted over all calls since kit
+ * v0.56.0); the first look at a screen notes it in `walked.txt`, which is how the parts together are
+ * shown to be the whole walk.
  */
 async function walk(
   page: Page,
@@ -103,15 +99,16 @@ async function walk(
   open: SweepScreen['open'] = async () => {},
   floors: SweepScreen['floors'] = [],
 ) {
-  const mine = takesWalk(PART, walkNumber);
-  walkNumber += 1;
-  if (!mine || (ONLY.length > 0 && !ONLY.includes(name))) return;
-  appendFileSync(`${DIR}walked.txt`, `${name}\n`);
+  if (ONLY.length > 0 && !ONLY.includes(name)) return;
+  let noted = false;
+  const noting: SweepScreen['open'] = async (at) => {
+    if (!noted) appendFileSync(`${DIR}walked.txt`, `${name}\n`);
+    noted = true;
+    await open(at);
+  };
   const finder = async (at: Page) => [...(await axe(at)), ...(await ownFindings(at))];
   try {
-    await sweep(page, [{ name, open, allow: KNOWN, floors }], {
-      // The spec divides the walks itself; the kit gets no part, which it would apply to one screen.
-      shard: '',
+    await sweep(page, [{ name, open: noting, allow: KNOWN, floors }], {
       axe: finder,
       edges: EDGES,
       intendedTextSizes: INTENDED_TEXT_SIZES,
