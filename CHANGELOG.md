@@ -3,6 +3,16 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.34 (kit v0.55.0)
+
+- **Kit v0.55.0 adopted**, pin and lockfile only: its ball, caption, plain list and bare panel are opt-in
+  and not imported, so nothing looks different.
+- **The cases are drawn with fewer parts while they glide** (BACKLOG 103 proposal 3, `stage/glide.css`):
+  from a flip until the travel time is over the stage carries `is-gliding`, which hides the inside faces,
+  the glow, the latches, the handle and the front's marks; at rest the picture is unchanged. Frames over
+  50 ms in the production build fell from 39 to 29 moving away and from 53 to 46 on the return (3 runs
+  each). Spreading the thirty starts over six frames (proposal 2) was measured and not built.
+
 ## 1.2.0-rc.33 (kit v0.54.0)
 
 - **Kit v0.54.0 adopted** (pin and lockfile in the root and the three packages that use it): "More below" is a

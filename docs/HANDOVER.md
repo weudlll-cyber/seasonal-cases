@@ -75,6 +75,9 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   finding); the screens spec divides its own walks among the parts (`e2e/sweepPart.ts`), and each part's
   `walked.txt` shows the parts together are the whole walk (15 of 15). sk-compare:
   `C:\Users\weudl\SeasonalCompare\cases\0.54.0\`.
+- **SC-N36 (2026-12-07):** `1.2.0-rc.34`, kit v0.55.0 (pin only); the cases are drawn with fewer parts
+  while they glide (`stage/glide.css`), which lowered the frames over 50 ms but left some (BACKLOG 103 stays
+  open, no proposal left; the sheet's SC-N36 section has the table).
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -234,8 +237,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.54.0, newest v0.54.0, current` (`pnpm kit:check`, 2026-12-06,
-  end of task SC-N35); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+- **Kit:** `kit: pinned v0.55.0, newest v0.55.0, current` (`pnpm kit:check`, 2026-12-07,
+  end of task SC-N36); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139) are not used yet and wait for the owner's word
   (BACKLOG 93). Left for the kit: the scaled text
