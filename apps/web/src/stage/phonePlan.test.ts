@@ -1,6 +1,6 @@
 /**
  * @file   apps/web/src/stage/phonePlan.test.ts
- * @brief  Tests the phone's rows (D126): five cases a row at the phone sweep sizes' arenas, each case's
+ * @brief  Tests the phone's rows (D126): 2 to 36 cases, five a row at the phone sweep sizes' arenas, each case's
  *         button at least the touch target, every case inside the width and on its row's shelf, no two
  *         cases over each other, the rows one under the other as high as they need.
  */
@@ -14,7 +14,7 @@ const WIDTHS = [357, 287, 660] as const;
 const FONTS = [16, 32] as const;
 
 const plans = WIDTHS.flatMap((width) =>
-  FONTS.flatMap((fontPx) => Array.from({ length: 31 }, (_, i) => ({ width, fontPx, n: i + 2 }))),
+  FONTS.flatMap((fontPx) => Array.from({ length: 35 }, (_, i) => ({ width, fontPx, n: i + 2 }))),
 );
 
 describe('planPhone', () => {

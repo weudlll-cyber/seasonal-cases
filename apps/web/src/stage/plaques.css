@@ -6,7 +6,8 @@
  *                 artifact's season colour, the prize's number and name over its state; a plaque
  *                 narrower than its full text (`data-short`, ./usePlaqueFit.ts) shows the dot, the number
  *                 and the short state, its full name and state visually hidden. More prizes than fit at
- *                 the least plaque width take balanced lines: the row never scrolls sideways on a PC,
+ *                 the least plaque width take balanced lines, at most two (one on a screen under 700 px
+ *                 high), the rest scrolling down inside the row: the row never scrolls sideways on a PC,
  *                 and the arena gets the rest. The commitment stands at the row's end. On a phone the row stays above the stage while the cases
  *                 scroll (sticky), every plaque is short and the row swipes sideways. A pressed plaque
  *                 (`data-open`) shows its full name. A plaque in play is plain, a found one keeps its
@@ -44,6 +45,24 @@
 .plaque {
   display: flex;
   min-width: 0;
+}
+
+/* A PC's row is at most two lines high, one where the screen is under 700 px high: more prizes scroll
+   down inside it, never sideways, so the arena keeps the height its cases need (SC-N39 piece 5: an
+   arena of 184 px at 1024x600 held no two cases apart). A line: the plaque's two text lines, its
+   padding and border. */
+@media (min-width: 700px) {
+  .plaque-list {
+    --plaque-line: calc(2.5em + 8px);
+    max-height: calc(2 * var(--plaque-line) + 4px);
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 700px) and (max-height: 699px) {
+  .plaque-list {
+    max-height: var(--plaque-line);
+  }
 }
 
 .plaque-body {

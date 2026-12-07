@@ -1,10 +1,12 @@
 /**
  * @file   apps/web/src/stage/rowsPlan.test.ts
- * @brief  Tests the PC stage of design F (D126) at the PC sweep sizes' arenas, for 2 to 32 cases: every
+ * @brief  Tests the PC stage of design F (D126) at the PC sweep sizes' arenas, for 2 to the most cases
+ *         (`CASES_RANGE.max`, 36): every
  *         case inside the arena, no case, plate or front block over another, both rows at their
  *         fractions, the front case 1.7 row cases below the back row; the back row never moves and the
  *         front row keeps its order clear of the front case; more cases are never larger.
  */
+import { CASES_RANGE } from '@sc/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { CASE_RATIO, CLOSED_HIGH, footOf, widestPlate, type Box } from './caseBox.js';
@@ -15,22 +17,28 @@ import { AT, rowCounts } from './rowsShape.js';
 import type { Block, Spot } from './spots.js';
 
 // The arenas of the PC sweep sizes (website mode with the dock: 1920x950, 1280x720, 1024x600, 900x800,
-// measured on rc.36) and of 1920x1080, each also 30 px higher (the slim prize row, D126).
+// measured on rc.36 and with the slim prize row of ten prizes, D126: 900x800's takes two lines) and of
+// 1920x1080, each also 30 px higher.
 const MEASURED = [
   [1855, 453],
   [1215, 339],
   [950, 223],
   [847, 319],
+  [1854, 491],
+  [1214, 351],
+  [965, 231],
+  [846, 242],
   [1855, 584],
 ] as const;
 const ARENAS = MEASURED.flatMap(([w, h]) => [
   { width: w, height: h },
   { width: w, height: h + 30 },
 ]);
-const MOST = 32;
+// The case maximum (@sc/contracts `CASES_RANGE`, SC-N39 piece 5).
+const MOST = CASES_RANGE.max;
 
-// Thirty-one counts, each with its plates laid twice: slow under load.
-vi.setConfig({ testTimeout: 60000 });
+// Thirty-five counts, each with its plates laid twice: slow under load.
+vi.setConfig({ testTimeout: 120000 });
 
 const inputOf = (a: { width: number; height: number }): RowsInput => ({
   ...a,
@@ -113,7 +121,7 @@ describe('the rows', () => {
 describe.each(ARENAS)('the stage of $width x $height', (a) => {
   const input = inputOf(a);
 
-  it('keeps 2 to 32 cases, their plates and the front case apart and inside the arena', () => {
+  it('keeps 2 to the most cases, their plates and the front case apart and inside the arena', () => {
     for (let n = 2; n <= MOST; n += 1) {
       const plan = planRows(input, n);
       const blocks = [plan.frontAt.upper, plan.frontAt.lower];
