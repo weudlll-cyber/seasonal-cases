@@ -580,3 +580,25 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   nightly and is never a check of a change. Built: CLAUDE.md "Check tiers"; `.github/workflows/ci.yml`
   job `changes` (the kit's changes.yml at v0.56.0); the image's steps in `.github/actions/image`, run by
   `ci.yml` and nightly by `browsers.yml`; `knip.json` and `.github/workflows/knip.yml` (knip 6.49.0).
+
+## 2026-12-07, task SC-N38: the stage of design D5/D6
+
+- **D125 — The stage of design D5/D6 (owner, 2026-12-07).** The PC stage is the one of the design
+  pictures D5 and D6 (approved 2026-12-07): a back wall with a framed screen, a truss with lamps and
+  light cones and two glowing pillars; a raised lower level with a curved front edge, a glowing light
+  strip, a front face and a lit spot in the front's middle; a curved bench along the back holding the
+  back row, the front row on the lower level. On selection the back row never moves; only the front
+  row makes room. The label stands under the front case. The owner's badge shows the kit's season
+  figure of the found artifact (all four when the artifact has no single season) with the owner's
+  name. Built: `StageSet.tsx` and `stageSet.css` draw the set from the plan (the old `StudioSet` stays
+  the phone's backdrop); `rowsPlan.ts` and `rowsShape.ts` replace the rings and the podiums of D122:
+  round(N x 14/30) cases on the bench, the rest in front, evenly spaced on arcs and planned for
+  max(N, 30); legs shorten first, then the cases stand bare (36 px least), then they shrink; only where
+  even that does not fit does the set give way, first the screen, then the room over the back row for
+  the risen artifact, then the plates' ten characters (`level` 1 to 3). With a case at the front the
+  front row moves out in its own order, x' = sign(dx) (C + |dx| / L (L - C)). The risen gem is at
+  most 0.6 front-case widths; the label and the meaning stand under the case; `OwnerBadge.tsx`
+  replaces the lower third at the "Owner" step (the ceremony keeps its caption). The plates drop by
+  whole lines. 30 cases keep every rule but the screen at 1920x950 and 1280x720 (the most there: 62
+  and 34); at 1024x600 no count does, so the most cases stays 32 (needs the owner's word, the sheet's
+  SC-N38 section).

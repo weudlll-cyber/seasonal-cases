@@ -3,6 +3,25 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.36 (kit v0.56.0)
+
+- **The stage of design D5/D6 (D125):** a raised stage with a curved front edge, a glowing light strip, a
+  front face and a lit spot; a curved bench along the back for the back row (14 of 30), its end walls,
+  panelled face and lit edge; the wall ends at a skirting line under a framed screen with the emblem, a
+  truss with lamps and light cones and two glowing pillars. The rings and the curved podiums are gone:
+  where tables cannot hold the cases they stand directly on the stage.
+- **Selection:** the back row never moves; the front row makes room, each case moving away from the
+  middle in its own order. The front case stands on the spot with its label and meaning under it; its
+  risen artifact is at most 0.6 case widths, so it stays clear of the back row.
+- **The owner's badge** replaces the black lower third: a round medal with the season figure of the found
+  artifact (the four for "all four") flies in with a soft trail, beside it the orange plate "Case N
+  belongs to <name>" with the rank.
+- **Plates:** owner names keep ten characters at 1920x950 and 1280x720 (the cut "●t" is gone); plates drop
+  by whole lines.
+- **Open:** at 1024x600 thirty cases do not keep every rule of the new stage (the screen goes, the risen
+  artifact stands before the back row, plates are cut); the most cases stays 32 until the owner decides.
+- Renovate: jsdom 31.0.1 and cross-spawn 8 (the override keeps its 7.1.0 floor).
+
 ## 1.2.0-rc.35 (kit v0.56.0)
 
 - **Kit v0.56.0 adopted**, pin and lockfile: the privacy page's list already shows its bullets without the

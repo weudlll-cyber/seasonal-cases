@@ -30,6 +30,7 @@
 | 1.25 | 2026-12-05 | Task SC-N30, from the owner's decisions of 2026-12-05: the PC stage never scrolls; the empty centre holds cases while none is selected, tables get shorter legs where room is tight, the prize row slims on low windows, owner names show at least ten characters where the room allows, the most cases is 31 (§3.1, §7, §9). |
 | 1.26 | 2026-12-05 | Task SC-N31, from the owner's decisions of 2026-12-05: 30 cases fit on the PC stage at every PC size as the owner sees it, with no arena or page scrolling; the cases stand in a studio set on lit steps (default), at one long desk, or on small tables (setting "Stage look"); the case may be taller than wide; the artifact is opaque; the dev stack shows what production shows (§3.1, §7, §9, §10). |
 | 1.27 | 2026-12-06 | Task SC-N32, from the owner's decisions of 2026-12-06: the circle of single tables is the only stage look (the steps and desk looks and the setting "Stage look" are gone); the back wall is one large softly glowing studio screen with the game's emblem and darker side walls; up to three rings, shorter legs and curved podiums where tables cannot hold 30 cases; an opened case keeps its headroom (§7, §9). |
+| 1.28 | 2026-12-07 | Task SC-N38, from the owner's decisions of 2026-12-07 (D125): the stage of design D5/D6, a raised stage with a curved bench for the back row and the screen on the wall above; on selection only the front row makes room; the label under the front case; the owner's badge with the artifact's season figure (§7). |
 
 This document is the single valid concept. Every revision replaces it whole and adds a row above.
 Decisions in it are facts with a date; proposals are marked as proposals until the owner confirms them.
@@ -123,7 +124,7 @@ timer does (decided 2026-11-21). A case takes a click and three steps:
   dim. The moderator talks as long as they want.
 - **Open** — the case opens; the artifact appears in its season colour, and its meaning with it:
   "Prize 1 · <label>", "Prize 1" when the slot has no label, or "No prize".
-- **Owner** — the owner becomes public here, for every case on its own step: the lower third
+- **Owner** — the owner becomes public here, for every case on its own step: the owner's badge (§7)
   shows the owner's name and Discord badge, or "Unclaimed", and from then on the name stands under
   the case, on the plaques and in the players' list; confetti on the main prize. A prize in an unclaimed case is **not won** (decided 2026-11-22).
 - **Back to stage** — the case returns to the stage as "opened".
@@ -227,35 +228,42 @@ case itself is built in CSS 3D (§7, "The case").
   owns case N, and to him alone. On a desktop the direction bar stays under the stage; an organiser
   who does not hold the direction sees the take-over line there instead (§3.4).
 
-- **Stage** (decided 2026-12-05, D118, D119, D120; 2026-12-06, D122): on a PC the cases stand in a circle of
-  single tables on a studio set, in up to three rings (half ellipses, boxier on a low and wide stage), the
-  outer ring first. The circle is the only look: every case always has its place, whatever the show's
-  settings were when it was made. The PC stage does not scroll: neither the arena nor the page, idle, with a
-  case at the front, in a flight and on the way back, at every PC size as the owner sees it (website mode with
-  the chat dock and call place: 1920x950, 1280x720, 1024x600). **30 cases fit at every PC size**, and the size
-  of the cases is planned as if at least 30 stood on the stage, so a show of fewer cases never gets larger
-  ones. Where room is tight the tables' legs shorten before the cases shrink; where single tables cannot hold
-  30 cases at a window size (1024x600) the cases there stand on **curved podiums** instead: one low riser per
-  ring, following its arc, and the cases may be a little narrower (36 px instead of 40). An opened case's lid
-  and risen artifact keep their headroom: nothing is cut at the arena's top. The front case is as wide as the
-  arena's height allows with its label above and its meaning under it. While a case is selected the others stand clear of its box
-  (at a smaller size where they must) and return after "Back to stage"; the move is one smooth glide of each case
-  in the show's travel time (instant under reduced motion). Owner names stand on plates up to ten characters
-  wide, clear of every case picture and other plate; where the room cannot give a plate ten characters it is cut
-  shorter (the full name stays in its title and accessible name). On a phone (below 700 px) the cases fill the
+- **Stage** (decided 2026-12-05, D118, D119, D120; 2026-12-07, D125, design D5/D6): on a PC the cases stand
+  on a raised stage in two rows: the back row (round(N x 14/30) cases) on a long curved bench along the back,
+  the front row on the lower level in front of it, each row evenly spaced along its arc. Every case always
+  has its place, whatever the show's settings were when it was made. The PC stage does not scroll: neither
+  the arena nor the page, idle, with a case at the front, in a flight and on the way back, at every PC size
+  as the owner sees it (website mode with the chat dock and call place: 1920x950, 1280x720, 1024x600).
+  **30 cases fit at every PC size**, and the size of the cases is planned as if at least 30 stood on the
+  stage, so a show of fewer cases never gets larger ones. Where room is tight the tables' legs shorten
+  first, then the cases stand directly on the bench and the lower level (no tables; 36 px instead of 40),
+  then they shrink to their floor. An opened case's lid and risen artifact keep their headroom: nothing is
+  cut at the arena's top. The front case stands on the lit spot in the front's middle, as wide as the
+  arena's height allows, with its label and its meaning under it; its lid and risen artifact never
+  overlap the back row (the front case shrinks first). While a case is selected the back row never moves;
+  only the front row makes room, each case moving away from the middle in its own order, and returns after
+  "Back to stage"; the move is one smooth glide of each case in the show's travel time (instant under
+  reduced motion). Owner names stand on plates of at least ten characters, clear of every case picture and
+  other plate. On the lowest PC size (1024x600) the stage cannot keep all of that with 30 cases: there the
+  screen goes, the risen artifact stands before the back row, plates are cut shorter and the label stands
+  over the front row's middle (needs the owner's word, D125). On a phone (below 700 px) the cases fill the
   arena's height in straight rows of as many columns as fit, each case at least the kit's touch target wide;
   where more cases exist than fit, the arena scrolls down, never sideways (D118). Each case shows its number and
   a soft season glow, and its owner's name once that case's Owner step has passed (§3.4); the player's own case
   shows "Yours" until then. The selected case moves large into the centre; the rest dims. An artifact is never
   see-through.
-- **Light and the studio** (decided 2026-12-05, D113; the screen 2026-12-06, D122): the stage follows the
-  app's theme. Dark is the website's night blue, light a warm cream wall with a wooden floor, each with a
-  spotlight cone and a glow on the selected case and the four season shimmers, never flat black or white.
-  The back wall is one large, softly glowing studio screen in the centre, in the show's season colour, with
-  the game's emblem on it; the side walls are darker; a truss with its spotlights hangs over the set and the
-  floor is glossy. The set is calm: the cases and their numbers stay the clearest things. Every case
-  stands on its own table (a top at least 1.1 case widths wide, a visible leg and foot, drawn behind the
-  opaque case), or where tables cannot hold 30 cases on a curved podium (see Stage). The owner's name is a small plate with a colour dot in the case's
+- **Light and the studio** (decided 2026-12-05, D113; the screen 2026-12-06, D122; the set 2026-12-07,
+  D125): the stage follows the app's theme. Dark is the website's night blue, light a warm cream wall with a
+  wooden stage, each with a spotlight cone and a glow on the selected case and the four season shimmers,
+  never flat black or white. The back wall ends at a skirting line where the stage begins; on it hangs a
+  framed, softly glowing screen above the cases, in the show's season colour, with the game's emblem on it
+  (opacity 0.15), between two short glowing pillars, under a truss with lamps and light cones. The stage is
+  a raised lower level reaching back to the wall, with a curved front edge, a glowing light strip, a visible
+  front face and a lit spot in the front's middle; on it the curved bench of constant depth with visible end
+  walls, a panelled front face, a lit front edge, a lighter top and its shadow on the lower level. The set is
+  calm: the cases and their numbers stay the clearest things. Every case stands on its own table (a top at
+  least 1.1 case widths wide, a visible leg and foot, drawn behind the opaque case) on the bench or the
+  lower level, or directly on them where tables cannot hold 30 cases (see Stage). The owner's name is a small plate with a colour dot in the case's
   glow colour. The plate always shows the name at the text floor or larger, cut with an ellipsis
   where the room is short; the full name is its accessible name and its title.
 - **Prize plaques** (decided 2026-11-21, as plaques 2026-12-05): above the stage, one plaque per
@@ -283,7 +291,11 @@ case itself is built in CSS 3D (§7, "The case").
   spin, hop, rise, flip), a golden trail, and one of three ways of opening (snap, slow, stuck), all
   fixed by the show and the case number, so every viewer sees the same (decided 2026-12-05,
   D116). Under reduced motion the case moves straight in 200 ms, with no trail.
-- **Lower third:** owner's name and Discord badge at the "Owner" step.
+- **Owner's badge** (decided 2026-12-07, D125): at the "Owner" step a round badge with the kit's season
+  figure of the found artifact (all four when it has no single season) flies in from the left with a
+  short soft trail and sits bottom left over the lower level, never over the front case; beside it a plate
+  "Case N belongs to <name>" with the rank (the Discord badge in website mode). Under reduced motion it is
+  simply there.
 - **Confetti** only on the main prize.
 - **The main prize's gem** (the four seasons) turns only in the centre case and in the ceremony;
   on the plaques and everywhere else it is still (decided 2026-11-22).

@@ -85,6 +85,14 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   docs-only change runs only `docs` and `security` in CI, the image only when its files change and
   nightly. knip (D124) reports nightly; its first run's findings are fixed. Sweep run 47736076191 green
   (15 of 15 screens, 5 per part, 11:24); sk-compare: `C:\Users\weudl\SeasonalCompare\cases\0.56.0\`.
+- **SC-N38 (2026-12-07):** `1.2.0-rc.36`, kit v0.56.0. The stage of design D5/D6 (D125): a raised stage with
+  a curved bench for the back row (`StageSet.tsx`, `rowsPlan.ts`, `rowsShape.ts`; the rings and podiums
+  are gone), only the front row makes room on selection, the label under the front case, the owner's
+  badge with the artifact's season figure (`OwnerBadge.tsx`), plates of ten characters (the cut "●t":
+  the ring plan's plates, the sheet's SC-N38 section). Renovate #18 and #19 taken into the branch.
+  **Needs the owner's word:** at 1024x600 thirty cases do not keep every rule of the new stage (no count
+  does there); the most cases stays 32. The sheet's SC-N38 section has the table per size, the sweep
+  and CI runs and the pictures.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -245,7 +253,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
 - **Kit:** `kit: pinned v0.56.0, newest v0.56.0, current` (`pnpm kit:check`, 2026-12-07,
-  end of task SC-N37); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+  end of task SC-N38); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139, the website's GAME-INTEGRATION.md §4) are not used
   yet; they are planned as the next task (BACKLOG 93). v0.56.0's check tiers (K150) and knip (K151)
@@ -329,6 +337,10 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 
 ## Needs the owner's word
 
+- The stage of D125 at 1024x600 (SC-N38): thirty cases do not keep every rule there (no count does, as
+  the back row stays and the front row alone makes room around the front case's label). Proposal: at
+  low windows the label and the meaning stand beside the front case, or the back row takes more cases
+  there; until then the most cases stays 32 and 1024x600 gives way as built (the sheet's SC-N38 section).
 - Decided 2026-11-22 and built: the limits, no bots in real shows, the asked trusted range
   (D34, D37), the ceremony and the motion as built (D30, D32), the website-mode rank (D31).
 
