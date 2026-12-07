@@ -95,7 +95,16 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   owner's badge on the phone (fixed), the fourth green (47826286503, 11:21). sk-compare:
   `C:\Users\weudl\SeasonalCompare\cases\0.56.0\`; pictures (seed `sc-n32-30`):
   `C:\Users\weudl\SeasonalCompare\cases\SC-N38-pictures\`. The sheet's SC-N38 section has the table
-  per size and the checks.
+  per size and the checks. SC-N39 replaced that stage by design F and closed BACKLOG 105.
+- **SC-N39 (2026-12-07):** `1.2.0-rc.37`, kit v0.56.0. The stage of design F (D126): one composition
+  scaled to every PC arena (`rowsShape.ts` `AT`), no tables, the front case 1.7 row cases on the spot at
+  0.72 H, the back row's plates over their cases; the slim prize row (`Plaques.tsx`, `usePlaqueFit.ts`:
+  up to 10 in one line, balanced lines up to two, one on a screen under 700 px high, the rest scrolling
+  down in the row; the commitment at its end); the phone's rows of five on shelves under the sticky prize
+  row, the opened case over the dimmed rows in sight (`phonePlan.ts`, the front layer in `Stage.tsx`);
+  the owner's badge follows the stage's height on a PC. The most cases is 36 (900x800 binds; BACKLOG 105
+  closed). Renovate #14 (waits for its stability days) and #15 (Node 26, the owner's word) stay open.
+  The sheet's SC-N39 section has the case-maximum table, the checks and the open questions.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -340,10 +349,14 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 
 ## Needs the owner's word
 
-- The stage of D125 at 1024x600 (SC-N38): thirty cases do not keep every rule there (no count does, as
-  the back row stays and the front row alone makes room around the front case's label). Proposal: at
-  low windows the label and the meaning stand beside the front case, or the back row takes more cases
-  there; until then the most cases stays 32 and 1024x600 gives way as built (the sheet's SC-N38 section).
+- The stage of design F (SC-N39, D126), forks taken where the decision is silent, each to be confirmed
+  or changed: the commitment stays at the prize row's end (the show's row exists only while live and
+  not on a phone); "x of y found" leaves the row (the show's row says the prizes left); the back row's
+  plates stand over their cases (the band under them is the front row's); a PC's prize row takes at
+  most two lines, one on a screen under 700 px high, more prizes scrolling down inside it (a third line
+  at 900x800 or a second at 1024x600 leaves no room for the cases); on a phone the opening and the
+  ceremony stand above the rows and the studio's screen and lamps are off behind them. With 30 cases
+  every owner plate is narrower than ten characters at 1024x600 and 900x800 (BACKLOG 101).
 - Decided 2026-11-22 and built: the limits, no bots in real shows, the asked trusted range
   (D34, D37), the ceremony and the motion as built (D30, D32), the website-mode rank (D31).
 

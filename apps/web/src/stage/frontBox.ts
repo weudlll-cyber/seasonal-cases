@@ -51,7 +51,7 @@ export const FRONT_BODY = 0.603;
  * Where the front case's foot stands, px from the arena's top: its label and its meaning stand under it
  * (D125), with the gaps between them; the lit spot of the stage lies there (./rowsPlan.ts).
  */
-export function frontFoot(arena: Arena): number {
+function frontFoot(arena: Arena): number {
   const { height, parts } = arena;
   return height - bottomOf(arena) - parts.meaning - 1.5 * parts.label - 8;
 }
@@ -61,7 +61,7 @@ export function frontFoot(arena: Arena): number {
 const gemOf = (parts: FrontParts, cw: number): number => Math.min(parts.gem, 0.6 * cw);
 
 /** The part of the arena the case at the front takes, in px, for a case width `cw` (./front.css). */
-export function frontBlock(arena: Arena, cw: number): Block {
+function frontBlock(arena: Arena, cw: number): Block {
   const { width, parts } = arena;
   // The case's column stands `bottomOf` above the arena's bottom. Its real box runs from the risen
   // artifact's top to the meaning's end: the body 0.443 widths, 0.16 widths and 2 px between it and the

@@ -31,7 +31,7 @@ export const AT = {
   edge: 0.9,
 } as const;
 // How much lower a row's ends stand than its middle, as a share of the height.
-export const SAG = 0.08;
+const SAG = 0.08;
 // The rows' spans (the outermost centres apart) as shares of the width.
 const BACK_SPAN = 0.84;
 const FRONT_SPAN = 0.9;

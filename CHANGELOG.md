@@ -3,6 +3,26 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.37 (kit v0.56.0)
+
+- **The stage of design F (D126):** one composition for every PC size, scaled to the arena's height: the
+  screen on the wall, the bench's back edge, both rows' feet, the spot and the lit edge at fixed shares of
+  it, the rows a little lower at their ends. No tables anywhere: a case stands over its soft shadow. The
+  back row's plates stand over their cases.
+- **The front case** is 1.7 times a row case and stands on the spot just below the back row's feet, its
+  label and meaning under it. While a case is open nothing moves but the front row making room.
+- **The slim prize row:** one plaque per prize, a dot in the season colour, the number, the name and the
+  state; up to 10 in one line on a PC, never sideways; more take a second line (at most two, one on a
+  screen under 700 px high, the rest scrolling down in the row). A plaque narrower than its text shows the
+  dot, the number and "in play", "owner next" or the winner. The count "x of y found" and the images are
+  gone from the row; the commitment stays at its end.
+- **The phone:** rows of five on shelves; the screen scrolls down while the prize row stays above (each
+  plaque short, a tap shows the full name, more prizes swipe sideways); an opened case stands over the
+  dimmed rows in sight with the owner's badge under it; the opening and the ceremony stand above the rows.
+- **The owner's badge** on a PC follows the stage's height, so on low windows it stays under the front
+  row.
+- **The most cases is 36** (900x800 binds; 1024x600 holds 44). BACKLOG 105 closed.
+
 ## 1.2.0-rc.36 (kit v0.56.0)
 
 - **The stage of design D5/D6 (D125):** a raised stage with a curved front edge, a glowing light strip, a

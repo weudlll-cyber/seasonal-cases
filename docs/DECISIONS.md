@@ -602,3 +602,29 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   whole lines. 30 cases keep every rule but the screen at 1920x950 and 1280x720 (the most there: 62
   and 34); at 1024x600 no count does, so the most cases stays 32 (needs the owner's word, the sheet's
   SC-N38 section).
+
+## 2026-12-07, task SC-N39: the stage of design F
+
+- **D126 — The stage of design F (owner, 2026-12-07).** No tables on any size. One composition for
+  every PC size, scaled to the arena's box. The prize row is slim: one line of up to 10 prizes, never a
+  sideways scroll on a PC; on a phone it swipes sideways. While a case is open nothing moves but the
+  front row making room: the back row and the prize row stay. The front case is 1.7 times a row case;
+  its lid and artifact may reach into the dimmed back row, its body and label never cover a case. On a
+  phone the prize row stays above the stage while the cases scroll down; each plaque shows the dot, the
+  number and the state ("in play", "owner next", or the winner's name once revealed), more prizes
+  swipe sideways, a tap shows the full name. D125 stays otherwise. Built: `rowsShape.ts` holds the
+  composition in fractions of the arena's height H (the screen on the wall to 0.26 H, up to 0.30 H
+  where the back row leaves room, at most 0.42 W; the bench's back edge at 0.415 H; the back row's feet
+  at 0.44 H, the front row's at 0.64 H; the front case on the spot at 0.72 H; the lit edge at 0.90 H;
+  the rows 0.08 H lower at their ends; round(N x 14/30) cases on the bench across 0.84 W, the rest
+  across 0.90 W); `rowsPlan.ts` sizes a case as the least of 0.78 of the front pitch, 0.155 H of closed
+  height and the widths that keep the front case and the moved-out front row apart, planned for
+  max(N, 30); the back row's plates stand over their cases; `caseBox.ts` and `CaseToken.tsx` have no
+  tables (a case stands over its shadow). The prize row (`Plaques.tsx`, `usePlaqueFit.ts`) is a grid
+  of plaques with a dot in the season colour, the number, the name and the state, balanced lines where
+  more do not fit, at most two on a PC (one on a screen under 700 px high), the rest scrolling down in
+  the row; a plaque narrower than its text shows the short form; the commitment stays at its end. The
+  phone (`phonePlan.ts`) has rows of five on shelves, the screen scrolls, and the front case with the
+  owner's badge stands over the dimmed rows in sight (a sticky front layer). The owner's badge on a PC
+  follows the stage's height. The most cases is 36 (`CASES_RANGE.max`, measured at every PC sweep size
+  with the plan's geometry; 900x800 binds).
