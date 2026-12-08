@@ -122,7 +122,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   whole figure on the owner tag and laughing in the ceremony, none on the stage plates; master took the
   cross-spawn range in PR #21 (Renovate #18 closed). `e2e/stageSizes.spec.ts` runs in CI's `e2e` job:
   six sizes, light and dark, 12, 24 and 30 cases, idle and opened. The sheet's SC-N41 section has the
-  per-size table, the checks and the questions; pictures
+  per-size table, the checks and the questions. Sweep 48066379750 green at the first run; CI 48066385374
+  green; sk-compare `C:\Users\weudl\SeasonalCompare\cases\0.57.0\`; pictures
   `C:\Users\weudl\SeasonalCompare\cases\SC-N41-pictures\`.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
