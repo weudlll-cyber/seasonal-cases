@@ -44,7 +44,8 @@ async function revealCase(page: Page, caseNumber: number): Promise<void> {
     expect(atFront.width).toBeGreaterThan(atPlace.width);
   }
   await expect(page.locator('.centre .artifact')).toHaveCount(0);
-  await expect(page.locator('.centre-meaning')).toHaveCount(0);
+  // No meaning before "Open": only its room, held empty and hidden (`is-held`, ./apps/web/src/stage/front.css).
+  await expect(page.locator('.centre-meaning:not(.is-held)')).toHaveCount(0);
   for (const label of STEPS) {
     await direct(page, (bar) => bar.getByRole('button', { name: label }).click());
     if (label === 'Open') {

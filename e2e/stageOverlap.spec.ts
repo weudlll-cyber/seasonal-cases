@@ -97,7 +97,8 @@ async function overlapsOf(page: Page): Promise<Overlap[]> {
         '.centre .cp-scene',
         '.centre .cp-lid',
         '.centre .cp-content',
-        '.centre-meaning',
+        // Not the empty, hidden room it holds before "Open" (`is-held`).
+        '.centre-meaning:not(.is-held)',
       ]),
       number: null,
       name: null,
