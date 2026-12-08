@@ -112,7 +112,9 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   without the jump (`travel.ts`: the arrival stops its flight when undone, `useReturn` in the same render;
   `CentreStage.tsx`/`front.css`: the pills keep their room on the way home); a smoother glide (`flip.ts`
   from the plan's spots, no React state while the cases move, the dim on the case's body). The sheet's
-  SC-N40 section has the px, the cause of the jump, the glide table and the checks.
+  SC-N40 section has the px, the cause of the jump, the glide table and the checks. Sweep 47952817749
+  green at the first run; sk-compare `C:\Users\weudl\SeasonalCompare\cases\0.56.0\`; pictures
+  `C:\Users\weudl\SeasonalCompare\cases\SC-N40-pictures\`.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -272,8 +274,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.56.0, newest v0.56.0, current` (`pnpm kit:check`, 2026-12-07,
-  end of task SC-N39); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+- **Kit:** `kit: pinned v0.56.0, newest v0.57.0, 1 release behind` (`pnpm kit:check`, 2026-12-08,
+  end of task SC-N40; v0.57.0 adds the player figure, K153); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139, the website's GAME-INTEGRATION.md §4) are not used
   yet; they are planned as the next task (BACKLOG 93). v0.56.0's check tiers (K150) and knip (K151)
