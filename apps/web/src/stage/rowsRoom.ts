@@ -32,11 +32,17 @@ export interface Top {
 }
 
 /** The parts of the cases at `spots` (one row, left to right): each body to its foot, each plate
- * (as ./plates.ts places it in an arena `width` wide, `lows` its staggered row's low plates) under it. */
+ * (as ./plates.ts places it in an arena `width` wide, `lows` its staggered row's low plates, `ups` those over
+ * their case) under it, or where it stands over its case, there. */
 export function undersOf(
   spots: readonly Spot[],
   box: Box,
-  plate: { width: number; widest: number; lows: readonly boolean[] },
+  plate: {
+    width: number;
+    widest: number;
+    lows: readonly boolean[];
+    ups?: readonly boolean[];
+  },
 ): Under[] {
   const room = { width: plate.width, height: Number.POSITIVE_INFINITY, blocks: [] };
   const plates = platesFor(spots, box, room, plate);

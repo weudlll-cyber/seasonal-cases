@@ -42,11 +42,14 @@ export interface ShiftInput {
   readonly parts: FrontParts;
 }
 
-/** The rows as placed: the back row's foot in the middle, and what the back row leaves under it. */
+/** The rows as placed: the back row's foot in the middle, and what the back row leaves under it; `inLine`
+ * where the front case stands in the front row's line (variant b of the dev ways, ./stageWay.ts): that
+ * line's foot in the middle, px. */
 export interface RowsAt {
   readonly box: Box;
   readonly backFoot: number;
   readonly backUnder: readonly Under[];
+  readonly inLine?: number;
 }
 
 /** The text under the front case's foot: the label, the meaning and their gaps (./frontBox.ts). */
@@ -63,6 +66,13 @@ export function frontOf(input: ShiftInput, rows: RowsAt, picture: number, under 
   const cw = FRONT_TIMES * picture;
   const least = bottomLeast(h) + under;
   const lowest = h - least - underFront(parts);
+  if (rows.inLine !== undefined) {
+    // Variant b: in the front row's line, its lid and artifact free to lie over the dimmed back row.
+    const foot = Math.min(lowest, rows.inLine);
+    const bottom = h - foot - underFront(parts);
+    const at = frontShape({ width: w, height: h, parts, bottom }, cw);
+    return { cw, bottom, at, clear: lowest >= rows.inLine - 1e-9 };
+  }
   const above = rows.backUnder.filter((u) => Math.abs(u.x - w / 2) < u.half + 0.6 * cw);
   const highest = Math.max(
     lowestOf(above) + 1 + riseOf(parts, cw),
@@ -95,12 +105,12 @@ const blockRect = (b: FrontShape['upper'], h: number): Rect => ({
 /** The held plan as drawn: each case opened (its lid's top to its foot, as wide as its front), each plate. */
 function heldRects(
   input: ShiftInput,
-  plan: { held: Spot[]; box: Box; lows: boolean[]; at: FrontShape },
+  plan: { held: Spot[]; box: Box; lows: boolean[]; ups: boolean[]; at: FrontShape },
   widest: number,
 ): Rect[] {
   const { box, at } = plan;
   const room = { width: input.width, height: input.height, blocks: [at.upper, at.lower] };
-  const plates = platesFor(plan.held, box, room, { widest, lows: plan.lows });
+  const plates = platesFor(plan.held, box, room, { widest, lows: plan.lows, ups: plan.ups });
   return plan.held.flatMap((s, i) => {
     const foot = footOf(s.y, box);
     const half = LID_HALF * box.picture;
@@ -120,7 +130,7 @@ function heldRects(
 export function tagOf(
   input: ShiftInput,
   rows: RowsAt,
-  plan: { held: Spot[]; box: Box; lows: boolean[]; picture: number },
+  plan: { held: Spot[]; box: Box; lows: boolean[]; ups: boolean[]; picture: number },
   widest: number,
 ): { place: TagPlace; tag: TagBox; front: ReturnType<typeof frontOf> } | null {
   const { height: h } = input;
@@ -141,7 +151,15 @@ export function tagOf(
  * characters, idle and held (D128). */
 export function heldClear(
   input: ShiftInput,
-  plan: { idle: Spot[]; held: Spot[]; front: Spot[]; box: Box; lows: boolean[]; at: FrontShape },
+  plan: {
+    idle: Spot[];
+    held: Spot[];
+    front: Spot[];
+    box: Box;
+    lows: boolean[];
+    ups: boolean[];
+    at: FrontShape;
+  },
   widest: number,
 ): boolean {
   const { width: w, height: h } = input;
@@ -160,7 +178,7 @@ export function heldClear(
       spots,
       box,
       { width: w, height: h, blocks: parts },
-      { widest, lows: plan.lows },
+      { widest, lows: plan.lows, ups: plan.ups },
     ).every((p) => p.width >= widest);
   // The front row's cases moved out stay a gap apart, as wide as the perspective paints them.
   const apart = plan.front.every(

@@ -15,13 +15,16 @@
  *                 (./caseReach.ts) stays clear of the plates and cases above it, each plate starts right
  *                 under its case (./plates.ts, staggered where a row is tight), the front case's rise
  *                 clears the back row, and the owner tag stands at the lower left or below the front case
- *                 (./rowsShift.ts `tagOf`). `planRows` looks for the largest case at which all of that holds
- *                 over the rows' plays (`largest`); where even the least case does not, `fits` is false (its
- *                 plan all the same). With a case at the front the back row stays and the front row moves
- *                 out from the middle in its own order (./rowsShape.ts `spread`), C from the middle clear of
- *                 the front case. Knows no DOM: ./useArenaLayout.ts measures, ./StageSet.tsx draws the set.
+ *                 (./rowsShift.ts `tagOf`). `planWith` plans one case size and play and says whether all of
+ *                 that holds (`fits`); ./rowsWays.ts looks for the largest case that fits. With a case at the
+ *                 front the back row stays and the front row moves out from the middle in its own order
+ *                 (./rowsShape.ts `spread`), C from the middle clear of the front case. The dev ways for the
+ *                 smaller PC sizes (./stageWay.ts, SC-N43) change three things: "part" lowers the front
+ *                 row's line (`part`), "above" stands the back row's plates over their cases, and both stand
+ *                 the front case in the front row's line under `IN_LINE_BELOW` (variant b). Knows no DOM:
+ *                 ./useArenaLayout.ts measures, ./StageSet.tsx draws the set.
  * Depends on:     ./spots.js (type), ./caseBox.js, ./frontBox.js, ./plates.js, ./rowsShape.js, ./rowsRoom.js,
- *                 ./rowsShift.js, ./ownerTag.js (type)
+ *                 ./rowsShift.js, ./ownerTag.js (type), ./stageWay.js (type)
  */
 import type { Spot } from './spots.js';
 import {
@@ -30,17 +33,16 @@ import {
   footOf,
   LID_HALF,
   PICTURE_INSET,
-  TOKEN_LEAST,
   TOKEN_MOST,
   widestPlate,
   type Box,
 } from './caseBox.js';
 import type { FrontParts, FrontShape } from './frontBox.js';
-import { lowPlates } from './plates.js';
+import { lowPlates, platesFor } from './plates.js';
+import type { StageWay } from './stageWay.js';
 import {
   AT,
   footLine,
-  LINE_PLAY,
   rowCounts,
   screenHalf,
   shapeOf,
@@ -58,9 +60,6 @@ const PITCH_SHARE = 0.78;
 const ROW_HIGH = 0.155;
 // The screen keeps this far (px) over the back row's opened lids.
 const SCREEN_GAP = 4;
-// The plays tried, as shares of `LINE_PLAY`: the back row up, the front row down (up where negative).
-const LIFTS = [0, 0.5, 1];
-const DROPS = [0, -0.5, 0.5, -1, 1];
 
 /** What the plan needs of the screen, px. */
 export interface RowsInput {
@@ -71,7 +70,15 @@ export interface RowsInput {
   readonly ratio: number;
   // The front case's text parts and the owner tag's box (./frontGhost.ts measures them).
   readonly parts: FrontParts;
+  // The dev way for the smaller PC sizes (./stageWay.ts, SC-N43; none: the template) and, with "part", how
+  // far the front row's line stands under the template's, px (./rowsWays.ts finds it).
+  readonly way?: StageWay;
+  readonly part?: number;
 }
+
+// Under this arena height (px; 1024x600's is 231) the dev ways stand the front case in the front row's
+// line and move nothing with a case at the front: the template's variant b (SC-N43).
+const IN_LINE_BELOW = 260;
 
 /** How far the back row stands above its line and the front row below its own (above where negative), px. */
 export interface Shift {
@@ -91,8 +98,14 @@ export interface RowsPlan {
   readonly box: Box;
   readonly idle: readonly Spot[];
   readonly held: readonly Spot[];
-  // Which plates stand low in their staggered rows (./plates.ts `lowPlates`), the same in both plans.
+  // Which plates stand low in their staggered rows (./plates.ts `lowPlates`), the same in both plans, and
+  // which stand over their case (the back row's in the dev way "above").
   readonly lows: readonly boolean[];
+  readonly ups: readonly boolean[];
+  // Whether the back row's parts clear the front row's opened lids (the band between the rows), and
+  // whether the front case stands in the front row's line (variant b).
+  readonly band: boolean;
+  readonly inLine: boolean;
   readonly shift: Shift;
   readonly shape: StageShape;
   // Where the owner tag stands with a case at the front (./ownerTag.ts), its bottom px over the arena's.
@@ -122,7 +135,7 @@ function clearOf(parts: FrontParts, picture: number, widest: number, clear: Clea
 }
 
 /** The largest picture width the template allows for `m` cases (D126). */
-function mostFor(input: RowsInput, m: number, widest: number): number {
+export function mostFor(input: RowsInput, m: number, widest: number): number {
   const counts = rowCounts(m);
   const byPitch =
     PITCH_SHARE *
@@ -161,33 +174,62 @@ function rowsAt(input: RowsInput, n: number, at: { picture: number; shift: Shift
   const counts = rowCounts(n);
   const backLine = footLine(h, AT.backFoot, halfB);
   const frontLine = footLine(h, AT.frontFoot, halfF);
+  const way = input.way ?? 'template';
   const backFoot = (x: number): number => backLine(x) - shift.lift;
-  const frontFoot = (x: number): number => frontLine(x) + shift.drop;
+  // "part" (./rowsWays.ts): the front row's line `part` px under the template's.
+  const frontFoot = (x: number): number => frontLine(x) + shift.drop + (input.part ?? 0);
   const back = rowSpots({ count: counts.back, d: pitch(halfB, counts.back), cx }, backFoot, box);
   const front = rowSpots(
     { count: counts.front, d: pitch(halfF, counts.front), cx },
     frontFoot,
     box,
   );
+  const inLine = way !== 'template' && h < IN_LINE_BELOW;
   const c = Math.min(halfF, clearOf(input.parts, picture, widest, clear));
-  // Moved out, a case keeps the height of its line at its new place.
-  const held = spread(front, cx, halfF, c).map((s) => ({
-    x: s.x,
-    y: frontFoot(s.x - cx) - box.pictureH + box.h / 2,
-  }));
+  // Moved out, a case keeps the height of its line at its new place; in variant b nothing moves.
+  const held = inLine
+    ? front
+    : spread(front, cx, halfF, c).map((s) => ({
+        x: s.x,
+        y: frontFoot(s.x - cx) - box.pictureH + box.h / 2,
+      }));
   const backLows = lowPlates([back], widest);
   const lows = [...backLows, ...lowPlates([front, held], widest)];
-  const backUnder = undersOf(back, box, { width: w, widest, lows: backLows });
-  return { box, back, front, held, lows, widest, backUnder, backFoot: backFoot(0) };
+  const backUps = back.map(() => way === 'above');
+  const ups = [...backUps, ...front.map(() => false)];
+  const backUnder = undersOf(back, box, { width: w, widest, lows: backLows, ups: backUps });
+  return {
+    box,
+    back,
+    front,
+    held,
+    lows,
+    ups,
+    widest,
+    backUnder,
+    backFoot: backFoot(0),
+    ...(inLine ? { inLine: frontFoot(0) } : {}),
+  };
 }
 
-/** The screen's bottom: up to 0.30 H, `SCREEN_GAP` over the back row's opened lids under it. */
-function screenOf(input: RowsInput, back: readonly Spot[], box: Box): number {
+/** The screen's bottom: up to 0.30 H, `SCREEN_GAP` over the back row's opened lids under it and over its
+ * plates where they stand over their cases ("above"). */
+function screenOf(input: RowsInput, rows: ReturnType<typeof rowsAt>): number {
   const { width: w, height: h } = input;
-  const reach = screenHalf(w) + LID_HALF * box.picture;
+  const { back, box, lows, ups, widest } = rows;
+  const lidReach = screenHalf(w) + LID_HALF * box.picture;
   const tops = back
-    .filter((s) => Math.abs(s.x - w / 2) < reach)
+    .filter((s) => Math.abs(s.x - w / 2) < lidReach)
     .map((s) => footOf(s.y, box) - box.reach);
+  if (ups[0] ?? false) {
+    const room = { width: w, height: Number.POSITIVE_INFINITY, blocks: [] };
+    const plates = platesFor(back, box, room, { widest, lows, ups });
+    back.forEach((s, i) => {
+      const p = plates[i];
+      if (p !== undefined && Math.abs(s.x - w / 2) < screenHalf(w) + p.width / 2)
+        tops.push(s.y - box.h / 2 + box.stand + p.dy);
+    });
+  }
   return Math.min(AT.screenMost * h, Math.min(...tops) - SCREEN_GAP);
 }
 
@@ -199,16 +241,20 @@ function planAt(
 ): RowsPlan {
   const { width: w, height: h } = input;
   const rows = rowsAt(input, n, at);
-  const { box, back, front, held, lows, widest } = rows;
-  const screenBottom = screenOf(input, back, box);
+  const { box, back, front, held, lows, ups, widest } = rows;
+  const screenBottom = screenOf(input, rows);
   // The back row's plates and bodies clear every front-row case opened, idle and moved out.
   const lidsClear = reachInto(rows.backUnder, lidsOf([...front, ...held], box)) <= 0;
-  const all = { held: [...back, ...held], box, lows, picture: at.picture };
+  const all = { held: [...back, ...held], box, lows, ups, picture: at.picture };
   // The tag's place sets the front case's (below it, the case stands higher); with no place, its own.
   const tag = tagOf(input, rows, all, widest);
   const f = tag?.front ?? frontOf(input, rows, at.picture);
   const idle = [...back, ...front];
-  const free = heldClear(input, { idle, held: all.held, front: held, box, lows, at: f.at }, widest);
+  const free = heldClear(
+    input,
+    { idle, held: all.held, front: held, box, lows, ups, at: f.at },
+    widest,
+  );
   const spot = { y: f.at.foot, rx: Math.max(0.75 * f.cw, 40), ry: Math.max(0.1 * f.cw, 8) };
   return {
     size: at.picture + PICTURE_INSET,
@@ -220,6 +266,9 @@ function planAt(
     idle,
     held: all.held,
     lows,
+    ups,
+    band: lidsClear,
+    inLine: rows.inLine !== undefined,
     shift: at.shift,
     shape: shapeOf({ width: w, height: h }, { screenBottom, spot, lift: at.shift.lift }),
     tag: tag?.place ?? 'left',
@@ -229,59 +278,11 @@ function planAt(
 }
 
 /** The plan at a picture width and play: the first way of making room that fits, else the last one tried. */
-function planWith(input: RowsInput, n: number, picture: number, shift: Shift): RowsPlan {
+export function planWith(input: RowsInput, n: number, picture: number, shift: Shift): RowsPlan {
   let plan = planAt(input, n, { picture, shift, clear: CLEARS[0] });
   for (const clear of CLEARS.slice(1)) {
     if (plan.fits) return plan;
     plan = planAt(input, n, { picture, shift, clear });
   }
   return plan;
-}
-
-/** The rows' plays, the least first: the back row up, the front row down or up. */
-function playsOf(h: number): Shift[] {
-  const plays = LIFTS.flatMap((l) =>
-    DROPS.map((d) => ({ lift: l * LINE_PLAY * h, drop: d * LINE_PLAY * h })),
-  );
-  return plays.sort((a, b) => a.lift + Math.abs(a.drop) - (b.lift + Math.abs(b.drop)));
-}
-
-/**
- * The plan with the largest case up to `cap` (picture width) that fits n cases, over every play: per play the
- * largest by halving the steps of 0.5 px between the least case and `cap`; null where none fits.
- */
-function largest(input: RowsInput, n: number, cap: number): RowsPlan | null {
-  const least = TOKEN_LEAST - PICTURE_INSET;
-  const steps = Math.max(0, Math.floor((cap - least) / 0.5));
-  let best: RowsPlan | null = null;
-  for (const shift of playsOf(input.height)) {
-    if (best !== null && best.box.picture >= cap - 1e-9) break;
-    const at = (k: number): RowsPlan => planWith(input, n, least + 0.5 * k, shift);
-    let lo = at(0);
-    if (!lo.fits) continue;
-    let [low, high] = [0, steps];
-    const top = at(high);
-    if (top.fits) lo = top;
-    else
-      while (high - low > 1) {
-        const mid = Math.floor((low + high) / 2);
-        const plan = at(mid);
-        if (plan.fits) [low, lo] = [mid, plan];
-        else high = mid;
-      }
-    if (best === null || lo.box.picture > best.box.picture + 1e-9) best = lo;
-  }
-  return best;
-}
-
-/** The plan for n cases; `sizeFor` is the count every size is planned for at least (30, D120): where
- * max(n, `sizeFor`) cases fit, n cases are no larger than they; where even the least case does not fit n, the
- * least case on the lines, `fits` false. */
-export function planRows(input: RowsInput, n: number, sizeFor = 30): RowsPlan {
-  const widest = widestPlate(input.fontPx, input.fit);
-  const m = Math.max(n, sizeFor);
-  const most = mostFor(input, m, widest);
-  const forM = m === n ? null : largest(input, m, most);
-  const plan = largest(input, n, forM?.box.picture ?? most);
-  return plan ?? planWith(input, n, TOKEN_LEAST - PICTURE_INSET, { lift: 0, drop: 0 });
 }

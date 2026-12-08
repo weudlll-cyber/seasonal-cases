@@ -16,7 +16,8 @@ import { CASE_RATIO, footOf, LID_HALF, widestPlate, type Box } from './caseBox.j
 import { DEFAULT_PARTS, FRONT_BODY } from './frontBox.js';
 import { tagBelow, tagLeft } from './ownerTag.js';
 import { lowPlates, platesFor, type PlateSlot } from './plates.js';
-import { planRows, type RowsInput, type RowsPlan } from './rowsPlan.js';
+import type { RowsInput, RowsPlan } from './rowsPlan.js';
+import { planRows } from './rowsWays.js';
 import { bottomLeast, FRONT_TIMES } from './rowsShift.js';
 import { AT, LINE_PLAY, rowCounts, screenHalf, spanOf, spread } from './rowsShape.js';
 import type { Block, Spot } from './spots.js';
