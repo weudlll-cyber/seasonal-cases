@@ -17,6 +17,9 @@
 
 .owner-badge {
   --badge-ring: var(--sk-color-autumn);
+  /* The medal's size, and the figure's cell inside its 3 px ring: 86 % of what the ring leaves (D129). */
+  --medal: clamp(2.75rem, 22cqh, 4.5rem);
+  --medal-cell: calc((var(--medal) - 6px) * 0.86);
   position: absolute;
   left: 3%;
   bottom: var(--tag-bottom, 4%);
@@ -96,8 +99,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: clamp(2.75rem, 22cqh, 4.5rem);
-  height: clamp(2.75rem, 22cqh, 4.5rem);
+  width: var(--medal);
+  height: var(--medal);
   border: 3px solid var(--badge-ring);
   border-radius: 50%;
   background: var(--sk-color-card);
@@ -139,16 +142,15 @@
      head and feet within the ring. */
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  width: 86%;
-  height: 86%;
+  width: var(--medal-cell);
+  height: var(--medal-cell);
 }
 
-/* The kit's `Figure` is an image of height 100 % and its own aspect ratio; held to the cell, it never
-   reaches past the ring (it grew past the tag's box by a pixel or two). */
+/* The kit's `Figure` is an image of height 100 % and its own aspect ratio; a percentage of the cell did not
+   hold it (it took the medal's whole inside and reached past the tag), so it is held to the cell's length. */
 .badge-figure > .player-figure {
-  max-width: 100%;
-  max-height: 100%;
-  min-height: 0;
+  max-width: var(--medal-cell);
+  max-height: var(--medal-cell);
 }
 
 /* No single season ("all", "none"): the four figures in a 2x2. */
