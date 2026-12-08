@@ -687,3 +687,22 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   (`plates.ts`); the owner tag (name at the lead size, whole figure in its circle) stands at the lower
   left, else centred below the front case, clear of every case and plate (`ownerTag.ts`, `rowsShift.ts`);
   `e2e/stageSizes.spec.ts` holds all 72 views to every assertion with no exemption.
+- **D130 — Ajar lids in the rows, the rows part by what they need, one style for every PC size (owner,
+  2026-12-08).** A case that was opened and stands back in its row shows its lid only slightly ajar, with a
+  narrow glowing gap, so it is clear at once that it was opened; only the case at the front opens fully.
+  This replaces the half-open lid of D129. It holds for every size, with no size-specific rule. On a PC
+  there is one style for every size, only scaled; the phone keeps its own layout. Variant b for 1024x600
+  (D126) is dropped: at every PC size, opening a case keeps the back row in place and the front row makes
+  room (x' = sign(dx)(C + |dx|/L(L-C))), the front case 1.7 times a row case. The template's row lines
+  (feet at 0.44 H and 0.64 H) are the least distance between the rows: where the back row's plates and the
+  ajar lids need more, the rows part by exactly what they need, by the same rule at every size, the
+  screen's bottom staying at least 0.26 H. The all-sizes test allows no overlap at any size. Background
+  (fact of 2026-12-08): the template for the smaller PC sizes had been drawn without owner plates and
+  opened cases; with half-open lids the band between the rows could not hold the back row's plates at
+  1280x720 (24, 30 cases), 1024x600 and 900x800 (SC-N42). Built: a row case's lid stands at 18 degrees
+  (`ROW_LID_DEG`, its free edge at most 0.2 case widths up, `caseReach.ts` `lidRise`), the glow in the
+  gap, the artifact's gem out of sight; `rowsPlan.ts` `partOf` parts the rows beyond their play by
+  exactly the back row's reach into the front row's lids, the back row up as far as the screen keeps
+  0.26 H and the front row down by the rest; variant b, the dev ways of SC-N43's first build and the
+  low-window gem rules on the PC are gone; `e2e/stageSizes.spec.ts` adds the pill's text size, the kit's
+  least text size and the screen's 0.26 H, and allows nothing over anything else.

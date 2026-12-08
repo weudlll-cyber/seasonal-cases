@@ -133,18 +133,18 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   `C:\Users\weudl\SeasonalCompare\cases\SC-N42-pictures\` and deleted by that sk-compare run, which clears
   the whole `SeasonalCompare\cases` folder first (kit finding, SC-N43); only the first, pre-fix run's are left,
   in `.local/screens/sc-n42/`.
-- **SC-N43 (2026-12-08):** `1.2.0-rc.40`. Fact: the plan chat's template for the smaller PC sizes was drawn
-  without owner plates and without opened cases; the approved picture of 1024x600 variant b (2026-12-07)
-  shows the opened front case in the front row's line, its lid over the dimmed back row. Two dev-only
-  ways beside the template, for the owner to choose from pictures (`stageWay.ts`: in development
-  `localStorage['sc-stage-way']` = `part` or `above`; a production build has only the template):
-  "part" lowers the front row's line by the least step of 0.01 H at which the plan fits (`rowsWays.ts`
-  `planWay`), "above" stands the back row's plates over their cases' opened reach (`plates.ts` `ups`);
-  under 260 px of arena height both stand the front case in the front row's line and move nothing
-  (variant b). The stage marks `data-way`, `data-part`, `data-in-line`. `e2e/stageSizes.spec.ts` looks at
-  them locally (`SK_STAGE_WAYS`, `SK_STAGE_ONLY`, `SK_STAGE_COUNTS`, `SK_STAGE_THEMES`); its CI run is
-  unchanged. 36 pictures `C:\Users\weudl\SeasonalCompare\cases\SC-N43-pictures\`
-  (`<size>-<count>-<state>-<way>.png`).
+- **SC-N43 (2026-12-08):** `1.2.0-rc.41` (D130). An opened case back in its row stands with its lid ajar
+  (`ROW_LID_DEG` 18, its edge at most 0.2 case widths up, `caseReach.ts` `lidRise`), the glow in the gap,
+  its gem out of sight. The template's lines are the least distance between the rows: `rowsPlan.ts`
+  `partOf` parts them by exactly what the back plates and the ajar lids need, the back row up as far as
+  the screen keeps 0.26 H, the front row down by the rest, at every PC size. One style for every PC size:
+  variant b, the first build's dev ways (`stageWay.ts`, `rowsWays.test.ts`) and the low-window gem rules on
+  the PC are gone (those rules hold only on phones now); the plan's search is `rowsSearch.ts`.
+  `e2e/stageSizes.spec.ts` adds the pill's text size, the kit's least text size and the screen's 0.26 H,
+  allows nothing over anything else, names each overlap in px, and no longer empties its picture folder
+  (local filters `SK_STAGE_ONLY`, `SK_STAGE_COUNTS`, `SK_STAGE_THEMES`). 54 of 72 views pass; the 18
+  red ones are BACKLOG 106. 72 pictures `C:\Users\weudl\SeasonalCompare\cases\SC-N43-pictures\`
+  (`<size>-<theme>-<count>-<state>.png`, `findings.json`; the first build's 36 pictures are still there).
 - **SC-N41 (2026-12-08):** `1.2.0-rc.39`, kit v0.57.0 (D128). Opened lids clear every case (the rows move
   apart as far as needed, `rowsShift.ts` `heldClear`); staggered plates with at least ten characters
   (`plates.ts`, `phonePlan.ts`; BACKLOG 101 closed); the player figure (K153): the route copies
@@ -315,7 +315,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
 - **Kit:** `kit: pinned v0.57.1, newest v0.57.1, current` (`pnpm kit:check`, 2026-12-08, end of task
-  SC-N42; v0.57.1's route fix, K154, is adopted, D129); the pin changes only on the owner's word,
+  SC-N43; v0.57.1's route fix, K154, is adopted, D129); the pin changes only on the owner's word,
   branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139, the website's GAME-INTEGRATION.md §4) are not used
@@ -407,20 +407,16 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   most two lines, one on a screen under 700 px high, more prizes scrolling down inside it (a third line
   at 900x800 or a second at 1024x600 leaves no room for the cases); on a phone the opening and the
   ceremony stand above the rows and the studio's screen and lamps are off behind them.
-- SC-N42 (D129), the question: on the template's lines (rows' feet at 0.44 and 0.64 H, 0.02 H of play)
-  the band between the rows is 0.20 H. It must hold a back-row case's staggered plates (two plate lines,
-  about 45 px, wherever neighbours leave fewer than ten characters) and a front-row case's half-open lid
-  (about 0.95 case widths). That fits at 1920x950 (every show) and at 1280x720 with 12 cases. It does not
-  fit, even with the least case, at 1280x720 with 24 and 30 cases (band 70 px), 1024x600 (46 px) or
-  900x800 (58 px). The lower left there is also too low for the owner tag. The plan falls back to the
-  least case, `data-fits` false, and `e2e/stageSizes.spec.ts` (no exemption) is red for those views.
-  SC-N43 built both ways as dev settings with 36 pictures (BACKLOG 106); the owner's choice is pending.
-  Measured (light, the least case, a row case's picture 28 px in every view: no way makes the plan fit
-  there, with a case open included): "part" passes every assertion idle at 1280x720 with 24 (0.07 H)
-  and 30 (0.06 H) and at 900x800 with 24 (0.12 H); with a case open the tag and the plates meet the
-  front case; at 1024x600 even 0.18 H leaves the front row's plates outside the arena. "above" never
-  fits under the screen (its bottom 0.16 to 0.21 H; at 1024x600 no screen). Variant b (in both ways at
-  1024x600): the front case's body and badge stand over front-row cases.
+- SC-N42 (D129), SC-N43 (D130), the question: with ajar lids and the rows parted by what they need, the
+  band between the rows holds at every PC size. What is left is the state with a case at the front at
+  1280x720 (30 cases), 1024x600 and 900x800: the owner tag at the lower left (its name at the lead size,
+  up to two lines, beside its medal) lies over the front row's leftmost cases and plates, up to 19 px
+  deep, and the front row moved out to both sides crowds its plates under ten characters (up to 80 px
+  short at 1024x600). Idle, 1024x600 with 30 cases pushes case 30's plate out of the arena, and 900x800
+  with 30 cases cuts six plates by up to 16 px. The plan then falls back to the least case, `data-fits`
+  false, and `e2e/stageSizes.spec.ts` is red for those 18 views (BACKLOG 106). Proposal: a smaller owner
+  tag on the PC (the name at the body size on one line, a smaller medal), standing over the dimmed front
+  row's middle gap instead of the lower left.
 - SC-N40 (D127), forks taken: the name's token is `--sk-fit-font-size-small` (the kit has no `-sm`);
   plates keep clear of the other cases' closed bodies, not of an opened lid (clearing the lids would
   move the rows by 0.05 to 0.13 H, over the 0.03 H allowed), and the back row is drawn over the front

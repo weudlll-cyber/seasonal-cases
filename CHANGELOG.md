@@ -3,6 +3,21 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.41 (kit v0.57.1)
+
+- **Ajar lids in the rows** (D130): an opened case standing back in its row shows its lid only slightly
+  ajar (its edge at most 0.2 case widths up), with the case's glow in the narrow gap; the artifact stays
+  out of sight. Only the case at the front opens fully. The planner takes the lid's reach from the same
+  drawing (`caseReach.ts`).
+- **The rows part by what they need** (D130): the template's lines are the least distance between the
+  rows; where the back row's plates and the ajar lids need more room, the back row rises as far as the
+  screen keeps 0.26 H and the front row drops by the rest, exactly that much, at every PC size.
+- **One style for every PC size** (D130): variant b for 1024x600 is dropped, and so are the smaller risen
+  gem on a low PC window and SC-N43's dev-only ways; the phone keeps its own layout.
+- **Stricter all-sizes test:** the pill's text no larger than the label's, no text under the kit's small
+  size, the screen's bottom at 0.26 to 0.30 H, nothing over anything else at any size; a found overlap
+  names its size in px. The test no longer empties the folder it writes its pictures to.
+
 ## 1.2.0-rc.40 (kit v0.57.1)
 
 - **Kit v0.57.1** (D129, K154): the route clears all ten identity headers on the way in and copies them
