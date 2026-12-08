@@ -62,11 +62,8 @@
     justify-content: center;
     max-width: 100%;
     margin: 0 auto;
-  }
-
-  .owner-badge .badge-medal {
-    width: 2.75rem;
-    height: 2.75rem;
+    /* The medal at its least size; its figure's cell follows it. */
+    --medal: 2.75rem;
   }
 
   .owner-badge .badge-plate {

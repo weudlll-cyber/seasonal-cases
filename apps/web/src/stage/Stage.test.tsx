@@ -41,7 +41,14 @@ describe('the step states', () => {
     expect(centre?.querySelector('.cp-number')?.textContent).toBe('7');
     expect(centre?.querySelector('.case-picture')?.getAttribute('data-state')).toBe('closed');
     expect(centre?.querySelector('.artifact')).toBeNull();
-    expect(centre?.querySelector('.centre-meaning')).toBeNull();
+    // No meaning yet: only its room, held empty and hidden, so the case stands where it will open (SC-N42).
+    expect(centre?.querySelector('.centre-meaning:not(.is-held)')).toBeNull();
+    const held = centre?.querySelectorAll('.is-held') ?? [];
+    expect(held).toHaveLength(2);
+    for (const p of held) {
+      expect(p.textContent.trim()).toBe('');
+      expect(p.getAttribute('aria-hidden')).toBe('true');
+    }
   });
 
   it('open: the artifact appears with its meaning, "Prize 1 · Gold"', () => {

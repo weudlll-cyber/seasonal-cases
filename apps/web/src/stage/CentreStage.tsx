@@ -97,14 +97,25 @@ function FrontCase({ show, view, phase }: FrontCaseProps) {
         </CasePicture>
       </div>
       {/* The label and the meaning stand under the case (D125), seen at the front only: home, the case flies
-          alone. They keep their room on the way home (hidden, ./front.css), so the case does not drop into it. */}
-      {artifact !== null && (
+          alone. They keep their room on the way home and before "Open" (hidden and empty, ./front.css), so
+          the case stands where the plan puts its foot and does not drop into their room (SC-N42: at
+          "selected" its number reached the stage's clipped bottom). */}
+      {artifact !== null ? (
         <>
           <p className="rise-label" aria-hidden="true">
             {riseLabel(show, artifact)}
           </p>
           <p className={`centre-meaning${artifact.prizeSlot === null ? ' is-blank' : ''}`}>
             {meaningText(show, view)}
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="rise-label is-held" aria-hidden="true">
+            {' '}
+          </p>
+          <p className="centre-meaning is-held" aria-hidden="true">
+            {' '}
           </p>
         </>
       )}

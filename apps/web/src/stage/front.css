@@ -89,8 +89,10 @@
 }
 
 /* On the way home the case flies alone (D125): the pills keep their room, so the case stays where it stood
-   when "Back to stage" came (SC-N40: taking them out dropped the case by their height before it flew). */
-.centre[data-phase='home'] :is(.rise-label, .centre-meaning) {
+   when "Back to stage" came (SC-N40: taking them out dropped the case by their height before it flew).
+   Before "Open" two empty pills hold the same room (`is-held`, SC-N42). */
+.centre[data-phase='home'] :is(.rise-label, .centre-meaning),
+.centre :is(.rise-label, .centre-meaning).is-held {
   visibility: hidden;
 }
 
