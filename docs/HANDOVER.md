@@ -129,7 +129,22 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   on "selected" green on the PC. CI 48131178741 on the final head: every job green but `e2e`, where only
   `stageSizes.spec.ts` fails, at exactly the sizes of the question below. sk-compare (base b8a61f4)
   `C:\Users\weudl\SeasonalCompare\cases\0.57.1\`: 11 changed, the stage's four screens as intended, result
-  only the seal time, admin-settings the version. Pictures `C:\Users\weudl\SeasonalCompare\cases\SC-N42-pictures\`.
+  only the seal time, admin-settings the version. The 72 pictures were written to
+  `C:\Users\weudl\SeasonalCompare\cases\SC-N42-pictures\` and deleted by that sk-compare run, which clears
+  the whole `SeasonalCompare\cases` folder first (kit finding, SC-N43); only the first, pre-fix run's are left,
+  in `.local/screens/sc-n42/`.
+- **SC-N43 (2026-12-08):** `1.2.0-rc.40`. Fact: the plan chat's template for the smaller PC sizes was drawn
+  without owner plates and without opened cases; the approved picture of 1024x600 variant b (2026-12-07)
+  shows the opened front case in the front row's line, its lid over the dimmed back row. Two dev-only
+  ways beside the template, for the owner to choose from pictures (`stageWay.ts`: in development
+  `localStorage['sc-stage-way']` = `part` or `above`; a production build has only the template):
+  "part" lowers the front row's line by the least step of 0.01 H at which the plan fits (`rowsWays.ts`
+  `planWay`), "above" stands the back row's plates over their cases' opened reach (`plates.ts` `ups`);
+  under 260 px of arena height both stand the front case in the front row's line and move nothing
+  (variant b). The stage marks `data-way`, `data-part`, `data-in-line`. `e2e/stageSizes.spec.ts` looks at
+  them locally (`SK_STAGE_WAYS`, `SK_STAGE_ONLY`, `SK_STAGE_COUNTS`, `SK_STAGE_THEMES`); its CI run is
+  unchanged. 36 pictures `C:\Users\weudl\SeasonalCompare\cases\SC-N43-pictures\`
+  (`<size>-<count>-<state>-<way>.png`).
 - **SC-N41 (2026-12-08):** `1.2.0-rc.39`, kit v0.57.0 (D128). Opened lids clear every case (the rows move
   apart as far as needed, `rowsShift.ts` `heldClear`); staggered plates with at least ten characters
   (`plates.ts`, `phonePlan.ts`; BACKLOG 101 closed); the player figure (K153): the route copies
@@ -399,10 +414,13 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   fit, even with the least case, at 1280x720 with 24 and 30 cases (band 70 px), 1024x600 (46 px) or
   900x800 (58 px). The lower left there is also too low for the owner tag. The plan falls back to the
   least case, `data-fits` false, and `e2e/stageSizes.spec.ts` (no exemption) is red for those views.
-  Proposal: below 1280x720 x 24 cases let the rows' lines part by up to 0.06 H (the screen's bottom
-  stays at 0.26 H at least). Or there, let a back-row plate stand over its case, as D126 had it.
-  Variant b at 1024x600 (nothing moves, the front case at variant a's size) is not applied: the front
-  case's body would stand over the front row.
+  SC-N43 built both ways as dev settings with 36 pictures (BACKLOG 106); the owner's choice is pending.
+  Measured (light, the least case, a row case's picture 28 px in every view: no way makes the plan fit
+  there, with a case open included): "part" passes every assertion idle at 1280x720 with 24 (0.07 H)
+  and 30 (0.06 H) and at 900x800 with 24 (0.12 H); with a case open the tag and the plates meet the
+  front case; at 1024x600 even 0.18 H leaves the front row's plates outside the arena. "above" never
+  fits under the screen (its bottom 0.16 to 0.21 H; at 1024x600 no screen). Variant b (in both ways at
+  1024x600): the front case's body and badge stand over front-row cases.
 - SC-N40 (D127), forks taken: the name's token is `--sk-fit-font-size-small` (the kit has no `-sm`);
   plates keep clear of the other cases' closed bodies, not of an opened lid (clearing the lids would
   move the rows by 0.05 to 0.13 H, over the 0.03 H allowed), and the back row is drawn over the front
