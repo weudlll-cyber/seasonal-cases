@@ -12,7 +12,7 @@
  * Depends on:     ./spots.js, ./caseBox.js, ./plates.js
  */
 import { GAP_X, GAP_Y, type Layout, type Spot } from './spots.js';
-import { boxOf, footOf, LID_RISE, PICTURE_INSET, widestPlate } from './caseBox.js';
+import { boxOf, footOf, PICTURE_INSET, widestPlate } from './caseBox.js';
 import { lowDrop, PLATE_APART } from './plates.js';
 
 // A phone's case button (the picture, the stand less the picture's inset of 8 px) is at least 44 px
@@ -65,10 +65,11 @@ export function planPhone(input: PhoneInput, n: number): PhonePlan {
   const widest = widestPlate(input.fontPx, input.fit);
   const { cols, pitch, size, edge } = columnsOf(input, widest);
   const box = boxOf(size, input.fontPx, input.fit);
-  // An opened case's lid reaches a little above its box: the rows keep that room, so it never lies over
-  // the plates of the row above (D127); a staggered row keeps its low plates' line too (D128).
+  // An opened case's half-open lid may reach above its box (./caseReach.ts, D129): the rows keep that room,
+  // so it never lies over the plates of the row above (D127); a staggered row keeps its low plates' line too
+  // (D128).
   const staggered = pitch < widest + PLATE_APART;
-  const lid = Math.ceil(LID_RISE * box.picture);
+  const lid = Math.max(0, Math.ceil(box.reach - box.pictureH));
   const step = lid + box.h + (staggered ? lowDrop(box) : 0) + GAP_Y;
   const rows = Math.ceil(n / cols);
   // A row: its lids' room, the cases' boxes, the low plates' line, the gap.

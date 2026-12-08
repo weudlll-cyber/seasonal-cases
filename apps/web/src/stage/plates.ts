@@ -2,24 +2,26 @@
  * @file   apps/web/src/stage/plates.ts
  * @brief  Where each case's owner plate stands and how wide it may be: right under its own case.
  *
- * Responsibility: pure (D119, D127, D128). Each plate stands directly under its own case, centred on it, its
- *                 top at most 0.15 closed-case heights under the case's foot (`plateDrop`), in both PC rows
- *                 and on a phone; it never moves aside. It is as wide as ten characters of a name at its text
- *                 size (./caseBox.ts `widestPlate`). Where a row's cases stand closer than that and a gap
- *                 (`PLATE_APART`), the row is staggered (D128): every second plate stands one plate line and
- *                 2 px lower (`lowPlates`, `LOW_GAP`; on a PC's arc under the lower of its neighbours' plates),
- *                 so a plate meets only the plates two cases away and
- *                 keeps its ten characters. Where a plate would still meet another case's closed body,
- *                 another plate, the front case's parts or the arena's walls, it is narrower, a step at a
- *                 time, down to its dot; the plans keep that from happening (./rowsPlan.ts, ./phonePlan.ts).
- *                 The answer is for every plate shown at once, so it never changes while the show goes on.
+ * Responsibility: pure (D119, D127, D128, D129). Each plate starts directly under its own case, centred on
+ *                 it, its top at most `PLATE_TOP` px under the case's foot (`plateDrop`), in both PC rows and
+ *                 on a phone; it never moves aside and never drops along a row's arc. It is as wide as ten
+ *                 characters of a name at its text size (./caseBox.ts `widestPlate`). Where a row's cases
+ *                 stand closer than that and a gap (`PLATE_APART`), the row is staggered (D128): every second
+ *                 plate stands one plate line and 2 px under its neighbours' plates (`lowPlates`, `LOW_GAP`;
+ *                 on a PC's arc under the lower neighbour's, which stands lower by the arc's fall between the
+ *                 two feet), never more, so a plate meets only the plates two cases away and keeps its ten
+ *                 characters. Where a plate
+ *                 would still meet another case's closed body, another plate, the front case's parts or the
+ *                 arena's walls, it is narrower, a step at a time, down to its dot; the plans keep that from
+ *                 happening (./rowsPlan.ts, ./phonePlan.ts). The answer is for every plate shown at once, so
+ *                 it never changes while the show goes on.
  * Depends on:     ./spots.js (types), ./caseBox.js
  */
 import type { Block, Spot } from './spots.js';
 import { CLOSED_HIGH, footOf, LID_HALF, type Box } from './caseBox.js';
 
 /** One plate: its widest width in px, how far it stands from its place under the stand (px: lifted where
- * that place would be more than 0.15 case heights down, lowered a plate line in a staggered row), and
+ * that place would be more than `PLATE_TOP` px down, lowered a plate line in a staggered row), and
  * whether it is one of a staggered row's low plates. */
 export interface PlateSlot {
   readonly width: number;
@@ -34,8 +36,8 @@ const MIN_WIDTH = 16;
 export const PLATE_APART = 4;
 // A staggered row's low plate stands one plate line and this many px lower (D128).
 export const LOW_GAP = 2;
-// D127: a plate's top stands at most this share of a closed case's height under the case's foot.
-const UNDER_MOST = 0.15;
+// D129: a plate's top stands at most this many px under its case's foot (the all-sizes test allows 6).
+export const PLATE_TOP = 3;
 
 interface Rect {
   readonly x0: number;
@@ -56,11 +58,11 @@ export interface Room {
 
 /**
  * Where a plate stands under its case: its top `top` px under the case's foot, and the lift `dy` from its
- * place under the stand (the shadow and 2 px), where that place would be more than 0.15 case heights down.
+ * place under the stand (the shadow and 2 px), where that place would be more than `PLATE_TOP` px down.
  */
 export function plateDrop(box: Box): { top: number; dy: number } {
   const under = box.stand - box.pictureH;
-  const top = Math.min(under, UNDER_MOST * CLOSED_HIGH * box.picture);
+  const top = Math.min(under, PLATE_TOP);
   return { top, dy: top - under };
 }
 
@@ -127,35 +129,21 @@ const bodiesOf = (spots: readonly Spot[], box: Box): Rect[] =>
   });
 
 /**
- * How much lower than its place each plate stands, px. On a PC's arc a neighbour nearer the row's end stands
- * lower: a plate as wide as `caps` that reaches under a neighbour stands under that neighbour's foot; a low
- * plate of a staggered row stands a line and `LOW_GAP` under its neighbours' plates.
+ * How much lower than its place each plate stands, px: a low plate of a staggered row one plate line and
+ * `LOW_GAP` under the lower of its neighbours' plates (on a PC's arc the neighbour nearer the row's end stands
+ * that much lower, D129: neighbours alternate by one plate line); every other plate none.
  */
-function dropsOf(
-  spots: readonly Spot[],
-  box: Box,
-  lows: readonly boolean[],
-  caps: readonly number[],
-): number[] {
-  const { top } = plateDrop(box);
+function dropsOf(spots: readonly Spot[], box: Box, lows: readonly boolean[]): number[] {
   const places = rowsOf(spots);
   const feet = spots.map((s) => footOf(s.y, box));
-  const neighbours = (i: number): number[] =>
-    [i - 1, i + 1].filter((j) => spots[j] !== undefined && places[j]?.row === places[i]?.row);
-  const highs = spots.map((s, i) => {
-    let down = 0;
-    for (const j of neighbours(i)) {
-      const reach = (caps[i] ?? 0) / 2 + LID_HALF * box.picture;
-      if (Math.abs((spots[j]?.x ?? 0) - s.x) < reach)
-        down = Math.max(down, (feet[j] ?? 0) + 1 - ((feet[i] ?? 0) + top));
-    }
-    return down;
-  });
   return spots.map((_, i) => {
-    if (!(lows[i] ?? false)) return highs[i] ?? 0;
+    if (!(lows[i] ?? false)) return 0;
     let down = lowDrop(box);
-    for (const j of neighbours(i))
-      down = Math.max(down, (feet[j] ?? 0) + (highs[j] ?? 0) + lowDrop(box) - (feet[i] ?? 0));
+    for (const j of [i - 1, i + 1]) {
+      if (spots[j] === undefined || places[j]?.row !== places[i]?.row || (lows[j] ?? false))
+        continue;
+      down = Math.max(down, (feet[j] ?? 0) - (feet[i] ?? 0) + lowDrop(box));
+    }
     return down;
   });
 }
@@ -182,7 +170,7 @@ export function platesFor(
   const caps = pitches(spots, lows).map((p) =>
     Math.max(MIN_WIDTH, Math.min(widest, p - PLATE_APART)),
   );
-  const downs = dropsOf(spots, box, lows, caps);
+  const downs = dropsOf(spots, box, lows);
   const placed: Rect[] = [];
   return spots.map((s, i) => {
     const low = lows[i] ?? false;

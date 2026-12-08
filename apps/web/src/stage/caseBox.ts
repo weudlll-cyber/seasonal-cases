@@ -5,13 +5,15 @@
  * Responsibility: pure. A case stands on the stage without a table (D126), over a low shadow. Its box
  *                 follows from its stand width: the case's picture (the room an opened lid needs included,
  *                 the picture's height-to-width ratio less 0.12 widths), the shadow under it, and one line
- *                 for the owner's plate at the kit's small text token (D119, D127). The closed case itself, its handle included, is the lower
- *                 `CLOSED_HIGH` widths of the picture; the room above it is for an opened lid. The least
- *                 size is 36 px. `widestPlate` is how wide a plate is (ten characters, D128). The plans
+ *                 for the owner's plate at the kit's small text token (D119, D127). The closed case itself,
+ *                 its handle included, is the lower `CLOSED_HIGH` widths of the picture; an opened one
+ *                 reaches `reach` px over its foot, as ./caseReach.ts draws it (D129). The least size is
+ *                 36 px. `widestPlate` is how wide a plate is (ten characters, D128). The plans
  *                 (./rowsPlan.ts the PC's rows, ./phonePlan.ts the phone's shelves) and the plates
  *                 (./plates.ts) read these boxes.
- * Depends on:     nothing
+ * Depends on:     ./caseReach.js
  */
+import { rowReach } from './caseReach.js';
 
 // The picture's height-to-width ratio (./case.css `--ratio`); the picture is the ratio less 0.12 widths
 // high: the body, the lid's and the risen artifact's room over it and the front reaching below.
@@ -24,12 +26,6 @@ export const CLOSED_HIGH = CASE_RATIO - 0.4;
 const SHADOW = 0.06;
 // The case's picture is its stand's width less this much (./stage.css `--cw`).
 export const PICTURE_INSET = 8;
-// An opened case's lid and risen artifact reach this many widths above its box (./case.css): the room the
-// rows keep over each case so that nothing is cut or covered (SC-N32).
-const LID_HEADROOM = 0.45;
-// An opened case's lid reaches this many picture widths above its picture's box (a margin found by
-// e2e/stageOverlap.spec.ts at 31 cases, SC-N30): the phone's rows keep it free under the plates above.
-export const LID_RISE = 0.08;
 // An opened case's half width, in picture widths: its front face, the widest part, comes 8 % towards the
 // viewer under the perspective (./case.css). Two neighbours' opened cases and their plates keep clear of it
 // (./rowsPlan.ts, ./plates.ts).
@@ -49,8 +45,8 @@ export interface Box {
   readonly pictureH: number;
   readonly stand: number;
   readonly plate: number;
-  // The room an opened case needs above its box, px.
-  readonly rise: number;
+  // How far an opened case reaches above its foot, px: its half-open lid or its gem (./caseReach.ts).
+  readonly reach: number;
 }
 
 // The widest an owner plate is, in em of the text: ten characters of a name and the ellipsis after them
@@ -83,7 +79,7 @@ export function boxOf(size: number, fontPx: number, fit: number, ratio = CASE_RA
     pictureH: high * picture + 2,
     stand,
     plate,
-    rise: LID_HEADROOM * picture,
+    reach: rowReach(picture, ratio),
   };
 }
 

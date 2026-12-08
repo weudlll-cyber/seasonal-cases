@@ -1,23 +1,21 @@
 /**
  * @file   apps/web/src/stage/rowsShift.ts
- * @brief  How far the PC's rows move apart (D128) and where the front case stands between them.
+ * @brief  The case at the front between the PC's rows, the front row's make-room around it, and the owner
+ *         tag's place (D126, D128, D129).
  *
- * Responsibility: pure. From the rows at their fractions (./rowsPlan.ts) and what each leaves under it
- *                 (./rowsRoom.ts): the back row stands higher as far as the front row's opened lids and the
- *                 front case's rise need, at most until its own opened lids reach the arena's top (the screen
- *                 on the wall shrinks, ./rowsShape.ts); then the front row lower, its plates inside the arena;
- *                 where the owner badge's band at the bottom left (./ownerBadge.css: from 3 % of the width to
- *                 before the front case's label, its height over 4 % of the height) needs the front row
- *                 higher, both rows higher together as far as the back row may go (`shiftOf`). The front case
- *                 stands on the spot at 0.72 H, never so high that its rise meets the back row's parts above
- *                 it or its body the back row's feet, never so low that its label and meaning leave the arena
- *                 (`frontOf`). With a case at the front, `heldClear` says whether the front row moved out
- *                 keeps clear of it and every plate keeps its ten characters. Knows no DOM.
+ * Responsibility: pure. From the rows as placed (./rowsPlan.ts, on the template's lines within their play)
+ *                 and what each leaves under it (./rowsRoom.ts): the front case, 1.7 row cases, stands on the
+ *                 spot at 0.72 H, never so high that its rise meets the back row's parts above it or its body
+ *                 the back row's feet, never so low that its label and meaning (and the tag, where it stands
+ *                 below them) leave the arena (`frontOf`). With a case at the front, `heldClear` says whether
+ *                 the front row moved out keeps clear of it and every plate keeps its ten characters; `tagOf`
+ *                 puts the owner tag at the lower left where nothing of the rows is in its way, else directly
+ *                 below the front case (./ownerTag.ts). Knows no DOM.
  * Depends on:     ./spots.js (type), ./caseBox.js, ./frontBox.js, ./plates.js, ./rowsShape.js,
- *                 ./rowsRoom.js
+ *                 ./rowsRoom.js, ./ownerTag.js
  */
 import type { Spot } from './spots.js';
-import { footOf, LID_HALF, LID_RISE, type Box } from './caseBox.js';
+import { footOf, LID_HALF, type Box } from './caseBox.js';
 import {
   FRONT_BODY,
   frontShape,
@@ -28,17 +26,15 @@ import {
 } from './frontBox.js';
 import { platesFor } from './plates.js';
 import { AT } from './rowsShape.js';
-import { lidsOf, lowestOf, reachInto, type Under } from './rowsRoom.js';
+import { lidsOf, lowestOf, type Under } from './rowsRoom.js';
+import { tagBelow, tagLeft, type TagBox, type TagPlace } from './ownerTag.js';
 
 // The front case is this many times as wide as a case in a row (D126).
 export const FRONT_TIMES = 1.7;
 // Between boxes, px.
 export const GAP = 6;
-// The back row's opened lids and risen artifacts keep this far (px) under the arena's top: as painted they
-// reach up to 2 px over the plan's lid line (measured by e2e/stageSizes.spec.ts, SC-N41).
-const TOP_GAP = 3;
 
-/** What the shift needs of the screen: the arena, the root font, the front case's parts and the badge. */
+/** What the front case needs of the screen: the arena, the root font and the front case's parts. */
 export interface ShiftInput {
   readonly width: number;
   readonly height: number;
@@ -46,15 +42,11 @@ export interface ShiftInput {
   readonly parts: FrontParts;
 }
 
-/** The rows at their fractions: the front row idle and moved out (`held`), and what each row leaves under
- * it (the front row's idle and held parts together in `frontUnder`). */
+/** The rows as placed: the back row's foot in the middle, and what the back row leaves under it. */
 export interface RowsAt {
   readonly box: Box;
-  readonly front: readonly Spot[];
-  readonly held: readonly Spot[];
+  readonly backFoot: number;
   readonly backUnder: readonly Under[];
-  readonly frontUnder: readonly Under[];
-  readonly heldUnder: readonly Under[];
 }
 
 /** The text under the front case's foot: the label, the meaning and their gaps (./frontBox.ts). */
@@ -63,69 +55,86 @@ export const underFront = (parts: FrontParts): number => parts.meaning + 1.5 * p
 /** The least room under the front case's column, px. */
 export const bottomLeast = (h: number): number => Math.max(4, 0.02 * h);
 
-/** The front case for a row case's picture width: its width, its rise over its foot, the lowest its foot may
- * stand (its label and meaning above the arena's bottom), and the back row's parts above it. */
-function frontRoom(input: ShiftInput, rows: RowsAt, picture: number) {
-  const cw = FRONT_TIMES * picture;
-  const lowest = input.height - bottomLeast(input.height) - underFront(input.parts);
-  const above = rows.backUnder.filter((u) => Math.abs(u.x - input.width / 2) < u.half + 0.6 * cw);
-  return { cw, rise: riseOf(input.parts, cw), lowest, above };
-}
-
-/** The highest the front case's foot may stand at a lift: its rise under the back row's parts, its body
- * under the back row's feet. */
-function highestFoot(input: ShiftInput, room: ReturnType<typeof frontRoom>, lift: number): number {
-  return Math.max(
-    lowestOf(room.above) - lift + 1 + room.rise,
-    AT.backFoot * input.height - lift + FRONT_BODY * room.cw + GAP,
-  );
-}
-
-/** The front case at a lift: its width, its column's bottom above the arena's bottom, its shape. */
-export function frontOf(input: ShiftInput, rows: RowsAt, picture: number, lift: number) {
+/** The front case at a row case's picture width, its column `under` px higher for the tag below it: its
+ * width, its column's bottom above the arena's bottom, its shape; `clear` false where no foot keeps its rise
+ * under the back row's parts and its label inside the arena. */
+export function frontOf(input: ShiftInput, rows: RowsAt, picture: number, under = 0) {
   const { width: w, height: h, parts } = input;
-  const room = frontRoom(input, rows, picture);
-  const foot = Math.min(room.lowest, Math.max(highestFoot(input, room, lift), AT.frontCase * h));
+  const cw = FRONT_TIMES * picture;
+  const least = bottomLeast(h) + under;
+  const lowest = h - least - underFront(parts);
+  const above = rows.backUnder.filter((u) => Math.abs(u.x - w / 2) < u.half + 0.6 * cw);
+  const highest = Math.max(
+    lowestOf(above) + 1 + riseOf(parts, cw),
+    rows.backFoot + FRONT_BODY * cw + GAP,
+  );
+  const foot = Math.min(lowest, Math.max(highest, AT.frontCase * h));
   const bottom = h - foot - underFront(parts);
   const arena: Arena = { width: w, height: h, parts, bottom };
-  return { cw: room.cw, bottom, at: frontShape(arena, room.cw) };
+  return { cw, bottom, at: frontShape(arena, cw), clear: highest <= lowest + 1e-9 };
+}
+
+/** A box another part must clear, px from the arena's top left. */
+interface Rect {
+  readonly x0: number;
+  readonly x1: number;
+  readonly y0: number;
+  readonly y1: number;
+}
+
+const meets = (a: Rect, b: Rect): boolean =>
+  a.x0 < b.x1 - 0.5 && b.x0 < a.x1 - 0.5 && a.y0 < b.y1 - 0.5 && b.y0 < a.y1 - 0.5;
+
+const blockRect = (b: FrontShape['upper'], h: number): Rect => ({
+  x0: b.x0,
+  x1: b.x1,
+  y0: h - b.bottom - b.height,
+  y1: h - b.bottom,
+});
+
+/** The held plan as drawn: each case opened (its lid's top to its foot, as wide as its front), each plate. */
+function heldRects(
+  input: ShiftInput,
+  plan: { held: Spot[]; box: Box; lows: boolean[]; at: FrontShape },
+  widest: number,
+): Rect[] {
+  const { box, at } = plan;
+  const room = { width: input.width, height: input.height, blocks: [at.upper, at.lower] };
+  const plates = platesFor(plan.held, box, room, { widest, lows: plan.lows });
+  return plan.held.flatMap((s, i) => {
+    const foot = footOf(s.y, box);
+    const half = LID_HALF * box.picture;
+    const p = plates[i];
+    const lid = { x0: s.x - half, x1: s.x + half, y0: foot - box.reach, y1: foot };
+    if (p === undefined) return [lid];
+    const top = s.y - box.h / 2 + box.stand + p.dy;
+    return [lid, { x0: s.x - p.width / 2, x1: s.x + p.width / 2, y0: top, y1: top + box.plate }];
+  });
 }
 
 /**
- * How far the rows move: `lift` the back row up, `drop` the front row down (up where negative). `clear` is
- * false where the lids or the front case do not get their room, `badge` false where the badge's band does
- * not.
+ * Where the owner tag stands with a case at the front (D129): at the lower left where no case, plate or part
+ * of the front case is in its way; else below the front case, whose column then stands over it. Null where
+ * neither place is free.
  */
-export function shiftOf(input: ShiftInput, rows: RowsAt, picture: number) {
-  const { width: w, height: h, fontPx } = input;
-  const { box } = rows;
-  const lidNeed = reachInto(rows.backUnder, lidsOf([...rows.front, ...rows.held], box)) + 1;
-  const room = frontRoom(input, rows, picture);
-  const frontNeed = highestFoot(input, room, 0) - room.lowest;
-  const liftMost = Math.max(0, AT.backFoot * h - box.pictureH - LID_RISE * box.picture - TOP_GAP);
-  const dropMost = h - 1 - lowestOf(rows.frontUnder);
-  const right = w / 2 - Math.max(0.8 * room.cw, 6.5 * fontPx) - 12;
-  const band = {
-    x: (0.03 * w + right) / 2,
-    half: (right - 0.03 * w) / 2,
-    top: 0.96 * h - input.parts.badge,
-  };
-  const badgeRoom = -reachInto(rows.heldUnder, [band]) - 1;
-  // The back row first (the screen shrinks), then the front row.
-  let lift = Math.min(liftMost, Math.max(0, frontNeed, lidNeed));
-  let drop = Math.max(0, lidNeed - lift);
-  // Where the front row must stand higher, both rows go up together as far as the back row may.
-  const raise = (limit: number): void => {
-    if (drop <= limit) return;
-    const more = Math.min(liftMost - lift, drop - limit);
-    lift += more;
-    drop -= more;
-  };
-  raise(dropMost);
-  raise(badgeRoom);
-  const eps = 1e-9;
-  const clear = lift >= frontNeed - eps && lift + drop >= lidNeed - eps && drop <= dropMost + eps;
-  return { shift: { lift, drop }, clear, badge: drop <= badgeRoom + eps };
+export function tagOf(
+  input: ShiftInput,
+  rows: RowsAt,
+  plan: { held: Spot[]; box: Box; lows: boolean[]; picture: number },
+  widest: number,
+): { place: TagPlace; tag: TagBox; front: ReturnType<typeof frontOf> } | null {
+  const { height: h } = input;
+  const free = (tag: TagBox, front: ReturnType<typeof frontOf>): boolean =>
+    tag.y0 >= 0 &&
+    !heldRects(input, { ...plan, at: front.at }, widest).some((r) => meets(r, tag)) &&
+    ![front.at.upper, front.at.lower].some((b) => meets(blockRect(b, h), tag));
+  const atFoot = frontOf(input, rows, plan.picture);
+  const left = tagLeft(input, atFoot.cw);
+  if (atFoot.clear && free(left, atFoot)) return { place: 'left', tag: left, front: atFoot };
+  const below = frontOf(input, rows, plan.picture, input.parts.badge + GAP);
+  const tag = tagBelow(input, below.cw, bottomLeast(h));
+  if (below.clear && free(tag, below)) return { place: 'below', tag, front: below };
+  return null;
 }
 
 /** Whether nothing of the front row lies over the front case beside it, and every plate keeps its ten

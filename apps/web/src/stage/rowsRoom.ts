@@ -1,21 +1,20 @@
 /**
  * @file   apps/web/src/stage/rowsRoom.ts
- * @brief  The room the PC's rows keep between them (D128): what a row's cases leave under them, how far
- *         that reaches into the opened lids of the row below, into the front case's rise and into the owner
- *         badge's band.
+ * @brief  The room the PC's rows keep between them (D128, D129): what a row's cases leave under them, and
+ *         how far that reaches into the opened lids of the row below or into the front case's rise.
  *
  * Responsibility: pure. A case in a row leaves its closed body down to its foot and its owner plate under
  *                 it (`undersOf`, ./plates.ts places the plates, the low ones of a staggered row included).
- *                 Any case may be opened, so the plan keeps every case's opened lid free: it reaches
- *                 `LID_RISE` picture widths above the picture's box and is at most `LID_HALF` picture widths
- *                 wide each side of its centre (./caseBox.ts). `reachInto` says how far (px) the
- *                 parts of one row reach below the tops of given boxes (the front row's lids, the front case's
- *                 rise, the badge's band): 0 or less where they clear them. ./rowsPlan.ts moves the rows by
- *                 these numbers. Knows no DOM.
+ *                 Any case may be opened, so the plan keeps every case's opened lid free: it reaches the
+ *                 box's `reach` above its foot, its half-open lid as drawn (./caseReach.ts), and is at most
+ *                 `LID_HALF` picture widths wide each side of its centre (./caseBox.ts). `reachInto` says how
+ *                 far (px) the parts of one row reach below the tops of given boxes (the front row's lids):
+ *                 0 or less where they clear them, which ./rowsPlan.ts keeps; `lowestOf` is how low they
+ *                 reach, which the front case's rise keeps under (./rowsShift.ts). Knows no DOM.
  * Depends on:     ./spots.js (types), ./caseBox.js, ./plates.js
  */
 import type { Spot } from './spots.js';
-import { footOf, LID_HALF, LID_RISE, type Box } from './caseBox.js';
+import { footOf, LID_HALF, type Box } from './caseBox.js';
 import { platesFor } from './plates.js';
 
 /** A part a case leaves under it: centred at `x`, `half` px each side, its lowest edge at `bottom`. */
@@ -58,7 +57,7 @@ export const lidsOf = (spots: readonly Spot[], box: Box): Top[] =>
   spots.map((s) => ({
     x: s.x,
     half: LID_HALF * box.picture,
-    top: footOf(s.y, box) - box.pictureH - LID_RISE * box.picture,
+    top: footOf(s.y, box) - box.reach,
   }));
 
 /** How far (px) the `unders` reach below the tops of the `tops` they stand over; -Infinity where none

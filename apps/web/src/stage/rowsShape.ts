@@ -3,17 +3,17 @@
  * @brief  The PC stage of design F (D126) as fractions of the arena: the wall with its screen, the bench
  *         with the back row, the lower level with the front row, its lit front edge.
  *
- * Responsibility: pure. One composition for every PC size, scaled to the arena's box (W x H): the screen
- *                 on the wall up to 0.30 H, 0.03 H over the back row's top, the bench's back edge at 0.415 H,
- *                 the back row's feet on its top at 0.44 H, the front row's feet on the lower level at
- *                 0.64 H, the lower level's lit front edge at 0.90 H; each row and the bench bend down by
- *                 `SAG` H at their ends. Where the opened lids, the plates and the front case need the room
- *                 (D128, ./rowsPlan.ts), the back row with the bench stands higher, so the screen shrinks,
- *                 and the front row lower or higher. The back row holds round(N x 14/30) cases across 0.84
- *                 of the width, the front row the rest across 0.90, each less where an owner plate under
- *                 its outermost case would leave the arena (`rowCounts`, `spanOf`); with a case at the front
- *                 the front row moves out from the middle (`spread`). Knows no DOM and no case size:
- *                 ./rowsPlan.ts sizes the cases, ./StageSet.tsx draws the set.
+ * Responsibility: pure. One composition for every PC size, scaled to the arena's box (W x H), never given
+ *                 up to make room (D129): the screen on the wall from 0.045 H down to at least 0.26 H and at
+ *                 most 0.30 H, never covered by a case; the bench's back edge at 0.415 H, the back row's feet
+ *                 on its top at 0.44 H, the front row's feet on the lower level at 0.64 H, the lower level's
+ *                 lit front edge at 0.90 H; each row and the bench bend down by `SAG` H at their ends. A row
+ *                 stands at most `LINE_PLAY` H off its line (./rowsPlan.ts picks how far), the bench with
+ *                 the back row. The back row holds round(N x 14/30) cases across 0.84 of the width, the
+ *                 front row the rest across 0.90, each less where an owner plate under its outermost case
+ *                 would leave the arena (`rowCounts`, `spanOf`); with a case at the front the front row
+ *                 moves out from the middle (`spread`). Knows no DOM and no case size: ./rowsPlan.ts sizes
+ *                 the cases and sets the screen's bottom, ./StageSet.tsx draws the set.
  * Depends on:     ./spots.js (type)
  */
 import type { Spot } from './spots.js';
@@ -24,6 +24,8 @@ const BACK_SHARE = 14 / 30;
 /** The composition's heights, as shares of the arena's height (design F, D126). */
 export const AT = {
   screenTop: 0.045,
+  // The screen's bottom: down to this at least, this at most.
+  screenLeast: 0.26,
   screenMost: 0.3,
   wall: 0.415,
   backFoot: 0.44,
@@ -36,6 +38,9 @@ export const AT = {
 } as const;
 // How much lower a row's ends stand than its middle, as a share of the height.
 const SAG = 0.08;
+/** How far a row may stand off its line, as a share of the height (D129: the template's lines, within 0.02 H
+ * as the all-sizes test measures them). */
+export const LINE_PLAY = 0.015;
 // The rows' spans (the outermost centres apart) as shares of the width.
 const BACK_SPAN = 0.84;
 const FRONT_SPAN = 0.9;
@@ -46,6 +51,9 @@ const SCREEN_SHARE = 0.42;
 const SCREEN_ASPECT = 4.7;
 // A screen lower than this is not drawn.
 export const SCREEN_SHOWN = 16;
+
+/** The most the screen can be wide each side of the middle, px: what the back row keeps clear of. */
+export const screenHalf = (w: number): number => (SCREEN_SHARE * w) / 2;
 
 /** How many cases stand in the back row and how many in the front row. */
 export function rowCounts(n: number): { back: number; front: number } {
@@ -101,22 +109,18 @@ export function footLine(h: number, share: number, half: number): (x: number) =>
 }
 
 /**
- * The set for an arena: `backTop` is the back row's top (its closed cases' handles) in the middle, which
- * the screen keeps clear of; `spot` where the front case stands; `lift` how much higher (px) the back row
- * stands than its fraction, which the bench and the wall's foot follow (D127).
+ * The set for an arena: `screenBottom` where the screen ends (./rowsPlan.ts keeps it clear of the back row);
+ * `spot` where the front case stands; `lift` how much higher (px) the back row stands than its line, which
+ * the bench and the wall's foot follow.
  */
 export function shapeOf(
   arena: { width: number; height: number },
-  backTop: number,
-  spot: StageShape['spot'],
-  lift = 0,
+  at: { screenBottom: number; spot: StageShape['spot']; lift: number },
 ): StageShape {
   const { width: w, height: h } = arena;
+  const { screenBottom, spot, lift } = at;
   const wall = AT.wall * h - lift;
   const screenTop = AT.screenTop * h;
-  // Spare height over the back row grows the screen, up to 0.30 H; where the back row stands higher
-  // (D128) the screen shrinks, 0.03 H over the back row's top, and under `SCREEN_SHOWN` px it is not drawn.
-  const screenBottom = Math.min(AT.screenMost * h, backTop - 0.03 * h);
   const screenWidth = Math.min(SCREEN_SHARE * w, SCREEN_ASPECT * (screenBottom - screenTop));
   const half = Math.min(BENCH_HALF * w, w / 2 - 4);
   return {

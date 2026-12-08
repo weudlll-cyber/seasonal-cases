@@ -8,7 +8,8 @@
  *                 the show's own, copied from the settings catalogue when it was created (D25,
  *                 `motionOf`); the ease, the beat and the opening's phases stay fixed here. The
  *                 phases are shares of the opening's duration (`OPEN_PHASES`), given to
- *                 ./case.css as a delay and a length each. Under reduced motion the kit's
+ *                 ./case.css as a delay and a length each; the lid's angle open at the front and
+ *                 half open back in a row (D129, ./stage.css). Under reduced motion the kit's
  *                 motion.css switches every transition and animation off, and `motionMs` answers
  *                 0, so the stage shows end states at once.
  * Depends on:     react (types), @sc/contracts
@@ -47,6 +48,9 @@ export const OPEN_PHASES = {
 
 /** How far the lid stands open: a little past upright, its inner face to the viewer. */
 export const LID_OPEN_DEG = 105;
+/** An opened case standing back in its row: its lid half open, the artifact still in sight (D129);
+ * ./caseReach.ts draws the plans' room for it from this angle. */
+export const ROW_LID_DEG = LID_OPEN_DEG / 2;
 
 export const STAGE_MOTION: StageMotion = {
   travelMs: DEFAULT_SETTINGS.presentation.travelMs,
@@ -80,6 +84,7 @@ export function motionVars(motion: StageMotion = STAGE_MOTION): CSSProperties {
     '--travel-ms': ms(motion.travelMs),
     '--travel-ease': motion.travelEase,
     '--lid-open-deg': `${String(LID_OPEN_DEG)}deg`,
+    '--row-lid-deg': `${String(ROW_LID_DEG)}deg`,
     ...phaseVars(motion.openMs),
   } as CSSProperties;
 }

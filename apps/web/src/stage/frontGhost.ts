@@ -9,7 +9,8 @@
  *                 ./artifact.css). `measureFrontParts` puts one hidden copy of each part into the
  *                 stage, reads its height and removes it again, so the plan (./frontBox.ts) reserves
  *                 what the case really takes; so too the owner's badge with the longest name
- *                 (./ownerBadge.css), whose band the PC plan keeps free (D128). Nothing is read where
+ *                 (./ownerBadge.css), whose box the PC plan places clear of every case and plate (D129,
+ *                 ./ownerTag.ts). Nothing is read where
  *                 there is no layout (a test).
  * Depends on:     ./frontBox.js (type)
  */
@@ -32,18 +33,20 @@ const BADGE =
   '<span class="badge-medal"></span><p class="badge-plate"><span class="badge-case">Case 36 belongs to</span>' +
   '<span class="badge-name">Wolfgang Amadeus Mozart-Schubert</span><span class="rank-badge">Rank 5</span></p>';
 
-/** The heights of the risen gem, the label, one line of the meaning and the owner's badge, or null with
- * no layout. */
+/** The heights of the risen gem, the label, one line of the meaning and the owner's badge (and its width),
+ * or null with no layout. */
 export function measureFrontParts(host: HTMLElement): FrontParts | null {
   const gem = ghost(host, 'span', 'artifact artifact-large', '<span class="artifact-gem"></span>');
   const label = ghost(host, 'p', 'rise-label', 'Prize');
   const meaning = ghost(host, 'p', 'centre-meaning', 'Prize');
   const badge = ghost(host, 'div', 'owner-badge', BADGE);
+  const tag = badge.getBoundingClientRect();
   const parts = {
     gem: gem.querySelector('.artifact-gem')?.getBoundingClientRect().height ?? 0,
     label: label.getBoundingClientRect().height,
     meaning: meaning.getBoundingClientRect().height,
-    badge: badge.getBoundingClientRect().height,
+    badge: tag.height,
+    badgeW: tag.width,
   };
   for (const el of [gem, label, meaning, badge]) el.remove();
   return parts.gem > 0 && parts.label > 0 && parts.meaning > 0 ? parts : null;

@@ -1,23 +1,24 @@
 /**
  * @file   apps/web/src/stage/rowsPlan.test.ts
- * @brief  Tests the PC stage of design F (D126, D127, D128) at the PC sweep sizes' arenas, for 2 to the most
- *         cases (`CASES_RANGE.max`, 36): every case opened at once, its lid included, and every plate (the
- *         staggered rows' low ones too) inside the arena and clear of every other case and plate, and of the
- *         front case with its rise, wherever the plan says it fits (at 1920x950 always, at 1280x720 up to 24
- *         cases); the owner badge's band free where the plan says so; both rows at their
- *         fractions or moved apart, the back row first; the front case 1.7 row cases; the back row never
- *         moves and the front row keeps its order clear of the front case; fewer cases spread over the full
- *         spans, which keep half a plate from the walls; more cases are never larger.
+ * @brief  Tests the PC stage of design F (D126 to D129) at the PC sweep sizes' arenas, for 2 to the most
+ *         cases (`CASES_RANGE.max`, 36): every case opened at once, its half-open lid included, and every
+ *         plate (the staggered rows' low ones too) inside the arena and clear of every other case and plate,
+ *         and of the front case with its rise and of the owner tag, wherever the plan says it fits (at the
+ *         owner's 1920x950 for 12, 24 and 30 cases); both rows on the template's lines within their play;
+ *         the screen between 0.26 H and 0.30 H, clear of the back row; the front case 1.7 row cases; the
+ *         back row never moves and the front row keeps its order clear of the front case; fewer cases
+ *         spread over the full spans, which keep half a plate from the walls; more cases are never larger.
  */
 import { CASES_RANGE } from '@sc/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CASE_RATIO, footOf, LID_HALF, LID_RISE, widestPlate, type Box } from './caseBox.js';
+import { CASE_RATIO, footOf, LID_HALF, widestPlate, type Box } from './caseBox.js';
 import { DEFAULT_PARTS, FRONT_BODY } from './frontBox.js';
+import { tagBelow, tagLeft } from './ownerTag.js';
 import { lowPlates, platesFor, type PlateSlot } from './plates.js';
 import { planRows, type RowsInput, type RowsPlan } from './rowsPlan.js';
-import { FRONT_TIMES } from './rowsShift.js';
-import { AT, rowCounts, spanOf, spread } from './rowsShape.js';
+import { bottomLeast, FRONT_TIMES } from './rowsShift.js';
+import { AT, LINE_PLAY, rowCounts, screenHalf, spanOf, spread } from './rowsShape.js';
 import type { Block, Spot } from './spots.js';
 
 // The arenas of the PC sweep sizes (website mode with the dock: 1920x950, 1280x720, 1024x600, 900x800,
@@ -69,10 +70,18 @@ const openRect = (s: Spot, box: Box): Rect => {
   return {
     x0: s.x - LID_HALF * box.picture,
     x1: s.x + LID_HALF * box.picture,
-    y0: foot - box.pictureH - LID_RISE * box.picture,
+    y0: foot - box.reach,
     y1: foot,
   };
 };
+
+/** The owner tag where the plan puts it. */
+function tagRect(plan: RowsPlan, a: { width: number; height: number }): Rect {
+  const arena = { ...a, fontPx: 16, parts: DEFAULT_PARTS };
+  return plan.tag === 'left'
+    ? tagLeft(arena, plan.front)
+    : tagBelow(arena, plan.front, bottomLeast(a.height));
+}
 
 const plateRect = (s: Spot, box: Box, p: PlateSlot): Rect => {
   const top = s.y - box.h / 2 + box.stand + p.dy;
@@ -130,11 +139,11 @@ describe('the rows', () => {
 describe.each(ARENAS)('the stage of $width x $height', (a) => {
   const input = inputOf(a);
 
-  it('keeps every case opened, every plate and the front case apart and inside the arena where it fits (D128)', () => {
+  it('keeps every case opened, every plate, the front case and the tag apart and inside where it fits', () => {
     for (let n = 2; n <= MOST; n += 1) {
       const plan = planRows(input, n);
-      // The owner's main size fits every count; 1280x720 up to 24 cases (the 24-case show of D128).
-      if (a.width > 1800 || (a.width > 1200 && n <= 24)) {
+      // The owner's main size fits the shows of the all-sizes test (D129).
+      if (a.width > 1800 && a.height >= 491 && [12, 24, 30].includes(n)) {
         expect(plan.fits, `${String(n)} cases fit`).toBe(true);
       }
       if (!plan.fits) continue;
@@ -153,12 +162,14 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
         plates.forEach((p) => {
           expect(p.width).toBe(WIDEST);
         });
-        if (held)
+        if (held) {
+          const front = [...frontRects(plan, a.height), tagRect(plan, a)];
           expectApart(
-            frontRects(plan, a.height),
+            front,
             rects.map((r) => r.r),
-            'the front case',
+            'the front case and the tag',
           );
+        }
         rects.forEach(({ r }) => {
           expect(r.x0).toBeGreaterThanOrEqual(-0.5);
           expect(r.x1).toBeLessThanOrEqual(a.width + 0.5);
@@ -169,17 +180,22 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
     }
   });
 
-  it('stands the back row higher first and then the front row lower; the front case 1.7 row cases', () => {
+  it('keeps both rows on their lines and the screen clear of the back row; the front case 1.7 row cases', () => {
     for (const n of [2, 13, 30, MOST]) {
       const plan = planRows(input, n);
       const { lift, drop } = plan.shift;
+      const play = LINE_PLAY * a.height + 1e-9;
       expect(lift).toBeGreaterThanOrEqual(0);
-      // The front row is lowered only once the back row's lids reach the arena's top.
-      if (drop > 0) {
-        const top = AT.backFoot * a.height - lift - plan.box.pictureH - LID_RISE * plan.box.picture;
-        // At most the 3 px the lids keep from the top (./rowsShift.ts `TOP_GAP`).
-        expect(top).toBeLessThanOrEqual(3.5);
-      }
+      expect(lift).toBeLessThanOrEqual(play);
+      expect(Math.abs(drop)).toBeLessThanOrEqual(play);
+      // The screen ends between 0.26 H and 0.30 H where the plan fits, over every back-row lid under it.
+      const { screenBottom } = plan.shape;
+      expect(screenBottom).toBeLessThanOrEqual(AT.screenMost * a.height + 1e-9);
+      if (plan.fits) expect(screenBottom).toBeGreaterThanOrEqual(AT.screenLeast * a.height - 1e-9);
+      plan.idle.slice(0, plan.back).forEach((s) => {
+        if (Math.abs(s.x - a.width / 2) < screenHalf(a.width) + LID_HALF * plan.box.picture)
+          expect(footOf(s.y, plan.box) - plan.box.reach).toBeGreaterThanOrEqual(screenBottom);
+      });
       const middle = (spots: readonly Spot[]): Spot =>
         spots.reduce((m, s) => (Math.abs(s.x - a.width / 2) < Math.abs(m.x - a.width / 2) ? s : m));
       const back = middle(plan.idle.slice(0, plan.back));
@@ -194,25 +210,25 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
         Math.abs(footOf(front.y, plan.box) - sag(front, halfF) - AT.frontFoot * a.height - drop),
       ).toBeLessThanOrEqual(2);
       expect(plan.front).toBeCloseTo(FRONT_TIMES * plan.box.picture, 5);
-      // The front case's body stands below the back row's feet.
-      expect(plan.frontAt.foot - FRONT_BODY * plan.front).toBeGreaterThanOrEqual(backAt);
+      // The front case's body stands below the back row's feet where the plan fits.
+      if (plan.fits)
+        expect(plan.frontAt.foot - FRONT_BODY * plan.front).toBeGreaterThanOrEqual(backAt);
     }
   });
 
-  it("keeps the owner badge's band free of the front row where the plan says so", () => {
+  it('puts the owner tag at the lower left, or below the front case where that place is taken', () => {
     for (const n of [12, 24, 30]) {
       const plan = planRows(input, n);
-      if (!plan.badge) continue;
-      const right = a.width / 2 - Math.max(0.8 * plan.front, 6.5 * 16) - 12;
-      const band = { x0: 0.03 * a.width, x1: right, y0: 0.96 * a.height - 72, y1: a.height };
-      const spots = plan.held.slice(plan.back);
-      const lows = plan.lows.slice(plan.back);
-      const plates = platesFor(spots, plan.box, { ...a, blocks: [] }, { widest: WIDEST, lows });
-      const rects = spots.flatMap((s, i) => [
-        openRect(s, plan.box),
-        plateRect(s, plan.box, plates[i] ?? { width: 0, dy: 0, low: false }),
-      ]);
-      expectApart([band], rects, 'the badge');
+      if (!plan.fits) continue;
+      const tag = tagRect(plan, a);
+      if (plan.tag === 'left') {
+        expect(tag.x0).toBeCloseTo(0.03 * a.width, 5);
+        expect(tag.y1).toBeCloseTo(0.96 * a.height, 5);
+      } else {
+        // Centred under the front case's label and meaning, which stand over it.
+        expect((tag.x0 + tag.x1) / 2).toBeCloseTo(a.width / 2, 5);
+        expect(a.height - plan.frontAt.lower.bottom).toBeLessThanOrEqual(tag.y0);
+      }
     }
   });
 

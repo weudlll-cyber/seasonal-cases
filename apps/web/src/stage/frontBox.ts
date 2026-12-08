@@ -20,18 +20,26 @@ export function preferredFront(fontPx: number, fit: number): number {
   return Math.max(9.375 * fontPx, fit * 230);
 }
 
-/** The heights of the front case's parts that follow the text, and of the owner's badge beside it on a PC
+/** The heights of the front case's parts that follow the text, and the owner tag's height and width on a PC
  * (./frontGhost.ts measures them). */
 export interface FrontParts {
   readonly gem: number;
   readonly label: number;
   readonly meaning: number;
   readonly badge: number;
+  readonly badgeW: number;
 }
 
 /** What they are at the root font of 16 px and no fit scale, where nothing can be measured; the meaning is
- * as high as the label (./front.css, D127); the badge as its medal (./ownerBadge.css, 4.5 rem). */
-export const DEFAULT_PARTS: FrontParts = { gem: 129, label: 19, meaning: 19, badge: 72 };
+ * as high as the label (./front.css, D127); the tag as its medal (./ownerBadge.css, 4.5 rem) and a name
+ * of the lead size beside it. */
+export const DEFAULT_PARTS: FrontParts = {
+  gem: 129,
+  label: 19,
+  meaning: 19,
+  badge: 72,
+  badgeW: 400,
+};
 
 /** The arena the front case stands in: its box, its text parts, and where the plan sets the front case's
  * column (its bottom px above the arena's bottom, ./rowsPlan.ts). */

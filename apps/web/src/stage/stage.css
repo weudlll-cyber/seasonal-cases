@@ -249,9 +249,15 @@ button.case-body:focus-visible {
   --above: calc(var(--cw) * 0.44);
 }
 
-/* An opened case: the lid stands open, the artifact's gem sits inside. */
+/* An opened case back in its row: the lid half open (D129, `--row-lid-deg` from ./motion.ts), the artifact's
+   gem inside in sight, sized with the case (1.7 em of 0.26 widths). ./caseReach.ts draws the plans' room
+   over the case from these numbers; its test reads them here. */
+.case-token .case-picture.is-open .cp-lid {
+  transform: translateZ(calc(var(--cd) / -2)) rotateX(calc(90deg + var(--row-lid-deg)));
+}
+
 .case-token .cp-content .artifact {
-  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+  font-size: calc(var(--cw) * 0.26);
 }
 
 /* The rest dims while a case is at the front: its body, so the case itself carries only its glide (SC-N40).
