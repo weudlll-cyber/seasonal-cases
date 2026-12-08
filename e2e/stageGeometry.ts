@@ -22,6 +22,7 @@ import {
   type CaseRead,
   type FrontRead,
   type Part,
+  type SetRead,
 } from './stageReads.js';
 import { feetOf, frontOf, nameOf, screenOf } from './stageTemplate.js';
 
@@ -58,14 +59,27 @@ const meet = (a: Box, b: Box): boolean =>
 const outsideOf = (p: Box, wall: Box): boolean =>
   p.l < wall.l - 0.5 || p.r > wall.r + 0.5 || p.t < wall.t - 0.5 || p.b > wall.b + 0.5;
 
+interface Item {
+  readonly name: string;
+  readonly parts: readonly Part[];
+  // A case of the back row; the front case is neither.
+  readonly back: boolean;
+}
+
+// In variant b (SC-N43) the front case's lid and artifact may lie over the dimmed back row.
+const RISE = new Set(['lid', 'artifact', 'handle', 'latch']);
+const allowed = (inLine: boolean, a: Item, p: Part, b: Item): boolean =>
+  inLine && a.name === 'the front case' && RISE.has(p.what) && b.back;
+
 /** Nothing of one item (a case, the front case) over anything of another. */
-function coversOf(items: readonly { name: string; parts: readonly Part[] }[]): string[] {
+function coversOf(items: readonly Item[], inLine: boolean): string[] {
   const found: string[] = [];
   items.forEach((a, i) => {
     for (const b of items.slice(i + 1))
       for (const p of a.parts)
         for (const q of b.parts)
-          if (meet(p.box, q.box)) found.push(`${a.name} ${p.what} / ${b.name} ${q.what}`);
+          if (meet(p.box, q.box) && !allowed(inLine, a, p, b) && !allowed(inLine, b, q, a))
+            found.push(`${a.name} ${p.what} / ${b.name} ${q.what}`);
   });
   return found;
 }
@@ -88,10 +102,11 @@ function highNeighbours(c: CaseRead, cases: readonly CaseRead[]): Box[] {
  * feet: on a PC's arc the neighbour nearer the row's end stands lower, and the low plate keeps a plate line
  * under that neighbour's plate (./apps/web/src/stage/plates.ts).
  */
-function underOf(cases: readonly CaseRead[]): string[] {
+function underOf(cases: readonly CaseRead[], above: boolean): string[] {
   return cases.flatMap((c) => {
     const { picture: pic, plate: pb } = c;
     if (pic === null || pb === null) return [];
+    if (above && c.back) return overOf(c, cases);
     const foot = c.low
       ? Math.max(pic.b, ...highNeighbours(c, cases).map((o) => o.b)) - pic.b + (pb.b - pb.t) + 2
       : 0;
@@ -100,6 +115,25 @@ function underOf(cases: readonly CaseRead[]): string[] {
     const off = Math.abs(dx) > 1 || dy < -1 || dy > 6 + foot;
     return off ? [`case ${c.n}: dx ${px(dx)}, dy ${px(dy)}`] : [];
   });
+}
+
+/**
+ * In the dev way "above" (SC-N43) a back-row plate directly over its case: centred on it, its bottom over the
+ * case's picture and at most its opened reach (1.25 picture widths over the foot) and 6 px over it; a
+ * staggered row's low plate one plate height higher, counted from the higher of its own and its neighbours'
+ * feet (apps/web/src/stage/plates.ts mirrors the stagger).
+ */
+function overOf(c: CaseRead, cases: readonly CaseRead[]): string[] {
+  const { picture: pic, plate: pb } = c;
+  if (pic === null || pb === null) return [];
+  const cw = pic.r - pic.l;
+  const up = c.low
+    ? pic.b - Math.min(pic.b, ...highNeighbours(c, cases).map((o) => o.b)) + (pb.b - pb.t) + 2
+    : 0;
+  const dx = (pb.l + pb.r) / 2 - (pic.l + pic.r) / 2;
+  const rise = pic.b - pb.b;
+  const off = Math.abs(dx) > 1 || pb.b > pic.t + 1 || rise > 1.25 * cw + 6 + up;
+  return off ? [`case ${c.n} (over): dx ${px(dx)}, its bottom ${px(rise)} px over the foot`] : [];
 }
 
 /**
@@ -181,29 +215,29 @@ export async function stageFindings(page: Page, pc: boolean, idle: boolean): Pro
   const template = pc
     ? {
         screen: screenOf(set, arena, cases),
-        feet: feetOf(cases, arena, idle),
+        feet: feetOf(cases, arena, { idle, set }),
         front: frontOf(set),
         name: nameOf(set),
       }
     : {};
-  return { ...judged(pc, cases, front, arena), ...template };
+  return { ...judged(pc, cases, { front, arena, set }), ...template };
 }
 
 function judged(
   pc: boolean,
   cases: readonly CaseRead[],
-  front: FrontRead,
-  arena: ArenaRead,
+  at: { front: FrontRead; arena: ArenaRead; set: SetRead },
 ): Findings {
-  const items = [
-    ...cases.map((c) => ({ name: `case ${c.n}`, parts: c.parts })),
-    { name: 'the front case', parts: front.parts },
+  const { front, arena, set } = at;
+  const items: Item[] = [
+    ...cases.map((c) => ({ name: `case ${c.n}`, parts: c.parts, back: c.back })),
+    { name: 'the front case', parts: front.parts, back: false },
   ];
   const [aw = 0, ah = 0, pw = 0, ph = 0] = arena.over;
   return {
     ...NONE,
-    covers: coversOf(items),
-    under: underOf(cases),
+    covers: coversOf(items, pc && set.inLine),
+    under: underOf(cases, pc && set.way === 'above'),
     ends: pc ? endsOf(cases, arena) : [],
     pill: pillOf(front),
     ten: cases.flatMap((c) =>

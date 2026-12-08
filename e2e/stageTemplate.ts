@@ -43,17 +43,23 @@ export function screenOf(set: SetRead, arena: ArenaRead, cases: readonly CaseRea
 
 /**
  * Each row's feet (its pictures' bottoms) within 0.02 H of the template's line at their x; the front row only
- * while no case is at the front (with one there it makes room as before, D129).
+ * while no case is at the front (with one there it makes room as before, D129), or always where nothing moves
+ * (variant b); in the dev way "part" the front row's line `part` H lower (SC-N43).
  */
-export function feetOf(cases: readonly CaseRead[], arena: ArenaRead, idle: boolean): string[] {
+export function feetOf(
+  cases: readonly CaseRead[],
+  arena: ArenaRead,
+  at: { idle: boolean; set: SetRead },
+): string[] {
   const { box } = arena;
   const w = box.r - box.l;
   const h = box.b - box.t;
   const mid = (box.l + box.r) / 2;
   const widest = Math.round(8.2 * arena.plateFont);
   return (['back', 'front'] as const).flatMap((row) => {
-    if (row === 'front' && !idle) return [];
-    const { foot, span } = ROWS[row];
+    if (row === 'front' && !at.idle && !at.set.inLine) return [];
+    const foot = ROWS[row].foot + (row === 'front' ? at.set.part : 0);
+    const { span } = ROWS[row];
     const half = Math.min((span * w) / 2, w / 2 - widest / 2 - 1);
     const worst = cases
       .filter((c) => c.back === (row === 'back') && c.picture !== null)

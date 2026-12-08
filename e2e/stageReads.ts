@@ -159,6 +159,11 @@ export interface SetRead {
   frontCase: number | null;
   name: number | null;
   lead: number | null;
+  // The dev way the plan took (SC-N43, apps/web/src/stage/stageWay.ts): its name, how far the front row's
+  // line stands under the template's (in H), whether the front case stands in the front row's line.
+  way: string;
+  part: number;
+  inLine: boolean;
 }
 
 export function readSet(page: Page): Promise<SetRead> {
@@ -182,7 +187,11 @@ export function readSet(page: Page): Promise<SetRead> {
       lead = parseFloat(getComputedStyle(probe).fontSize);
       probe.remove();
     }
+    const marks = document.querySelector<HTMLElement>('.stage')?.dataset ?? {};
     return {
+      way: marks['way'] ?? 'template',
+      part: Number(marks['part'] ?? '0'),
+      inLine: marks['inLine'] === 'true',
       screen: screen === null ? null : boxOf(screen),
       rowCase: widthOf('.case-token:not(.is-away) .case-picture'),
       frontCase: widthOf('.centre[data-phase="front"] .case-picture'),
