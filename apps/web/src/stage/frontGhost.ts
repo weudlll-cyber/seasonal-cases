@@ -16,12 +16,15 @@
  */
 import type { FrontParts } from './frontBox.js';
 
-/** One hidden element with the classes of a part of the front case, appended to `host`. */
+/** One hidden element with the classes of a part of the front case, appended to `host`. Its top is set and
+ * its bottom released: a part placed by its bottom (the owner tag's `--tag-bottom`) would otherwise stretch
+ * from the stage's top to there. */
 function ghost(host: HTMLElement, tag: string, className: string, inner = ''): HTMLElement {
   const el = document.createElement(tag);
   el.className = className;
   el.setAttribute('aria-hidden', 'true');
-  el.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none';
+  el.style.cssText =
+    'position:absolute;left:-9999px;top:0;bottom:auto;visibility:hidden;pointer-events:none';
   el.innerHTML = inner;
   host.append(el);
   return el;

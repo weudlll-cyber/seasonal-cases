@@ -12,10 +12,11 @@
  *                 (./stageReads.ts `planSettled`), it asserts ./stageGeometry.ts's findings: nothing
  *                 covers another case or plate, every plate directly under its case and at least ten
  *                 characters wide, on a PC the rows' outermost cases at their spans' ends and no scrolling,
- *                 the pill no taller than the label, nothing outside the arena: wherever the plan says it
- *                 fits (`data-fits`), and at 1920x950 the idle rows must fit every show; in every look the
- *                 owner tag shows its owner's whole player figure inside it; the looks where even the
- *                 least case does not fit are kept in `findings.json` for the report. The seal is the server's
+ *                 the pill no taller than the label, nothing outside the arena, the owner tag with its
+ *                 owner's whole player figure; on a PC also the template (D129): the screen shown and
+ *                 uncovered, its bottom 0.24 to 0.30 H, the rows' feet within 0.02 H of their lines, the
+ *                 front case 1.7 times a row case, the tag's name no larger than the lead size. Every look
+ *                 is held to all of it, with no exemption; `findings.json` keeps them for the report. The seal is the server's
  *                 own (website mode has no seed), so any artifact may lie in any case: the findings hold for
  *                 all. `SK_STAGE_SHOTS=<dir>` saves each look as `<size>-<theme>-<count>-<state>.png` and
  *                 the findings as `findings.json` there. The shows end at the end; the server keeps nothing.
@@ -58,12 +59,10 @@ interface Look {
   readonly theme: string;
   readonly cases: number;
   readonly state: 'idle' | 'opened';
-  // The plan's own word (`data-fits`): false where even the least case leaves a lid, the front case, a
-  // plate's ten characters or the badge's band without its room (./apps/web/src/stage/rowsPlan.ts).
+  // The plan's own word (`data-fits`), kept for the report: false where even the least case leaves a lid,
+  // the front case, a plate's ten characters or the tag without its room (./apps/web/src/stage/rowsPlan.ts).
+  // The findings are asserted either way (D129).
   readonly fits: boolean;
-  // How far the opened cases' lids or artifacts reach above their pictures, in picture widths (the
-  // plans' `LID_RISE`, ./apps/web/src/stage/caseBox.ts).
-  readonly rise: number;
   readonly findings: Findings;
 }
 
@@ -190,9 +189,9 @@ async function lookAll(cases: number, state: Look['state']): Promise<void> {
       if (state === 'idle') await expect(page.locator('.centre')).toHaveCount(0);
       else await expect(page.locator('.owner-badge')).toBeVisible();
       const name = `${String(size.width)}x${String(size.height)}`;
-      const { findings, rise } = await stageFindings(page, size.width >= PHONE_BELOW);
+      const findings = await stageFindings(page, size.width >= PHONE_BELOW, state === 'idle');
       const fits = (await page.locator('.arena-scroll').getAttribute('data-fits')) === 'true';
-      looks.push({ size: name, theme, cases, state, fits, rise, findings });
+      looks.push({ size: name, theme, cases, state, fits, findings });
       if (SHOTS !== '') {
         await page.screenshot({ path: `${SHOTS}/${name}-${theme}-${String(cases)}-${state}.png` });
       }
@@ -213,20 +212,13 @@ test('every size, 12, 24 and 30 cases: nothing over another case or plate', asyn
     await lookAll(show.cases, 'opened');
     await endShow();
   }
-  // Where the plan fits, nothing may be found; where it says it does not, the findings are the report's
-  // (`findings.json`). At the owner's main size every show's rows fit (idle); with a case at the front the
-  // owner badge's band for the longest name may not be free (./apps/web/src/stage/rowsShift.ts), which
-  // the look then reports as not fitting.
-  // The owner tag's figure (D128) does not hang on the plan: it is asserted in every look.
+  // Every look, every assertion, whatever the plan says (D129): nothing may be found.
   const faults = looks.flatMap((l) =>
-    (Object.keys(l.findings) as (keyof Findings)[])
-      .filter((kind) => l.fits || kind === 'tag')
-      .flatMap((kind) =>
-        l.findings[kind].map(
-          (line) => `${l.size} ${l.theme} ${String(l.cases)} ${l.state} ${kind}: ${line}`,
-        ),
+    (Object.keys(l.findings) as (keyof Findings)[]).flatMap((kind) =>
+      l.findings[kind].map(
+        (line) => `${l.size} ${l.theme} ${String(l.cases)} ${l.state} ${kind}: ${line}`,
       ),
+    ),
   );
   expect(faults).toEqual([]);
-  expect(looks.filter((l) => l.size === '1920x950' && l.state === 'idle' && !l.fits)).toEqual([]);
 });

@@ -1,7 +1,8 @@
 /**
  * @file   e2e/stageReads.ts
- * @brief  Reads of the stage as the page paints it, for the all-sizes test (D128): whether the plan has
- *         settled, the cases on the stage, the case at the front with the owner badge, the arena.
+ * @brief  Reads of the stage as the page paints it, for the all-sizes test (D128, D129): whether the plan
+ *         has settled, the cases on the stage, the case at the front with the owner badge, the set and the
+ *         sizes the template fixes, the arena.
  *
  * Responsibility: each read runs in the page and returns the painted boxes the browser gives (3D faces
  *                 included, as projected); a box of a pixel or less, or a hidden one, is not painted.
@@ -147,6 +148,47 @@ export function readFront(page: Page): Promise<FrontRead> {
       .map(({ what, el }) => ({ what, box: boxOf(el) }))
       .filter((p) => p.box.r - p.box.l > 1 && p.box.b - p.box.t > 1);
     return { parts, stage };
+  });
+}
+
+/** The stage set and sizes the template fixes (D129): the screen on the wall, a row case's and the front
+ * case's picture widths, the owner tag's name size and the kit's lead size beside it, px. */
+export interface SetRead {
+  screen: Box | null;
+  rowCase: number | null;
+  frontCase: number | null;
+  name: number | null;
+  lead: number | null;
+}
+
+export function readSet(page: Page): Promise<SetRead> {
+  return page.evaluate(() => {
+    const boxOf = (el: Element): Box => {
+      const { left, top, right, bottom } = el.getBoundingClientRect();
+      return { l: left, t: top, r: right, b: bottom };
+    };
+    const widthOf = (selector: string): number | null => {
+      const el = document.querySelector(selector);
+      return el === null ? null : el.getBoundingClientRect().width;
+    };
+    const screen = document.querySelector('.sg-screen');
+    const name = document.querySelector('.owner-badge .badge-name');
+    let lead: number | null = null;
+    if (name?.parentElement) {
+      // The kit's lead size where the name stands: a probe with that size beside it, then gone again.
+      const probe = document.createElement('span');
+      probe.style.fontSize = 'var(--sk-fit-font-size-lead, var(--sk-font-size-lead))';
+      name.parentElement.append(probe);
+      lead = parseFloat(getComputedStyle(probe).fontSize);
+      probe.remove();
+    }
+    return {
+      screen: screen === null ? null : boxOf(screen),
+      rowCase: widthOf('.case-token:not(.is-away) .case-picture'),
+      frontCase: widthOf('.centre[data-phase="front"] .case-picture'),
+      name: name === null ? null : parseFloat(getComputedStyle(name).fontSize),
+      lead,
+    };
   });
 }
 

@@ -1,0 +1,87 @@
+/**
+ * @file   e2e/stageTemplate.ts
+ * @brief  The approved template's lines and sizes as the all-sizes test asserts them on a PC (D126, D129):
+ *         the studio screen, the rows' feet, the front case's size, the owner tag's name size.
+ *
+ * Responsibility: each function takes the reads of ./stageReads.ts and returns the faults it found as short
+ *                 English lines; none means the template holds. The shares of the arena height H are the
+ *                 template's (./apps/web/src/stage/rowsShape.ts `AT`, `SAG`; ./rowsShift.ts `FRONT_TIMES`).
+ * Depends on:     ./stageReads.ts (types)
+ */
+import type { ArenaRead, Box, CaseRead, SetRead } from './stageReads.js';
+
+const px = (n: number): string => n.toFixed(1);
+const meet = (a: Box, b: Box): boolean =>
+  Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
+
+// The template (D126): the screen's bottom 0.24 to 0.30 H, the rows' feet 0.44 and 0.64 H in the middle and
+// 0.08 H lower at their spans' ends (0.84 and 0.90 of the width), 0.02 H of play; the front case 1.7 times a
+// row case, 10 % either way.
+const SCREEN_LEAST = 0.24;
+const SCREEN_MOST = 0.3;
+const SAG = 0.08;
+const FEET_PLAY = 0.02;
+const FRONT_TIMES = 1.7;
+const FRONT_PLAY = 0.1;
+const ROWS = { back: { foot: 0.44, span: 0.84 }, front: { foot: 0.64, span: 0.9 } } as const;
+
+/** The screen shown, its bottom between 0.24 and 0.30 H, and no part of a case over it. */
+export function screenOf(set: SetRead, arena: ArenaRead, cases: readonly CaseRead[]): string[] {
+  const { screen } = set;
+  if (screen === null) return ['no studio screen'];
+  const h = arena.box.b - arena.box.t;
+  const bottom = (screen.b - arena.box.t) / h;
+  const found =
+    bottom < SCREEN_LEAST - 0.002 || bottom > SCREEN_MOST + 0.002
+      ? [`screen bottom at ${bottom.toFixed(3)} H`]
+      : [];
+  for (const c of cases)
+    for (const p of c.parts)
+      if (meet(p.box, screen)) found.push(`case ${c.n} ${p.what} over the screen`);
+  return found;
+}
+
+/**
+ * Each row's feet (its pictures' bottoms) within 0.02 H of the template's line at their x; the front row only
+ * while no case is at the front (with one there it makes room as before, D129).
+ */
+export function feetOf(cases: readonly CaseRead[], arena: ArenaRead, idle: boolean): string[] {
+  const { box } = arena;
+  const w = box.r - box.l;
+  const h = box.b - box.t;
+  const mid = (box.l + box.r) / 2;
+  const widest = Math.round(8.2 * arena.plateFont);
+  return (['back', 'front'] as const).flatMap((row) => {
+    if (row === 'front' && !idle) return [];
+    const { foot, span } = ROWS[row];
+    const half = Math.min((span * w) / 2, w / 2 - widest / 2 - 1);
+    const worst = cases
+      .filter((c) => c.back === (row === 'back') && c.picture !== null)
+      .reduce((most, c) => {
+        const pic = c.picture ?? box;
+        const x = Math.min(Math.abs((pic.l + pic.r) / 2 - mid), half);
+        const line = box.t + foot * h + SAG * h * (x / half) ** 2;
+        return Math.max(most, Math.abs(pic.b - line));
+      }, 0);
+    return worst > FEET_PLAY * h
+      ? [`${row} row's feet ${(worst / h).toFixed(3)} H off its line`]
+      : [];
+  });
+}
+
+/** The case at the front 1.7 times as wide as a row case (10 % either way). */
+export function frontOf(set: SetRead): string[] {
+  const { rowCase, frontCase } = set;
+  if (rowCase === null || frontCase === null || rowCase <= 0) return [];
+  const times = frontCase / rowCase;
+  return Math.abs(times / FRONT_TIMES - 1) > FRONT_PLAY
+    ? [`front case ${px(frontCase)} px, ${times.toFixed(2)} times a row case`]
+    : [];
+}
+
+/** The owner tag's name never larger than the lead size (D126). */
+export function nameOf(set: SetRead): string[] {
+  const { name, lead } = set;
+  if (name === null || lead === null) return [];
+  return name > lead + 0.5 ? [`tag name ${px(name)} px, lead ${px(lead)} px`] : [];
+}
