@@ -3,6 +3,12 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## Unreleased (documents only)
+
+- **How to check** (D132): `docs/HOW-TO-CHECK.md` holds the exact command for every check and helper
+  (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
+  sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
+
 ## 1.2.0-rc.42 (kit v0.57.1)
 
 - **Row cases at the template's size where they fit** (D131): 1920x950 now plans its cases at the

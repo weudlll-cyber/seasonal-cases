@@ -733,3 +733,7 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   (`tagMedal`), its texts in the kit's fit sizes, the name on one line with an ellipsis (in place of D60's
   wrap); the stage's container query (the medal's `22cqh`) is gone. The game-own size rules that were
   already there stay until the owner decides (SC-N44 report, "K155 findings").
+- **D132 — Every repository keeps docs/HOW-TO-CHECK.md (owner, 2026-12-09, every game).** Every
+  repository keeps `docs/HOW-TO-CHECK.md` with the exact, copyable way to run each check. Claude Code
+  reads it before the first check of a task and writes into it, in the same commit, every check it had
+  to search for, guess or retry.

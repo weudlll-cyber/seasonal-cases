@@ -148,6 +148,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Journey 1 read the front's meaning while it was still held empty and took a blank for a prize (red in
   CI 48157964670, journey 2 red after it); it now waits for the revealed meaning. CI on the final head:
   e2e red only for `stageSizes.spec.ts` (BACKLOG 106), everything else green.
+- **SC-T1 (2026-12-09):** documents only (D132): `docs/HOW-TO-CHECK.md`, the exact command for every
+  check and helper, linked from CLAUDE.md "How we check" and "What runs" below.
 - **SC-N44 (2026-12-09):** `1.2.0-rc.42` (D131, K155). The front case's body stands on the floor in front of
   the front row (`frontBox.ts` `FRONT_FACE`, `rowsShift.ts` `frontOf`); the front row makes room by the least
   C where one clears it (`roomFor`), else the front case lies over it; the front case and the owner tag may
@@ -355,6 +357,9 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   [NIGHT-RUN.md](NIGHT-RUN.md).
 
 ## What runs
+
+The exact, copyable command for every check and helper, with its ports, duration and output:
+[HOW-TO-CHECK.md](HOW-TO-CHECK.md) (D132). The lines below are the overview.
 
 - `pnpm verify` (format, lint, typecheck, tests, then the kit-version line) and
   `pnpm test:coverage`. `pnpm kit:check` alone prints the pinned kit tag against the newest; CI's

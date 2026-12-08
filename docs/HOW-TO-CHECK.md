@@ -1,0 +1,366 @@
+# How to check
+
+The exact, copyable way to run every check and helper of this repository (D132). Read it before the
+first check of a task. A check that had to be searched for, guessed or retried is written in here, in
+the same commit as the work. Which checks a change needs, and where they run, is CLAUDE.md "How we
+check"; this sheet only says how.
+
+Every command is one command: no `&&`, `;`, `|` or second line (the command guard blocks them,
+CLAUDE.md "Git"). Run them from the repository root in Git Bash unless the entry says otherwise.
+"Verified" names the date a run of this exact command answered as written here; "not yet verified"
+means it is taken from earlier sheets, the README or the code, and was not run for this sheet.
+
+Long output goes to a file under the git-ignored `.local/logs/`; read only the failing part (search
+or tail), never a passing run's whole output.
+
+## Fast checks of a change (tier 1)
+
+### 1. Unit tests of one package
+
+```sh
+pnpm exec vitest run packages/domain --reporter=dot
+```
+
+- When: after every change to a package; name its folder (`packages/domain`, `packages/application`,
+  `packages/contracts`, `packages/ui`, `apps/server`, `apps/web`).
+- Touches: nothing outside the process (the store tests use a schema of their own and drop it).
+- Time: about 10 s for `packages/domain`; `apps/web` about 2 min.
+- Output: dots; failures with file and line.
+- A failure: the `FAIL` block names the test and the assertion; fix the cause, do not re-run.
+- Verified 2026-12-09.
+
+### 2. Unit tests of a few files in the web app
+
+```sh
+pnpm --filter @sc/web exec vitest run src/stage/rowsPlan.test.ts --reporter=dot
+```
+
+- When: after a change in `apps/web`; paths are relative to `apps/web`. `src/stage` runs the whole
+  stage folder (about 2 min, 471 tests).
+- Touches: nothing (jsdom).
+- Time: 5 s to 1 min per file.
+- A failure: as in 1. The run ends with `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL`; the cause is above it.
+- Verified 2026-12-09.
+
+### 3. Typecheck
+
+```sh
+pnpm --filter @sc/web exec tsc --noEmit -p .
+```
+
+```sh
+pnpm exec tsc --noEmit -p e2e
+```
+
+- When: after any TypeScript change; the first for the web app (any package: `pnpm --filter <name>
+exec tsc --noEmit -p .`), the second for the browser tests.
+- Touches: nothing. Time: 20 to 60 s each. No output means clean.
+- The whole repository's typecheck is `pnpm typecheck` (CI's `verify`; not run locally, tier 1).
+- Verified 2026-12-09 (both).
+
+### 4. Lint of the touched files
+
+```sh
+pnpm exec eslint apps/web/src/stage e2e/stageGeometry.ts
+```
+
+- When: before every commit, with the touched files or folders.
+- Touches: nothing. Time: 20 to 60 s. No output means clean.
+- A failure: `file:line rule`. `max-lines` (300, tests 400) and `complexity` (12) mean split by
+  responsibility; `restrict-template-expressions` wants `String(n)` around a number in a template.
+- Verified 2026-12-09.
+
+### 5. Format check of the touched files
+
+```sh
+pnpm exec prettier --check CHANGELOG.md docs/HANDOVER.md apps/web/src/stage/ownerBadge.css
+```
+
+- When: before every commit; a docs-only change gets only this. `--write` in place of `--check` fixes.
+- Touches: nothing (`--write`: the named files). Time: a few s.
+- The pre-commit hook (lefthook) formats the staged files and runs gitleaks anyway.
+- Verified 2026-12-09.
+
+### 6. Dependency audit
+
+```sh
+pnpm audit --audit-level high
+```
+
+- When: before a task's first push and after a red security job (K132).
+- Touches: the network (the registry). Time: about 10 s.
+- Output: `No known vulnerabilities found`, or the advisories; fix them in the same push (D97).
+- Verified 2026-12-09.
+
+### 7. The kit's version
+
+```sh
+pnpm kit:check
+```
+
+- When: at the end of every chain; its line goes into HANDOVER's "Kit" line.
+- Touches: the network (the kit's tags). Time: a few s.
+- Output: `kit: pinned vX, newest vY, current`.
+- Verified 2026-12-09.
+
+## Browser tests
+
+All browser tests start their own servers from `e2e/playwright.config.ts`: the game on 3980/5480,
+the website-mode game on 3990/5485, data in memory and under `.local/e2e/` (`DATABASE_URL` empty),
+never the development database. Always pass `-c e2e/playwright.config.ts` (the `pnpm e2e` script
+does); without it Playwright finds no project and reaches no server (seen 2026-12-08).
+
+### 8. One browser spec in one browser
+
+```sh
+pnpm e2e --project=chromium e2e/journey1.spec.ts --reporter=dot
+```
+
+- When: a change touches what that spec checks (a UI text, test id, route, event wording).
+- Projects: `chromium` (the journeys, `access`, `stageSizes`), `firefox`, `chromium-mobile`,
+  `firefox-mobile`, `webkit`, `webkit-mobile` (the journeys), `screens` (the sweep and its siblings:
+  `screens`, `openingFrames`, `headerSteps`, `compare`, `stageOverlap`, `ownerView`, `noScroll`).
+- Touches: ports 3980, 5480, 3990, 5485; `.local/e2e/`. Time: 1 to 3 min with the servers' start.
+- Output: dots; a failure prints its error and a trace under `test-results/`
+  (`pnpm exec playwright show-trace <trace.zip>`).
+- Not yet verified (the same form ran as 9 and 10).
+
+### 9. Reproduce a CI journey failure
+
+```sh
+gh run view <run-id> --log-failed > .local/logs/<task>-ci-failed.txt
+```
+
+Then search the file for `✘` and `failed` (the Grep tool, or `grep -n "✘" <file>`), read only the lines
+around the first `✘`, and run that one spec as in 8 with the project the log names.
+
+- Touches: GitHub (read only). Time: seconds.
+- Verified 2026-12-09 (the log part).
+
+### 10. The all-sizes stage test
+
+```sh
+SK_STAGE_SHOTS=C:/Users/weudl/SeasonalCompare/cases/<task>-pictures pnpm e2e:sizes --reporter=dot
+```
+
+- The only way to start `e2e/stageSizes.spec.ts`: the script fixes the config, the `chromium` project
+  and the spec. Without `SK_STAGE_SHOTS` it takes no pictures.
+- Narrow it while working: `SK_STAGE_ONLY=1280x720,1024x600` (sizes), `SK_STAGE_COUNTS=24,30`,
+  `SK_STAGE_THEMES=light`, each a comma list, put before `pnpm`. CI runs every view.
+- Pictures: `<size>-<theme>-<count>-<state>.png` (72 with no filter) and `findings.json` (per view:
+  the plan, `fits`, the findings by kind, and `allowed`, what the front case and the owner tag lie
+  over, D131) in the `SK_STAGE_SHOTS` folder. The run does not empty the folder.
+- Read the findings with one `node -e` over `findings.json` (as in the SC-N44 report); a view
+  fails where any list under `findings` is not empty.
+- Touches: ports 3980/5480, 3990/5485. Time: about 15 min for all 72 views.
+- Verified 2026-12-08.
+
+## The servers on this PC
+
+The owner's development servers and the preview run hidden in the background (a tool's background
+run), never in a window. A task leaves them as it found them unless it says otherwise.
+
+### 11. The development server
+
+```sh
+pnpm dev > .local/logs/<task>-dev.txt 2>&1
+```
+
+```sh
+curl -s http://127.0.0.1:3970/healthz
+```
+
+- Start the first in the background; the second answers `{"status":"ok","version":"<version>"}`,
+  the version the server runs (the build badge's number). Stop: stop the background task.
+- Ports: server 127.0.0.1:3970, client 5470 (the game at http://localhost:5470, `/admin`), the
+  stand-in website 5380 (D121). Database: the owner's development PostgreSQL (`sc-dev-postgres-1`,
+  127.0.0.1:5570, `apps/server/dev.env`). Mails: Mailpit, UI on 8570.
+- Never write test data into it from a check (CLAUDE.md "Where a check may look and write").
+  `pnpm dev:reset-db` empties it: only on the owner's word.
+- Verified 2026-12-09.
+
+### 12. Development sign-in and admin rights
+
+- In a development build the start page offers the development sign-in (`apps/server/src/devRoutes.ts`):
+  any name, a role (viewer, player, organiser, admin) and a rank; the same name and role is the same
+  account. Development mode only (`SC_DEV=1`); website mode and production answer 404.
+- A standalone account becomes an admin on the development database with
+  `pnpm dev:sc admin promote <name>` (its sessions end; it writes the development database: only on
+  the owner's word). An admin sets up 2FA before the accounts and settings open (README).
+- Not yet verified for this sheet.
+
+### 13. A test show with N cases (the Quick Test)
+
+- As an organiser or admin, `/admin`: set the case count and prizes, type a Quick Test seed (any
+  text; the same seed gives the same bots and sealing), press "Quick Test". It creates the show,
+  fills every case with a bot, seals and starts it with you holding the direction.
+- Seeds used so far: `sc-n1-01` (the default, sk-compare's captures), `sc-n32-30` (30 cases, 3
+  prizes); the case count comes from the form, not the seed. Owners show as the cases are opened
+  (Open, then Owner).
+- Development mode only (no Quick Test in website mode).
+- Not yet verified for this sheet.
+
+### 14. The website-mode preview
+
+Three background processes and a database of its own (README "The local website-mode preview"):
+
+```sh
+docker exec sc-dev-postgres-1 createdb -U sc sc_preview
+```
+
+```sh
+node .local/probe/preview-server.mjs > .local/logs/<task>-preview-server.txt 2>&1
+```
+
+```sh
+SC_MODE=website SC_WEB_PORT=5486 SC_SERVER=http://127.0.0.1:3991 pnpm --filter @sc/web dev > .local/logs/<task>-preview-client.txt 2>&1
+```
+
+```sh
+SC_PROXY_SECRET=<the same secret> pnpm exec sk-preview --slug cases --app http://127.0.0.1:5486 --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET --port 4420 > .local/logs/<task>-preview.txt 2>&1
+```
+
+```sh
+curl -s http://127.0.0.1:3991/games/cases/healthz
+```
+
+- `.local/probe/preview-server.mjs` (git-ignored) starts the game's server in website mode on
+  127.0.0.1:3991 with the database `sc_preview` (the development address with `/sc_preview`) and a
+  secret of 32+ letters; without it, the README's server line does the same. The secret is never
+  written into the repository or a report.
+- Ports: game server 3991, client 5486, the preview at http://127.0.0.1:4420/preview/ (the game at
+  `/games/cases/`). Version: the healthz line.
+- Members: "Preview Host" (organiser who may host), "Preview Player", "Preview Tester"; the bar on
+  `/preview/` switches them. An admin: start `sk-preview` with
+  `--member "Test Admin:admin:host"` (repeat `--member` for each one) (not yet verified).
+- Throw its database away when done (only when the task allows; leave its shows otherwise):
+  `docker exec sc-dev-postgres-1 dropdb -U sc sc_preview`.
+- No Quick Test and no bots in website mode; play a show by hand or make it in development mode on
+  the same database (README).
+- Verified 2026-12-09 (start, healthz 3991, `/games/cases/` 200); createdb and dropdb not yet verified.
+
+### 15. The admin pages
+
+- http://localhost:5470/admin (development) or `/games/cases/admin` in the preview: shows, Quick
+  Test, settings (the version), accounts. An admin needs 2FA set up first (12).
+- Not yet verified for this sheet.
+
+## On GitHub
+
+Poll at most once every 5 minutes; wait with one blocking command, output in a file.
+
+### 16. Wait for CI
+
+```sh
+gh run list --branch kit/v0.44-adoption --workflow ci.yml --limit 1
+```
+
+```sh
+gh run watch <run-id> --exit-status --interval 300 > .local/logs/<task>-ci.txt 2>&1
+```
+
+```sh
+gh run view <run-id> --json jobs --jq ".jobs[] | [.name, .conclusion] | @tsv"
+```
+
+- The first finds the run for the pushed head, the second waits (exit 1 when red; run it in the
+  background), the third lists the jobs; a red job's log as in 9.
+- Jobs: `changes`, `verify`, `e2e` (Chromium journeys), `deploy` (shellcheck and the installer
+  harness), `image` (only when a Dockerfile, compose file or the lockfile changed), `docs`,
+  `security`; CodeQL runs as its own workflow.
+- Verified 2026-12-09.
+
+### 17. The full sweep
+
+```sh
+gh workflow run sweep.yml --ref kit/v0.44-adoption
+```
+
+```sh
+gh run watch <run-id> --exit-status --interval 300 > .local/logs/<task>-sweep.txt 2>&1
+```
+
+- Once, at the end of a chain that changes screens (D123): three parts side by side and a summary
+  job, about 11 min. The first command prints the run's address (its id at the end).
+- Findings: `gh run view <run-id> --log-failed > .local/logs/<task>-sweep-failed.txt`, then search
+  for `the sweep found`; each line names screen, size, root font, theme and the fault. The report
+  and pictures are the artifacts `sweep-report` and `sweep-screens-0` to `-2`:
+  `gh run download <run-id> -n sweep-report -D .local/ci-artifacts/<run-id>` (not yet verified).
+- Verified 2026-12-09.
+
+### 18. A narrowed sweep re-check
+
+```sh
+gh workflow run sweep.yml --ref kit/v0.44-adoption -f checks=probe
+```
+
+- After fixing the sweep's findings: only the kind the fix can have changed (`probe`, `floors`,
+  `axe` or `contrast`, comma separated). Cut text is `probe`.
+- On the PC only narrowed, never the full one:
+  `SK_SWEEP_CHECKS=probe SK_SWEEP_ONLY=<screens> pnpm sweep` (not yet verified).
+- Verified 2026-12-09 (the GitHub form).
+
+## Comparing and pictures
+
+### 19. sk-compare
+
+```sh
+USERPROFILE=C:/Users/weudl/seasonal-cases/.local/compare-home pnpm exec sk-compare --game cases --base <base-ref> --run "pnpm e2e --project=screens e2e/compare.spec.ts" > .local/logs/<task>-compare.log 2>&1
+```
+
+- Once at the end of a chain that changes screens, base = the head the task started from. Run it in
+  the background.
+- `USERPROFILE` is redirected so it writes
+  `.local/compare-home/SeasonalCompare/cases/<kit version>/` (`index.md`, `old`, `new`, `changed`) and
+  never clears `C:\Users\weudl\SeasonalCompare` (it empties its whole `cases` folder first, kit
+  finding SC-N43).
+- Touches: a temporary clone of the base, ports 3980–5485 of the browser tests. Time: about 5 min.
+- Output: the log's last lines list the changed screens; look at each `changed/*.png` (old left, new
+  right).
+- After the merge only: the same `USERPROFILE=… pnpm exec sk-compare --clean cases` (not yet
+  verified).
+- Verified 2026-12-09.
+
+### 20. Screenshots
+
+- Never in the repository: under the git-ignored `.local/screens/<topic>/`; each run first deletes
+  its topic's old state.
+- Pictures for the owner go to `C:\Users\weudl\SeasonalCompare\cases\<task>-pictures\` (the
+  all-sizes test, 10, writes there); nothing under `C:\Users\weudl\SeasonalCompare` is deleted or
+  moved by a task.
+- List a folder for a report: `ls -1 <folder>`, and count the pictures with
+  `find <folder> -name "*.png" -type f -printf "."` (one dot each).
+- Verified 2026-12-09 (both listing commands).
+
+## Server and website integration
+
+### 21. The installer and ops harness
+
+```sh
+sudo bash ops/test/installer.test.sh
+```
+
+- What CI's `deploy` job runs (Linux, as root): every question path, file and verb of `ops/install.sh`
+  and `ops/scases` against a temporary root with stub commands, both website proxies (nginx and
+  Caddy) and their route files. It needs the kit's `ops/` from `node_modules` (or `KIT_OPS`).
+- On this PC only in an Ubuntu container as root, e.g.
+  `docker run --rm -v "C:/Users/weudl/seasonal-cases:/src" -w /src ubuntu:24.04 bash ops/test/installer.test.sh`
+  (not yet verified; earlier sheets ran it in `ubuntu:24.04`).
+- shellcheck as CI runs it:
+  `docker run --rm -v "C:/Users/weudl/seasonal-cases:/mnt" -w /mnt koalaman/shellcheck:v0.10.0 -x ops/install.sh ops/scases ops/test/installer.test.sh`
+  (not yet verified).
+- Output: `FAIL [case]: …` lines and a count; every case removes its temporary root.
+- Verified 2026-12-09 on CI only (the `deploy` job of run 48187565378).
+
+### 22. The website integration tests
+
+```sh
+pnpm exec vitest run apps/server/src/websiteRoutes.test.ts --reporter=dot
+```
+
+- Website mode against the kit's check, in memory: the sign-in route (untrusted, guest, invalid,
+  member), the account mapping and rights, a rename, the player figure, the revocation through the
+  account feed, the base path. Time: about 30 s.
+- The stand-in website in the browser: the website-mode journeys (journey 4 and those that use
+  `e2e/websiteServer.ts` / `e2e/standIn.ts`), run as in 8 (not yet verified).
+- Verified 2026-12-09 (the unit test).

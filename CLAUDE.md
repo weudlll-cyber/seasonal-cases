@@ -106,6 +106,11 @@ The owner is addressed in German by the planning chat, never by files in this re
 The working rule of the kit HANDBOOK "How we check" (K82, K110). "Done" for a piece means built,
 pushed and quick-checked.
 
+The exact command for every check is in [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md) (D132). Read it
+before the first check of every task. Whenever a check had to be searched for, guessed or retried,
+write the working way into HOW-TO-CHECK.md in the same commit. A run that searches for something the
+sheet already answers is a defect of the sheet: fix the sheet.
+
 ### Check tiers
 
 The kit HANDBOOK "Check tiers" (K150, kit v0.56.0), the single source of what runs where:
