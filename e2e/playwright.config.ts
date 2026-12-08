@@ -66,8 +66,9 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      // The accessibility check (axe) runs here only: it is the required job's.
-      testMatch: /(journey.*|access)\.spec\.ts/,
+      // The accessibility check (axe) and the all-sizes stage test (D128) run here only: they are the
+      // required job's.
+      testMatch: /(journey.*|access|stageSizes)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 } },
     },
     {

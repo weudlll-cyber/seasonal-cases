@@ -4,7 +4,8 @@
  *
  * Responsibility: the website-mode ports and proxy secret (test values, never a real secret), and
  *                 the members the stand-in knows: their website ids, names, hosting rights and
- *                 steps (member 9: a 32-character name and three steps, for the header's run).
+ *                 steps (member 9: a 32-character name and three steps, for the header's run; members 20
+ *                 to 29: the owners of the all-sizes test, ./stageSizes.spec.ts).
  * Depends on:     @seasonal/kit/testing (types)
  */
 import type { StandInMember } from '@seasonal/kit/testing';
@@ -21,6 +22,21 @@ const icon = (hex: string) => `/media/step-icons/${hex.repeat(32)}.webp`;
 
 // Exactly the longest name a member can have (the game's NAME_MAX).
 export const LONG_NAME = 'Wolfgang Amadeus Mozart-Schubert';
+
+// The all-sizes test's owners: website ids from OWNER_FIRST on, each name longer than ten characters.
+export const OWNER_FIRST = 20;
+export const OWNERS = [
+  'Annabel Whitfield',
+  'Bartholomew Reyes',
+  'Cordelia Hartmann',
+  'Dominik Castellano',
+  'Evangeline Moreau',
+  'Frederika Lindqvist',
+  'Gwendolyn Okafor',
+  'Hieronymus Baptiste',
+  'Isadora Velasquez',
+  'Josephine Albrecht',
+] as const;
 
 export const MEMBERS: readonly StandInMember[] = [
   {
@@ -41,4 +57,6 @@ export const MEMBERS: readonly StandInMember[] = [
       { ladder: 'investor', name: 'Backer', icon: icon('c') },
     ],
   },
+  // The owners of the all-sizes test (./stageSizes.spec.ts): names longer than ten characters.
+  ...OWNERS.map((name, i) => ({ id: OWNER_FIRST + i, name, role: 'member' as const })),
 ];

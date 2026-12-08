@@ -130,6 +130,10 @@
 
 .badge-figure {
   display: grid;
+  /* One track of the cell's own size, so the owner's figure (the kit's `Figure` at height 100 %, D128)
+     takes the medal's room and not its picture's own height. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
   width: 70%;
   height: 70%;
 }
