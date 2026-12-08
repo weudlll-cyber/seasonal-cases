@@ -628,3 +628,18 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   owner's badge stands over the dimmed rows in sight (a sticky front layer). The owner's badge on a PC
   follows the stage's height. The most cases is 36 (`CASES_RANGE.max`, measured at every PC sweep size
   with the plan's geometry; 900x800 binds).
+
+## 2026-12-07, task SC-N40: five fixes on the stage of design F
+
+- **D127 — The pill, the spread, the plates (owner, 2026-12-07).** The meaning pill under the front case
+  is no larger than the artifact's name label. The case size stays planned for at least 30 cases (D120),
+  but the cases always spread over the rows' full spans. Each owner plate stands directly under its own
+  case. The name text is at least the kit's small text token, not the floor. Built: `front.css` gives
+  the label and the meaning one rule (the body text token, 16 px and 19 px high at 1920x950, 1280x720 and
+  1024x600; the meaning was 20 px and 40 px high); `rowsPlan.ts` gives each row the pitch of its own
+  count, so the outermost cases stand at the spans' ends (the bench 0.84 W, the front row 0.90 W); a
+  plate's top stands at most 0.15 closed-case heights under its case, centred, in both rows
+  (`plates.ts`); a plate that meets another case, plate, the front case or a wall grows narrower, never
+  moves aside; where a back-row plate would reach a front-row case the back row rises and then the front
+  row lowers, each by at most 0.03 H (`rowsShape.ts` `SHIFT_MOST`); the back row is drawn over the front
+  row; the name takes `--sk-fit-font-size-small` (14 px at a 16 px root; the kit has no `-sm` token).

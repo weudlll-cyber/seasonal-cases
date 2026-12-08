@@ -105,6 +105,14 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   the owner's badge follows the stage's height on a PC. The most cases is 36 (900x800 binds; BACKLOG 105
   closed). Renovate #14 (waits for its stability days) and #15 (Node 26, the owner's word) stay open.
   Sweep run 47925613598 green after one round of fixes. The sheet's SC-N39 section has the case-maximum table, the checks and the open questions.
+- **SC-N40 (2026-12-08):** `1.2.0-rc.38`, kit v0.56.0. Five fixes on the design-F stage (D127): the
+  meaning pill the label's size (`front.css`); fewer cases spread over the rows' full spans
+  (`rowsPlan.ts`); each owner plate right under its own case at the small text token, narrower where room
+  is short, the rows shifting by at most 0.03 H (`plates.ts`, `rowsShape.ts` `SHIFT_MOST`); the flight
+  without the jump (`travel.ts`: the arrival stops its flight when undone, `useReturn` in the same render;
+  `CentreStage.tsx`/`front.css`: the pills keep their room on the way home); a smoother glide (`flip.ts`
+  from the plan's spots, no React state while the cases move, the dim on the case's body). The sheet's
+  SC-N40 section has the px, the cause of the jump, the glide table and the checks.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -356,7 +364,13 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   most two lines, one on a screen under 700 px high, more prizes scrolling down inside it (a third line
   at 900x800 or a second at 1024x600 leaves no room for the cases); on a phone the opening and the
   ceremony stand above the rows and the studio's screen and lamps are off behind them. With 30 cases
-  every owner plate is narrower than ten characters at 1024x600 and 900x800 (BACKLOG 101).
+  every owner plate is narrower than ten characters at 1280x720, 1024x600 and 900x800 (BACKLOG 101).
+- SC-N40 (D127), forks taken: the name's token is `--sk-fit-font-size-small` (the kit has no `-sm`);
+  plates keep clear of the other cases' closed bodies, not of an opened lid (clearing the lids would
+  move the rows by 0.05 to 0.13 H, over the 0.03 H allowed), and the back row is drawn over the front
+  row so a plate stays readable over an open front-row lid; with a plate under its own case the plates
+  at 1280x720 are narrower than ten characters for all 30 cases (rc.37: 7), as the pitch there is 74 px;
+  beside the front case a back-row plate in the middle may shrink to its dot.
 - Decided 2026-11-22 and built: the limits, no bots in real shows, the asked trusted range
   (D34, D37), the ceremony and the motion as built (D30, D32), the website-mode rank (D31).
 

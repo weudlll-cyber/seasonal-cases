@@ -54,7 +54,7 @@ const WIDEST_EM = 7.6;
 
 /** The plate's text size, px: the kit's small text token as the fit scale makes it (`--sk-fit-font-size-
  * small`: 0.875 rem scaled, never under the text floor of 14 px and 0.875 rem; ./stage.css, D127). */
-export const plateText = (fontPx: number, fit: number): number =>
+const plateText = (fontPx: number, fit: number): number =>
   Math.max(14, 0.875 * fontPx, fit * 0.875 * fontPx);
 
 /** The widest a plate may be, px, at the text size the plate has. */

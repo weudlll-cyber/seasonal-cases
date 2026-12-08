@@ -3,6 +3,24 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.38 (kit v0.56.0)
+
+- **The meaning pill** under the front case is the size of the artifact's label (D127): the same text
+  token and height (16 px text, 19 px high; it was 20 px and 40 px).
+- **Fewer cases spread over the full rows** (D127): a show of 24 cases keeps the size planned for 30 but
+  stands across the whole bench and front row, the outermost cases at the rows' ends.
+- **Each owner plate stands right under its own case** (D127), centred, in both rows; where room is short
+  a plate grows narrower instead of moving aside, and the rows shift by at most 0.03 of the arena's height
+  to make room. The name is at the kit's small text token (14 px), no longer the body token.
+- **The flight leaves its place with the first frame.** The case no longer shows at the front before it
+  flies (the development build ran the arrival twice); on "Back to stage" it no longer shows in its row
+  for a moment, nor drops before it flies home, and it lands exactly on its place.
+- **A smoother glide:** the row cases glide by their plan's spots without reading the page, React draws
+  nothing while they move, each case carries one animation (the dimming moved to its body), and the
+  lighter picture lasts until the longest flight is over. 30 cases at 1920x950 (production build): the
+  longest frame 100 to 200 ms instead of 183 to 400 ms, frames over 50 ms 2 to 6 instead of 6 to 10 per
+  leg.
+
 ## 1.2.0-rc.37 (kit v0.56.0)
 
 - **The stage of design F (D126):** one composition for every PC size, scaled to the arena's height: the
