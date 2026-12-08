@@ -1,26 +1,27 @@
 /**
  * @file   apps/web/src/stage/rowsPlan.test.ts
- * @brief  Tests the PC stage of design F (D126 to D129) at the PC sweep sizes' arenas, for 2 to the most
+ * @brief  Tests the PC stage of design F (D126 to D131) at the PC sweep sizes' arenas, for 2 to the most
  *         cases (`CASES_RANGE.max`, 36): every case opened at once, its ajar lid included, and every
  *         plate (the staggered rows' low ones too) inside the arena and clear of every other case and plate,
- *         and of the front case with its rise and of the owner tag, wherever the plan says it fits (at the
- *         owner's 1920x950 for 12, 24 and 30 cases); both rows on the template's lines within their play;
- *         the screen between 0.26 H and 0.30 H, clear of the back row; the front case 1.7 row cases; the
- *         back row never moves and the front row keeps its order clear of the front case; fewer cases
- *         spread over the full spans, which keep half a plate from the walls; more cases are never larger.
+ *         and of the front case's body, label and meaning and of the owner tag, wherever the plan says it
+ *         fits (at the owner's 1920x950 for 12, 24 and 30 cases); both rows on the template's lines within
+ *         their play; the screen between 0.26 H and 0.30 H, clear of the back row; the case at the template's
+ *         rule where that fits; the front case 1.7 row cases, its body on the floor in front of the front
+ *         row's feet line; the back row never moves, the front row only where the floor is not enough and
+ *         no further than needed; the tag beside the front case; fewer cases spread over the full spans,
+ *         which keep half a plate from the walls; more cases are never larger.
  */
 import { CASES_RANGE } from '@sc/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { CASE_RATIO, footOf, LID_HALF, widestPlate, type Box } from './caseBox.js';
-import { DEFAULT_PARTS, FRONT_BODY } from './frontBox.js';
-import { tagBelow, tagLeft } from './ownerTag.js';
+import { DEFAULT_PARTS, FRONT_FACE } from './frontBox.js';
 import { lowPlates, platesFor, type PlateSlot } from './plates.js';
-import type { RowsInput, RowsPlan } from './rowsPlan.js';
+import { mostFor, planWith, type RowsInput, type RowsPlan } from './rowsPlan.js';
 import { lidsOf, reachInto, undersOf } from './rowsRoom.js';
 import { planRows } from './rowsSearch.js';
 import { bottomLeast, FRONT_TIMES } from './rowsShift.js';
-import { AT, LINE_PLAY, rowCounts, screenHalf, spanOf, spread } from './rowsShape.js';
+import { AT, footLine, LINE_PLAY, rowCounts, screenHalf, spanOf, spread } from './rowsShape.js';
 import type { Block, Spot } from './spots.js';
 
 // The arenas of the PC sweep sizes (website mode with the dock: 1920x950, 1280x720, 1024x600, 900x800,
@@ -77,14 +78,6 @@ const openRect = (s: Spot, box: Box): Rect => {
   };
 };
 
-/** The owner tag where the plan puts it. */
-function tagRect(plan: RowsPlan, a: { width: number; height: number }): Rect {
-  const arena = { ...a, fontPx: 16, parts: DEFAULT_PARTS };
-  return plan.tag === 'left'
-    ? tagLeft(arena, plan.front)
-    : tagBelow(arena, plan.front, bottomLeast(a.height));
-}
-
 const plateRect = (s: Spot, box: Box, p: PlateSlot): Rect => {
   const top = s.y - box.h / 2 + box.stand + p.dy;
   return { x0: s.x - p.width / 2, x1: s.x + p.width / 2, y0: top, y1: top + box.plate };
@@ -97,11 +90,31 @@ const blockRect = (b: Block, height: number): Rect => ({
   y1: height - b.bottom,
 });
 
-/** The front case: its rise over its foot (the upper part) and its label and meaning (the lower). */
+/** The front case's body and its label and meaning: what no case or plate may meet (D131); its lid and risen
+ * artifact may lie over the dimmed rows. */
 const frontRects = (plan: RowsPlan, height: number): Rect[] => [
-  blockRect(plan.frontAt.upper, height),
+  blockRect(plan.frontAt.body, height),
   blockRect(plan.frontAt.lower, height),
 ];
+
+/** The cases and plates of the front row moved out by `c` from the middle, each on its line (`at`: the
+ * plan's front row's feet). */
+function movedRects(plan: RowsPlan, a: { width: number; height: number }, c: number): Rect[] {
+  const halfF = spanOf(a.width, 'front', WIDEST);
+  const line = footLine(a.height, AT.frontFoot, halfF);
+  const { box } = plan;
+  const spots = spread(plan.idle.slice(plan.back), a.width / 2, halfF, c).map((s) => ({
+    x: s.x,
+    y: line(s.x - a.width / 2) + plan.shift.drop - box.pictureH + box.h / 2,
+  }));
+  const lows = plan.lows.slice(plan.back);
+  const room = { width: a.width, height: Number.POSITIVE_INFINITY, blocks: [] };
+  const plates = platesFor(spots, box, room, { widest: WIDEST, lows });
+  return spots.flatMap((s, i) => [
+    openRect(s, box),
+    plateRect(s, box, plates[i] ?? { width: 0, dy: 0, low: false }),
+  ]);
+}
 
 /** Every pair of rects, one from each list, apart. */
 function expectApart(a: readonly Rect[], b: readonly Rect[], what: string): void {
@@ -149,7 +162,7 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
         expect(plan.fits, `${String(n)} cases fit`).toBe(true);
       }
       if (!plan.fits) continue;
-      const blocks = [plan.frontAt.upper, plan.frontAt.lower];
+      const blocks = [plan.frontAt.body, plan.frontAt.lower];
       for (const [spots, held] of [
         [plan.idle, false],
         [plan.held, true],
@@ -165,7 +178,7 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
           expect(p.width).toBe(WIDEST);
         });
         if (held) {
-          const front = [...frontRects(plan, a.height), tagRect(plan, a)];
+          const front = [...frontRects(plan, a.height), plan.tag];
           expectApart(
             front,
             rects.map((r) => r.r),
@@ -215,9 +228,11 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
         Math.abs(footOf(front.y, plan.box) - sag(front, halfF) - AT.frontFoot * a.height - drop),
       ).toBeLessThanOrEqual(2);
       expect(plan.front).toBeCloseTo(FRONT_TIMES * plan.box.picture, 5);
-      // The front case's body stands below the back row's feet where the plan fits.
+      // The front case's body stands on the floor in front of the front row's feet line where the plan fits.
       if (plan.fits)
-        expect(plan.frontAt.foot - FRONT_BODY * plan.front).toBeGreaterThanOrEqual(backAt);
+        expect(plan.frontAt.foot - FRONT_FACE * plan.front).toBeGreaterThan(
+          AT.frontFoot * a.height + drop,
+        );
     }
   });
 
@@ -236,33 +251,56 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
     }
   });
 
-  it('puts the owner tag at the lower left, or below the front case where that place is taken', () => {
+  it('puts the owner tag on the floor beside the front case, clear of all its parts (D131)', () => {
     for (const n of [12, 24, 30]) {
       const plan = planRows(input, n);
       if (!plan.fits) continue;
-      const tag = tagRect(plan, a);
-      if (plan.tag === 'left') {
-        expect(tag.x0).toBeCloseTo(0.03 * a.width, 5);
-        expect(tag.y1).toBeCloseTo(0.96 * a.height, 5);
+      const { tag, frontAt } = plan;
+      // Its right end a gap left of the label and meaning, its bottom at the floor's least room.
+      expect(tag.x1).toBeCloseTo(frontAt.lower.x0 - 12, 5);
+      expect(tag.x0).toBeGreaterThanOrEqual(0.03 * a.width - 1e-6);
+      expect(tag.y1).toBeCloseTo(a.height - bottomLeast(a.height), 5);
+      // The front case's lid and risen artifact never lie over it.
+      expectApart(
+        [frontAt.upper, frontAt.body, frontAt.lower].map((b) => blockRect(b, a.height)),
+        [tag],
+        'the tag and the front case',
+      );
+    }
+  });
+
+  it('never moves the back row; the front row moves only where the floor is not enough, no further (D131)', () => {
+    for (const n of [12, 24, 30]) {
+      const plan = planRows(input, n);
+      expect(plan.held.slice(0, plan.back)).toEqual(plan.idle.slice(0, plan.back));
+      const xs = plan.held.slice(plan.back).map((s) => s.x);
+      expect(xs).toEqual([...xs].sort((p, q) => p - q));
+      if (!plan.fits) continue;
+      const front = frontRects(plan, a.height);
+      const covers = (c: number): boolean =>
+        movedRects(plan, a, c).some((r) => front.some((f) => meets(r, f)));
+      if (plan.moved === 0) {
+        // Nothing moves where the front case covers nothing of the front row as it stands.
+        expect(plan.held.slice(plan.back)).toEqual(plan.idle.slice(plan.back));
+        expect(covers(0)).toBe(false);
       } else {
-        // Centred under the front case's label and meaning, which stand over it.
-        expect((tag.x0 + tag.x1) / 2).toBeCloseTo(a.width / 2, 5);
-        expect(a.height - plan.frontAt.lower.bottom).toBeLessThanOrEqual(tag.y0);
+        // Moved by the least C that clears the front case (to half a px): one px less still covers.
+        expect(covers(plan.moved)).toBe(false);
+        expect(covers(plan.moved - 1)).toBe(true);
       }
     }
   });
 
-  it('never moves the back row, and the front row keeps its order clear of the front case', () => {
-    const plan = planRows(input, 30);
-    expect(plan.held.slice(0, plan.back)).toEqual(plan.idle.slice(0, plan.back));
-    const xs = plan.held.slice(plan.back).map((s) => s.x);
-    expect(xs).toEqual([...xs].sort((p, q) => p - q));
-    const { lower } = plan.frontAt;
-    plan.held.slice(plan.back).forEach((s) => {
-      expect(s.x + plan.box.w / 2 <= lower.x0 + 0.5 || s.x - plan.box.w / 2 >= lower.x1 - 0.5).toBe(
-        true,
-      );
-    });
+  it("makes a case as wide as the template's rule wherever that fits, never wider", () => {
+    for (const n of [12, 24, 30]) {
+      const plan = planRows(input, n);
+      // Planned for 30 cases at least (D120): the rule and its fit are those of max(n, 30).
+      const m = Math.max(n, 30);
+      const rule = mostFor(input, m, WIDEST);
+      expect(plan.box.picture).toBeLessThanOrEqual(rule + 1e-6);
+      if (planWith(input, m, rule, { lift: 0, drop: 0 }).fits)
+        expect(plan.box.picture).toBeCloseTo(rule, 5);
+    }
   });
 
   it("spreads 12, 20, 24 and 30 cases over the rows' full spans, evenly (D127)", () => {

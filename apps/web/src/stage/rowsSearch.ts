@@ -25,8 +25,9 @@ function playsOf(h: number): Shift[] {
 }
 
 /**
- * The plan with the largest case up to `cap` (picture width) that fits n cases, over every play: per play the
- * largest by halving the steps of 0.5 px between the least case and `cap`; null where none fits.
+ * The plan with the largest case up to `cap` (picture width) that fits n cases, over every play: per play
+ * `cap` itself where it fits (the template's rule, D131), else the largest by halving the steps of 0.5 px
+ * between the least case and `cap`; null where none fits.
  */
 function largest(input: RowsInput, n: number, cap: number): RowsPlan | null {
   const least = TOKEN_LEAST - PICTURE_INSET;
@@ -35,18 +36,20 @@ function largest(input: RowsInput, n: number, cap: number): RowsPlan | null {
   for (const shift of playsOf(input.height)) {
     if (best !== null && best.box.picture >= cap - 1e-9) break;
     const at = (k: number): RowsPlan => planWith(input, n, least + 0.5 * k, shift);
+    const top = planWith(input, n, Math.max(least, cap), shift);
+    if (top.fits) {
+      if (best === null || top.box.picture > best.box.picture + 1e-9) best = top;
+      continue;
+    }
     let lo = at(0);
     if (!lo.fits) continue;
-    let [low, high] = [0, steps];
-    const top = at(high);
-    if (top.fits) lo = top;
-    else
-      while (high - low > 1) {
-        const mid = Math.floor((low + high) / 2);
-        const plan = at(mid);
-        if (plan.fits) [low, lo] = [mid, plan];
-        else high = mid;
-      }
+    let [low, high] = [0, steps + 1];
+    while (high - low > 1) {
+      const mid = Math.floor((low + high) / 2);
+      const plan = at(mid);
+      if (plan.fits) [low, lo] = [mid, plan];
+      else high = mid;
+    }
     if (best === null || lo.box.picture > best.box.picture + 1e-9) best = lo;
   }
   return best;

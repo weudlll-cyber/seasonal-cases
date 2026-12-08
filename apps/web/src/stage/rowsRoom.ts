@@ -10,7 +10,8 @@
  *                 `LID_HALF` picture widths wide each side of its centre (./caseBox.ts). `reachInto` says how
  *                 far (px) the parts of one row reach below the tops of given boxes (the front row's lids):
  *                 0 or less where they clear them, which ./rowsPlan.ts keeps; `lowestOf` is how low they
- *                 reach, which the front case's rise keeps under (./rowsShift.ts). Knows no DOM.
+ *                 reach, which the front case's body and label stand under where the floor lets them
+ *                 (./rowsShift.ts, D131). Knows no DOM.
  * Depends on:     ./spots.js (types), ./caseBox.js, ./plates.js
  */
 import type { Spot } from './spots.js';

@@ -7,17 +7,18 @@
  *                 font and the screen's fit scale, hand them to the plan (./rowsPlan.ts on a PC, D126;
  *                 ./phonePlan.ts on a phone, D118), give the front case's width to ./front.css as
  *                 `--front-cw` on the stage (on a PC also its column's place, `--front-bottom`, and the
- *                 owner tag's, `data-tag` and `--tag-bottom`, D129), and plan
- *                 again whenever any of it changes (a resize, the fit
+ *                 owner tag's scale and box, `--tag-scale`, `--tag-bottom`, `--tag-end`, `--tag-width`,
+ *                 D131), and plan again whenever any of it changes (a resize, the fit
  *                 scale, the root font). The plan needs no measuring of the cases themselves: a case's box
  *                 follows from its size. A PC plan has two sets of spots, idle and held (the back row
- *                 stays, the front row makes room for the case at the front), and the hook returns the one
+ *                 stays, the front row makes room for the case at the front only where the floor in front
+ *                 of it is not enough, D131), and the hook returns the one
  *                 the stage's step asks for (D119), with the plates for it. Returns the spots in px, the
  *                 arena's height, the size to set as `--token`, and on a phone the rows' shelves;
  *                 null where nothing can be measured (a test's DOM has no size), so the cases then stand
  *                 in the middle.
  * Depends on:     react, ./rowsSearch.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
- *                 ./frontBox.js, ./frontGhost.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js (type)
+ *                 ./frontBox.js, ./frontGhost.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js
  */
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
@@ -29,7 +30,7 @@ import { lowPlates, platesFor, type PlateSlot } from './plates.js';
 import { boxOf, CASE_RATIO, widestPlate, type Box } from './caseBox.js';
 import { planRows } from './rowsSearch.js';
 import type { StageShape } from './rowsShape.js';
-import type { TagPlace } from './ownerTag.js';
+import { tagScale, type TagBox } from './ownerTag.js';
 
 // The count every size is planned for at least (D120): a show of fewer cases never gets larger ones.
 const SIZE_FOR = 30;
@@ -97,6 +98,9 @@ function read(scroller: HTMLElement, count: number): Reading | null {
   const fontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
   const free = phone ? left : null;
+  // The owner tag's scale on a PC (D131, ./ownerTag.ts), set before the tag is measured at it.
+  if (phone) stage.style.removeProperty('--tag-scale');
+  else stage.style.setProperty('--tag-scale', String(tagScale(height)));
   const parts = measureFrontParts(stage) ?? DEFAULT_PARTS;
   const { gem, label, meaning, badge, badgeW } = parts;
   const key = [count, width, height, fontPx, fit, free, gem, label, meaning, badge, badgeW].join(
@@ -113,8 +117,9 @@ interface Plans {
   readonly held: Unmarked;
   readonly front: number;
   readonly frontBottom: number | null;
-  // On a PC: where the owner tag stands (./ownerTag.ts) and its bottom px over the arena's; else null.
-  readonly tag: { readonly place: TagPlace; readonly bottom: number } | null;
+  // On a PC: the owner tag's box beside the front case (./ownerTag.ts), px from the arena's top left; else
+  // null.
+  readonly tag: TagBox | null;
 }
 
 /** A plan's layout with its plates, each right under its case (D127), the low ones of a staggered row a line
@@ -178,26 +183,31 @@ function planFor(count: number, r: Reading): Plans {
   );
   const common = { token: plan.size / r.fit, ratio: CASE_RATIO, shape: plan.shape };
   const at = { height: r.height, box: plan.box, back: plan.back, lows: plan.lows };
-  // Held, the plates keep clear of the front case: the case with its risen artifact, its label and meaning.
-  const blocks = [plan.frontAt.upper, plan.frontAt.lower];
+  // Held, the plates keep clear of the front case's body, label and meaning; its lid and risen artifact may
+  // lie over the dimmed rows (D131).
+  const blocks = [plan.frontAt.body, plan.frontAt.lower];
   return {
     idle: { ...laid({ ...at, spots: plan.idle }, r, []), ...common, fits: plan.fits },
     held: { ...laid({ ...at, spots: plan.held }, r, blocks), ...common, fits: plan.fits },
     front: plan.front,
     frontBottom: plan.frontBottom,
-    tag: { place: plan.tag, bottom: plan.tagBottom },
+    tag: plan.tag,
   };
 }
 
-/** The owner tag's place as the stage's `data-tag` and `--tag-bottom` (./ownerBadge.css); none on a phone. */
-function placeTag(stage: HTMLElement, tag: Plans['tag']): void {
+const TAG_VARS = ['--tag-bottom', '--tag-end', '--tag-width'] as const;
+
+/** The owner tag's box as the stage's `--tag-bottom` (px over the arena's bottom), `--tag-end` (its right end,
+ * px from the arena's left) and `--tag-width` (./ownerBadge.css); none on a phone. */
+function placeTag(stage: HTMLElement, tag: Plans['tag'], height: number): void {
   if (tag === null) {
-    delete stage.dataset['tag'];
-    stage.style.removeProperty('--tag-bottom');
+    for (const v of TAG_VARS) stage.style.removeProperty(v);
     return;
   }
-  stage.dataset['tag'] = tag.place;
-  stage.style.setProperty('--tag-bottom', `${String(Math.round(tag.bottom))}px`);
+  const px = (n: number): string => `${String(Math.round(n))}px`;
+  stage.style.setProperty('--tag-bottom', px(height - tag.y1));
+  stage.style.setProperty('--tag-end', px(tag.x1));
+  stage.style.setProperty('--tag-width', px(tag.x1 - tag.x0));
 }
 
 /** The spots are centres in the arena's width less the scrollbar's: shifted by half of it. */
@@ -234,7 +244,7 @@ export function useArenaLayout(
       if (frontBottom === null) stage?.style.removeProperty('--front-bottom');
       else stage?.style.setProperty('--front-bottom', `${String(Math.round(frontBottom))}px`);
       // The owner tag's place on a PC (./ownerBadge.css); a phone's stands under the front case.
-      if (stage !== null) placeTag(stage, tag);
+      if (stage !== null) placeTag(stage, tag, reading.height);
       const planned = `${String(reading.width)}:${String(reading.height)}:${String(reading.fit)}`;
       setPlans({ idle: { ...shifted(idle), planned }, held: { ...shifted(heldPlan), planned } });
     };

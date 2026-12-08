@@ -3,12 +3,12 @@
  * @brief  The owner's badge (./OwnerBadge.tsx): a round medal with the season figure, its short soft
  *         trail, and the orange plate beside it.
  *
- * Responsibility: CSS only. On a PC the plan places the badge (D129, ./ownerTag.ts, the stage's `data-tag`
- *                 and `--tag-bottom`): at the lower left, ending before the front case's widest part (its
- *                 label and meaning: 0.8 of `--front-cw`, at least 6.5 rem, either side of the middle), or
- *                 centred below the front case where the lower left is taken; never over a case or plate.
- *                 The name is in the kit's lead size, never the title size; the owner's whole figure fills
- *                 the medal. It flies in from the left; the trail fades to a faint rest. Colours are the
+ * Responsibility: CSS only. On a PC the plan places the badge (D131, ./ownerTag.ts, the stage's
+ *                 `--tag-end`, `--tag-width` and `--tag-bottom`) on the floor beside the front case, ending a
+ *                 gap before its label and meaning, never over a case or plate, and scales it with the screen
+ *                 (`--tag-scale`, one rule for every PC size). The name is in the kit's lead size scaled
+ *                 with the tag, never under the small size and never the title size, on one line with an
+ *                 ellipsis where it is too long; the owner's whole figure fills the medal. It flies in from the left; the trail fades to a faint rest. Colours are the
  *                 kit's tokens: the medal's ring in the artifact's season colour (autumn for all four), the
  *                 plate in autumn with the kit's text on it. Reduced motion: the kit's motion.css stops the
  *                 flight, the badge stands at its place.
@@ -17,34 +17,21 @@
 
 .owner-badge {
   --badge-ring: var(--sk-color-autumn);
+  /* One size rule for every PC size (D131): the whole tag scaled by `--tag-scale` (./ownerTag.ts, set on
+     the stage by ./useArenaLayout.ts; 1 on a phone), its texts never under the kit's small size. */
+  --tag-s: var(--tag-scale, 1);
   /* The medal's size, and the figure's cell inside its 3 px ring: 86 % of what the ring leaves (D129). */
-  --medal: clamp(2.75rem, 22cqh, 4.5rem);
+  --medal: calc(4.5rem * var(--tag-s));
   --medal-cell: calc((var(--medal) - 6px) * 0.86);
   position: absolute;
-  left: 3%;
+  right: calc(100% - var(--tag-end, 40%));
   bottom: var(--tag-bottom, 4%);
   z-index: 4;
   display: flex;
   align-items: center;
-  gap: var(--sk-space-2);
-  max-width: calc(47% - max(var(--front-cw, 230px) * 0.8, 6.5rem) - 12px);
+  gap: calc(var(--sk-space-2) * var(--tag-s));
+  max-width: var(--tag-width, 37%);
   animation: sc-badge-in var(--sk-duration-slow) var(--sk-ease-out);
-}
-
-/* Where the lower left is taken, centred below the front case, whose column stands over it (D129). */
-.stage[data-tag='below'] .owner-badge {
-  left: 50%;
-  translate: -50% 0;
-}
-
-/* On a PC the stage is a size container: the medal follows its height (`cqh`), so in a low arena (1024x600,
-   900x800: about 230 px) the badge takes less room; from about 330 px of stage height on it keeps its full
-   size. A phone's stage is as high as its rows and no container: there `cqh` falls back to the screen's
-   height, the full size. */
-@media (min-width: 700px) {
-  .stage {
-    container-type: size;
-  }
 }
 
 /* Phone widths (the media query of ./stageParts.css): the badge stands under the front case in the front
@@ -55,7 +42,7 @@
 @media (max-width: 699px) {
   .owner-badge {
     position: relative;
-    left: auto;
+    right: auto;
     bottom: auto;
     order: 1;
     flex-wrap: wrap;
@@ -112,7 +99,7 @@
   top: 50%;
   right: 50%;
   z-index: -1;
-  width: 8rem;
+  width: calc(8rem * var(--tag-s, 1));
   height: 62%;
   translate: 0 -50%;
   border-radius: var(--sk-radius-pill);
@@ -128,7 +115,7 @@
 @keyframes sc-trail {
   from {
     opacity: 1;
-    width: 14rem;
+    width: calc(14rem * var(--tag-s, 1));
   }
 }
 
@@ -159,13 +146,14 @@
   height: 100%;
 }
 
+/* Two lines: "Case N belongs to", then the name with its step badges and the rank chip. */
 .badge-plate {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 0.4em;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
   margin: 0;
-  padding: 2px var(--sk-space-2);
+  padding: 2px calc(var(--sk-space-2) * var(--tag-s));
   border-radius: var(--sk-radius);
   background: var(--sk-color-autumn);
   color: var(--sk-color-on-season);
@@ -173,20 +161,43 @@
 }
 
 .badge-case {
-  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+  overflow: hidden;
+  font-size: max(
+    var(--sk-font-size-small),
+    calc(var(--sk-fit-font-size-body, var(--sk-font-size-body)) * var(--tag-s))
+  );
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-/* The name in the kit's lead size at every size, never the title size (D129). */
+.badge-who {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  min-width: 0;
+}
+
+/* The name in the kit's lead size, scaled down with the tag and never under the small size, never the
+   title size (D129, D131). It stays on one line: a name longer than the tag's room ends in an ellipsis and
+   is never broken inside a word (D131, in place of D60's wrap). */
 .badge-name {
-  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+  min-width: 0;
+  overflow: hidden;
+  font-size: max(
+    var(--sk-font-size-small),
+    calc(var(--sk-fit-font-size-lead, var(--sk-font-size-lead)) * var(--tag-s))
+  );
   line-height: 1.15;
   font-weight: var(--sk-font-weight-heading);
-  /* A long name wraps to a second line; it is never cut with an ellipsis (D60). */
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-/* On the orange plate the rank chip takes the solid colour. */
+/* On the orange plate the rank chip takes the solid colour, at the small size. */
 .badge-plate .rank-badge {
+  flex: none;
   background: var(--sk-color-solid);
   color: var(--sk-color-on-solid);
+  font-size: var(--sk-font-size-small);
 }

@@ -1,20 +1,20 @@
 /**
  * @file   apps/web/src/stage/ownerTag.ts
- * @brief  Where the owner tag stands on a PC (D129): at the stage's lower left, or, where that place is
- *         taken, directly below the case at the front, on the floor.
+ * @brief  Where and how large the owner tag stands on a PC (D131): on the floor beside the case at the front,
+ *         scaled with the screen.
  *
- * Responsibility: pure. The tag (./OwnerBadge.tsx, ./ownerBadge.css) is as high and as wide as
- *                 ./frontGhost.ts measures it with the longest name, never wider than up to the front case's
- *                 label (0.8 front widths, at least 6.5 rem, from the middle, and 12 px). Its lower-left box
- *                 starts 3 % of the width from the left wall, its bottom 4 % of the height over the arena's
- *                 bottom; below the front case it is centred, its bottom `bottom` px over the arena's bottom
- *                 (./rowsShift.ts raises the front case's column over it). ./rowsShift.ts picks the first
- *                 place clear of every case, plate and the front case's parts. Knows no DOM.
+ * Responsibility: pure. One size rule for every PC size: the tag (./OwnerBadge.tsx, ./ownerBadge.css) is
+ *                 scaled by `tagScale`, the arena's height over the height it was drawn for (the template's
+ *                 1920x950 arena), never more than its drawn size; its texts never under the kit's small
+ *                 size (./ownerBadge.css). ./frontGhost.ts measures it at that scale with the longest name.
+ *                 Its box ends a gap left of the front case's label and meaning (`tagBeside`), starts no
+ *                 nearer the left wall than 3 % of the width (a longer name ends in an ellipsis), and its
+ *                 bottom stands at the floor's least room over the arena's bottom. ./rowsShift.ts `tagOf`
+ *                 checks it clear of every case, plate and part of the front case and at least as wide as
+ *                 its medal and ten characters of a name. Knows no DOM.
  * Depends on:     ./frontBox.js (type)
  */
 import type { FrontParts } from './frontBox.js';
-
-export type TagPlace = 'left' | 'below';
 
 /** A box in the arena, px from its top left. */
 export interface TagBox {
@@ -24,34 +24,28 @@ export interface TagBox {
   readonly y1: number;
 }
 
-// The lower-left place: this share of the width from the left wall, this share of the height over the bottom.
+// The arena height (px) the tag was drawn for: the template's 1920x950 arena (D126, D131).
+const DRAWN_FOR = 490;
+// The tag starts no nearer the left wall than this share of the width; it ends this far (px) from the front
+// case's label and meaning.
 const LEFT = 0.03;
-const BOTTOM = 0.04;
+const TAG_GAP = 12;
 
-/** The tag's width: as measured, never past the front case's label (./ownerBadge.css `max-width`). */
-function widthOf(w: number, parts: FrontParts, frontCw: number, fontPx: number): number {
-  return Math.min(parts.badgeW, 0.47 * w - Math.max(0.8 * frontCw, 6.5 * fontPx) - 12);
-}
+/** The tag's scale (`--tag-scale`, ./ownerBadge.css): the arena's height over the drawn one, at most 1. */
+export const tagScale = (height: number): number => Math.min(1, height / DRAWN_FOR);
 
-/** The tag's box at its lower-left place. */
-export function tagLeft(
-  arena: { width: number; height: number; fontPx: number; parts: FrontParts },
-  frontCw: number,
+/**
+ * The tag's box beside the front case: its right end `TAG_GAP` left of the front case's widest part (`lowerX0`,
+ * px from the arena's left), as wide as measured but never past 3 % of the width, its bottom `bottom` px over
+ * the arena's bottom.
+ */
+export function tagBeside(
+  arena: { width: number; height: number; parts: FrontParts },
+  at: { lowerX0: number; bottom: number },
 ): TagBox {
   const { width: w, height: h, parts } = arena;
-  const x0 = LEFT * w;
-  const y1 = h - BOTTOM * h;
-  return { x0, x1: x0 + widthOf(w, parts, frontCw, arena.fontPx), y0: y1 - parts.badge, y1 };
-}
-
-/** The tag's box centred below the front case, its bottom `bottom` px over the arena's bottom. */
-export function tagBelow(
-  arena: { width: number; height: number; fontPx: number; parts: FrontParts },
-  frontCw: number,
-  bottom: number,
-): TagBox {
-  const { width: w, height: h, parts } = arena;
-  const half = widthOf(w, parts, frontCw, arena.fontPx) / 2;
-  const y1 = h - bottom;
-  return { x0: w / 2 - half, x1: w / 2 + half, y0: y1 - parts.badge, y1 };
+  const x1 = at.lowerX0 - TAG_GAP;
+  const width = Math.max(0, Math.min(parts.badgeW, x1 - LEFT * w));
+  const y1 = h - at.bottom;
+  return { x0: x1 - width, x1, y0: y1 - parts.badge, y1 };
 }

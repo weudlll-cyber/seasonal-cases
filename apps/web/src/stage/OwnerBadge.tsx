@@ -7,9 +7,10 @@
  * Responsibility: the badge carries the owner's player figure, whole (kit K153, D128); where no owner is
  *                 shown (nobody claimed the case, a deleted player) the kit's SeasonIcon of the artifact's
  *                 season, or all four in a 2x2 where the artifact has no single season ("all" or
- *                 "none"). On a PC the plan places it at the stage's lower left, or below the front case where
- *                 that is taken, never over a case or plate (D129, ./ownerTag.ts, ./ownerBadge.css); its
- *                 name is in the lead size. A case nobody
+ *                 "none"). On a PC the plan places it on the floor beside the front case and scales it with
+ *                 the screen, never over a case or plate (D131, ./ownerTag.ts, ./ownerBadge.css); its
+ *                 name is in the lead size scaled with it, on one line, a long one cut with an ellipsis
+ *                 (the whole name in its title). A case nobody
  *                 claimed shows "Unclaimed" in place of a name (D34). The name is the view's: the server
  *                 sends it only from this step on (D103). The rank chip stands in for the Discord badge
  *                 until website mode (BACKLOG 4). Under reduced motion the kit's motion.css stops the
@@ -68,15 +69,19 @@ export function OwnerBadge({ show }: { show: PublicShowView }) {
           Case {view.number}
           {view.ownerName === null ? '' : ' belongs to'}
         </span>
-        <span className="badge-name">
-          {ownerText(view.ownerName)}
-          <StepBadges steps={view.ownerSteps} />
-        </span>
-        {view.ownerRank !== null && (
-          <span className="rank-badge" title={`Seasonal rank ${String(view.ownerRank)}`}>
-            Rank {view.ownerRank}
+        {/* One line: the name (cut with an ellipsis where the tag is too narrow, D131), its step badges and
+            the rank chip, which keep their room. */}
+        <span className="badge-who">
+          <span className="badge-name" title={ownerText(view.ownerName)}>
+            {ownerText(view.ownerName)}
           </span>
-        )}
+          <StepBadges steps={view.ownerSteps} />
+          {view.ownerRank !== null && (
+            <span className="rank-badge" title={`Seasonal rank ${String(view.ownerRank)}`}>
+              Rank {view.ownerRank}
+            </span>
+          )}
+        </span>
       </p>
     </div>
   );

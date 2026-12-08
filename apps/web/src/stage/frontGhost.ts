@@ -18,13 +18,15 @@ import type { FrontParts } from './frontBox.js';
 
 /** One hidden element with the classes of a part of the front case, appended to `host`. Its top is set and
  * its bottom released: a part placed by its bottom (the owner tag's `--tag-bottom`) would otherwise stretch
- * from the stage's top to there. */
+ * from the stage's top to there; so too its right end and its width's cap (the tag's `--tag-end` and
+ * `--tag-width`, which the plan sets from this very measure). */
 function ghost(host: HTMLElement, tag: string, className: string, inner = ''): HTMLElement {
   const el = document.createElement(tag);
   el.className = className;
   el.setAttribute('aria-hidden', 'true');
   el.style.cssText =
-    'position:absolute;left:-9999px;top:0;bottom:auto;visibility:hidden;pointer-events:none';
+    'position:absolute;left:-9999px;right:auto;top:0;bottom:auto;max-width:none;' +
+    'visibility:hidden;pointer-events:none';
   el.innerHTML = inner;
   host.append(el);
   return el;
@@ -34,7 +36,8 @@ function ghost(host: HTMLElement, tag: string, className: string, inner = ''): H
 // plan keeps its band free for every owner (./rowsPlan.ts, D128).
 const BADGE =
   '<span class="badge-medal"></span><p class="badge-plate"><span class="badge-case">Case 36 belongs to</span>' +
-  '<span class="badge-name">Wolfgang Amadeus Mozart-Schubert</span><span class="rank-badge">Rank 5</span></p>';
+  '<span class="badge-who"><span class="badge-name">Wolfgang Amadeus Mozart-Schubert</span>' +
+  '<span class="rank-badge">Rank 5</span></span></p>';
 
 /** The heights of the risen gem, the label, one line of the meaning and the owner's badge (and its width),
  * or null with no layout. */

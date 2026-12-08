@@ -5,9 +5,10 @@
  *
  * Responsibility: the pure side of ./front.css for the plans. On a PC the plan (./rowsPlan.ts) sets the
  *                 front case's width (1.7 row cases, D126) and its column's bottom (`Arena.bottom`); a
- *                 phone's front case is the preferred width where the screen has room. The case takes two
+ *                 phone's front case is the preferred width where the screen has room. The case takes
  *                 parts of the arena (`frontShape`): the narrow one of the case and its risen artifact over
- *                 its foot, the wide one of the label and the meaning under it (D125).
+ *                 its foot, its body alone (what stands on the floor in front of the rows, D131), the wide
+ *                 one of the label and the meaning under it (D125).
  * Depends on:     ./spots.js (type)
  */
 import type { Block } from './spots.js';
@@ -56,7 +57,7 @@ const bottomOf = (arena: Arena): number => arena.bottom ?? arena.height * 0.06;
 
 // The closed front case above its foot, its handle included, in case widths (`frontBlock`: the body 0.443
 // and 0.16 over it).
-export const FRONT_BODY = 0.603;
+const FRONT_BODY = 0.603;
 
 /**
  * Where the front case's foot stands, px from the arena's top: its label and its meaning stand under it
@@ -97,11 +98,18 @@ function frontBlock(arena: Arena, cw: number): Block {
   };
 }
 
-/** The case at the front in two parts: the case with its lid and risen artifact over its foot, as
- * wide as the open lid (0.6 widths each side), and its label and meaning under the foot (`frontBlock`'s
- * width); the foot itself, px from the arena's top. */
+// The front case's body as painted: its front face (0.5 widths, ./case.css `--ch`) and the latches over it,
+// in case widths over its foot, and half its width each side (the face comes towards the viewer, 0.56).
+export const FRONT_FACE = 0.58;
+const FACE_HALF = 0.56;
+
+/** The case at the front in parts: the case with its lid and risen artifact over its foot, as wide as the
+ * open lid (0.6 widths each side); its body alone (`FRONT_FACE`), the part that stands on the floor in front
+ * of the rows (D131), while the lid and the artifact may lie over the dimmed rows behind it; and its label
+ * and meaning under the foot (`frontBlock`'s width); the foot itself, px from the arena's top. */
 export interface FrontShape {
   readonly upper: Block;
+  readonly body: Block;
   readonly lower: Block;
   readonly foot: number;
 }
@@ -113,12 +121,14 @@ export function frontShape(arena: Arena, cw: number): FrontShape {
   const split = arena.height - foot;
   const top = whole.bottom + whole.height;
   const half = 0.6 * cw;
+  const mid = arena.width / 2;
   return {
-    upper: {
-      x0: arena.width / 2 - half,
-      x1: arena.width / 2 + half,
+    upper: { x0: mid - half, x1: mid + half, bottom: split, height: top - split },
+    body: {
+      x0: mid - FACE_HALF * cw,
+      x1: mid + FACE_HALF * cw,
       bottom: split,
-      height: top - split,
+      height: FRONT_FACE * cw,
     },
     lower: { ...whole, height: split - whole.bottom },
     foot,

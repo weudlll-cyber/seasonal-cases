@@ -59,10 +59,26 @@ describe('the owner’s badge', () => {
     expect(seasons(container)).toEqual(['spring', 'summer', 'autumn', 'winter']);
   });
 
-  it('names the owner in the lead size, never the title size, where the plan puts it', () => {
-    expect(CSS).toMatch(/\.badge-name \{\s*font-size: var\(--sk-fit-font-size-lead,/);
+  it('names the owner in the lead size scaled with the tag, never under the small size nor the title size, where the plan puts it (D131)', () => {
+    const name = /\.badge-name \{[^}]*\}/.exec(CSS)?.[0] ?? '';
+    expect(name).toMatch(
+      /font-size: max\(\s*var\(--sk-font-size-small\),\s*calc\(var\(--sk-fit-font-size-lead, var\(--sk-font-size-lead\)\) \* var\(--tag-s\)\)/,
+    );
+    // One line, a long name cut with an ellipsis, never broken inside a word.
+    expect(name).toMatch(/white-space: nowrap;/);
+    expect(name).toMatch(/text-overflow: ellipsis;/);
     expect(CSS).not.toMatch(/font-size-title/);
+    expect(CSS).toMatch(/--medal: calc\(4\.5rem \* var\(--tag-s\)\);/);
+    expect(CSS).toMatch(/right: calc\(100% - var\(--tag-end, 40%\)\);/);
     expect(CSS).toMatch(/bottom: var\(--tag-bottom, 4%\);/);
-    expect(CSS).toMatch(/\.stage\[data-tag='below'\] \.owner-badge \{\s*left: 50%;/);
+    expect(CSS).toMatch(/max-width: var\(--tag-width, 37%\);/);
+  });
+
+  it('keeps the name, its step badges and the rank on one line, the whole name in its title', () => {
+    const { container } = render(<OwnerBadge show={liveView('owner', KEY)} />);
+    const who = container.querySelector('.badge-who');
+    const name = who?.querySelector('.badge-name');
+    expect(name?.getAttribute('title')).toBe(name?.textContent);
+    expect(who?.querySelector('.rank-badge')).not.toBeNull();
   });
 });
