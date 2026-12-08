@@ -38,5 +38,6 @@ overrides:
   # 6.6.13 is the first fix.
   engine.io: '>=6.6.13 <7'
   # eslint 10.13.0 and its plugins pull cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m, command injection
-  # on Windows when spawning batch files; dev dependency only); 7.1.0 is the first fix.
-  cross-spawn: '>=7.1.0 <8'
+  # on Windows when spawning batch files; dev dependency only); 7.1.0 is the first fix. Major 8
+  # since Renovate PR #18 (SC-N38), the floor kept.
+  cross-spawn: '>=7.1.0 <9'
