@@ -654,4 +654,19 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   taken onto master instead. Kit v0.57.0 is adopted now. The player figure from the website (kit v0.57.0,
   K153) is shown wherever Cases shows a player; on the opened case's owner tag the owner's player figure
   replaces the season figure; the small owner plates under the cases on the stage show no figure (name
-  only, the ten-character rule stays).
+  only, the ten-character rule stays). Built: `caseBox.ts` holds `LID_HALF` (0.56 picture widths, the
+  painted lid's half width) and the widest plate (8.2 em of the small text token); `rowsShift.ts`
+  (`heldClear`) lifts the back row, with no limit but the arena's top less the lid's rise and 3 px, and
+  lowers the front row until no lid reaches another case; `rowsPlan.ts` picks the first way of making
+  room (rise, smaller cases, plates) whose plan for max(N, 30) fits, so the case size stays one for
+  every count (D120); `plates.ts` (`platesFor`, `lowPlates`) drops every second plate of a row by a
+  line where neighbours leave fewer than ten characters, and `phonePlan.ts` does the same on the phone
+  (at most five to a shelf); the plan says `data-fits` on `.arena-scroll`. Master took the cross-spawn
+  range in PR #21. The route copies `X-Acting-User-Figure` from the authorize answer and clears a forged
+  one (`ops/lib/route.sh`, through the kit's `SK_ROUTE_IDENTITY_HEADERS`); the server keeps the figure the
+  kit read with each sign-in (`accounts.figure`, migration 0006), and else draws the member's random
+  figure (`randomFigure` of the website user id, of the account id for a standalone account); the views
+  carry it exactly where the name is shown (`projection.ts`), the data download holds it; the web draws
+  it only with the kit's `Figure` (`lib/PlayerFigure.tsx`): a bust beside the name in the prize row, the
+  players, the registration board, the chronicle and the result, the whole figure in the owner tag's medal
+  and, laughing, in the ceremony's lower third. `e2e/stageSizes.spec.ts` proves it at six sizes.

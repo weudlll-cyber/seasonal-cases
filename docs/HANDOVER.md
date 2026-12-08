@@ -115,6 +115,15 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   SC-N40 section has the px, the cause of the jump, the glide table and the checks. Sweep 47952817749
   green at the first run; sk-compare `C:\Users\weudl\SeasonalCompare\cases\0.56.0\`; pictures
   `C:\Users\weudl\SeasonalCompare\cases\SC-N40-pictures\`.
+- **SC-N41 (2026-12-08):** `1.2.0-rc.39`, kit v0.57.0 (D128). Opened lids clear every case (the rows move
+  apart as far as needed, `rowsShift.ts` `heldClear`); staggered plates with at least ten characters
+  (`plates.ts`, `phonePlan.ts`; BACKLOG 101 closed); the player figure (K153): the route copies
+  `X-Acting-User-Figure`, the server keeps it per account (migration 0006), busts beside the names, the
+  whole figure on the owner tag and laughing in the ceremony, none on the stage plates; master took the
+  cross-spawn range in PR #21 (Renovate #18 closed). `e2e/stageSizes.spec.ts` runs in CI's `e2e` job:
+  six sizes, light and dark, 12, 24 and 30 cases, idle and opened. The sheet's SC-N41 section has the
+  per-size table, the checks and the questions; pictures
+  `C:\Users\weudl\SeasonalCompare\cases\SC-N41-pictures\`.
 - **Night chain SC-N16 (2026-11-27):** `1.1.0-rc.8`, kit v0.40.0 (D94) with its rules about where
   a check may look and write; the development database was emptied (D95)
   ([NIGHT-2026-11-27-kit-0.40.md](NIGHT-2026-11-27-kit-0.40.md)).
@@ -274,8 +283,9 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.56.0, newest v0.57.0, 1 release behind` (`pnpm kit:check`, 2026-12-08,
-  end of task SC-N40; v0.57.0 adds the player figure, K153); the pin changes only on the owner's word, branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+- **Kit:** `kit: pinned v0.57.0, newest v0.57.0, current` (`pnpm kit:check`, 2026-12-08, end of task
+  SC-N41; v0.57.0's player figure, K153, is adopted, D128); the pin changes only on the owner's word,
+  branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139, the website's GAME-INTEGRATION.md §4) are not used
   yet; they are planned as the next task (BACKLOG 93). v0.56.0's check tiers (K150) and knip (K151)
@@ -365,8 +375,15 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   plates stand over their cases (the band under them is the front row's); a PC's prize row takes at
   most two lines, one on a screen under 700 px high, more prizes scrolling down inside it (a third line
   at 900x800 or a second at 1024x600 leaves no room for the cases); on a phone the opening and the
-  ceremony stand above the rows and the studio's screen and lamps are off behind them. With 30 cases
-  every owner plate is narrower than ten characters at 1280x720, 1024x600 and 900x800 (BACKLOG 101).
+  ceremony stand above the rows and the studio's screen and lamps are off behind them.
+- SC-N41 (D128), the questions: with a case open at the front no PC size leaves the owner badge's band
+  free for the longest name (the plan says `data-fits` false); there the badge may lie over front-row
+  cases (1280x720 with 24 and 30, 1024x600 with 30) and some plates show fewer than ten characters.
+  Proposal: let the cases shrink by up to about 10 % for the badge's band, or show the badge's name in
+  the lead size on a PC. Idle, 1280x720 with 30 cases and 1024x600 and 900x800 with 24 and 30 do not
+  fit either (plates under ten characters; at 900x800 with 30 opened, lid over lid). The painted lids
+  reach 0.13 to 0.26 picture widths above the picture, against the plans' `LID_RISE` 0.08 (the plans
+  keep 3 px at the top, `rowsShift.ts` `TOP_GAP`).
 - SC-N40 (D127), forks taken: the name's token is `--sk-fit-font-size-small` (the kit has no `-sm`);
   plates keep clear of the other cases' closed bodies, not of an opened lid (clearing the lids would
   move the rows by 0.05 to 0.13 H, over the 0.03 H allowed), and the back row is drawn over the front

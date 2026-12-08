@@ -3,6 +3,20 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.39 (kit v0.57.0)
+
+- **Opened lids never cover another case** (D128): the rows move apart as far as the lids need; the back
+  row may rise to the arena's top.
+- **Staggered plates** (D128): where neighbouring owner plates would show fewer than ten characters, every
+  second one stands a line lower, on the PC and on the phone (at most five cases to a shelf there).
+- **The player figure** (D128, kit K153): the website's figure of each player, beside the name in the
+  prize row, the players, the registration board, the chronicle and the result; whole in the owner tag
+  in place of the season figure, and laughing in the ceremony. The stage's small owner plates show the
+  name only. A member without a figure gets the website's random one; it is in the data download.
+- **Kit v0.57.0.** Master takes cross-spawn in the range `>=7.1.0 <9` (PR #21) instead of Renovate #18.
+- **Every size proved in CI:** the stage at six sizes, light and dark, 12, 24 and 30 cases, idle and with
+  a case at the front (`e2e/stageSizes.spec.ts`).
+
 ## 1.2.0-rc.38 (kit v0.56.0)
 
 - **The meaning pill** under the front case is the size of the artifact's label (D127): the same text
