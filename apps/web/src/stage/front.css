@@ -88,6 +88,12 @@
   color: var(--sk-color-text-muted);
 }
 
+/* On the way home the case flies alone (D125): the pills keep their room, so the case stays where it stood
+   when "Back to stage" came (SC-N40: taking them out dropped the case by their height before it flew). */
+.centre[data-phase='home'] :is(.rise-label, .centre-meaning) {
+  visibility: hidden;
+}
+
 @keyframes sc-fade-in {
   from {
     opacity: 0;

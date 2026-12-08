@@ -96,8 +96,9 @@ function FrontCase({ show, view, phase }: FrontCaseProps) {
           ) : undefined}
         </CasePicture>
       </div>
-      {/* The label and the meaning stand under the case (D125), at the front only: home, the case flies alone. */}
-      {artifact !== null && phase === 'front' && (
+      {/* The label and the meaning stand under the case (D125), seen at the front only: home, the case flies
+          alone. They keep their room on the way home (hidden, ./front.css), so the case does not drop into it. */}
+      {artifact !== null && (
         <>
           <p className="rise-label" aria-hidden="true">
             {riseLabel(show, artifact)}
