@@ -83,9 +83,11 @@
     backwards;
 }
 
+/* "No prize": a quiet pill that still stands out from the floor in both themes (SC-N44: the second surface
+   all but vanished on the dark stage), the kit's text on a fill mixed from its text and surface colours. */
 .centre-meaning.is-blank {
-  background: var(--sk-color-surface-2);
-  color: var(--sk-color-text-muted);
+  background: color-mix(in srgb, var(--sk-color-text) 18%, var(--sk-color-surface));
+  color: var(--sk-color-text);
 }
 
 /* On the way home the case flies alone (D125): the pills keep their room, so the case stays where it stood

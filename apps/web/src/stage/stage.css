@@ -257,6 +257,31 @@ button.case-body:focus-visible {
   transform: translateZ(calc(var(--cd) / -2)) rotateX(calc(90deg + var(--row-lid-deg)));
 }
 
+/* The gap visible at row size (SC-N44): a bright strip of the season's light along the body's top edge,
+   under the ajar lid, reaching no higher than the lid's rise (0.2 case widths, ./caseReach.ts); the open
+   latches in light metal with a glow of the tint, so they read as flipped up. */
+.case-token .case-picture.is-open::after {
+  content: '';
+  position: absolute;
+  bottom: calc(var(--below) + var(--ch) - var(--cw) * 0.03);
+  left: 6%;
+  right: 6%;
+  height: calc(var(--cw) * 0.12);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--tint) 40%, var(--cp-light)),
+    color-mix(in srgb, var(--tint) 85%, transparent) 55%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.case-token .case-picture.is-open .cp-latch {
+  background: var(--cp-light);
+  box-shadow: 0 0 calc(var(--cw) * 0.08) var(--tint);
+}
+
 .case-token .cp-content .artifact {
   font-size: calc(var(--cw) * 0.26);
 }

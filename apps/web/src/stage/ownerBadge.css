@@ -20,9 +20,11 @@
   /* One size rule for every PC size (D131): the whole tag scaled by `--tag-scale` (./ownerTag.ts, set on
      the stage by ./useArenaLayout.ts; 1 on a phone), its texts never under the kit's small size. */
   --tag-s: var(--tag-scale, 1);
-  /* The medal's size, and the figure's cell inside its 3 px ring: 86 % of what the ring leaves (D129). */
+  /* The medal's size, and the figure's cell inside its 3 px ring: 92 % of what the ring leaves, so the
+     figure fills the circle at every size, a phone's least medal too, its head and feet within it (D129,
+     SC-N44). */
   --medal: calc(4.5rem * var(--tag-s));
-  --medal-cell: calc((var(--medal) - 6px) * 0.86);
+  --medal-cell: calc((var(--medal) - 6px) * 0.92);
   position: absolute;
   right: calc(100% - var(--tag-end, 40%));
   bottom: var(--tag-bottom, 4%);
