@@ -1,14 +1,15 @@
 /**
  * @file   e2e/stageTemplate.ts
- * @brief  The approved template's lines and sizes as the all-sizes test asserts them on a PC (D126, D129):
- *         the studio screen, the rows' feet, the front case's size, the owner tag's name size.
+ * @brief  The approved template's lines and sizes as the all-sizes test asserts them on a PC (D126, D129,
+ *         D131): the studio screen, the rows' feet, the front case's size and its body on the floor in front
+ *         of the front row, the row case's size against the template's rule, the owner tag's name size.
  *
  * Responsibility: each function takes the reads of ./stageReads.ts and returns the faults it found as short
  *                 English lines; none means the template holds. The shares of the arena height H are the
  *                 template's (./apps/web/src/stage/rowsShape.ts `AT`, `SAG`; ./rowsShift.ts `FRONT_TIMES`).
  * Depends on:     ./stageReads.ts (types)
  */
-import type { ArenaRead, Box, CaseRead, SetRead } from './stageReads.js';
+import type { ArenaRead, Box, CaseRead, FrontRead, SetRead } from './stageReads.js';
 
 const px = (n: number): string => n.toFixed(1);
 const meet = (a: Box, b: Box): boolean =>
@@ -79,6 +80,73 @@ export function frontOf(set: SetRead): string[] {
   const times = frontCase / rowCase;
   return Math.abs(times / FRONT_TIMES - 1) > FRONT_PLAY
     ? [`front case ${px(frontCase)} px, ${times.toFixed(2)} times a row case`]
+    : [];
+}
+
+/**
+ * With a case at the front, its body (its front face and latches) on the floor in front of the front row's
+ * feet line (D131): its top under the line's middle, which the front row's cases give (each case's foot less
+ * the line's fall at its x; the row parts and moves only along its line).
+ */
+export function floorOf(front: FrontRead, cases: readonly CaseRead[], arena: ArenaRead): string[] {
+  const body = front.parts.filter((p) => p.what === 'case' || p.what === 'latch');
+  if (body.length === 0) return [];
+  const { box } = arena;
+  const w = box.r - box.l;
+  const h = box.b - box.t;
+  const mid = (box.l + box.r) / 2;
+  const widest = Math.round(8.2 * arena.plateFont);
+  const half = Math.min((ROWS.front.span * w) / 2, w / 2 - widest / 2 - 1);
+  const middles = cases
+    .filter((c) => !c.back && c.picture !== null)
+    .map((c) => {
+      const pic = c.picture ?? box;
+      const x = Math.min(Math.abs((pic.l + pic.r) / 2 - mid), half);
+      return pic.b - SAG * h * (x / half) ** 2;
+    });
+  if (middles.length === 0) return [];
+  const line = Math.max(...middles);
+  const top = Math.min(...body.map((p) => p.box.t));
+  return top < line - 1
+    ? [
+        `front case body top ${px(top - box.t)} px, ${px(line - top)} px behind the front row's feet line`,
+      ]
+    : [];
+}
+
+// The template's rule for a row case (D126, D131): 0.78 of the tighter row's pitch, at most the width whose
+// closed height (0.75 widths) is 0.155 H, at most 120 px; planned for 30 cases at least (D120); 10 % either way.
+const PITCH_SHARE = 0.78;
+const ROW_HIGH = 0.155;
+const CLOSED_HIGH = 0.75;
+const PICTURE_MOST = 120;
+const SIZE_PLAY = 0.1;
+
+/** The template's rule for a row case's picture width in this arena with `count` cases. */
+export function ruleOf(arena: ArenaRead, count: number): number {
+  const { box } = arena;
+  const w = box.r - box.l;
+  const h = box.b - box.t;
+  const m = Math.max(count, 30);
+  const back = Math.round((m * 14) / 30);
+  const widest = Math.round(8.2 * arena.plateFont);
+  const pitch = (row: 'back' | 'front', n: number): number => {
+    const half = Math.min((ROWS[row].span * w) / 2, w / 2 - widest / 2 - 1);
+    return n > 1 ? (2 * half) / (n - 1) : Number.POSITIVE_INFINITY;
+  };
+  const byPitch = PITCH_SHARE * Math.min(pitch('back', back), pitch('front', m - back));
+  return Math.min(byPitch, (ROW_HIGH * h) / CLOSED_HIGH, PICTURE_MOST);
+}
+
+/** A row case within 10 % of the template's rule (D131). */
+export function sizeOf(set: SetRead, arena: ArenaRead, count: number): string[] {
+  const { rowCase } = set;
+  if (rowCase === null) return [];
+  const rule = ruleOf(arena, count);
+  return Math.abs(rowCase / rule - 1) > SIZE_PLAY
+    ? [
+        `row case ${px(rowCase)} px, ${((rowCase / rule) * 100).toFixed(0)} % of the rule's ${px(rule)} px`,
+      ]
     : [];
 }
 

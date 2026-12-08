@@ -14,7 +14,15 @@
 import { CASES_RANGE } from '@sc/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CASE_RATIO, footOf, LID_HALF, widestPlate, type Box } from './caseBox.js';
+import {
+  CASE_RATIO,
+  footOf,
+  LID_HALF,
+  PICTURE_INSET,
+  TOKEN_LEAST,
+  widestPlate,
+  type Box,
+} from './caseBox.js';
 import { DEFAULT_PARTS, FRONT_FACE } from './frontBox.js';
 import { lowPlates, platesFor, type PlateSlot } from './plates.js';
 import { mostFor, planWith, type RowsInput, type RowsPlan } from './rowsPlan.js';
@@ -154,7 +162,7 @@ describe('the rows', () => {
 describe.each(ARENAS)('the stage of $width x $height', (a) => {
   const input = inputOf(a);
 
-  it('keeps every case opened, every plate, the front case and the tag apart and inside where it fits', () => {
+  it('keeps every case opened and every plate apart and inside where it fits, idle and held', () => {
     for (let n = 2; n <= MOST; n += 1) {
       const plan = planRows(input, n);
       // The owner's main size fits the shows of the all-sizes test (D129).
@@ -162,12 +170,10 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
         expect(plan.fits, `${String(n)} cases fit`).toBe(true);
       }
       if (!plan.fits) continue;
-      const blocks = [plan.frontAt.body, plan.frontAt.lower];
-      for (const [spots, held] of [
-        [plan.idle, false],
-        [plan.held, true],
-      ] as const) {
-        const room = { width: a.width, height: a.height, blocks: held ? blocks : [] };
+      // Held, the front case and the owner tag may lie over the dimmed rows; the rows' own cases and plates
+      // stay apart and whole (D131, 2026-12-08).
+      for (const spots of [plan.idle, plan.held]) {
+        const room = { width: a.width, height: a.height, blocks: [] };
         const plates = platesFor(spots, plan.box, room, { widest: WIDEST, lows: plan.lows });
         const rects = spots.flatMap((s, i) => [
           { r: openRect(s, plan.box), owner: i },
@@ -177,14 +183,6 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
         plates.forEach((p) => {
           expect(p.width).toBe(WIDEST);
         });
-        if (held) {
-          const front = [...frontRects(plan, a.height), plan.tag];
-          expectApart(
-            front,
-            rects.map((r) => r.r),
-            'the front case and the tag',
-          );
-        }
         rects.forEach(({ r }) => {
           expect(r.x0).toBeGreaterThanOrEqual(-0.5);
           expect(r.x1).toBeLessThanOrEqual(a.width + 0.5);
@@ -240,7 +238,8 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
     for (const n of [13, 24, 30, MOST]) {
       const plan = planRows(input, n);
       const { lift, drop } = plan.shift;
-      if (lift + drop <= 2 * LINE_PLAY * a.height + 1e-9) continue;
+      // A plan that does not fit (the cases kept at the rule, D131) promises no clear lids.
+      if (!plan.fits || lift + drop <= 2 * LINE_PLAY * a.height + 1e-9) continue;
       const back = plan.idle.slice(0, plan.back);
       const front = [...plan.idle.slice(plan.back), ...plan.held.slice(plan.back)];
       const lows = plan.lows.slice(0, plan.back);
@@ -269,7 +268,7 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
     }
   });
 
-  it('never moves the back row; the front row moves only where the floor is not enough, no further (D131)', () => {
+  it('never moves the back row; the front row moves only where the floor is not enough, no further, or lies under the front case (D131)', () => {
     for (const n of [12, 24, 30]) {
       const plan = planRows(input, n);
       expect(plan.held.slice(0, plan.back)).toEqual(plan.idle.slice(0, plan.back));
@@ -280,9 +279,9 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
       const covers = (c: number): boolean =>
         movedRects(plan, a, c).some((r) => front.some((f) => meets(r, f)));
       if (plan.moved === 0) {
-        // Nothing moves where the front case covers nothing of the front row as it stands.
+        // Unmoved where the front case covers nothing of the front row as it stands, or where no make-room
+        // clears it: the front case then lies over the dimmed row (D131, 2026-12-08).
         expect(plan.held.slice(plan.back)).toEqual(plan.idle.slice(plan.back));
-        expect(covers(0)).toBe(false);
       } else {
         // Moved by the least C that clears the front case (to half a px): one px less still covers.
         expect(covers(plan.moved)).toBe(false);
@@ -300,6 +299,10 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
       expect(plan.box.picture).toBeLessThanOrEqual(rule + 1e-6);
       if (planWith(input, m, rule, { lift: 0, drop: 0 }).fits)
         expect(plan.box.picture).toBeCloseTo(rule, 5);
+      // Where no case fits, a case above the least one keeps the idle rows, or the screen, the front case
+      // and the tag (D131).
+      if (!plan.fits && plan.box.picture > TOKEN_LEAST - PICTURE_INSET + 1e-6)
+        expect(plan.rests || plan.stands).toBe(true);
     }
   });
 

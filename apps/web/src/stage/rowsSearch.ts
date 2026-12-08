@@ -4,8 +4,10 @@
  *         the rows' plays.
  *
  * Responsibility: pure. `planRows` finds the largest case at which the plan fits, over the rows' plays
- *                 (`largest`), planned for max(N, 30) cases (D120); where even the least case does not fit,
- *                 the least case on the lines, `fits` false (its plan all the same).
+ *                 (`largest`), never larger than 30 cases get (D120); where even the least case does not fit,
+ *                 the largest at which the idle rows (`rests`) and the screen, the front case and the owner
+ *                 tag (`stands`, D131) hold, then either alone, else the least case (`bestOf`), `fits` false
+ *                 (its plan all the same).
  * Depends on:     ./caseBox.js, ./rowsShape.js, ./rowsPlan.js
  */
 import { PICTURE_INSET, TOKEN_LEAST, widestPlate } from './caseBox.js';
@@ -24,12 +26,21 @@ function playsOf(h: number): Shift[] {
   return plays.sort((a, b) => a.lift + Math.abs(a.drop) - (b.lift + Math.abs(b.drop)));
 }
 
+/** The larger of two plans' cases; `best` where they are equal. */
+const larger = (best: RowsPlan | null, plan: RowsPlan): RowsPlan =>
+  best === null || plan.box.picture > best.box.picture + 1e-9 ? plan : best;
+
 /**
- * The plan with the largest case up to `cap` (picture width) that fits n cases, over every play: per play
- * `cap` itself where it fits (the template's rule, D131), else the largest by halving the steps of 0.5 px
- * between the least case and `cap`; null where none fits.
+ * The plan with the largest case up to `cap` (picture width) for n cases that `holds` (by default: fits),
+ * over every play: per play `cap` itself where it holds (the template's rule, D131), else the largest by
+ * halving the steps of 0.5 px between the least case and `cap`; null where none holds.
  */
-function largest(input: RowsInput, n: number, cap: number): RowsPlan | null {
+function largest(
+  input: RowsInput,
+  n: number,
+  cap: number,
+  holds: (plan: RowsPlan) => boolean = (plan) => plan.fits,
+): RowsPlan | null {
   const least = TOKEN_LEAST - PICTURE_INSET;
   const steps = Math.max(0, Math.floor((cap - least) / 0.5));
   let best: RowsPlan | null = null;
@@ -37,32 +48,44 @@ function largest(input: RowsInput, n: number, cap: number): RowsPlan | null {
     if (best !== null && best.box.picture >= cap - 1e-9) break;
     const at = (k: number): RowsPlan => planWith(input, n, least + 0.5 * k, shift);
     const top = planWith(input, n, Math.max(least, cap), shift);
-    if (top.fits) {
-      if (best === null || top.box.picture > best.box.picture + 1e-9) best = top;
+    if (holds(top)) {
+      best = larger(best, top);
       continue;
     }
     let lo = at(0);
-    if (!lo.fits) continue;
+    if (!holds(lo)) continue;
     let [low, high] = [0, steps + 1];
     while (high - low > 1) {
       const mid = Math.floor((low + high) / 2);
       const plan = at(mid);
-      if (plan.fits) [low, lo] = [mid, plan];
+      if (holds(plan)) [low, lo] = [mid, plan];
       else high = mid;
     }
-    if (best === null || lo.box.picture > best.box.picture + 1e-9) best = lo;
+    best = larger(best, lo);
   }
   return best;
 }
 
-/** The plan for n cases; `sizeFor` is the count every size is planned for at least (30, D120): where
- * max(n, `sizeFor`) cases fit, n cases are no larger than they; where even the least case does not fit n, the
- * least case on the lines, `fits` false. */
+/** The plan for n cases; `sizeFor` is the count every size is planned for at least (30, D120): n cases are
+ * never larger than `sizeFor` cases; where even the least case does not fit n, the best that does not fit
+ * (`bestOf`), `fits` false. */
 export function planRows(input: RowsInput, n: number, sizeFor = 30): RowsPlan {
   const widest = widestPlate(input.fontPx, input.fit);
-  const m = Math.max(n, sizeFor);
-  const most = mostFor(input, m, widest);
-  const forM = m === n ? null : largest(input, m, most);
-  const plan = largest(input, n, forM?.box.picture ?? most);
-  return plan ?? planWith(input, n, TOKEN_LEAST - PICTURE_INSET, { lift: 0, drop: 0 });
+  const most = mostFor(input, Math.max(n, sizeFor), widest);
+  // Every count is planned no larger than `sizeFor` cases are (D120), fitting or not.
+  const forM = n === sizeFor ? null : planRows(input, sizeFor, sizeFor);
+  return bestOf(input, n, Math.min(most, forM?.box.picture ?? most));
+}
+
+/** The plan for n cases up to `cap`: the largest that fits; where none does, the largest at which the idle
+ * rows hold and the front case with its labels and the owner tag still stand (D131), then the largest at
+ * which they stand, then the largest at which the idle rows hold; else the least case. */
+function bestOf(input: RowsInput, n: number, cap: number): RowsPlan {
+  return (
+    largest(input, n, cap) ??
+    largest(input, n, cap, (plan) => plan.rests && plan.stands) ??
+    largest(input, n, cap, (plan) => plan.stands) ??
+    largest(input, n, cap, (plan) => plan.rests) ??
+    planWith(input, n, TOKEN_LEAST - PICTURE_INSET, { lift: 0, drop: 0 })
+  );
 }

@@ -148,6 +148,19 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Journey 1 read the front's meaning while it was still held empty and took a blank for a prize (red in
   CI 48157964670, journey 2 red after it); it now waits for the revealed meaning. CI on the final head:
   e2e red only for `stageSizes.spec.ts` (BACKLOG 106), everything else green.
+- **SC-N44 (2026-12-09):** `1.2.0-rc.42` (D131, K155). The front case's body stands on the floor in front of
+  the front row (`frontBox.ts` `FRONT_FACE`, `rowsShift.ts` `frontOf`); the front row makes room by the least
+  C where one clears it (`roomFor`), else the front case lies over it; the front case and the owner tag may
+  lie over the dimmed rows (owner, 2026-12-08). The tag stands beside the front case's labels
+  (`ownerTag.ts` `tagBeside`), its medal 0.147 of the arena's height (`--tag-medal`), its texts in the kit's
+  fit sizes, the name on one line with an ellipsis; the stage's container query is gone. The plate rule is
+  7.9 em (`caseBox.ts`); where no plan fits the planner takes the largest case that keeps the idle rows and
+  the front case and tag (`rowsSearch.ts` `bestOf`), no count larger than 30. Piece 4 kept: the lit ajar gap
+  with open latches, "No prize" readable in dark, the medal's figure at 92 %. Dropped under K155: the
+  direction hint's 6 rem shrink ("End show" on one line at 900x800) and the phone prize-row changes. The
+  all-sizes test runs as `pnpm e2e:sizes`; 54 of 72 views pass, 1920x950 and the phones all of theirs; the
+  18 red ones are BACKLOG 106 (the case size at 1280x720, 1024x600, 900x800). Pictures
+  `C:\Users\weudl\SeasonalCompare\cases\SC-N44-pictures\`.
 - **SC-N41 (2026-12-08):** `1.2.0-rc.39`, kit v0.57.0 (D128). Opened lids clear every case (the rows move
   apart as far as needed, `rowsShift.ts` `heldClear`); staggered plates with at least ten characters
   (`plates.ts`, `phonePlan.ts`; BACKLOG 101 closed); the player figure (K153): the route copies
@@ -369,6 +382,7 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   their events on start. Without `DATABASE_URL` the server uses `.local/data/*.jsonl` and memory.
 - `pnpm e2e --project=chromium`: the journeys on their own stack (3980/5480; 3990/5485 for
   website mode), without a database.
+- `SK_STAGE_SHOTS=<dir> pnpm e2e:sizes`: the all-sizes test (`e2e/stageSizes.spec.ts`, Chromium, its own stack) with its 72 pictures and `findings.json` in `<dir>` (none without it); `SK_STAGE_ONLY`, `SK_STAGE_COUNTS`, `SK_STAGE_THEMES` narrow it. The only way to start this test.
 - `pnpm sweep`: every screen at CONCEPT §7's sizes in both themes into `.local/screens/sc-n17/`,
   and each walked by the kit's `sweep` (the findings are in `findings.txt`, the walks in `walked.txt`).
   The full sweep runs on GitHub, never on the owner's PC (D123): start it with
@@ -410,6 +424,12 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   most two lines, one on a screen under 700 px high, more prizes scrolling down inside it (a third line
   at 900x800 or a second at 1024x600 leaves no room for the cases); on a phone the opening and the
   ceremony stand above the rows and the studio's screen and lamps are off behind them.
+- SC-N44 (D131, K155), the question: at 1280x720, 1024x600 and 900x800 the row case stays under 90 % of the
+  template's rule; the front case's floor (its body in front of the front row's feet, its labels inside the
+  arena) and ten characters for every plate (two-level stagger) leave no larger case. Which yields? Proposal:
+  a three-level stagger for tight rows, and the front case's labels allowed beside its body where the floor
+  is short. K155: the game-own size rules that remain are listed in the SC-N44 report, "K155 findings"; the
+  owner decides on each.
 - SC-N42 (D129), SC-N43 (D130), the question: with ajar lids and the rows parted by what they need, the
   band between the rows holds at every PC size. What is left is the state with a case at the front at
   1280x720 (30 cases), 1024x600 and 900x800: the owner tag at the lower left (its name at the lead size,

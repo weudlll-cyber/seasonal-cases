@@ -7,7 +7,7 @@
  *                 font and the screen's fit scale, hand them to the plan (./rowsPlan.ts on a PC, D126;
  *                 ./phonePlan.ts on a phone, D118), give the front case's width to ./front.css as
  *                 `--front-cw` on the stage (on a PC also its column's place, `--front-bottom`, and the
- *                 owner tag's scale and box, `--tag-scale`, `--tag-bottom`, `--tag-end`, `--tag-width`,
+ *                 owner tag's medal and box, `--tag-medal`, `--tag-bottom`, `--tag-end`, `--tag-width`,
  *                 D131), and plan again whenever any of it changes (a resize, the fit
  *                 scale, the root font). The plan needs no measuring of the cases themselves: a case's box
  *                 follows from its size. A PC plan has two sets of spots, idle and held (the back row
@@ -22,7 +22,7 @@
  */
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-import type { Block, Layout, Spot } from './spots.js';
+import type { Layout, Spot } from './spots.js';
 import { DEFAULT_PARTS, FRONT_LEAST, preferredFront, type FrontParts } from './frontBox.js';
 import { measureFrontParts } from './frontGhost.js';
 import { planPhone } from './phonePlan.js';
@@ -30,7 +30,7 @@ import { lowPlates, platesFor, type PlateSlot } from './plates.js';
 import { boxOf, CASE_RATIO, widestPlate, type Box } from './caseBox.js';
 import { planRows } from './rowsSearch.js';
 import type { StageShape } from './rowsShape.js';
-import { tagScale, type TagBox } from './ownerTag.js';
+import { tagMedal, type TagBox } from './ownerTag.js';
 
 // The count every size is planned for at least (D120): a show of fewer cases never gets larger ones.
 const SIZE_FOR = 30;
@@ -98,9 +98,9 @@ function read(scroller: HTMLElement, count: number): Reading | null {
   const fontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
   const free = phone ? left : null;
-  // The owner tag's scale on a PC (D131, ./ownerTag.ts), set before the tag is measured at it.
-  if (phone) stage.style.removeProperty('--tag-scale');
-  else stage.style.setProperty('--tag-scale', String(tagScale(height)));
+  // The owner tag's medal on a PC (D131, ./ownerTag.ts), set before the tag is measured at it.
+  if (phone) stage.style.removeProperty('--tag-medal');
+  else stage.style.setProperty('--tag-medal', `${String(tagMedal(height))}px`);
   const parts = measureFrontParts(stage) ?? DEFAULT_PARTS;
   const { gem, label, meaning, badge, badgeW } = parts;
   const key = [count, width, height, fontPx, fit, free, gem, label, meaning, badge, badgeW].join(
@@ -123,8 +123,8 @@ interface Plans {
 }
 
 /** A plan's layout with its plates, each right under its case (D127), the low ones of a staggered row a line
- * lower (`lows`, D128): clear of the other cases, each other, the parts `blocks` and the walls; `back` the
- * cases of the PC's back row (their plates are drawn over the front row). */
+ * lower (`lows`, D128): clear of the other cases, each other and the walls; `back` the cases of the PC's back
+ * row (their plates are drawn over the front row). */
 function laid(
   plan: {
     spots: readonly Spot[];
@@ -134,10 +134,9 @@ function laid(
     lows: readonly boolean[];
   },
   r: Reading,
-  blocks: readonly Block[],
 ): Pick<ArenaLayout, 'spots' | 'height' | 'plates' | 'plateH' | 'shelves' | 'reserve' | 'back'> {
   const { spots, height, box, back, lows } = plan;
-  const room = { width: r.width, height, blocks };
+  const room = { width: r.width, height, blocks: [] };
   return {
     spots,
     height,
@@ -156,7 +155,7 @@ function phonePlans(count: number, r: Reading, preferred: number, free: number):
   const box = boxOf(phone.size, r.fontPx, r.fit);
   const lows = lowPlates([phone.layout.spots], widestPlate(r.fontPx, r.fit));
   const layout: Unmarked = {
-    ...laid({ ...phone.layout, box, back: 0, lows }, r, []),
+    ...laid({ ...phone.layout, box, back: 0, lows }, r),
     shelves: phone.shelves,
     token: phone.size / r.fit,
     ratio: CASE_RATIO,
@@ -183,12 +182,11 @@ function planFor(count: number, r: Reading): Plans {
   );
   const common = { token: plan.size / r.fit, ratio: CASE_RATIO, shape: plan.shape };
   const at = { height: r.height, box: plan.box, back: plan.back, lows: plan.lows };
-  // Held, the plates keep clear of the front case's body, label and meaning; its lid and risen artifact may
-  // lie over the dimmed rows (D131).
-  const blocks = [plan.frontAt.body, plan.frontAt.lower];
+  // Held, the plates keep their idle widths: the front case and the owner tag may lie over the dimmed rows'
+  // cases and plates, which are whole again when the case goes back (D131, 2026-12-08).
   return {
-    idle: { ...laid({ ...at, spots: plan.idle }, r, []), ...common, fits: plan.fits },
-    held: { ...laid({ ...at, spots: plan.held }, r, blocks), ...common, fits: plan.fits },
+    idle: { ...laid({ ...at, spots: plan.idle }, r), ...common, fits: plan.fits },
+    held: { ...laid({ ...at, spots: plan.held }, r), ...common, fits: plan.fits },
     front: plan.front,
     frontBottom: plan.frontBottom,
     tag: plan.tag,

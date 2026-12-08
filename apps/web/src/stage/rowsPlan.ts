@@ -18,9 +18,11 @@
  *                 need (`partOf`), the back row up as far as the screen keeps 0.26 H, the front row down by the
  *                 rest. With a case at the front (./rowsShift.ts, D131) the back row and the front row stay;
  *                 the front case stands on the floor in front of the front row, which makes room only where
- *                 the front case would cover one of its cases or plates, and only as far as needed; the owner
- *                 tag stands beside the front case. `planWith` plans one case size and play and says whether
- *                 all of that holds (`fits`); ./rowsSearch.ts looks for the largest case that fits. Knows no
+ *                 the front case would cover one of its cases or plates, and only as far as needed, else stays
+ *                 under it; the owner tag stands beside the front case; both may lie over the dimmed rows
+ *                 (D131, 2026-12-08). `planWith` plans one case size and play and says whether all of that
+ *                 holds (`fits`), the idle view alone (`rests`), the screen, front case and tag alone
+ *                 (`stands`); ./rowsSearch.ts looks for the largest case that fits. Knows no
  *                 DOM: ./useArenaLayout.ts measures, ./StageSet.tsx draws the set.
  * Depends on:     ./spots.js (type), ./caseBox.js, ./frontBox.js (types), ./plates.js, ./rowsShape.js,
  *                 ./rowsRoom.js, ./rowsShift.js, ./ownerTag.js (type)
@@ -98,6 +100,12 @@ export interface RowsPlan {
   readonly tag: TagBox;
   // False where even the least case leaves something over another case or plate (its plan all the same).
   readonly fits: boolean;
+  // The idle view holds: the screen keeps 0.26 H, the back row clears the front row's lids, every plate
+  // keeps its ten characters (./rowsSearch.ts prefers it where nothing fits).
+  readonly rests: boolean;
+  // The screen keeps 0.26 H, the front case's body and labels stand on the floor inside the arena and the
+  // owner tag is clear (D131): what a plan that does not fit must still keep (./rowsSearch.ts).
+  readonly stands: boolean;
 }
 
 const pitch = (half: number, count: number): number =>
@@ -200,23 +208,32 @@ export function planWith(input: RowsInput, n: number, picture: number, play: Shi
   const { box, back, front, row, widest, shift } = rows;
   const screenBottom = Math.min(AT.screenMost * h, screenRoom(input, back, box));
   const f = frontOf(input, row, picture);
-  const room = roomFor(input, row, f.at);
-  // Where no make-room clears the front case, the row as it stands (the plan then does not fit).
-  const { held, lows: frontLows, c: moved } = room ?? { held: front, lows: row.lows, c: 0 };
+  // Where no make-room clears the front case, the row as it stands: the front case lies over it (D131,
+  // 2026-12-08).
+  const {
+    held,
+    lows: frontLows,
+    c: moved,
+  } = roomFor(input, row, f.at) ?? {
+    held: front,
+    lows: row.lows,
+    c: 0,
+  };
   const lows = [...rows.backLows, ...frontLows];
   // The back row's plates and bodies clear every front-row case opened, as it stands and moved out.
   const lidsClear = reachInto(rows.backUnder, lidsOf([...front, ...held], box)) <= 1e-6;
   const idle = [...back, ...front];
   const all = [...back, ...held];
-  const tag = tagOf(input, { spots: all, box, lows, widest }, f.at);
-  // Every plate keeps its ten characters, idle and with the case at the front (clear of its body, label and
-  // meaning).
+  const tag = tagOf(input, widest, f.at);
+  // Every plate keeps its ten characters, idle and with the case at the front, clear of the other cases,
+  // plates and walls; the front case and the owner tag may lie over them (D131, 2026-12-08).
   const plate = { widest, lows };
-  const blocks = [f.at.body, f.at.lower];
-  const whole =
-    wholePlates(idle, box, { width: w, height: h, blocks: [] }, plate) &&
-    wholePlates(all, box, { width: w, height: h, blocks }, plate);
+  const room = { width: w, height: h, blocks: [] };
+  const rests =
+    screenBottom >= AT.screenLeast * h - 1e-9 && lidsClear && wholePlates(idle, box, room, plate);
   const spot = { y: f.at.foot, rx: Math.max(0.75 * f.cw, 40), ry: Math.max(0.1 * f.cw, 8) };
+  // The screen, the front case with its labels on the floor and the owner tag clear (D131).
+  const stands = screenBottom >= AT.screenLeast * h - 1e-9 && f.floor && tag.free;
   return {
     size: picture + PICTURE_INSET,
     front: f.cw,
@@ -231,12 +248,8 @@ export function planWith(input: RowsInput, n: number, picture: number, play: Shi
     moved,
     shape: shapeOf({ width: w, height: h }, { screenBottom, spot, lift: shift.lift }),
     tag: tag.tag,
-    fits:
-      screenBottom >= AT.screenLeast * h - 1e-9 &&
-      lidsClear &&
-      f.floor &&
-      room !== null &&
-      tag.free &&
-      whole,
+    fits: rests && stands && wholePlates(all, box, room, plate),
+    rests,
+    stands,
   };
 }

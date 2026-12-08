@@ -706,3 +706,30 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   0.26 H and the front row down by the rest; variant b, the dev ways of SC-N43's first build and the
   low-window gem rules on the PC are gone; `e2e/stageSizes.spec.ts` adds the pill's text size, the kit's
   least text size and the screen's 0.26 H, and allows nothing over anything else.
+- **D131 — The owner tag scales with the screen, the front case on the free floor (owner, 2026-12-08).**
+  The owner tag scales with the screen like everything else: one size rule for every PC size. It fits on
+  the floor beside the front case and never covers a case or plate. When a case is opened, the front case
+  (1.7 times a row case) stands centred on the free floor in front of the front row; the rows stay dimmed.
+  The front row makes room only where the front case would otherwise cover a front-row case or plate, and
+  only as far as needed: x' = sign(dx)(C + |dx|/L(L-C)), with C as small as suffices; where the floor is
+  enough, nothing moves. The front case's lid and artifact may lie over the dimmed rows, never over the
+  owner tag. Its labels stay on the floor and inside the arena. The phone keeps its own layout.
+  Owner decision of 2026-12-08: while a case stands open at the front, the front case (with its lid,
+  artifact and labels) and the owner tag may lie over the dimmed rows' cases and plates behind them; nothing
+  else may cover anything, and when the case goes back, every plate is free again. One rule for every PC
+  size; the plates keep at least ten characters wherever they are not covered by the front case or the
+  owner tag.
+  Kit rule K155 (owner, 2026-12-08, every game): no game-own rule for a particular window size or text
+  size. A game scales with the window and the root font through the kit's fit, tokens and frames; it
+  writes no media query, container query, window measure, breakpoint or fixed px of its own for a width,
+  height or text size. Allowed are the kit's shared switch points (the phone layout under 900 px or
+  portrait and its steps; the low strip under 760 px high; "Signed in as" from 1600 px; the result's two
+  columns from 900 px) and the kit's two choices, `foldBelow` and `--sk-dock-low-height` (100 to 190 px);
+  a new shared switch point is asked of the kit, never built in a game. Built: the row cases at the
+  template's rule (`rowsPlan.ts` `mostFor`) at every PC size, also where no plan fits (`rowsSearch.ts`);
+  the front case's body on the floor (`frontBox.ts` `FRONT_FACE`, `rowsShift.ts` `frontOf`), the front row
+  moved by the least C (`rowsShift.ts` `roomFor`); the tag beside the front case's labels
+  (`ownerTag.ts` `tagBeside`, `rowsShift.ts` `tagOf`), its medal a share of the arena's height
+  (`tagMedal`), its texts in the kit's fit sizes, the name on one line with an ellipsis (in place of D60's
+  wrap); the stage's container query (the medal's `22cqh`) is gone. The game-own size rules that were
+  already there stay until the owner decides (SC-N44 report, "K155 findings").

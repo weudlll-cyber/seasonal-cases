@@ -9,8 +9,7 @@
  *                 the least plaque width take balanced lines, at most two (one on a screen under 700 px
  *                 high), the rest scrolling down inside the row: the row never scrolls sideways on a PC,
  *                 and the arena gets the rest. The commitment stands at the row's end. On a phone the row stays above the stage while the cases
- *                 scroll (sticky), every plaque is short (a name's first ten characters), the row swipes
- *                 sideways a card at a time and the commitment stands on a line under it. A pressed plaque
+ *                 scroll (sticky), every plaque is short and the row swipes sideways. A pressed plaque
  *                 (`data-open`) shows its full name. A plaque in play is plain, a found one keeps its
  *                 colours, the one open at the front glows in Autumn's colour. Colours only from the
  *                 kit's tokens; text in the scaled tokens.
@@ -190,31 +189,17 @@
 }
 
 /* A phone: the row stays above the stage while the cases scroll down, every plaque is short and the
-   row swipes sideways (the kit's tab stop while it scrolls), a card at a time; a tap shows the full name.
-   The plaques take the row's whole width, the commitment one line under them (SC-N44: beside them it left
-   a card two characters of a name), and a winner's name shows its first ten characters and an ellipsis. */
+   row swipes sideways (the kit's tab stop while it scrolls); a tap shows the full name. */
 @media (max-width: 699px) {
   .plaques {
     position: sticky;
     top: 0;
     z-index: 5;
-    flex-wrap: wrap;
-    row-gap: 2px;
   }
 
   .plaque-row {
-    flex: 1 0 100%;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
     scrollbar-width: thin;
-  }
-
-  .plaque {
-    scroll-snap-align: start;
-  }
-
-  .plaques .stage-commitment {
-    width: auto;
   }
 
   .plaque-list {
@@ -235,11 +220,6 @@
 
   .plaque:not([data-open='true']) .plaque-short {
     display: block;
-    /* Ten characters of a name (a wide letter included) and the ellipsis. */
-    max-width: 12ch;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
   }
 
   .plaque:not([data-open='true']) .plaque-number::after {

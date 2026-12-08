@@ -95,6 +95,7 @@ The owner is addressed in German by the planning chat, never by files in this re
 - Only run checks that can answer something about the change: docs-only changes get the format
   check only; an identical tree is not measured again; no soak or hours-long comparison runs.
 - Browser tests: Chromium at merge and on master; Firefox and WebKit nightly.
+- The all-sizes test runs only as `SK_STAGE_SHOTS=<dir> pnpm e2e:sizes`; its pictures and `findings.json` go to `<dir>` (`SK_STAGE_ONLY`, `SK_STAGE_COUNTS`, `SK_STAGE_THEMES` narrow it).
 - Before the owner tests: play the show through yourself, on a server of its own (start, every
   step, end; light and dark; PC and phone sizes from `docs/CONCEPT.md` §7), look at every picture,
   fix known defects first.

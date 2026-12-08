@@ -1,6 +1,6 @@
 {
   "name": "seasonal-cases",
-  "version": "1.2.0-rc.41",
+  "version": "1.2.0-rc.42",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -22,6 +22,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run packages/domain packages/application --coverage",
     "e2e": "playwright test -c e2e/playwright.config.ts",
+    "e2e:sizes": "playwright test -c e2e/playwright.config.ts --project=chromium e2e/stageSizes.spec.ts",
     "sweep": "playwright test -c e2e/playwright.config.ts --project=screens e2e/screens.spec.ts",
     "kit:check": "node --import=tsx tools/kitVersion.ts",
     "bundle:check": "node --import=tsx tools/bundleCheck.ts",

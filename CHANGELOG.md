@@ -3,6 +3,25 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.42 (kit v0.57.1)
+
+- **Row cases at the template's size where they fit** (D131): 1920x950 now plans its cases at the
+  template's rule (86.8 px, was 77.5). The plate's width rule drops its 0.3 em of slack (7.9 em of the plate
+  text, was 8.2). Where no plan fits, the planner takes the largest case at which the idle rows hold and the
+  front case and the owner tag stand, before the least case. No count gets larger cases than 30 do.
+- **The front case on the free floor** (D131): its body stands on the floor in front of the front row; the
+  front row makes room by the least C that clears it where such a C exists, else it stays and the front
+  case lies over it. While a case stands open at the front, the front case and the owner tag may lie over
+  the dimmed rows (owner decision of 2026-12-08); the held plates keep their idle widths.
+- **The owner tag beside the front case** (D131, K155): it stands on the floor beside the front case's
+  labels, never under the front case's lid or artifact; its medal is a share of the arena's height, its texts
+  are in the kit's fit sizes, a long name ends in an ellipsis on one line. The stage's container query is gone.
+- **Small findings:** the ajar gap glows stronger, with the latches open; "No prize" is readable in dark.
+- **All-sizes test:** the front case's body on the floor in front of the front row's feet, the row case
+  within 10 % of the template's rule, and on a PC the front case's labels inside the arena; the front case
+  and the owner tag may lie over the dimmed rows (each such overlap is kept in `findings.json` as
+  `allowed`). New script `pnpm e2e:sizes`, the only way to start it.
+
 ## 1.2.0-rc.41 (kit v0.57.1)
 
 - **Ajar lids in the rows** (D130): an opened case standing back in its row shows its lid only slightly

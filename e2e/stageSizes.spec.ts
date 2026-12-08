@@ -10,13 +10,16 @@
  *                 (the 24's are the plan chat's of 2026-12-08: 4, 6, 7, 8 over 16, 18, 19, 20). At each size
  *                 and theme, once the planner has planned for the arena's box and nothing moves
  *                 (./stageReads.ts `planSettled`), it asserts ./stageGeometry.ts's findings: nothing
- *                 covers another case or plate, every plate directly under its case and at least ten
+ *                 covers another case or plate (the front case's lid and risen artifact may lie over the
+ *                 dimmed rows, never over the owner tag, D131), every plate directly under its case and at least ten
  *                 characters wide, on a PC the rows' outermost cases at their spans' ends and no scrolling,
  *                 the pill no taller than the label and its text no larger, nothing outside the arena, the
  *                 owner tag with its owner's whole player figure; on a PC also the template (D129, D130):
  *                 the screen shown and uncovered, its bottom 0.26 to 0.30 H, the rows' feet on their lines
- *                 (0.02 H of play; the rows may only part further), the front case 1.7 times a row case, the
- *                 tag's name no larger than the lead size, no text smaller than the kit's small size. Every
+ *                 (0.02 H of play; the rows may only part further), the front case 1.7 times a row case and
+ *                 its body on the floor in front of the front row's feet line, a row case within 10 % of the
+ *                 template's rule (D131), the tag's name no larger than the lead size, no text smaller than the
+ *                 kit's small size. Every
  *                 look is held to all of it, with no exemption of any kind, at every PC size alike (D130);
  *                 `findings.json` keeps them for the report. The seal is the server's
  *                 own (website mode has no seed), so any artifact may lie in any case: the findings hold for
@@ -78,11 +81,16 @@ interface Look {
   readonly state: 'idle' | 'opened';
   // A row case's picture width (px), from the stage.
   readonly rowCase: number | null;
+  // What the plan was made for, "width:height:fit" of the arena (`data-plan`), kept for the report.
+  readonly plan: string | null;
   // The plan's own word (`data-fits`), kept for the report: false where even the least case leaves a lid,
   // the front case, a plate's ten characters or the tag without its room (./apps/web/src/stage/rowsPlan.ts).
   // The findings are asserted either way (D129).
   readonly fits: boolean;
   readonly findings: Findings;
+  // What the front case and the owner tag lie over in the dimmed rows, allowed while a case stands open at
+  // the front (D131, 2026-12-08), kept for the report: a view with an entry here passes only by that rule.
+  readonly allowed: string[];
 }
 
 let site: WebsiteStandIn;
@@ -220,10 +228,16 @@ async function lookAt(
   if (state === 'idle') await expect(page.locator('.centre')).toHaveCount(0);
   else await expect(page.locator('.owner-badge')).toBeVisible();
   const name = `${String(size.width)}x${String(size.height)}`;
-  const findings = await stageFindings(page, size.width >= PHONE_BELOW, state === 'idle');
-  const fits = (await page.locator('.arena-scroll').getAttribute('data-fits')) === 'true';
+  const { findings, allowed } = await stageFindings(page, {
+    pc: size.width >= PHONE_BELOW,
+    idle: state === 'idle',
+    count: cases,
+  });
+  const scroller = page.locator('.arena-scroll');
+  const fits = (await scroller.getAttribute('data-fits')) === 'true';
+  const plan = await scroller.getAttribute('data-plan');
   const { rowCase } = await readSet(page);
-  looks.push({ size: name, theme, cases, state, rowCase, fits, findings });
+  looks.push({ size: name, theme, cases, state, rowCase, plan, fits, findings, allowed });
   if (SHOTS === '') return;
   await page.screenshot({ path: `${SHOTS}/${name}-${theme}-${String(cases)}-${state}.png` });
 }

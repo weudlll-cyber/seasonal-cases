@@ -5,10 +5,11 @@
  *
  * Responsibility: CSS only. On a PC the plan places the badge (D131, ./ownerTag.ts, the stage's
  *                 `--tag-end`, `--tag-width` and `--tag-bottom`) on the floor beside the front case, ending a
- *                 gap before its label and meaning, never over a case or plate, and scales it with the screen
- *                 (`--tag-scale`, one rule for every PC size). The name is in the kit's lead size scaled
- *                 with the tag, never under the small size and never the title size, on one line with an
- *                 ellipsis where it is too long; the owner's whole figure fills the medal. It flies in from the left; the trail fades to a faint rest. Colours are the
+ *                 gap before its label and meaning, never over a case or plate; its medal is a share of the
+ *                 arena's height (`--tag-medal`, one rule for every PC size). The name is in the kit's fit
+ *                 lead size, never the title size, on one line with an ellipsis where it is too long; the
+ *                 owner's whole figure fills the medal. It flies in from the left; the trail, as long as a
+ *                 few medals, fades to a faint rest. Colours are the
  *                 kit's tokens: the medal's ring in the artifact's season colour (autumn for all four), the
  *                 plate in autumn with the kit's text on it. Reduced motion: the kit's motion.css stops the
  *                 flight, the badge stands at its place.
@@ -17,13 +18,10 @@
 
 .owner-badge {
   --badge-ring: var(--sk-color-autumn);
-  /* One size rule for every PC size (D131): the whole tag scaled by `--tag-scale` (./ownerTag.ts, set on
-     the stage by ./useArenaLayout.ts; 1 on a phone), its texts never under the kit's small size. */
-  --tag-s: var(--tag-scale, 1);
-  /* The medal's size, and the figure's cell inside its 3 px ring: 92 % of what the ring leaves, so the
-     figure fills the circle at every size, a phone's least medal too, its head and feet within it (D129,
-     SC-N44). */
-  --medal: calc(4.5rem * var(--tag-s));
+  /* The medal's size: one rule for every PC size, a share of the arena's height set by the plan
+     (`--tag-medal`, ./ownerTag.ts, D131, K155). The figure's cell inside its 3 px ring: 92 % of what the
+     ring leaves, so the figure fills the circle, a phone's medal too, its head and feet within it (D129). */
+  --medal: var(--tag-medal, 4.5rem);
   --medal-cell: calc((var(--medal) - 6px) * 0.92);
   position: absolute;
   right: calc(100% - var(--tag-end, 40%));
@@ -31,7 +29,7 @@
   z-index: 4;
   display: flex;
   align-items: center;
-  gap: calc(var(--sk-space-2) * var(--tag-s));
+  gap: var(--sk-space-2);
   max-width: var(--tag-width, 37%);
   animation: sc-badge-in var(--sk-duration-slow) var(--sk-ease-out);
 }
@@ -101,7 +99,7 @@
   top: 50%;
   right: 50%;
   z-index: -1;
-  width: calc(8rem * var(--tag-s, 1));
+  width: calc(var(--medal) * 1.8);
   height: 62%;
   translate: 0 -50%;
   border-radius: var(--sk-radius-pill);
@@ -117,7 +115,7 @@
 @keyframes sc-trail {
   from {
     opacity: 1;
-    width: calc(14rem * var(--tag-s, 1));
+    width: calc(var(--medal) * 3.1);
   }
 }
 
@@ -155,7 +153,7 @@
   gap: 2px;
   min-width: 0;
   margin: 0;
-  padding: 2px calc(var(--sk-space-2) * var(--tag-s));
+  padding: 2px var(--sk-space-2);
   border-radius: var(--sk-radius);
   background: var(--sk-color-autumn);
   color: var(--sk-color-on-season);
@@ -164,10 +162,7 @@
 
 .badge-case {
   overflow: hidden;
-  font-size: max(
-    var(--sk-font-size-small),
-    calc(var(--sk-fit-font-size-body, var(--sk-font-size-body)) * var(--tag-s))
-  );
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   line-height: 1.2;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -180,26 +175,22 @@
   min-width: 0;
 }
 
-/* The name in the kit's lead size, scaled down with the tag and never under the small size, never the
-   title size (D129, D131). It stays on one line: a name longer than the tag's room ends in an ellipsis and
-   is never broken inside a word (D131, in place of D60's wrap). */
+/* The name in the kit's fit lead size, never the title size (D129, K155). It stays on one line: a name
+   longer than the tag's room ends in an ellipsis and is never broken inside a word (D131, in place of
+   D60's wrap). */
 .badge-name {
   min-width: 0;
   overflow: hidden;
-  font-size: max(
-    var(--sk-font-size-small),
-    calc(var(--sk-fit-font-size-lead, var(--sk-font-size-lead)) * var(--tag-s))
-  );
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
   line-height: 1.15;
   font-weight: var(--sk-font-weight-heading);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-/* On the orange plate the rank chip takes the solid colour, at the small size. */
+/* On the orange plate the rank chip takes the solid colour. */
 .badge-plate .rank-badge {
   flex: none;
   background: var(--sk-color-solid);
   color: var(--sk-color-on-solid);
-  font-size: var(--sk-font-size-small);
 }

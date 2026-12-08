@@ -1,12 +1,11 @@
 /**
  * @file   apps/web/src/stage/ownerTag.ts
- * @brief  Where and how large the owner tag stands on a PC (D131): on the floor beside the case at the front,
- *         scaled with the screen.
+ * @brief  Where the owner tag stands on a PC and how large its medal is (D131): on the floor beside the case
+ *         at the front, the medal a share of the arena's height.
  *
- * Responsibility: pure. One size rule for every PC size: the tag (./OwnerBadge.tsx, ./ownerBadge.css) is
- *                 scaled by `tagScale`, the arena's height over the height it was drawn for (the template's
- *                 1920x950 arena), never more than its drawn size; its texts never under the kit's small
- *                 size (./ownerBadge.css). ./frontGhost.ts measures it at that scale with the longest name.
+ * Responsibility: pure. One size rule for every PC size (D131, K155): the medal of the tag (./OwnerBadge.tsx,
+ *                 ./ownerBadge.css) is `tagMedal`, a share of the measured arena's height; its texts are in
+ *                 the kit's fit sizes. ./frontGhost.ts measures it at that size with the longest name.
  *                 Its box ends a gap left of the front case's label and meaning (`tagBeside`), starts no
  *                 nearer the left wall than 3 % of the width (a longer name ends in an ellipsis), and its
  *                 bottom stands at the floor's least room over the arena's bottom. ./rowsShift.ts `tagOf`
@@ -24,15 +23,15 @@ export interface TagBox {
   readonly y1: number;
 }
 
-// The arena height (px) the tag was drawn for: the template's 1920x950 arena (D126, D131).
-const DRAWN_FOR = 490;
+// The medal's share of the arena's height: 72 px in the template's 1920x950 arena (490 px high, D126, D131).
+const MEDAL_SHARE = 0.147;
 // The tag starts no nearer the left wall than this share of the width; it ends this far (px) from the front
 // case's label and meaning.
 const LEFT = 0.03;
 const TAG_GAP = 12;
 
-/** The tag's scale (`--tag-scale`, ./ownerBadge.css): the arena's height over the drawn one, at most 1. */
-export const tagScale = (height: number): number => Math.min(1, height / DRAWN_FOR);
+/** The medal's size in px (`--tag-medal`, ./ownerBadge.css): a share of the arena's height, no bound (K155). */
+export const tagMedal = (height: number): number => MEDAL_SHARE * height;
 
 /**
  * The tag's box beside the front case: its right end `TAG_GAP` left of the front case's widest part (`lowerX0`,

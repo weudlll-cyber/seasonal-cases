@@ -59,16 +59,16 @@ describe('the owner’s badge', () => {
     expect(seasons(container)).toEqual(['spring', 'summer', 'autumn', 'winter']);
   });
 
-  it('names the owner in the lead size scaled with the tag, never under the small size nor the title size, where the plan puts it (D131)', () => {
+  it('names the owner in the kit fit lead size, never the title size, where the plan puts it (D131, K155)', () => {
     const name = /\.badge-name \{[^}]*\}/.exec(CSS)?.[0] ?? '';
-    expect(name).toMatch(
-      /font-size: max\(\s*var\(--sk-font-size-small\),\s*calc\(var\(--sk-fit-font-size-lead, var\(--sk-font-size-lead\)\) \* var\(--tag-s\)\)/,
-    );
+    expect(name).toMatch(/font-size: var\(--sk-fit-font-size-lead, var\(--sk-font-size-lead\)\);/);
     // One line, a long name cut with an ellipsis, never broken inside a word.
     expect(name).toMatch(/white-space: nowrap;/);
     expect(name).toMatch(/text-overflow: ellipsis;/);
     expect(CSS).not.toMatch(/font-size-title/);
-    expect(CSS).toMatch(/--medal: calc\(4\.5rem \* var\(--tag-s\)\);/);
+    // The medal a share of the arena's height, set by the plan; no size rule of the game's own (K155).
+    expect(CSS).toMatch(/--medal: var\(--tag-medal, 4\.5rem\);/);
+    expect(CSS).not.toMatch(/--tag-s|cqh|container-type/);
     expect(CSS).toMatch(/right: calc\(100% - var\(--tag-end, 40%\)\);/);
     expect(CSS).toMatch(/bottom: var\(--tag-bottom, 4%\);/);
     expect(CSS).toMatch(/max-width: var\(--tag-width, 37%\);/);

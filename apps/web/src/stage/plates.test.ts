@@ -21,7 +21,7 @@ describe('an owner plate', () => {
     const [only] = platesFor([{ x: 200, y: 100 }], box, room, { widest });
     expect(only).toEqual({ width: widest, dy: plateDrop(box).dy, low: false });
     // The kit's small token at a 16 px root: 14 px, ten wide letters, the ellipsis, the dot and padding.
-    expect(widest).toBe(Math.round(8.2 * 14));
+    expect(widest).toBe(Math.round(7.9 * 14));
   });
 
   it('starts right under its case, at most PLATE_TOP px below its foot', () => {

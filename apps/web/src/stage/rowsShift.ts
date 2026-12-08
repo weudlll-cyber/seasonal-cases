@@ -12,8 +12,10 @@
  *                 case or plate, the front row makes room, the same at every size (`roomFor`): each case moves
  *                 out from the middle, x' = sign(dx) * (C + |dx| / L * (L - C)), with C as small as suffices;
  *                 where nothing is covered, nothing moves. The moved row keeps its cases apart and every plate
- *                 its ten characters. The owner tag stands on the floor beside the front case (./ownerTag.ts),
- *                 clear of every case, plate and part of the front case (`tagOf`). Knows no DOM.
+ *                 its ten characters; where no such C exists the row stays and the front case lies over it
+ *                 (D131, 2026-12-08). The owner tag stands on the floor beside the front case
+ *                 (./ownerTag.ts), clear of every part of the front case, and may lie over the dimmed rows
+ *                 (`tagOf`). Knows no DOM.
  * Depends on:     ./spots.js (types), ./caseBox.js, ./frontBox.js, ./plates.js, ./rowsShape.js,
  *                 ./rowsRoom.js, ./ownerTag.js
  */
@@ -183,22 +185,19 @@ export function roomFor(input: ShiftInput, row: FrontRow, front: FrontShape): Mo
 }
 
 /**
- * The owner tag beside the front case (D131): its box, and whether it stands clear of every case and plate
- * as drawn with the case at the front (`all`, their `lows`) and of every part of the front case, inside the
- * arena and at least as wide as its medal and ten characters.
+ * The owner tag beside the front case (D131): its box, and whether it stands clear of every part of the
+ * front case (its lid and artifact never lie over the tag), inside the arena and at least as wide as its
+ * medal and ten characters (`widest`). It may lie over the dimmed rows' cases and plates (D131, 2026-12-08).
  */
 export function tagOf(
   input: ShiftInput,
-  all: { spots: readonly Spot[]; box: Box; lows: readonly boolean[]; widest: number },
+  widest: number,
   front: FrontShape,
 ): { tag: TagBox; free: boolean } {
-  const { width: w, height: h, parts } = input;
-  const least = parts.badge + all.widest;
+  const { height: h, parts } = input;
+  const least = parts.badge + widest;
   const tag = tagBeside(input, { lowerX0: front.lower.x0, bottom: bottomLeast(h) });
-  const rects = [
-    ...rectsOf(all.spots, all.box, { width: w, widest: all.widest, lows: all.lows }),
-    ...[front.upper, front.body, front.lower].map((b) => blockRect(b, h)),
-  ];
+  const rects = [front.upper, front.body, front.lower].map((b) => blockRect(b, h));
   const free = tag.x1 - tag.x0 >= least && tag.y0 >= 0 && !rects.some((r) => meets(r, tag));
   return { tag, free };
 }

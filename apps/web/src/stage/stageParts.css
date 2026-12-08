@@ -142,11 +142,8 @@
   font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
-/* The hint takes 9 rem where the row has room and gives up to 3 rem of it (its words then wrap inside it), so
-   the buttons keep one row down to the 900x800 PC size (SC-N44: "End show" dropped to a second row). */
 .direction-hint {
-  flex: 0 1 9rem;
-  min-width: 6rem;
+  min-width: 9rem;
   color: var(--sk-color-text-muted);
 }
 

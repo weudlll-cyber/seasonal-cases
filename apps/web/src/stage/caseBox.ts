@@ -51,8 +51,10 @@ export interface Box {
 
 // The widest an owner plate is, in em of the text: ten characters of a name and the ellipsis after them
 // (./studio.css: 1.3 em and the border for the dot, its gap and the padding; ten letters of a name about 5.6
-// em, the ellipsis about 1 em; measured with the all-sizes test's names, e2e/stageSizes.spec.ts, D128).
-const WIDEST_EM = 8.2;
+// em, the ellipsis about 1 em; measured with the all-sizes test's names, e2e/stageSizes.spec.ts, D128: ten
+// characters and the ellipsis at most 6.4 em, 89.9 px at 14 px). Their sum, without the 0.3 em of slack it
+// had before SC-N44, which kept the rows' cases smaller than the template's rule.
+const WIDEST_EM = 7.9;
 
 /** The plate's text size, px: the kit's small text token as the fit scale makes it (`--sk-fit-font-size-
  * small`: 0.875 rem scaled, never under the text floor of 14 px and 0.875 rem; ./stage.css, D127). */
