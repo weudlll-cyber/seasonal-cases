@@ -7,8 +7,9 @@
  * Responsibility: the badge carries the owner's player figure, whole (kit K153, D128); where no owner is
  *                 shown (nobody claimed the case, a deleted player) the kit's SeasonIcon of the artifact's
  *                 season, or all four in a 2x2 where the artifact has no single season ("all" or
- *                 "none"). It sits bottom left over
- *                 the stage's lower level, never over the front case (./ownerBadge.css). A case nobody
+ *                 "none"). On a PC the plan places it at the stage's lower left, or below the front case where
+ *                 that is taken, never over a case or plate (D129, ./ownerTag.ts, ./ownerBadge.css); its
+ *                 name is in the lead size. A case nobody
  *                 claimed shows "Unclaimed" in place of a name (D34). The name is the view's: the server
  *                 sends it only from this step on (D103). The rank chip stands in for the Discord badge
  *                 until website mode (BACKLOG 4). Under reduced motion the kit's motion.css stops the

@@ -3,12 +3,15 @@
  * @brief  The owner's badge (./OwnerBadge.tsx): a round medal with the season figure, its short soft
  *         trail, and the orange plate beside it.
  *
- * Responsibility: CSS only. The badge sits bottom left over the stage's lower level and ends before the
- *                 front case's widest part (its label and meaning: 0.8 of `--front-cw`, at least 6.5 rem,
- *                 either side of the middle), so it never covers it. It flies in from the left; the trail
- *                 fades to a faint rest. Colours are the kit's tokens: the medal's ring in the artifact's
- *                 season colour (autumn for all four), the plate in autumn with the kit's text on it.
- *                 Reduced motion: the kit's motion.css stops the flight, the badge stands at its place.
+ * Responsibility: CSS only. On a PC the plan places the badge (D129, ./ownerTag.ts, the stage's `data-tag`
+ *                 and `--tag-bottom`): at the lower left, ending before the front case's widest part (its
+ *                 label and meaning: 0.8 of `--front-cw`, at least 6.5 rem, either side of the middle), or
+ *                 centred below the front case where the lower left is taken; never over a case or plate.
+ *                 The name is in the kit's lead size, never the title size; the owner's whole figure fills
+ *                 the medal. It flies in from the left; the trail fades to a faint rest. Colours are the
+ *                 kit's tokens: the medal's ring in the artifact's season colour (autumn for all four), the
+ *                 plate in autumn with the kit's text on it. Reduced motion: the kit's motion.css stops the
+ *                 flight, the badge stands at its place.
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/seasons.css, ./stageParts.css (`.rank-badge`)
  */
 
@@ -16,7 +19,7 @@
   --badge-ring: var(--sk-color-autumn);
   position: absolute;
   left: 3%;
-  bottom: 4%;
+  bottom: var(--tag-bottom, 4%);
   z-index: 4;
   display: flex;
   align-items: center;
@@ -25,11 +28,16 @@
   animation: sc-badge-in var(--sk-duration-slow) var(--sk-ease-out);
 }
 
-/* On a PC the stage is a size container: the medal follows its height (`cqh`) and the name takes the
-   lead size on a low stage (below), so in a low arena (1024x600, 900x800: about 230 px) the badge keeps
-   to the band under the front row as far as it can (D126); from about 330 px of stage height on both
-   keep their full size. A phone's stage is as high as its rows and no container: there `cqh` falls back
-   to the screen's height, the full size. */
+/* Where the lower left is taken, centred below the front case, whose column stands over it (D129). */
+.stage[data-tag='below'] .owner-badge {
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* On a PC the stage is a size container: the medal follows its height (`cqh`), so in a low arena (1024x600,
+   900x800: about 230 px) the badge takes less room; from about 330 px of stage height on it keeps its full
+   size. A phone's stage is as high as its rows and no container: there `cqh` falls back to the screen's
+   height, the full size. */
 @media (min-width: 700px) {
   .stage {
     container-type: size;
@@ -61,10 +69,6 @@
   .owner-badge .badge-plate {
     flex: 1 1 12rem;
     min-width: 0;
-  }
-
-  .owner-badge .badge-name {
-    font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
   }
 }
 
@@ -131,11 +135,12 @@
 .badge-figure {
   display: grid;
   /* One track of the cell's own size, so the owner's figure (the kit's `Figure` at height 100 %, D128)
-     takes the medal's room and not its picture's own height. */
+     takes the medal's room and not its picture's own height; the whole figure fills the circle (D129), its
+     head and feet within the ring. */
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  width: 70%;
-  height: 70%;
+  width: 86%;
+  height: 86%;
 }
 
 /* No single season ("all", "none"): the four figures in a 2x2. */
@@ -164,20 +169,13 @@
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
+/* The name in the kit's lead size at every size, never the title size (D129). */
 .badge-name {
-  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
   line-height: 1.15;
   font-weight: var(--sk-font-weight-heading);
   /* A long name wraps to a second line; it is never cut with an ellipsis (D60). */
   overflow-wrap: anywhere;
-}
-
-/* A low PC stage (the size container above, under 330 px high): the name a step smaller, in the kit's
-   lead size, so the badge keeps to the band under the front row. */
-@container (max-height: 330px) {
-  .badge-name {
-    font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
-  }
 }
 
 /* On the orange plate the rank chip takes the solid colour. */
