@@ -74,7 +74,7 @@ describe('the owner’s badge', () => {
     expect(CSS).toMatch(/max-width: var\(--tag-width, 37%\);/);
   });
 
-  it('keeps the name, its step badges and the rank on one line, the whole name in its title', () => {
+  it('keeps the name, its step badges and the rank together, the whole name in its title', () => {
     const { container } = render(<OwnerBadge show={liveView('owner', KEY)} />);
     const who = container.querySelector('.badge-who');
     const name = who?.querySelector('.badge-name');

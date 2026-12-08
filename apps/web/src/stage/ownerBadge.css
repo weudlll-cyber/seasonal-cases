@@ -160,18 +160,19 @@
   box-shadow: var(--sk-shadow-raised);
 }
 
+/* "Case N belongs to" wraps where the tag is narrow (a large root font), never cut. */
 .badge-case {
-  overflow: hidden;
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   line-height: 1.2;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
+/* The name, its step badges and the rank chip on one line where they fit; else the badges and the chip drop
+   under the name, which then takes the whole line and is never squeezed to nothing. */
 .badge-who {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.4em;
+  gap: 0 0.4em;
   min-width: 0;
 }
 
