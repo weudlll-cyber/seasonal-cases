@@ -122,7 +122,14 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   front case 1.7 row cases; plates at most 3 px under their case; the owner tag at the lead size, lower
   left or below the front case (`ownerTag.ts`). `e2e/stageSizes.spec.ts` holds all 72 views with no
   exemption. The template fits 1920x950 and 1280x720 with 12 cases; the others are the owner's question
-  below. Pictures `C:\Users\weudl\SeasonalCompare\cases\SC-N42-pictures\`.
+  below. Found and fixed on the way: the badge ghost measured 0.96 H high (`frontGhost.ts`), so no PC plan
+  had room for the tag; the owner figure reached past the tag (held to its cell by length); before "Open"
+  the front case dropped into its label's room (two hidden pills hold it, `CentreStage.tsx`). Sweep
+  48117370547: one finding (that case's number cut at 1920x950, 32 px), fixed, the narrowed probe re-check
+  on "selected" green on the PC. CI 48131178741 on the final head: every job green but `e2e`, where only
+  `stageSizes.spec.ts` fails, at exactly the sizes of the question below. sk-compare (base b8a61f4)
+  `C:\Users\weudl\SeasonalCompare\cases\0.57.1\`: 11 changed, the stage's four screens as intended, result
+  only the seal time, admin-settings the version. Pictures `C:\Users\weudl\SeasonalCompare\cases\SC-N42-pictures\`.
 - **SC-N41 (2026-12-08):** `1.2.0-rc.39`, kit v0.57.0 (D128). Opened lids clear every case (the rows move
   apart as far as needed, `rowsShift.ts` `heldClear`); staggered plates with at least ten characters
   (`plates.ts`, `phonePlan.ts`; BACKLOG 101 closed); the player figure (K153): the route copies
