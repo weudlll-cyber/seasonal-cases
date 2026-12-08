@@ -167,7 +167,7 @@ overrides:
   minimatch@10.2.6: 11.0.10
   ws: '>=8.23.0 <9'
   engine.io: '>=6.6.13 <7'
-  cross-spawn: '>=7.1.0 <8'
+  cross-spawn: '>=7.1.0 <9'
 
 importers:
 
