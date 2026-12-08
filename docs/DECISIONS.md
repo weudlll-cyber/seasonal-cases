@@ -670,3 +670,20 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   it only with the kit's `Figure` (`lib/PlayerFigure.tsx`): a bust beside the name in the prize row, the
   players, the registration board, the chronicle and the result, the whole figure in the owner tag's medal
   and, laughing, in the ceremony's lower third. `e2e/stageSizes.spec.ts` proves it at six sizes.
+
+## 2026-12-08, task SC-N42: kit v0.57.1, half-open lids, the template kept
+
+- **D129 — Kit v0.57.1, half-open lids, the template at every PC size (owner, 2026-12-08).** Kit v0.57.1
+  (the security fix of the route's identity headers, K154) is adopted before any other work. Opened cases
+  standing back in their row show their lid only half open, the artifact still visible; only the case at
+  the front opens fully. The composition of the approved template (D126) stays at every PC size and is
+  never given up to make room. The stage's old dev and preview processes on ports 3970, 5470, 3991, 5486
+  and 4420 may be stopped. Built: the route takes the kit's ten identity headers (`ops/lib/route.sh` has
+  no list of its own; `ops/test/installer.test.sh` checks the ten on nginx and Caddy); `caseReach.ts`
+  computes how far a lid, the lip, the handle and the gem reach above a case's foot from the drawing's
+  CSS (half open in the rows, `ROW_LID_DEG`); `rowsPlan.ts` keeps both rows within 0.015 H of their lines
+  and the screen's bottom between 0.26 and 0.30 H, and plans the front case at 1.7 row cases; a plate
+  stands at most 3 px under its case, a staggered low plate one plate line under its neighbours' plates
+  (`plates.ts`); the owner tag (name at the lead size, whole figure in its circle) stands at the lower
+  left, else centred below the front case, clear of every case and plate (`ownerTag.ts`, `rowsShift.ts`);
+  `e2e/stageSizes.spec.ts` holds all 72 views to every assertion with no exemption.

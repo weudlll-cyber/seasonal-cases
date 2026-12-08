@@ -3,6 +3,26 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## 1.2.0-rc.40 (kit v0.57.1)
+
+- **Kit v0.57.1** (D129, K154): the route clears all ten identity headers on the way in and copies them
+  from the sign-in's answer; Cases keeps no header list of its own. The installer test checks the ten on
+  nginx and Caddy. Cases is installed on no server, so no installer re-run is needed.
+- **Half-open lids in the rows** (D129): an opened case standing back in its row shows its lid half open,
+  the artifact still visible; only the case at the front opens fully. The planner takes every lid's
+  reach from the drawing's own geometry (`caseReach.ts`).
+- **The template kept** (D129): both rows stay on the template's lines (within 0.015 H), the studio screen
+  ends between 0.26 and 0.30 H, the front case is 1.7 row cases; nothing gives the composition up to make
+  room.
+- **Plates right under their case** (D129): at most 3 px under it; a staggered row's low plate stands one
+  plate line under its neighbours' plates.
+- **The owner tag** (D129): the name at the lead size at every size, the whole player figure filling its
+  circle; the tag stands at the lower left, else centred below the front case, never over a case or
+  plate. Its measure no longer stretches to the stage's height.
+- **Every view proved, no exemption:** `e2e/stageSizes.spec.ts` holds all 72 views to every assertion,
+  and on a PC to the template's lines and sizes. 1280x720 (24, 30 cases), 1024x600 and 900x800 do not
+  fit the template yet (needs the owner's word, HANDOVER).
+
 ## 1.2.0-rc.39 (kit v0.57.0)
 
 - **Opened lids never cover another case** (D128): the rows move apart as far as the lids need; the back

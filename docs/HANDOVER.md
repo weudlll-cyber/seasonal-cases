@@ -115,6 +115,14 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   SC-N40 section has the px, the cause of the jump, the glide table and the checks. Sweep 47952817749
   green at the first run; sk-compare `C:\Users\weudl\SeasonalCompare\cases\0.56.0\`; pictures
   `C:\Users\weudl\SeasonalCompare\cases\SC-N40-pictures\`.
+- **SC-N42 (2026-12-08):** `1.2.0-rc.40`, kit v0.57.1 (D129, K154: the route clears and copies all ten
+  identity headers; the game's own list is gone; the installer test checks the ten on nginx and Caddy,
+  131 checks green; Cases is installed on no server, so no re-run). Half-open lids in the rows, the reach
+  from the drawing (`caseReach.ts`); the rows on the template's lines, the screen 0.26 to 0.30 H, the
+  front case 1.7 row cases; plates at most 3 px under their case; the owner tag at the lead size, lower
+  left or below the front case (`ownerTag.ts`). `e2e/stageSizes.spec.ts` holds all 72 views with no
+  exemption. The template fits 1920x950 and 1280x720 with 12 cases; the others are the owner's question
+  below. Pictures `C:\Users\weudl\SeasonalCompare\cases\SC-N42-pictures\`.
 - **SC-N41 (2026-12-08):** `1.2.0-rc.39`, kit v0.57.0 (D128). Opened lids clear every case (the rows move
   apart as far as needed, `rowsShift.ts` `heldClear`); staggered plates with at least ten characters
   (`plates.ts`, `phonePlan.ts`; BACKLOG 101 closed); the player figure (K153): the route copies
@@ -284,8 +292,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.57.0, newest v0.57.0, current` (`pnpm kit:check`, 2026-12-08, end of task
-  SC-N41; v0.57.0's player figure, K153, is adopted, D128); the pin changes only on the owner's word,
+- **Kit:** `kit: pinned v0.57.1, newest v0.57.1, current` (`pnpm kit:check`, 2026-12-08, end of task
+  SC-N42; v0.57.1's route fix, K154, is adopted, D129); the pin changes only on the owner's word,
   branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139, the website's GAME-INTEGRATION.md §4) are not used
@@ -377,14 +385,17 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   most two lines, one on a screen under 700 px high, more prizes scrolling down inside it (a third line
   at 900x800 or a second at 1024x600 leaves no room for the cases); on a phone the opening and the
   ceremony stand above the rows and the studio's screen and lamps are off behind them.
-- SC-N41 (D128), the questions: with a case open at the front no PC size leaves the owner badge's band
-  free for the longest name (the plan says `data-fits` false); there the badge may lie over front-row
-  cases (1280x720 with 24 and 30, 1024x600 with 30) and some plates show fewer than ten characters.
-  Proposal: let the cases shrink by up to about 10 % for the badge's band, or show the badge's name in
-  the lead size on a PC. Idle, 1280x720 with 30 cases and 1024x600 and 900x800 with 24 and 30 do not
-  fit either (plates under ten characters; at 900x800 with 30 opened, lid over lid). The painted lids
-  reach 0.13 to 0.26 picture widths above the picture, against the plans' `LID_RISE` 0.08 (the plans
-  keep 3 px at the top, `rowsShift.ts` `TOP_GAP`).
+- SC-N42 (D129), the question: on the template's lines (rows' feet at 0.44 and 0.64 H, 0.02 H of play)
+  the band between the rows is 0.20 H. It must hold a back-row case's staggered plates (two plate lines,
+  about 45 px, wherever neighbours leave fewer than ten characters) and a front-row case's half-open lid
+  (about 0.95 case widths). That fits at 1920x950 (every show) and at 1280x720 with 12 cases. It does not
+  fit, even with the least case, at 1280x720 with 24 and 30 cases (band 70 px), 1024x600 (46 px) or
+  900x800 (58 px). The lower left there is also too low for the owner tag. The plan falls back to the
+  least case, `data-fits` false, and `e2e/stageSizes.spec.ts` (no exemption) is red for those views.
+  Proposal: below 1280x720 x 24 cases let the rows' lines part by up to 0.06 H (the screen's bottom
+  stays at 0.26 H at least). Or there, let a back-row plate stand over its case, as D126 had it.
+  Variant b at 1024x600 (nothing moves, the front case at variant a's size) is not applied: the front
+  case's body would stand over the front row.
 - SC-N40 (D127), forks taken: the name's token is `--sk-fit-font-size-small` (the kit has no `-sm`);
   plates keep clear of the other cases' closed bodies, not of an opened lid (clearing the lids would
   move the rows by 0.05 to 0.13 H, over the 0.03 H allowed), and the back row is drawn over the front
