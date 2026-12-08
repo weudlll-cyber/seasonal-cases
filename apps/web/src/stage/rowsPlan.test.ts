@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/stage/rowsPlan.test.ts
  * @brief  Tests the PC stage of design F (D126 to D129) at the PC sweep sizes' arenas, for 2 to the most
- *         cases (`CASES_RANGE.max`, 36): every case opened at once, its half-open lid included, and every
+ *         cases (`CASES_RANGE.max`, 36): every case opened at once, its ajar lid included, and every
  *         plate (the staggered rows' low ones too) inside the arena and clear of every other case and plate,
  *         and of the front case with its rise and of the owner tag, wherever the plan says it fits (at the
  *         owner's 1920x950 for 12, 24 and 30 cases); both rows on the template's lines within their play;
@@ -17,7 +17,8 @@ import { DEFAULT_PARTS, FRONT_BODY } from './frontBox.js';
 import { tagBelow, tagLeft } from './ownerTag.js';
 import { lowPlates, platesFor, type PlateSlot } from './plates.js';
 import type { RowsInput, RowsPlan } from './rowsPlan.js';
-import { planRows } from './rowsWays.js';
+import { lidsOf, reachInto, undersOf } from './rowsRoom.js';
+import { planRows } from './rowsSearch.js';
 import { bottomLeast, FRONT_TIMES } from './rowsShift.js';
 import { AT, LINE_PLAY, rowCounts, screenHalf, spanOf, spread } from './rowsShape.js';
 import type { Block, Spot } from './spots.js';
@@ -181,14 +182,17 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
     }
   });
 
-  it('keeps both rows on their lines and the screen clear of the back row; the front case 1.7 row cases', () => {
+  it('keeps both rows on their lines or parted, the screen clear of the back row; the front case 1.7 row cases', () => {
     for (const n of [2, 13, 30, MOST]) {
       const plan = planRows(input, n);
       const { lift, drop } = plan.shift;
       const play = LINE_PLAY * a.height + 1e-9;
+      // The lines are the least distance (D130): the back row only higher, the front row lower but for the
+      // play; the part beyond the play keeps the screen at 0.26 H.
       expect(lift).toBeGreaterThanOrEqual(0);
-      expect(lift).toBeLessThanOrEqual(play);
-      expect(Math.abs(drop)).toBeLessThanOrEqual(play);
+      expect(drop).toBeGreaterThanOrEqual(-play);
+      if (lift > play)
+        expect(plan.shape.screenBottom).toBeGreaterThanOrEqual(AT.screenLeast * a.height - 1e-6);
       // The screen ends between 0.26 H and 0.30 H where the plan fits, over every back-row lid under it.
       const { screenBottom } = plan.shape;
       expect(screenBottom).toBeLessThanOrEqual(AT.screenMost * a.height + 1e-9);
@@ -214,6 +218,21 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
       // The front case's body stands below the back row's feet where the plan fits.
       if (plan.fits)
         expect(plan.frontAt.foot - FRONT_BODY * plan.front).toBeGreaterThanOrEqual(backAt);
+    }
+  });
+
+  it('parts the rows beyond the play by exactly what the back plates and the ajar lids need (D130)', () => {
+    for (const n of [13, 24, 30, MOST]) {
+      const plan = planRows(input, n);
+      const { lift, drop } = plan.shift;
+      if (lift + drop <= 2 * LINE_PLAY * a.height + 1e-9) continue;
+      const back = plan.idle.slice(0, plan.back);
+      const front = [...plan.idle.slice(plan.back), ...plan.held.slice(plan.back)];
+      const lows = plan.lows.slice(0, plan.back);
+      const unders = undersOf(back, plan.box, { width: a.width, widest: WIDEST, lows });
+      // Clear, and touching: one px less of part and something of the back row would reach a lid.
+      expect(reachInto(unders, lidsOf(front, plan.box))).toBeLessThanOrEqual(1e-6);
+      expect(reachInto(unders, lidsOf(front, plan.box))).toBeGreaterThan(-1);
     }
   });
 

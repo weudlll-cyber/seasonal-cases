@@ -66,7 +66,8 @@ export async function planSettled(page: Page): Promise<boolean> {
 }
 
 /** The cases on the stage (not the one away at the front): their painted parts (front, lid, latches,
- * handle, the artifact inside, the plate), and the room their names have. */
+ * handle, the artifact's gem where it shows, the plate), and the room their names have. An opened case in
+ * a row keeps its gem out of sight under the ajar lid (D130): a hidden part is not painted. */
 export function readCases(page: Page): Promise<CaseRead[]> {
   return page.locator('.case-token:not(.is-away)').evaluateAll((tokens) => {
     const boxOf = (el: Element): Box => {
@@ -78,7 +79,7 @@ export function readCases(page: Page): Promise<CaseRead[]> {
       lid: '.cp-lid',
       latch: '.cp-latch',
       handle: '.cp-handle',
-      artifact: '.cp-content',
+      artifact: '.cp-content .artifact-gem',
       plate: '.case-owner',
     };
     const canvas = document.createElement('canvas').getContext('2d');
@@ -151,23 +152,55 @@ export function readFront(page: Page): Promise<FrontRead> {
   });
 }
 
-/** The stage set and sizes the template fixes (D129): the screen on the wall, a row case's and the front
- * case's picture widths, the owner tag's name size and the kit's lead size beside it, px. */
+/** The stage set and sizes the template fixes (D129, D130): the screen on the wall, a row case's and the
+ * front case's picture widths, the owner tag's name size and the kit's lead size beside it, the front case's
+ * label and meaning text sizes, px; and every text shown on the page smaller than the kit's small size. */
 export interface SetRead {
   screen: Box | null;
   rowCase: number | null;
   frontCase: number | null;
   name: number | null;
   lead: number | null;
-  // The dev way the plan took (SC-N43, apps/web/src/stage/stageWay.ts): its name, how far the front row's
-  // line stands under the template's (in H), whether the front case stands in the front row's line.
-  way: string;
-  part: number;
-  inLine: boolean;
+  labelFont: number | null;
+  pillFont: number | null;
+  small: number;
+  tiny: string[];
 }
 
-export function readSet(page: Page): Promise<SetRead> {
+/** The kit's small size (`--sk-font-size-small`, px) and every painted text on the page under it (at most
+ * six, each named by its element, its first characters and its size). */
+function readTiny(page: Page): Promise<Pick<SetRead, 'small' | 'tiny'>> {
   return page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.fontSize = 'var(--sk-font-size-small)';
+    document.body.append(probe);
+    const small = parseFloat(getComputedStyle(probe).fontSize);
+    probe.remove();
+    // Every element with its own text that is painted: shown, not the kit's read-out-only box.
+    const tiny: string[] = [];
+    for (const el of Array.from(document.body.querySelectorAll<HTMLElement>('*'))) {
+      const text = Array.from(el.childNodes)
+        .filter((c) => c.nodeType === Node.TEXT_NODE)
+        .map((c) => c.textContent)
+        .join('')
+        .trim();
+      if (text === '' || el.closest('.sk-visually-hidden, [hidden]') !== null) continue;
+      const style = getComputedStyle(el);
+      const { width, height } = el.getBoundingClientRect();
+      if (style.visibility === 'hidden' || width < 1 || height < 1) continue;
+      const size = parseFloat(style.fontSize);
+      if (size < small - 0.5 && tiny.length < 6)
+        tiny.push(
+          `${el.tagName.toLowerCase()}.${el.className} "${text.slice(0, 16)}" ${size.toFixed(1)} px`,
+        );
+    }
+    return { small, tiny };
+  });
+}
+
+export async function readSet(page: Page): Promise<SetRead> {
+  const sizes = await readTiny(page);
+  const set = await page.evaluate(() => {
     const boxOf = (el: Element): Box => {
       const { left, top, right, bottom } = el.getBoundingClientRect();
       return { l: left, t: top, r: right, b: bottom };
@@ -187,11 +220,13 @@ export function readSet(page: Page): Promise<SetRead> {
       lead = parseFloat(getComputedStyle(probe).fontSize);
       probe.remove();
     }
-    const marks = document.querySelector<HTMLElement>('.stage')?.dataset ?? {};
+    const fontOf = (selector: string): number | null => {
+      const el = document.querySelector(selector);
+      return el === null ? null : parseFloat(getComputedStyle(el).fontSize);
+    };
     return {
-      way: marks['way'] ?? 'template',
-      part: Number(marks['part'] ?? '0'),
-      inLine: marks['inLine'] === 'true',
+      labelFont: fontOf('.centre[data-phase="front"] .rise-label:not(.is-held)'),
+      pillFont: fontOf('.centre[data-phase="front"] .centre-meaning:not(.is-held)'),
       screen: screen === null ? null : boxOf(screen),
       rowCase: widthOf('.case-token:not(.is-away) .case-picture'),
       frontCase: widthOf('.centre[data-phase="front"] .case-picture'),
@@ -199,6 +234,7 @@ export function readSet(page: Page): Promise<SetRead> {
       lead,
     };
   });
+  return { ...set, ...sizes };
 }
 
 /** The arena's box, its plates' font and how far the arena and the page scroll. */

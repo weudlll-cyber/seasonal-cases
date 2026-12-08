@@ -14,8 +14,7 @@
  *                 would still meet another case's closed body, another plate, the front case's parts or the
  *                 arena's walls, it is narrower, a step at a time, down to its dot; the plans keep that from
  *                 happening (./rowsPlan.ts, ./phonePlan.ts). The answer is for every plate shown at once, so
- *                 it never changes while the show goes on. In the dev way "above" (./stageWay.ts, SC-N43)
- *                 the back row's plates stand over their cases instead (`ups`), over the opened reach.
+ *                 it never changes while the show goes on.
  * Depends on:     ./spots.js (types), ./caseBox.js
  */
 import type { Block, Spot } from './spots.js';
@@ -134,39 +133,30 @@ const bodiesOf = (spots: readonly Spot[], box: Box): Rect[] =>
  * `LOW_GAP` under the lower of its neighbours' plates (on a PC's arc the neighbour nearer the row's end stands
  * that much lower, D129: neighbours alternate by one plate line); every other plate none.
  */
-function dropsOf(
-  spots: readonly Spot[],
-  box: Box,
-  lows: readonly boolean[],
-  ups: readonly boolean[],
-): number[] {
+function dropsOf(spots: readonly Spot[], box: Box, lows: readonly boolean[]): number[] {
   const places = rowsOf(spots);
   const feet = spots.map((s) => footOf(s.y, box));
-  // A high plate of the same row beside the `i`th.
-  const highBeside = (i: number, j: number): boolean =>
-    spots[j] !== undefined && places[j]?.row === places[i]?.row && !(lows[j] ?? false);
   return spots.map((_, i) => {
     if (!(lows[i] ?? false)) return 0;
-    // A plate over its case (SC-N43 "above") steps up from the higher neighbour's plate, mirrored.
-    const sign = (ups[i] ?? false) ? -1 : 1;
-    const steps = [i - 1, i + 1]
-      .filter((j) => highBeside(i, j))
-      .map((j) => sign * ((feet[j] ?? 0) - (feet[i] ?? 0)) + lowDrop(box));
-    return Math.max(lowDrop(box), ...steps);
+    let down = lowDrop(box);
+    for (const j of [i - 1, i + 1]) {
+      if (spots[j] === undefined || places[j]?.row !== places[i]?.row || (lows[j] ?? false))
+        continue;
+      down = Math.max(down, (feet[j] ?? 0) - (feet[i] ?? 0) + lowDrop(box));
+    }
+    return down;
   });
 }
 
 /** The plates for the cases at `spots` (row by row, left to right), each right under its case, at most
- * `widest` wide; `lows` from `lowPlates` (none: every plate at the same height); `ups` the plates that stand
- * over their case instead, `PLATE_TOP` px over its opened reach (the dev way "above", ./stageWay.ts), a
- * staggered row's low ones a line higher. */
+ * `widest` wide; `lows` from `lowPlates` (none: every plate at the same height). */
 export function platesFor(
   spots: readonly Spot[],
   box: Box,
   room: Room,
-  plate: { widest: number; lows?: readonly boolean[]; ups?: readonly boolean[] },
+  plate: { widest: number; lows?: readonly boolean[] },
 ): PlateSlot[] {
-  const { widest, lows = [], ups = [] } = plate;
+  const { widest, lows = [] } = plate;
   const { top, dy } = plateDrop(box);
   const bodies = bodiesOf(spots, box);
   const front: Rect[] = room.blocks
@@ -180,15 +170,11 @@ export function platesFor(
   const caps = pitches(spots, lows).map((p) =>
     Math.max(MIN_WIDTH, Math.min(widest, p - PLATE_APART)),
   );
-  const downs = dropsOf(spots, box, lows, ups);
+  const downs = dropsOf(spots, box, lows);
   const placed: Rect[] = [];
   return spots.map((s, i) => {
     const low = lows[i] ?? false;
-    const up = ups[i] ?? false;
-    // Over the case: its bottom PLATE_TOP px over the opened reach, `shift` from the place under the stand.
-    const down = up
-      ? -(box.reach + PLATE_TOP + box.plate + (downs[i] ?? 0) + top)
-      : (downs[i] ?? 0);
+    const down = downs[i] ?? 0;
     const y0 = footOf(s.y, box) + top + down;
     const rectOf = (width: number): Rect => ({
       x0: s.x - width / 2,
@@ -198,7 +184,6 @@ export function platesFor(
     });
     const free = (r: Rect): boolean =>
       r.x0 >= 0 &&
-      r.y0 >= 0 &&
       r.x1 <= room.width &&
       r.y1 <= room.height &&
       !placed.some((p) => meets(p, r)) &&

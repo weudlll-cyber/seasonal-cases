@@ -132,9 +132,9 @@
   filter: drop-shadow(0 0 0.6em color-mix(in srgb, var(--season) 80%, transparent));
 }
 
-/* A low window (1024 x 600: the stage is 224 px high): a smaller risen gem, so the front case and its label
-   stay inside the stage (SC-N32). ./case.css's room above follows it. */
-@media (max-height: 640px) {
+/* A low phone (320 x 568): a smaller risen gem, so the front case and its label stay inside the stage
+   (SC-N32). ./case.css's room above follows it. A PC has one style at every size, only scaled (D130). */
+@media (max-height: 640px) and (max-width: 699px) {
   .artifact-large .artifact-gem {
     width: 2.2em;
     height: 2.2em;

@@ -45,7 +45,7 @@ export interface Box {
   readonly pictureH: number;
   readonly stand: number;
   readonly plate: number;
-  // How far an opened case reaches above its foot, px: its half-open lid or its gem (./caseReach.ts).
+  // How far an opened case reaches above its foot, px: its ajar lid (./caseReach.ts, D130).
   readonly reach: number;
 }
 

@@ -55,7 +55,7 @@
   height: min(3em, calc(var(--cw) * 0.6));
 }
 
-@media (max-height: 640px) {
+@media (max-height: 640px) and (max-width: 699px) {
   .rise .artifact-large .artifact-gem {
     width: min(2.2em, calc(var(--cw) * 0.6));
     height: min(2.2em, calc(var(--cw) * 0.6));

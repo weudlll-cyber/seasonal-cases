@@ -16,10 +16,8 @@
  *                 arena's height, the size to set as `--token`, and on a phone the rows' shelves;
  *                 null where nothing can be measured (a test's DOM has no size), so the cases then stand
  *                 in the middle.
- *                 In development the plan takes the dev way set (./stageWay.ts) and marks it on the stage.
- * Depends on:     react, ./rowsWays.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
- *                 ./frontBox.js, ./frontGhost.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js (type),
- *                 ./stageWay.js
+ * Depends on:     react, ./rowsSearch.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
+ *                 ./frontBox.js, ./frontGhost.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js (type)
  */
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
@@ -29,10 +27,9 @@ import { measureFrontParts } from './frontGhost.js';
 import { planPhone } from './phonePlan.js';
 import { lowPlates, platesFor, type PlateSlot } from './plates.js';
 import { boxOf, CASE_RATIO, widestPlate, type Box } from './caseBox.js';
-import { planWay } from './rowsWays.js';
+import { planRows } from './rowsSearch.js';
 import type { StageShape } from './rowsShape.js';
 import type { TagPlace } from './ownerTag.js';
-import { stageWay, type StageWay } from './stageWay.js';
 
 // The count every size is planned for at least (D120): a show of fewer cases never gets larger ones.
 const SIZE_FOR = 30;
@@ -55,8 +52,6 @@ interface Reading {
   readonly free: number | null;
   // The text parts of the front case, as the page's CSS sizes them.
   readonly parts: FrontParts;
-  // The dev way for the smaller PC sizes (./stageWay.ts; "template" in a production build).
-  readonly way: StageWay;
   readonly key: string;
 }
 
@@ -104,9 +99,10 @@ function read(scroller: HTMLElement, count: number): Reading | null {
   const free = phone ? left : null;
   const parts = measureFrontParts(stage) ?? DEFAULT_PARTS;
   const { gem, label, meaning, badge, badgeW } = parts;
-  const way = stageWay();
-  const key = [count, width, height, fontPx, fit, free, gem, label, meaning, badge, badgeW, way];
-  return { width, height, reserve, fontPx, fit, free, parts, way, key: key.join(':') };
+  const key = [count, width, height, fontPx, fit, free, gem, label, meaning, badge, badgeW].join(
+    ':',
+  );
+  return { width, height, reserve, fontPx, fit, free, parts, key };
 }
 
 /** The two plans (idle: nothing at the front; held: a case at the front, D119), the front's width and,
@@ -119,8 +115,6 @@ interface Plans {
   readonly frontBottom: number | null;
   // On a PC: where the owner tag stands (./ownerTag.ts) and its bottom px over the arena's; else null.
   readonly tag: { readonly place: TagPlace; readonly bottom: number } | null;
-  // On a PC: the dev way taken (./stageWay.ts); else null.
-  readonly way: { readonly way: StageWay; readonly part: number; readonly inLine: boolean } | null;
 }
 
 /** A plan's layout with its plates, each right under its case (D127), the low ones of a staggered row a line
@@ -133,17 +127,16 @@ function laid(
     box: Box;
     back: number;
     lows: readonly boolean[];
-    ups: readonly boolean[];
   },
   r: Reading,
   blocks: readonly Block[],
 ): Pick<ArenaLayout, 'spots' | 'height' | 'plates' | 'plateH' | 'shelves' | 'reserve' | 'back'> {
-  const { spots, height, box, back, lows, ups } = plan;
+  const { spots, height, box, back, lows } = plan;
   const room = { width: r.width, height, blocks };
   return {
     spots,
     height,
-    plates: platesFor(spots, box, room, { widest: widestPlate(r.fontPx, r.fit), lows, ups }),
+    plates: platesFor(spots, box, room, { widest: widestPlate(r.fontPx, r.fit), lows }),
     plateH: box.plate,
     shelves: null,
     reserve: r.reserve,
@@ -158,20 +151,20 @@ function phonePlans(count: number, r: Reading, preferred: number, free: number):
   const box = boxOf(phone.size, r.fontPx, r.fit);
   const lows = lowPlates([phone.layout.spots], widestPlate(r.fontPx, r.fit));
   const layout: Unmarked = {
-    ...laid({ ...phone.layout, box, back: 0, lows, ups: [] }, r, []),
+    ...laid({ ...phone.layout, box, back: 0, lows }, r, []),
     shelves: phone.shelves,
     token: phone.size / r.fit,
     ratio: CASE_RATIO,
     shape: null,
     fits: true,
   };
-  return { idle: layout, held: layout, front, frontBottom: null, tag: null, way: null };
+  return { idle: layout, held: layout, front, frontBottom: null, tag: null };
 }
 
 /** The plans for `count` cases: each layout, the stand width as `--token`, the front case's width. */
 function planFor(count: number, r: Reading): Plans {
   if (r.free !== null) return phonePlans(count, r, preferredFront(r.fontPx, r.fit), r.free);
-  const { plan, part } = planWay(
+  const plan = planRows(
     {
       width: r.width,
       height: r.height,
@@ -179,13 +172,12 @@ function planFor(count: number, r: Reading): Plans {
       fit: r.fit,
       ratio: CASE_RATIO,
       parts: r.parts,
-      way: r.way,
     },
     count,
     SIZE_FOR,
   );
   const common = { token: plan.size / r.fit, ratio: CASE_RATIO, shape: plan.shape };
-  const at = { height: r.height, box: plan.box, back: plan.back, lows: plan.lows, ups: plan.ups };
+  const at = { height: r.height, box: plan.box, back: plan.back, lows: plan.lows };
   // Held, the plates keep clear of the front case: the case with its risen artifact, its label and meaning.
   const blocks = [plan.frontAt.upper, plan.frontAt.lower];
   return {
@@ -194,20 +186,7 @@ function planFor(count: number, r: Reading): Plans {
     front: plan.front,
     frontBottom: plan.frontBottom,
     tag: { place: plan.tag, bottom: plan.tagBottom },
-    way: { way: r.way, part: part / r.height, inLine: plan.inLine },
   };
-}
-
-/** The dev way taken, on the stage for the tests and the pictures: `data-way`, `data-part` (how far the
- * front row's line stands under the template's, in H) and `data-in-line` (variant b). */
-function markWay(stage: HTMLElement, way: Plans['way']): void {
-  if (way === null) {
-    for (const k of ['way', 'part', 'inLine']) Reflect.deleteProperty(stage.dataset, k);
-    return;
-  }
-  stage.dataset['way'] = way.way;
-  stage.dataset['part'] = way.part.toFixed(3);
-  stage.dataset['inLine'] = String(way.inLine);
 }
 
 /** The owner tag's place as the stage's `data-tag` and `--tag-bottom` (./ownerBadge.css); none on a phone. */
@@ -248,17 +227,14 @@ export function useArenaLayout(
       const reading = read(el, count);
       if (reading === null || reading.key === seen.current) return;
       seen.current = reading.key;
-      const { idle, held: heldPlan, front, frontBottom, tag, way } = planFor(count, reading);
+      const { idle, held: heldPlan, front, frontBottom, tag } = planFor(count, reading);
       const stage = el.closest<HTMLElement>('.stage');
       stage?.style.setProperty('--front-cw', `${String(Math.round(front))}px`);
       // The front case's column on a PC (./front.css); a phone's stands in the page's flow.
       if (frontBottom === null) stage?.style.removeProperty('--front-bottom');
       else stage?.style.setProperty('--front-bottom', `${String(Math.round(frontBottom))}px`);
       // The owner tag's place on a PC (./ownerBadge.css); a phone's stands under the front case.
-      if (stage !== null) {
-        placeTag(stage, tag);
-        markWay(stage, way);
-      }
+      if (stage !== null) placeTag(stage, tag);
       const planned = `${String(reading.width)}:${String(reading.height)}:${String(reading.fit)}`;
       setPlans({ idle: { ...shifted(idle), planned }, held: { ...shifted(heldPlan), planned } });
     };

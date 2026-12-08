@@ -65,7 +65,7 @@ export function planPhone(input: PhoneInput, n: number): PhonePlan {
   const widest = widestPlate(input.fontPx, input.fit);
   const { cols, pitch, size, edge } = columnsOf(input, widest);
   const box = boxOf(size, input.fontPx, input.fit);
-  // An opened case's half-open lid may reach above its box (./caseReach.ts, D129): the rows keep that room,
+  // An opened case's ajar lid may reach above its box (./caseReach.ts, D130): the rows keep that room,
   // so it never lies over the plates of the row above (D127); a staggered row keeps its low plates' line too
   // (D128).
   const staggered = pitch < widest + PLATE_APART;

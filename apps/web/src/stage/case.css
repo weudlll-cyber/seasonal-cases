@@ -144,7 +144,7 @@
   );
 }
 
-@media (max-height: 640px) {
+@media (max-height: 640px) and (max-width: 699px) {
   .case-picture.is-risen {
     --above: max(
       calc(var(--cw) * 0.56),

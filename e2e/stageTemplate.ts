@@ -14,10 +14,10 @@ const px = (n: number): string => n.toFixed(1);
 const meet = (a: Box, b: Box): boolean =>
   Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
 
-// The template (D126): the screen's bottom 0.24 to 0.30 H, the rows' feet 0.44 and 0.64 H in the middle and
-// 0.08 H lower at their spans' ends (0.84 and 0.90 of the width), 0.02 H of play; the front case 1.7 times a
-// row case, 10 % either way.
-const SCREEN_LEAST = 0.24;
+// The template (D126, D130): the screen's bottom 0.26 to 0.30 H, the rows' feet 0.44 and 0.64 H in the middle
+// and 0.08 H lower at their spans' ends (0.84 and 0.90 of the width), 0.02 H of play, the least distance between
+// the rows; the front case 1.7 times a row case, 10 % either way.
+const SCREEN_LEAST = 0.26;
 const SCREEN_MOST = 0.3;
 const SAG = 0.08;
 const FEET_PLAY = 0.02;
@@ -25,7 +25,7 @@ const FRONT_TIMES = 1.7;
 const FRONT_PLAY = 0.1;
 const ROWS = { back: { foot: 0.44, span: 0.84 }, front: { foot: 0.64, span: 0.9 } } as const;
 
-/** The screen shown, its bottom between 0.24 and 0.30 H, and no part of a case over it. */
+/** The screen shown, its bottom between 0.26 and 0.30 H, and no part of a case over it. */
 export function screenOf(set: SetRead, arena: ArenaRead, cases: readonly CaseRead[]): string[] {
   const { screen } = set;
   if (screen === null) return ['no studio screen'];
@@ -42,24 +42,19 @@ export function screenOf(set: SetRead, arena: ArenaRead, cases: readonly CaseRea
 }
 
 /**
- * Each row's feet (its pictures' bottoms) within 0.02 H of the template's line at their x; the front row only
- * while no case is at the front (with one there it makes room as before, D129), or always where nothing moves
- * (variant b); in the dev way "part" the front row's line `part` H lower (SC-N43).
+ * Each row's feet (its pictures' bottoms) on the template's line at their x, 0.02 H of play: the lines are the
+ * least distance between the rows (D130), so the back row may stand higher and the front row lower, never the
+ * other way; the front row only while no case is at the front (with one there it makes room, D129).
  */
-export function feetOf(
-  cases: readonly CaseRead[],
-  arena: ArenaRead,
-  at: { idle: boolean; set: SetRead },
-): string[] {
+export function feetOf(cases: readonly CaseRead[], arena: ArenaRead, idle: boolean): string[] {
   const { box } = arena;
   const w = box.r - box.l;
   const h = box.b - box.t;
   const mid = (box.l + box.r) / 2;
   const widest = Math.round(8.2 * arena.plateFont);
   return (['back', 'front'] as const).flatMap((row) => {
-    if (row === 'front' && !at.idle && !at.set.inLine) return [];
-    const foot = ROWS[row].foot + (row === 'front' ? at.set.part : 0);
-    const { span } = ROWS[row];
+    if (row === 'front' && !idle) return [];
+    const { foot, span } = ROWS[row];
     const half = Math.min((span * w) / 2, w / 2 - widest / 2 - 1);
     const worst = cases
       .filter((c) => c.back === (row === 'back') && c.picture !== null)
@@ -67,10 +62,12 @@ export function feetOf(
         const pic = c.picture ?? box;
         const x = Math.min(Math.abs((pic.l + pic.r) / 2 - mid), half);
         const line = box.t + foot * h + SAG * h * (x / half) ** 2;
-        return Math.max(most, Math.abs(pic.b - line));
+        // How far the row stands towards the other one: the back row down, the front row up.
+        const toward = row === 'back' ? pic.b - line : line - pic.b;
+        return Math.max(most, toward);
       }, 0);
     return worst > FEET_PLAY * h
-      ? [`${row} row's feet ${(worst / h).toFixed(3)} H off its line`]
+      ? [`${row} row's feet ${(worst / h).toFixed(3)} H past its line towards the other row`]
       : [];
   });
 }

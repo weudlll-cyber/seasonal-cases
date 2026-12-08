@@ -1,18 +1,20 @@
 /**
  * @file   apps/web/src/stage/caseReach.ts
  * @brief  How far an opened case standing in a row reaches above its foot, drawn from the case's own
- *         geometry: the one source of the room the plans keep over a row case (D129).
+ *         geometry: the one source of the room the plans keep over a row case (D129, D130).
  *
  * Responsibility: pure. The picture (./case.css) is a CSS 3D scene: the body `--ratio` less 0.65 widths
  *                 high and 0.5 deep, the lid as deep as the body (and 2 px) hinged at the top's back edge,
  *                 its lip 0.1 widths at the free edge, the handle 0.12 widths on the lid's outer face at 45 %
  *                 from its free edge; the scene tilted by 14 degrees in a perspective of 3.2 widths seen from
  *                 the picture's top, 0.44 widths of room over the body in a row (./stage.css) and 0.09 under
- *                 it. A row case stands with its lid half open (`ROW_LID_DEG`, ./motion.ts) and its gem 1.7 x
- *                 0.26 widths high in the lining (./stage.css, ./artifact.css). `rowReach` projects the lid's
- *                 free edge, the lip, the handle and the gem's top as the browser does and gives the highest
- *                 above the picture's bottom (the case's foot), px. `DRAWING` holds the drawing's numbers; a
- *                 test reads them back out of the style sheets, so the plan and the drawing cannot part.
+ *                 it. A row case stands with its lid only ajar (`ROW_LID_DEG`, ./motion.ts): `lidRise` is how
+ *                 far its free edge stands over the closed lid, at most 0.2 widths (D130); the artifact's gem
+ *                 stays out of sight in the case, only the glow shows in the gap (./stage.css). `rowReach`
+ *                 projects the lid's free edge, the lip and the handle as the browser does and gives the
+ *                 highest above the picture's bottom (the case's foot), px. `DRAWING` holds the drawing's
+ *                 numbers; a test reads them back out of the style sheets, so the plan and the drawing
+ *                 cannot part.
  * Depends on:     ./motion.js
  */
 import { ROW_LID_DEG } from './motion.js';
@@ -34,9 +36,6 @@ export const DRAWING = {
   // The handle: its foot this share of the lid from the hinge's far side, its height.
   handleAt: 0.45,
   handle: 0.12,
-  // The artifact stands at this share of the body's height; a row case's gem is 1.7 em of 0.26 widths.
-  contentAt: 0.45,
-  rowGem: 1.7 * 0.26,
   // The lid is this many px deeper than the body.
   lidMore: 2,
 } as const;
@@ -49,8 +48,13 @@ interface Point {
 
 const rad = (deg: number): number => (deg * Math.PI) / 180;
 
+/** How far (px) the free edge of a lid opened `deg` degrees stands over the closed lid, for a picture `cw`
+ * px wide (in the scene, before the tilt and the perspective). */
+export const lidRise = (cw: number, deg = ROW_LID_DEG): number =>
+  (DRAWING.depth * cw + DRAWING.lidMore) * Math.sin(rad(deg));
+
 /** The parts of a row case that may stand highest, in the scene, for a picture `cw` px wide. */
-function partsOf(cw: number, ch: number, deg: number): Point[] {
+function partsOf(cw: number, deg: number): Point[] {
   const d = DRAWING;
   const lid = d.depth * cw + d.lidMore;
   const open = rad(deg);
@@ -68,16 +72,12 @@ function partsOf(cw: number, ch: number, deg: number): Point[] {
     y: foot.y - d.handle * cw * Math.cos(open),
     z: foot.z - d.handle * cw * Math.sin(open),
   };
-  // The gem faces the viewer: its own rotation undoes the scene's tilt.
-  const gem = d.rowGem * cw;
-  const tilt = rad(d.tilt);
-  const artifact = { y: ch * (1 - d.contentAt) - gem * Math.cos(tilt), z: -gem * Math.sin(tilt) };
-  return [edge, lip, handle, artifact];
+  return [edge, lip, handle];
 }
 
 /**
  * How far (px) an opened case in a row reaches above its foot (the picture's bottom): the highest of its
- * half-open lid, the lid's lip and handle, and the gem in its lining, as the perspective paints them.
+ * ajar lid's free edge, the lid's lip and its handle, as the perspective paints them.
  */
 export function rowReach(cw: number, ratio: number, deg = ROW_LID_DEG): number {
   const d = DRAWING;
@@ -87,7 +87,7 @@ export function rowReach(cw: number, ratio: number, deg = ROW_LID_DEG): number {
   const a = rad(-d.tilt);
   const far = d.perspective * cw;
   // The scene turns about its middle; the perspective looks from the picture's top.
-  const tops = partsOf(cw, ch, deg).map(({ y, z }) => {
+  const tops = partsOf(cw, deg).map(({ y, z }) => {
     const ry = y - ch / 2;
     const Y = ry * Math.cos(a) - z * Math.sin(a);
     const Z = ry * Math.sin(a) + z * Math.cos(a);

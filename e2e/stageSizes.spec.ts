@@ -12,18 +12,20 @@
  *                 (./stageReads.ts `planSettled`), it asserts ./stageGeometry.ts's findings: nothing
  *                 covers another case or plate, every plate directly under its case and at least ten
  *                 characters wide, on a PC the rows' outermost cases at their spans' ends and no scrolling,
- *                 the pill no taller than the label, nothing outside the arena, the owner tag with its
- *                 owner's whole player figure; on a PC also the template (D129): the screen shown and
- *                 uncovered, its bottom 0.24 to 0.30 H, the rows' feet within 0.02 H of their lines, the
- *                 front case 1.7 times a row case, the tag's name no larger than the lead size. Every look
- *                 is held to all of it, with no exemption; `findings.json` keeps them for the report. The seal is the server's
+ *                 the pill no taller than the label and its text no larger, nothing outside the arena, the
+ *                 owner tag with its owner's whole player figure; on a PC also the template (D129, D130):
+ *                 the screen shown and uncovered, its bottom 0.26 to 0.30 H, the rows' feet on their lines
+ *                 (0.02 H of play; the rows may only part further), the front case 1.7 times a row case, the
+ *                 tag's name no larger than the lead size, no text smaller than the kit's small size. Every
+ *                 look is held to all of it, with no exemption of any kind, at every PC size alike (D130);
+ *                 `findings.json` keeps them for the report. The seal is the server's
  *                 own (website mode has no seed), so any artifact may lie in any case: the findings hold for
  *                 all. `SK_STAGE_SHOTS=<dir>` saves each look as `<size>-<theme>-<count>-<state>.png` and
  *                 the findings as `findings.json` there. The shows end at the end; the server keeps nothing.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./helpers.ts, ./standIn.ts, ./stubShared.ts,
  *                 ./stageGeometry.ts, ./stageReads.ts. Runs in the project `chromium` (CI).
  */
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
@@ -54,12 +56,10 @@ const SHOWS = [
   { cases: 30, open: [1, 7, 8, 14, 15, 21, 22, 23, 30], front: 20 },
 ];
 
-// Local runs only (SC-N43): the dev ways to look at (apps/web/src/stage/stageWay.ts), and the sizes, counts and
-// themes to keep, each a comma list; unset, every look of the template, as CI runs it. With ways set, the
-// pictures are named `<size>-<count>-<state>-<way>.png`.
+// Local runs only: the sizes, counts and themes to keep, each a comma list (`SK_STAGE_ONLY=1024x600`,
+// `SK_STAGE_COUNTS=24,30`, `SK_STAGE_THEMES=light`); unset, every look, as CI runs it.
 const list = (name: string): string[] =>
   (process.env[name] ?? '').split(',').filter((v) => v !== '');
-const WAYS = list('SK_STAGE_WAYS');
 const ONLY = list('SK_STAGE_ONLY');
 const COUNTS = list('SK_STAGE_COUNTS').map(Number);
 const THEMES = list('SK_STAGE_THEMES');
@@ -70,18 +70,13 @@ const shows = SHOWS.filter((s) => COUNTS.length === 0 || COUNTS.includes(s.cases
 const themes = (['light', 'dark'] as const).filter(
   (t) => THEMES.length === 0 || THEMES.includes(t),
 );
-const ways = WAYS.length === 0 ? ['template'] : WAYS;
 
 interface Look {
   readonly size: string;
   readonly theme: string;
   readonly cases: number;
   readonly state: 'idle' | 'opened';
-  // The dev way, how far the front row's line stands under the template's (H), whether the front case stands
-  // in the front row's line, and a row case's picture width (px), from the stage (SC-N43).
-  readonly way: string;
-  readonly part: number;
-  readonly inLine: boolean;
+  // A row case's picture width (px), from the stage.
   readonly rowCase: number | null;
   // The plan's own word (`data-fits`), kept for the report: false where even the least case leaves a lid,
   // the front case, a plate's ten characters or the tag without its room (./apps/web/src/stage/rowsPlan.ts).
@@ -104,10 +99,10 @@ async function member(context: BrowserContext, id: number): Promise<void> {
 }
 
 test.beforeAll(async ({ browser }) => {
-  if (SHOTS !== '') {
-    rmSync(SHOTS, { recursive: true, force: true });
-    mkdirSync(SHOTS, { recursive: true });
-  }
+  // The pictures' folder is made where it is missing and never emptied: a picture replaces only its own
+  // earlier file (a folder outside the repository may hold other things; a `.local/screens/` topic is cleared
+  // by whoever runs the test, CLAUDE.md).
+  if (SHOTS !== '') mkdirSync(SHOTS, { recursive: true });
   site = await startSite();
   GAME = gameAt(site);
   const host = await browser.newContext({ viewport: { width: 1280, height: 720 } });
@@ -202,37 +197,24 @@ async function settled(page: Page): Promise<void> {
     .toBe(true);
 }
 
-/** Sets the dev way and plans again: the way is read with the arena's box, so the box changes once. */
-async function setWay(page: Page, way: string, size: { width: number; height: number }) {
-  await page.evaluate((w) => {
-    localStorage.setItem('sc-stage-way', w);
-  }, way);
-  await page.setViewportSize({ width: size.width - 1, height: size.height });
-  await page.setViewportSize(size);
-}
-
-/** Looks at the stage at every size, way and theme. */
+/** Looks at the stage at every size and theme. */
 async function lookAll(cases: number, state: Look['state']): Promise<void> {
   const page = organiser;
   for (const size of sizes) {
     await page.setViewportSize(size);
-    for (const way of ways) {
-      if (WAYS.length > 0) await setWay(page, way, size);
-      for (const theme of themes) await lookAt(page, { size, way, theme, cases, state });
-    }
+    for (const theme of themes) await lookAt(page, { size, theme, cases, state });
   }
-  if (WAYS.length > 0) await setWay(page, 'template', { width: 1280, height: 720 });
 }
 
-/** One look: its findings, the way taken, and its picture where pictures are asked for. */
+/** One look: its findings, and its picture where pictures are asked for. */
 async function lookAt(
   page: Page,
-  at: { size: { width: number; height: number }; way: string; theme: 'light' | 'dark' } & Pick<
+  at: { size: { width: number; height: number }; theme: 'light' | 'dark' } & Pick<
     Look,
     'cases' | 'state'
   >,
 ): Promise<void> {
-  const { size, way, theme, cases, state } = at;
+  const { size, theme, cases, state } = at;
   await setTheme(page, theme);
   await settled(page);
   if (state === 'idle') await expect(page.locator('.centre')).toHaveCount(0);
@@ -240,15 +222,10 @@ async function lookAt(
   const name = `${String(size.width)}x${String(size.height)}`;
   const findings = await stageFindings(page, size.width >= PHONE_BELOW, state === 'idle');
   const fits = (await page.locator('.arena-scroll').getAttribute('data-fits')) === 'true';
-  const set = await readSet(page);
-  const { part, inLine, rowCase } = set;
-  looks.push({ size: name, theme, cases, state, way, part, inLine, rowCase, fits, findings });
+  const { rowCase } = await readSet(page);
+  looks.push({ size: name, theme, cases, state, rowCase, fits, findings });
   if (SHOTS === '') return;
-  const file =
-    WAYS.length > 0
-      ? `${name}-${String(cases)}-${state}-${way}.png`
-      : `${name}-${theme}-${String(cases)}-${state}.png`;
-  await page.screenshot({ path: `${SHOTS}/${file}` });
+  await page.screenshot({ path: `${SHOTS}/${name}-${theme}-${String(cases)}-${state}.png` });
 }
 
 // One test for the three shows: the sign-ins of `beforeAll` happen once (the website's sign-in budget), and
