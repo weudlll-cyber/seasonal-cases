@@ -7,21 +7,23 @@
  *                 plaque's state comes only from the received public view: "in play" (its artifact
  *                 is still in a closed case), "case 12 · owner next" (its case has been opened, its
  *                 owner is not public yet) and "case 9 · Ana" (its owner is public: the name is
- *                 written only where ./ownerRule.ts says so, D103; "not won" for a case nobody
- *                 claimed, D34). The plaque of the case open at the front glows. Where a plaque is
+ *                 written only where ./ownerRule.ts says so, D103, with the winner's player figure,
+ *                 D128; "not won" for a case nobody claimed, D34). The plaque of the case open at the front glows. Where a plaque is
  *                 narrower than its full text (./usePlaqueFit.ts) it shows the dot, the number and the
  *                 short state ("in play", "owner next" or the winner), with the full name and state as
  *                 its text and title; on a phone every plaque is short and the row swipes sideways
  *                 (./plaques.css). A tap shows the full name. Visible from sealing on, to everyone. No
  *                 plaque for the artifact without a prize: it has no prize to find. The commitment
  *                 stays at the row's end.
- * Depends on:     react, @sc/contracts, @sc/ui, @seasonal/kit/react, ./ownerRule.js, ./usePlaqueFit.js
+ * Depends on:     react, @sc/contracts, @sc/ui, @seasonal/kit/react, ../lib/PlayerFigure.js,
+ *                 ./ownerRule.js, ./usePlaqueFit.js
  */
 import { prizeTitle, winnerText, type Artifact, type PublicShowView } from '@sc/contracts';
 import { shortCommitment } from '@sc/ui';
 import { useScrollTabStop } from '@seasonal/kit/react';
 import { useState } from 'react';
 
+import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { ownerRevealed } from './ownerRule.js';
 import { usePlaqueFit } from './usePlaqueFit.js';
 
@@ -37,6 +39,8 @@ export interface Plaque {
   // or "Ana".
   readonly status: string;
   readonly short: string;
+  // The winner's player figure, once the owner is public (D128); else null.
+  readonly figure: string | null;
 }
 
 const OPEN_AT_FRONT = new Set(['open', 'owner']);
@@ -52,10 +56,12 @@ export function plaques(show: PublicShowView): Plaque[] {
     const title = slot === undefined ? artifact.name : prizeTitle(slot);
     const holder = show.cases.find((c) => c.artifact?.id === artifact.id);
     if (holder === undefined) {
-      return [{ artifact, number, title, state: 'play', status: 'in play', short: 'in play' }];
+      const play = 'in play';
+      return [{ artifact, number, title, state: 'play', status: play, short: play, figure: null }];
     }
     const where = `case ${String(holder.number)}`;
-    const short = ownerRevealed(show, holder) ? winnerText(holder.ownerName) : 'owner next';
+    const revealed = ownerRevealed(show, holder);
+    const short = revealed ? winnerText(holder.ownerName) : 'owner next';
     const lit = frontOpen && holder.number === front.number;
     return [
       {
@@ -65,6 +71,7 @@ export function plaques(show: PublicShowView): Plaque[] {
         state: lit ? 'lit' : 'found',
         status: `${where} · ${short}`,
         short,
+        figure: revealed ? holder.ownerFigure : null,
       },
     ];
   });
@@ -90,6 +97,7 @@ function PlaqueItem({ p }: { p: Plaque }) {
         }}
       >
         <span className="plaque-dot" aria-hidden="true" />
+        <PlayerFigure code={p.figure} name={p.short} />
         <span className="plaque-text">
           <span className="plaque-head">
             <span className="plaque-number">{p.number}</span>
@@ -110,7 +118,9 @@ export function Plaques({ show }: { show: PublicShowView }) {
   // `scrollable-region-focusable`); it names itself then.
   const row = useScrollTabStop(undefined, 'Prizes');
   const list = show.commitment === null ? [] : plaques(show);
-  const fit = usePlaqueFit(list.map((p) => `${p.artifact.name}|${p.status}`).join('/'));
+  const fit = usePlaqueFit(
+    list.map((p) => `${p.artifact.name}|${p.status}|${p.figure ?? ''}`).join('/'),
+  );
   if (show.commitment === null) return null;
   return (
     <header className="plaques" data-sk-fit-fixed>

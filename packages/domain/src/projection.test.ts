@@ -124,6 +124,24 @@ describe('the owners stay secret until their Owner step (D103, D104)', () => {
     expect(view.cases.filter((c) => c.ownerName !== null)).toHaveLength(1);
   });
 
+  it('shows a player figure exactly where the owner’s name is shown (D128)', () => {
+    const show = sealedShow();
+    const main = caseOf(show.model(), 'prize-1');
+    const people = (id: string) => ({ name: id, steps: [], figure: `figure-of-${id}` });
+    const figures = () =>
+      publicView(show.model(), people).cases.filter((c) => c.ownerFigure !== null);
+    expect(figures()).toEqual([]);
+    show.run({ type: 'select', at: at(), by: MOD.id, caseNumber: main });
+    show.run({ type: 'step', at: at(), by: MOD.id, step: 'open' });
+    expect(figures()).toEqual([]);
+    show.run({ type: 'step', at: at(), by: MOD.id, step: 'owner' });
+    const [shown] = figures();
+    expect(shown?.number).toBe(main);
+    expect(shown?.ownerFigure).toBe(`figure-of-${shown?.ownerId ?? ''}`);
+    // The roster gives a figure with every name, as the name is public there.
+    expect(publicView(show.model(), people).players.every((p) => p.figure !== null)).toBe(true);
+  });
+
   it('always tells a viewer their own case, and the direction every case', () => {
     const show = sealedShow();
     expect(publicView(show.model()).cases[6]).toMatchObject(none);

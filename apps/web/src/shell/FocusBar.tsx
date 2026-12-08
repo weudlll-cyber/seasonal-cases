@@ -8,8 +8,9 @@
  *                 mode, the emblem, the menu, the account and the theme). The row holds the facts
  *                 "cases left" and "prizes left" (counted from the received view), full screen
  *                 where the browser offers it (of the stage alone: `target`), and the panel
- *                 buttons: players (their names in alphabetical order, a case number only once
- *                 that case reached its Owner step, D103), and for the direction holder on a phone
+ *                 buttons: players (their names in alphabetical order, each with its player figure,
+ *                 D128, a case number only once that case reached its Owner step, D103), and for the
+ *                 direction holder on a phone
  *                 the direction panel, so the buttons are never below the fold. A player who owns
  *                 a case also gets the fact "Your case N" (D104). There is no chat button: the
  *                 dock's own bar keeps the chat and its unread count (D106). The sound is the
@@ -18,7 +19,7 @@
  *                 time (`usePanels`), a sheet under the row; Escape closes the open one from
  *                 anywhere on the page, as Mini Games' focus shell does from its bar (the kit's
  *                 hook leaves the key to the game).
- * Depends on:     react, @seasonal/kit/react, @sc/contracts, ../stage/DirectionBar.js,
+ * Depends on:     react, @seasonal/kit/react, @sc/contracts, ../lib/PlayerFigure.js, ../stage/DirectionBar.js,
  *                 ../stage/facts.js, ../stage/holder.js, ../stage/ownerRule.js
  */
 import {
@@ -31,6 +32,7 @@ import {
 import { counted, type Me, type OrganiserView, type PublicShowView } from '@sc/contracts';
 import { useEffect, type RefObject } from 'react';
 
+import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { DirectionBar } from '../stage/DirectionBar.js';
 import { showFacts } from '../stage/facts.js';
 import { ownCaseOf } from '../stage/ownerRule.js';
@@ -59,7 +61,9 @@ function Players({ show }: { show: PublicShowView }) {
       {show.players.map((p, i) => (
         // The roster has no id: a name may repeat, so the place in the (fixed) order is the key.
         <li key={`${p.name}:${String(i)}`}>
-          {p.caseNumber !== null && <span className="show-font">{p.caseNumber}</span>} {p.name}
+          {p.caseNumber !== null && <span className="show-font">{p.caseNumber}</span>}{' '}
+          <PlayerFigure code={p.figure} name={p.name} />
+          {p.name}
         </li>
       ))}
     </ul>

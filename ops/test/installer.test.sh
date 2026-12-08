@@ -287,6 +287,10 @@ case_nginx() {
   secret=$(value "$env" SC_PROXY_SECRET)
   check 'grep -q "proxy_set_header X-Sc-Proxy-Secret \"$secret\";" "$route"' "the secret is not in the sign-in route"
   check 'grep -q "proxy_set_header X-Acting-User-Id \"\";" "$route"' "forged identity headers are not cleared"
+  # The player figure (D128) like the other identity headers: copied from the authorize answer to the
+  # sign-in, a forged one cleared.
+  check 'grep -q "auth_request_set \$sk_cases_x_acting_user_figure \$upstream_http_x_acting_user_figure;" "$route" && grep -q "proxy_set_header X-Acting-User-Figure \$sk_cases_x_acting_user_figure;" "$route"' "the figure is not copied from the authorize answer"
+  check 'grep -q "proxy_set_header X-Acting-User-Figure \"\";" "$route"' "a forged figure header is not cleared"
   check '[[ $(grep -c "proxy_set_header Cookie \$sk_cases_cookie;" "$route") == 2 ]]' "the website cookie is not stripped on both routes"
   check 'grep -q "proxy_pass http://127.0.0.1:3800/api/games/cases/authorize;" "$route" && grep -q "proxy_pass http://127.0.0.1:3970;" "$route"' "route upstreams"
   check '[[ $(value "$env" SC_WEBSITE_NETWORK) == seasonal-site_default && $(value "$env" SC_WEBSITE_LOCAL_ORIGIN) == http://site:3800 ]]' "network or feed"
@@ -324,6 +328,7 @@ case_caddy() {
   check '[[ $(mode_of "$route") == 600 ]]' "the route file is not 0600"
   check 'grep -q "forward_auth @sk_cases_signin site:3800" "$route"' "Caddy route wrong"
   check 'grep -q "reverse_proxy sc-cases:3970" "$route"' "the game is not reached on the network"
+  check 'grep -q "copy_headers .*X-Acting-User-Figure" "$route" && grep -q "request_header -X-Acting-User-Figure" "$route"' "the figure is not copied, or a forged one not cleared"
   check 'grep -q "^docker exec caddy123 caddy validate" "$ROOT/calls.log"' "no Caddy check"
   check '[[ $OUT == *"no account-changes feed"* ]]' "the missing feed was not said"
   # The trusted range: the website network's ranges, remembered (D37) …

@@ -63,6 +63,9 @@ install_route() {
   route_upstreams
   # shellcheck source=/dev/null
   . "$KIT_DIR/ops/lib/website-route.sh"
+  # The kit's seven identity headers and the player figure (kit K153, DECISIONS D128): each copied from
+  # the authorize answer to the sign-in, each one a browser sends cleared.
+  SK_ROUTE_IDENTITY_HEADERS="$SK_WEBSITE_HEADERS X-Acting-User-Figure"
   local new
   new=$("sk_route_$SC_PROXY") || die "the route file could not be made"
   [[ -f $SK_ROUTE_FILE && $(<"$SK_ROUTE_FILE") == "$new" ]] && return 0

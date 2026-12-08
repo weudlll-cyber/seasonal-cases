@@ -5,10 +5,11 @@
  *
  * Responsibility: render the conflict view and the player's standings exactly as the server
  *                 sent them; a player picks or changes a case with one click. After the close the
- *                 board shows no owner but the viewer's own, until a case's Owner step (D103). The screen scales down evenly and keeps the
+ *                 board shows no owner but the viewer's own, until a case's Owner step (D103). A holder's
+ *                 player figure stands before their name (D128). The screen scales down evenly and keeps the
  *                 dock's height free (DECISIONS D7); the cases sit in a named scroll area.
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./ArtifactTable.js,
- *                 ../stage/ownerRule.js
+ *                 ../lib/PlayerFigure.js, ../stage/ownerRule.js
  */
 import { StepBadges, useDockReserve, useFitScale } from '@seasonal/kit/react';
 import {
@@ -22,6 +23,7 @@ import {
 import { formatTime } from '@sc/ui';
 import type { CSSProperties } from 'react';
 
+import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { isOwnCase, ownerRevealed } from '../stage/ownerRule.js';
 import { ArtifactTable } from './ArtifactTable.js';
 
@@ -69,6 +71,7 @@ function Claimants({ entry, closed }: { entry: Entry; closed: boolean }) {
   return (
     <>
       <span className="board-holder" title={`Picked ${formatTime(entry.holder.at)}`}>
+        <PlayerFigure code={entry.holder.figure} name={entry.holder.name} />
         {entry.holder.name}
         <StepBadges steps={entry.holder.steps} />{' '}
         <span className="board-rank">rank {entry.holder.rank}</span>
@@ -139,6 +142,7 @@ function owners(show: PublicShowView, me: Me | null): Entry[] {
         : {
             playerId: c.ownerId,
             name: c.ownerName,
+            figure: c.ownerFigure,
             steps: c.ownerSteps,
             rank: c.ownerRank ?? 0,
             at: show.createdAt,

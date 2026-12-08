@@ -1,28 +1,32 @@
 /**
  * @file   apps/web/src/stage/OwnerBadge.tsx
- * @brief  The owner's moment at the "Owner" step (CONCEPT §3.4 step 5, D125): a round badge with the
- *         found artifact's season figure flies in from the left with a short soft trail, beside it a
- *         plate "Case N belongs to <name>" with the rank chip.
+ * @brief  The owner's moment at the "Owner" step (CONCEPT §3.4 step 5, D125, D128): a round badge with the
+ *         owner's player figure flies in from the left with a short soft trail, beside it a plate "Case N
+ *         belongs to <name>" with the rank chip.
  *
- * Responsibility: the badge carries the kit's SeasonIcon of the artifact's season, or all four in a 2x2
- *                 where the artifact has no single season ("all" or "none"). It sits bottom left over
+ * Responsibility: the badge carries the owner's player figure, whole (kit K153, D128); where no owner is
+ *                 shown (nobody claimed the case, a deleted player) the kit's SeasonIcon of the artifact's
+ *                 season, or all four in a 2x2 where the artifact has no single season ("all" or
+ *                 "none"). It sits bottom left over
  *                 the stage's lower level, never over the front case (./ownerBadge.css). A case nobody
  *                 claimed shows "Unclaimed" in place of a name (D34). The name is the view's: the server
  *                 sends it only from this step on (D103). The rank chip stands in for the Discord badge
  *                 until website mode (BACKLOG 4). Under reduced motion the kit's motion.css stops the
  *                 flight, so the badge is simply there.
- * Depends on:     @seasonal/kit/react, @sc/contracts, ./Confetti.js (`ownerStepCase`), ./ownerBadge.css
+ * Depends on:     @seasonal/kit/react, @sc/contracts, ../lib/PlayerFigure.js, ./Confetti.js
+ *                 (`ownerStepCase`), ./ownerBadge.css
  */
 import { SeasonIcon, StepBadges } from '@seasonal/kit/react';
 import { ownerText, type ArtifactSeason } from '@sc/contracts';
 import type { PublicShowView } from '@sc/contracts';
 
+import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { ownerStepCase } from './Confetti.js';
 
 const FOUR = ['spring', 'summer', 'autumn', 'winter'] as const;
 
 /** The season figure: the artifact's season, or the four where it has none of its own. */
-function Figure({ season }: { season: ArtifactSeason }) {
+function SeasonFigure({ season }: { season: ArtifactSeason }) {
   if (season === 'all' || season === 'none') {
     return (
       <span className="badge-four">
@@ -44,7 +48,18 @@ export function OwnerBadge({ show }: { show: PublicShowView }) {
       <span className="badge-medal" aria-hidden="true">
         <span className="badge-trail" />
         <span className="badge-figure">
-          <Figure season={season} />
+          {/* The owner's player figure in place of the season figure (D128); the season figure where
+              the case has no owner to show (nobody claimed it, or a deleted player). */}
+          {view.ownerFigure === null ? (
+            <SeasonFigure season={season} />
+          ) : (
+            <PlayerFigure
+              code={view.ownerFigure}
+              name={ownerText(view.ownerName)}
+              view="full"
+              size="100%"
+            />
+          )}
         </span>
       </span>
       <p className="badge-plate">

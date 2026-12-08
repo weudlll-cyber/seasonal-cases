@@ -45,6 +45,7 @@ import './board/board.css';
 import './screens/screens.css';
 import './screens/imagePicker.css';
 import './screens/result.css';
+import './lib/playerFigure.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

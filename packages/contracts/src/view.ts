@@ -18,6 +18,9 @@ export const CaseViewSchema = z.object({
   number: z.number().int().min(1),
   ownerId: z.string().nullable(),
   ownerName: z.string().nullable(),
+  // The owner's player figure's code (kit K153, D128), public exactly when the name is; null without one
+  // (a deleted player, or no owner shown).
+  ownerFigure: z.string().nullable(),
   // The owner's website steps (website mode); empty otherwise.
   ownerSteps: z.array(StepSchema),
   ownerRank: RankSchema.nullable(),
@@ -31,6 +34,8 @@ export type CaseView = z.infer<typeof CaseViewSchema>;
 // case number only once that case has reached its Owner step. A case's owner is secret until then.
 export const RosterEntrySchema = z.object({
   name: z.string(),
+  // The player figure's code (D128); null without one.
+  figure: z.string().nullable(),
   caseNumber: z.number().int().min(1).nullable(),
 });
 export type RosterEntry = z.infer<typeof RosterEntrySchema>;
@@ -38,6 +43,8 @@ export type RosterEntry = z.infer<typeof RosterEntrySchema>;
 export const ClaimantSchema = z.object({
   playerId: z.string(),
   name: z.string(),
+  // The player figure's code (D128); null without one.
+  figure: z.string().nullable(),
   steps: z.array(StepSchema),
   rank: RankSchema,
   // ISO time of the claim; with equal rank the earlier claim holds (CONCEPT §3.2).
@@ -60,6 +67,8 @@ export const FoundPrizeSchema = z.object({
   artifact: ArtifactSchema,
   caseNumber: z.number().int().min(1),
   ownerName: z.string().nullable(),
+  // The winner's player figure's code (D128); null without one.
+  ownerFigure: z.string().nullable(),
 });
 export type FoundPrize = z.infer<typeof FoundPrizeSchema>;
 
@@ -75,6 +84,7 @@ export const ShowResultSchema = z.object({
     z.object({
       number: z.number().int().min(1),
       ownerName: z.string().nullable(),
+      ownerFigure: z.string().nullable(),
       artifact: ArtifactSchema,
     }),
   ),

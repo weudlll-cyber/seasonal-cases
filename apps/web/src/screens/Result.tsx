@@ -5,11 +5,11 @@
  * Responsibility: the frame's headline "The winners", the winners as its placings (slot, label,
  *                 artifact, owner, case), the proof line "sealed at <time> · commitment <first 12
  *                 hex> · verified", the reveal of every case as its reveal part, and the full list
- *                 with the owners as `more`. The server checked the commitment; the client shows
+ *                 with the owners as `more`; each owner with their player figure (D128). The server checked the commitment; the client shows
  *                 its answer as it came. While the website's shared call is live, the kit's
  *                 "Back to the call" stands under the headline (D91).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts, @sc/ui,
- *                 ../lib/base.js, ../lib/useAction.js, ../stage/ArtifactEmblem.js
+ *                 ../lib/base.js, ../lib/PlayerFigure.js, ../lib/useAction.js, ../stage/ArtifactEmblem.js
  */
 import { BackToCall, ResultFrame } from '@seasonal/kit/react';
 import {
@@ -23,6 +23,7 @@ import { formatTime, shortCommitment } from '@sc/ui';
 import { useEffect, useState } from 'react';
 
 import { api } from '../lib/base.js';
+import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { sentenceOf } from '../lib/useAction.js';
 import { ArtifactEmblem } from '../stage/ArtifactEmblem.js';
 
@@ -33,7 +34,10 @@ function Placings({ result }: { result: ShowResult }) {
         <li key={w.slot}>
           <span className="result-slot">{prizeName(w.slot, w.label)}</span>
           <ArtifactEmblem artifact={w.artifact} />
-          <span className="result-owner">{winnerText(w.ownerName)}</span>
+          <span className="result-owner">
+            <PlayerFigure code={w.ownerFigure} name={winnerText(w.ownerName)} />
+            {winnerText(w.ownerName)}
+          </span>
           <span className="result-case">case {w.caseNumber}</span>
         </li>
       ))}
@@ -75,7 +79,10 @@ function AllCases({ result }: { result: ShowResult }) {
         {result.cases.map((c) => (
           <li key={c.number}>
             <span className="result-number show-font">{c.number}</span>
-            <span className="result-case-owner">{ownerText(c.ownerName)}</span>
+            <span className="result-case-owner">
+              <PlayerFigure code={c.ownerFigure} name={ownerText(c.ownerName)} />
+              {ownerText(c.ownerName)}
+            </span>
             <ArtifactEmblem artifact={c.artifact} />
           </li>
         ))}

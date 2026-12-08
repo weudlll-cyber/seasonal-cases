@@ -23,6 +23,8 @@ describe('takenText', () => {
 
   it('says one owner without the plural', () => {
     const live = liveView('idle');
-    expect(takenText({ ...live, players: [{ name: 'Ana', caseNumber: null }] })).toBe('1 owner');
+    expect(takenText({ ...live, players: [{ name: 'Ana', figure: null, caseNumber: null }] })).toBe(
+      '1 owner',
+    );
   });
 });

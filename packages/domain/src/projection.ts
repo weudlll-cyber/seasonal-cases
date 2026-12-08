@@ -7,9 +7,11 @@
  *                 has reached its Owner step (the viewer's own case always, D103, D104), and never the
  *                 assignment or the secret before the show has ended (CONCEPT §8). The organiser
  *                 view adds the direction and the organisers to hand over to, never the contents
- *                 (CONCEPT §3.3); it keeps every owner, as the direction holder always saw them. Names and steps come from the `people` lookup where it knows
- *                 the player (the server's accounts: a renamed or deleted account shows its
- *                 current name), else from the name recorded with the claim.
+ *                 (CONCEPT §3.3); it keeps every owner, as the direction holder always saw them.
+ *                 Names, steps and player figures (D128; a figure exactly where its name is shown)
+ *                 come from the `people` lookup where it knows the player (the server's accounts: a
+ *                 renamed or deleted account shows its current name), else from the name recorded
+ *                 with the claim, and then no figure.
  * Depends on:     @sc/contracts (types), ./model.js, ./registration.js, ./sealing.js, ./setup.js
  */
 import {
@@ -47,16 +49,21 @@ function sealedArtifact(model: ShowModel, caseNumber: number): Artifact {
 const ownerOf = (model: ShowModel, caseNumber: number): Claim | null =>
   model.owners?.[caseNumber - 1] ?? null;
 
-/** A player as the screens name them: the current name and the website steps. */
+/** A player as the screens name them: the current name, the website steps and the player figure's code
+ * (none once deleted, D128). */
 export interface Person {
   readonly name: string;
   readonly steps: readonly Step[];
+  readonly figure: string | null;
 }
 export type People = (playerId: string) => Person | undefined;
 const nobody: People = () => undefined;
 
 const nameOf = (people: People, claim: Claim | null): string | null =>
   claim === null ? null : (people(claim.player.id)?.name ?? claim.player.name);
+// The figure follows the name: shown exactly where the name is; none for a player the lookup lacks.
+const figureOf = (people: People, claim: Claim | null): string | null =>
+  claim === null ? null : (people(claim.player.id)?.figure ?? null);
 const stepsOf = (people: People, id: string | undefined): Step[] =>
   id === undefined ? [] : [...(people(id)?.steps ?? [])];
 
@@ -90,6 +97,7 @@ function caseView(model: ShowModel, caseNumber: number, people: People, viewer: 
     number: caseNumber,
     ownerId: owner?.player.id ?? null,
     ownerName: nameOf(people, owner),
+    ownerFigure: figureOf(people, owner),
     ownerSteps: stepsOf(people, owner?.player.id),
     ownerRank: owner?.rank ?? null,
     opened,
@@ -102,8 +110,12 @@ function caseView(model: ShowModel, caseNumber: number, people: People, viewer: 
 function roster(model: ShowModel, people: People): RosterEntry[] {
   const entries: RosterEntry[] = [];
   for (let n = 1; n <= model.caseCount; n += 1) {
-    const name = nameOf(people, ownerOf(model, n));
-    if (name !== null) entries.push({ name, caseNumber: ownerRevealed(model, n) ? n : null });
+    const owner = ownerOf(model, n);
+    const name = nameOf(people, owner);
+    if (name !== null) {
+      const caseNumber = ownerRevealed(model, n) ? n : null;
+      entries.push({ name, figure: figureOf(people, owner), caseNumber });
+    }
   }
   return entries.sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
@@ -122,6 +134,7 @@ function foundPrize(
     artifact,
     caseNumber,
     ownerName: nameOf(people, ownerOf(model, caseNumber)),
+    ownerFigure: figureOf(people, ownerOf(model, caseNumber)),
   };
 }
 
@@ -138,6 +151,7 @@ export function showResult(model: ShowModel, people: People = nobody): ShowResul
   const cases = Array.from({ length: model.caseCount }, (_, i) => ({
     number: i + 1,
     ownerName: nameOf(people, ownerOf(model, i + 1)),
+    ownerFigure: figureOf(people, ownerOf(model, i + 1)),
     artifact: sealedArtifact(model, i + 1),
   }));
   const winners = cases
@@ -161,6 +175,7 @@ function namedBoard(model: ShowModel, people: People): BoardCase[] {
   const named = (c: Claimant): Claimant => ({
     ...c,
     name: people(c.playerId)?.name ?? c.name,
+    figure: people(c.playerId)?.figure ?? null,
     steps: stepsOf(people, c.playerId),
   });
   return board(model.claims, model.caseCount).map((b) => ({

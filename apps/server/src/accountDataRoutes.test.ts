@@ -7,6 +7,7 @@
  *         website member's account is left to the website.
  */
 import { memoryStore } from '@sc/application';
+import { figureCode, randomFigure } from '@seasonal/kit';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { memoryAccounts, type Account } from './auth/accounts.js';
@@ -257,7 +258,14 @@ describe('downloading the data (D61)', () => {
       profile: Record<string, unknown>;
       matches: { showId: string; caseNumber: number; prize: string | null }[];
     }>();
-    expect(data.profile).toEqual({ name: ANA.name, email: ANA.email, role: 'player', rank: 0 });
+    // A standalone account's figure is the random figure of its id (D128).
+    expect(data.profile).toEqual({
+      name: ANA.name,
+      email: ANA.email,
+      role: 'player',
+      rank: 0,
+      figure: figureCode(randomFigure(ana.id)),
+    });
     expect(data.matches).toHaveLength(1);
     expect(data.matches[0]).toMatchObject({ showId, caseNumber: 3, prize: null });
     expect(Number.isNaN(Date.parse(data.exportedAt))).toBe(false);

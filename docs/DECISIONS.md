@@ -643,3 +643,15 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   moves aside; where a back-row plate would reach a front-row case the back row rises and then the front
   row lowers, each by at most 0.03 H (`rowsShape.ts` `SHIFT_MOST`); the back row is drawn over the front
   row; the name takes `--sk-fit-font-size-small` (14 px at a 16 px root; the kit has no `-sm` token).
+
+## 2026-12-08, task SC-N41: every size proved, lids clear, staggered plates, the player figure
+
+- **D128 — Lids, plates, kit v0.57.0, the player figure (owner, 2026-12-08).** The name text on the owner
+  plates stays at `--sk-fit-font-size-small`. Opened lids never cover another case: the rows may move
+  apart as far as the lids need (the 0.03 H limit of D127 is lifted for this). Where neighbouring plates
+  are too narrow for ten characters, they stand alternately higher and lower (staggered), so each shows at
+  least ten characters. Renovate #18 is not merged on master; the range `>=7.1.0 <9` for cross-spawn is
+  taken onto master instead. Kit v0.57.0 is adopted now. The player figure from the website (kit v0.57.0,
+  K153) is shown wherever Cases shows a player; on the opened case's owner tag the owner's player figure
+  replaces the season figure; the small owner plates under the cases on the stage show no figure (name
+  only, the ten-character rule stays).

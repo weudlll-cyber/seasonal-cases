@@ -7,11 +7,13 @@
  *                 change: the winners one after another, from the lowest prize (the highest slot)
  *                 up to the main prize, 2.5 s apart (the chain's decision rule), each with its
  *                 case opening and its artifact rising out of it (./CasePicture.tsx, D49) and
- *                 the lower third; the winners before it keep their small artifact; confetti on
+ *                 the lower third with the winner's whole player figure, laughing (D128); the
+ *                 winners before it keep their small artifact; confetti on
  *                 the main prize; then the link to the result and, while the website's shared
  *                 call is live, the kit's "Back to the call" beside it (D101). Under reduced
  *                 motion the steps still follow each other, without motion.
- * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), ../lib/router.js,
+ * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), ../lib/PlayerFigure.js,
+ *                 ../lib/router.js,
  *                 ./applause.js (types),
  *                 ./ArtifactEmblem.js, ./CasePicture.js, ./Confetti.js
  */
@@ -19,6 +21,7 @@ import { BackToCall } from '@seasonal/kit/react';
 import { prizeName, winnerText, type FoundPrize, type ShowResult } from '@sc/contracts';
 import { useEffect, useState } from 'react';
 
+import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { Link } from '../lib/router.js';
 import type { ApplauseStep } from './applause.js';
 import { ArtifactEmblem } from './ArtifactEmblem.js';
@@ -88,6 +91,15 @@ export function Ceremony({
       </ol>
       {current !== undefined && !done && (
         <div className="lower-third" role="status">
+          {/* The winner's whole player figure, laughing (D128). */}
+          <PlayerFigure
+            key={current.slot}
+            code={current.ownerFigure}
+            name={winnerText(current.ownerName)}
+            view="full"
+            size="4.5rem"
+            expression="laugh"
+          />
           <span className="lower-third-case">
             {prizeName(current.slot, current.label)} · case {current.caseNumber}
           </span>

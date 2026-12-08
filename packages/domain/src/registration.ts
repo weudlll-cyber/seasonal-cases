@@ -46,6 +46,8 @@ function claimsOn(claims: readonly Claim[], caseNumber: number): Claim[] {
 const claimant = (c: Claim): Claimant => ({
   playerId: c.player.id,
   name: c.player.name,
+  // The figure and the steps come from the projection's lookup (./projection.ts).
+  figure: null,
   steps: [],
   rank: c.rank,
   at: c.at,
