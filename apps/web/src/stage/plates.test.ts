@@ -1,13 +1,14 @@
 /**
  * @file   apps/web/src/stage/plates.test.ts
- * @brief  Tests the owner plates' placement (D127): each plate right under its own case, at most 0.15 case
- *         heights under its foot and centred; room gives ten characters; neighbours in a row share the pitch
- *         and never meet; a plate is narrower, never moved, where the front case's parts are in its way. The
+ * @brief  Tests the owner plates' placement (D127, D128): each plate right under its own case, at most 0.15
+ *         case heights under its foot and centred; room gives ten characters; neighbours in a row share the
+ *         pitch and never meet; a row too tight for whole plates is staggered, each plate whole; a plate is
+ *         narrower, never moved, where the front case's parts are in its way. The
  *         plates of the PC's rows at the owner's arenas: ./rowsPlan.test.ts.
  */
 import { describe, expect, it } from 'vitest';
 
-import { PLATE_APART, plateDrop, platesFor } from './plates.js';
+import { lowDrop, lowPlates, PLATE_APART, plateDrop, platesFor } from './plates.js';
 import { boxOf, CLOSED_HIGH, footOf, widestPlate } from './caseBox.js';
 
 describe('an owner plate', () => {
@@ -16,10 +17,10 @@ describe('an owner plate', () => {
   const widest = widestPlate(16, 1);
 
   it('has ten characters at the small text token where nothing is near', () => {
-    const [only] = platesFor([{ x: 200, y: 100 }], box, room, widest);
-    expect(only).toEqual({ width: widest, dy: plateDrop(box).dy });
-    // The kit's small token at a 16 px root: 14 px, ten wide letters with the dot and padding.
-    expect(widest).toBe(Math.round(7.6 * 14));
+    const [only] = platesFor([{ x: 200, y: 100 }], box, room, { widest });
+    expect(only).toEqual({ width: widest, dy: plateDrop(box).dy, low: false });
+    // The kit's small token at a 16 px root: 14 px, ten wide letters, the ellipsis, the dot and padding.
+    expect(widest).toBe(Math.round(8.2 * 14));
   });
 
   it('stands right under its case, at most 0.15 case heights below its foot', () => {
@@ -36,11 +37,31 @@ describe('an owner plate', () => {
   it('shares the pitch with its neighbours in a row, which never meet', () => {
     const pitch = 70;
     const spots = [0, 1, 2, 3].map((i) => ({ x: 80 + i * pitch, y: 100 }));
-    const slots = platesFor(spots, box, room, widest);
+    const slots = platesFor(spots, box, room, { widest });
     slots.forEach((s) => {
       expect(s.width).toBeLessThanOrEqual(pitch - PLATE_APART);
       expect(s.dy).toBe(plateDrop(box).dy);
     });
+  });
+
+  it('staggers a row too tight for whole plates: every second one a line lower, each whole (D128)', () => {
+    const pitch = 70;
+    const spots = [0, 1, 2, 3].map((i) => ({ x: 80 + i * pitch, y: 100 }));
+    const lows = lowPlates([spots], widest);
+    expect(lows).toEqual([false, true, false, true]);
+    const slots = platesFor(spots, box, room, { widest, lows });
+    slots.forEach((s, i) => {
+      expect(s.width).toBe(widest);
+      expect(s.low).toBe(lows[i]);
+      expect(s.dy).toBe(plateDrop(box).dy + (s.low ? lowDrop(box) : 0));
+    });
+  });
+
+  it('staggers a row whose held plan is tight though its idle one is not, so no plate changes height', () => {
+    const idle = [0, 1, 2].map((i) => ({ x: 80 + i * 150, y: 100 }));
+    const held = [0, 1, 2].map((i) => ({ x: 80 + i * 70, y: 100 }));
+    expect(lowPlates([idle], widest)).toEqual([false, false, false]);
+    expect(lowPlates([idle, held], widest)).toEqual([false, true, false]);
   });
 
   it('takes the pitch of its own row only: a second row starts where x falls back', () => {
@@ -49,7 +70,7 @@ describe('an owner plate', () => {
       { x: 300, y: 100 },
       { x: 120, y: 220 },
     ];
-    const slots = platesFor(spots, box, { ...room, height: 400 }, widest);
+    const slots = platesFor(spots, box, { ...room, height: 400 }, { widest });
     expect(slots.map((s) => s.width)).toEqual([widest, widest, widest]);
   });
 
@@ -57,7 +78,7 @@ describe('an owner plate', () => {
     // A block over the plate's line beside the case (from 30 px right of its centre on).
     const y0 = footOf(100, box) + plateDrop(box).top;
     const blocks = [{ x0: 230, x1: 330, bottom: 300 - y0 - box.plate, height: box.plate }];
-    const [only] = platesFor([{ x: 200, y: 100 }], box, { ...room, blocks }, widest);
+    const [only] = platesFor([{ x: 200, y: 100 }], box, { ...room, blocks }, { widest });
     expect(only?.dy).toBe(plateDrop(box).dy);
     expect(only?.width).toBeLessThanOrEqual(60);
   });

@@ -4,16 +4,19 @@
  *         with the back row, the lower level with the front row, its lit front edge.
  *
  * Responsibility: pure. One composition for every PC size, scaled to the arena's box (W x H): the screen
- *                 on the wall to 0.26 H (up to 0.30 H where the back row leaves room), the bench's back
- *                 edge at 0.415 H, the back row's feet on its top at 0.44 H, the front row's feet on the
- *                 lower level at 0.64 H, the lower level's lit front edge at 0.90 H; each row and the bench
- *                 bend down by `SAG` H at their ends. Where the back row's owner plates need the room
- *                 above the front row, the back row with the bench stands up to `SHIFT_MOST` H higher and
- *                 then the front row up to as much lower (D127, ./rowsPlan.ts). The back row holds round(N
- *                 x 14/30) cases across 0.84 of the width, the front row the rest across 0.90 (`rowCounts`, `spanOf`). Knows no
- *                 DOM and no case size: ./rowsPlan.ts sizes the cases, ./StageSet.tsx draws the set.
- * Depends on:     nothing
+ *                 on the wall up to 0.30 H, 0.03 H over the back row's top, the bench's back edge at 0.415 H,
+ *                 the back row's feet on its top at 0.44 H, the front row's feet on the lower level at
+ *                 0.64 H, the lower level's lit front edge at 0.90 H; each row and the bench bend down by
+ *                 `SAG` H at their ends. Where the opened lids, the plates and the front case need the room
+ *                 (D128, ./rowsPlan.ts), the back row with the bench stands higher, so the screen shrinks,
+ *                 and the front row lower or higher. The back row holds round(N x 14/30) cases across 0.84
+ *                 of the width, the front row the rest across 0.90, each less where an owner plate under
+ *                 its outermost case would leave the arena (`rowCounts`, `spanOf`); with a case at the front
+ *                 the front row moves out from the middle (`spread`). Knows no DOM and no case size:
+ *                 ./rowsPlan.ts sizes the cases, ./StageSet.tsx draws the set.
+ * Depends on:     ./spots.js (type)
  */
+import type { Spot } from './spots.js';
 
 // The back row's share of the cases (D125: 14 of 30).
 const BACK_SHARE = 14 / 30;
@@ -21,7 +24,6 @@ const BACK_SHARE = 14 / 30;
 /** The composition's heights, as shares of the arena's height (design F, D126). */
 export const AT = {
   screenTop: 0.045,
-  screenBottom: 0.26,
   screenMost: 0.3,
   wall: 0.415,
   backFoot: 0.44,
@@ -34,9 +36,6 @@ export const AT = {
 } as const;
 // How much lower a row's ends stand than its middle, as a share of the height.
 const SAG = 0.08;
-// Where the back row's plates need the room, the back row (with the bench) stands up to this share of the
-// height higher and then the front row up to this share lower (D127, ./rowsPlan.ts).
-export const SHIFT_MOST = 0.03;
 // The rows' spans (the outermost centres apart) as shares of the width.
 const BACK_SPAN = 0.84;
 const FRONT_SPAN = 0.9;
@@ -54,9 +53,20 @@ export function rowCounts(n: number): { back: number; front: number } {
   return { back, front: n - back };
 }
 
-/** A row's half span (middle to the outermost centre) at width `w`. */
-export const spanOf = (w: number, row: 'back' | 'front'): number =>
-  ((row === 'back' ? BACK_SPAN : FRONT_SPAN) * w) / 2;
+/** A row's half span (middle to the outermost centre) at width `w`: its share of the width, but never so
+ * wide that an owner plate `plate` px wide, centred under the outermost case, leaves the arena (D128). */
+export const spanOf = (w: number, row: 'back' | 'front', plate = 0): number =>
+  Math.min(((row === 'back' ? BACK_SPAN : FRONT_SPAN) * w) / 2, w / 2 - plate / 2 - 1);
+
+/** The front row with a case at the front: each case moved out from the middle `cx` in its own order,
+ * x' = sign(dx) * (C + |dx| / L * (L - C)), `l` (L) the row's half span, `c` (C) how far out it starts. */
+export function spread(spots: readonly Spot[], cx: number, l: number, c: number): Spot[] {
+  return spots.map((s) => {
+    const dx = s.x - cx;
+    const side = dx < 0 ? -1 : 1;
+    return { x: cx + side * (c + (Math.min(Math.abs(dx), l) / l) * (l - c)), y: s.y };
+  });
+}
 
 /** The bench along the back: its back edge y = y0 + sag * (x / half)^2 (x from the middle), its top's
  * front edge at y0 + depth (ending `halfFront` from the middle), then its front face. */
@@ -104,11 +114,9 @@ export function shapeOf(
   const { width: w, height: h } = arena;
   const wall = AT.wall * h - lift;
   const screenTop = AT.screenTop * h;
-  // Spare height over the back row grows the screen, up to 0.30 H.
-  const screenBottom = Math.max(
-    AT.screenBottom * h,
-    Math.min(AT.screenMost * h, backTop - 0.03 * h),
-  );
+  // Spare height over the back row grows the screen, up to 0.30 H; where the back row stands higher
+  // (D128) the screen shrinks, 0.03 H over the back row's top, and under `SCREEN_SHOWN` px it is not drawn.
+  const screenBottom = Math.min(AT.screenMost * h, backTop - 0.03 * h);
   const screenWidth = Math.min(SCREEN_SHARE * w, SCREEN_ASPECT * (screenBottom - screenTop));
   const half = Math.min(BENCH_HALF * w, w / 2 - 4);
   return {

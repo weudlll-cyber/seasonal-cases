@@ -37,9 +37,10 @@
 }
 
 /* Phone widths (the media query of ./stageParts.css): the badge stands under the front case in the front
-   layer over the dimmed rows, in sight (D126). Here, after the base rule, so it wins over it.
-   Where the medal and the plate do not fit side by side (a large root font), the plate drops under
-   the medal rather than shrinking below its words. */
+   layer, in sight (D126, D128), the medal at its least size and the plate beside it, its name in the lead
+   size, so the layer keeps to the screen in sight on a small phone (320x568). Here, after the base rule,
+   so it wins over it. Where the medal and the plate do not fit side by side (a large root font), the
+   plate drops under the medal rather than shrinking below its words. */
 @media (max-width: 699px) {
   .owner-badge {
     position: relative;
@@ -50,6 +51,20 @@
     justify-content: center;
     max-width: 100%;
     margin: 0 auto;
+  }
+
+  .owner-badge .badge-medal {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .owner-badge .badge-plate {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  .owner-badge .badge-name {
+    font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
   }
 }
 

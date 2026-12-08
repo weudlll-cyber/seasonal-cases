@@ -2,25 +2,29 @@
  * @file   apps/web/src/stage/plates.ts
  * @brief  Where each case's owner plate stands and how wide it may be: right under its own case.
  *
- * Responsibility: pure (D119, D127). Each plate stands directly under its own case, centred on it, its top
- *                 at most 0.15 closed-case heights under the case's foot (`plateDrop`), in both PC rows and
- *                 on a phone; it never moves away from its case. It is at most ten characters wide at its
- *                 text size (./caseBox.ts `widestPlate`) and at most its row's pitch less `PLATE_APART`
- *                 (`plateCap`), so the plates of one row never meet; where it would still meet another case's
- *                 closed body, another plate, the front case's parts or the arena's walls, it is narrower, a
- *                 step at a time, down to its dot. The PC plan keeps the back row so high that its plates
- *                 clear the front row's cases (./rowsPlan.ts). The answer is for every plate shown at once,
- *                 so it never changes while the show goes on.
+ * Responsibility: pure (D119, D127, D128). Each plate stands directly under its own case, centred on it, its
+ *                 top at most 0.15 closed-case heights under the case's foot (`plateDrop`), in both PC rows
+ *                 and on a phone; it never moves aside. It is as wide as ten characters of a name at its text
+ *                 size (./caseBox.ts `widestPlate`). Where a row's cases stand closer than that and a gap
+ *                 (`PLATE_APART`), the row is staggered (D128): every second plate stands one plate line and
+ *                 2 px lower (`lowPlates`, `LOW_GAP`; on a PC's arc under the lower of its neighbours' plates),
+ *                 so a plate meets only the plates two cases away and
+ *                 keeps its ten characters. Where a plate would still meet another case's closed body,
+ *                 another plate, the front case's parts or the arena's walls, it is narrower, a step at a
+ *                 time, down to its dot; the plans keep that from happening (./rowsPlan.ts, ./phonePlan.ts).
+ *                 The answer is for every plate shown at once, so it never changes while the show goes on.
  * Depends on:     ./spots.js (types), ./caseBox.js
  */
 import type { Block, Spot } from './spots.js';
-import { CLOSED_HIGH, footOf, type Box } from './caseBox.js';
+import { CLOSED_HIGH, footOf, LID_HALF, type Box } from './caseBox.js';
 
-/** One plate: its widest width in px and how far it is lifted from its place under the stand (px, never
- * down: 0 or less). */
+/** One plate: its widest width in px, how far it stands from its place under the stand (px: lifted where
+ * that place would be more than 0.15 case heights down, lowered a plate line in a staggered row), and
+ * whether it is one of a staggered row's low plates. */
 export interface PlateSlot {
   readonly width: number;
   readonly dy: number;
+  readonly low: boolean;
 }
 
 const SHRINK_STEP = 4;
@@ -28,6 +32,8 @@ const SHRINK_STEP = 4;
 const MIN_WIDTH = 16;
 // Two plates of one row stay this far apart, px.
 export const PLATE_APART = 4;
+// A staggered row's low plate stands one plate line and this many px lower (D128).
+export const LOW_GAP = 2;
 // D127: a plate's top stands at most this share of a closed case's height under the case's foot.
 const UNDER_MOST = 0.15;
 
@@ -48,10 +54,6 @@ export interface Room {
   readonly blocks: readonly Block[];
 }
 
-/** The widest a plate may be in a row whose cases stand `pitch` px apart. */
-export const plateCap = (pitch: number, widest: number): number =>
-  Math.max(MIN_WIDTH, Math.min(widest, pitch - PLATE_APART));
-
 /**
  * Where a plate stands under its case: its top `top` px under the case's foot, and the lift `dy` from its
  * place under the stand (the shadow and 2 px), where that place would be more than 0.15 case heights down.
@@ -62,32 +64,113 @@ export function plateDrop(box: Box): { top: number; dy: number } {
   return { top, dy: top - under };
 }
 
-/** How far each case stands from its nearest neighbour in its row: both plans give the spots row by row,
- * left to right, so a row is a run of growing x. */
-function pitches(spots: readonly Spot[]): number[] {
-  const apart = (i: number, j: number): number => {
-    const a = spots[i];
-    const b = spots[j];
-    if (a === undefined || b === undefined) return Number.POSITIVE_INFINITY;
-    return i < j ? (b.x > a.x ? b.x - a.x : Number.POSITIVE_INFINITY) : apart(j, i);
-  };
-  return spots.map((_, i) => Math.min(apart(i, i - 1), apart(i, i + 1)));
+/** How much lower a staggered row's low plate stands, px. */
+export const lowDrop = (box: Box): number => box.plate + LOW_GAP;
+
+/** The rows of a plan's spots: both plans give them row by row, left to right, so a row is a run of growing
+ * x. Returns each spot's row and its place in it. */
+function rowsOf(spots: readonly Spot[]): { row: number; at: number }[] {
+  let row = 0;
+  let at = 0;
+  return spots.map((s, i) => {
+    const before = spots[i - 1];
+    if (before !== undefined && s.x <= before.x) {
+      row += 1;
+      at = 0;
+    } else if (before !== undefined) at += 1;
+    return { row, at };
+  });
 }
 
-/** The plates for the cases at `spots` (row by row, left to right), each right under its case. */
+/**
+ * Which plates stand low (D128): in a row where two neighbours, in any of the plans given (the idle and the
+ * held one, so a plate never changes its height between them), stand closer than a whole plate and its gap,
+ * every second plate. The plans give the same cases in the same rows.
+ */
+export function lowPlates(plans: readonly (readonly Spot[])[], widest: number): boolean[] {
+  const first = plans[0] ?? [];
+  const places = rowsOf(first);
+  const tight = new Set<number>();
+  for (const spots of plans) {
+    spots.forEach((s, i) => {
+      const next = spots[i + 1];
+      const place = places[i];
+      if (next === undefined || place === undefined || places[i + 1]?.row !== place.row) return;
+      if (next.x - s.x < widest + PLATE_APART) tight.add(place.row);
+    });
+  }
+  return places.map((p) => tight.has(p.row) && p.at % 2 === 1);
+}
+
+/** How far each case stands from the nearest one of its row whose plate stands at the same height. */
+function pitches(spots: readonly Spot[], lows: readonly boolean[]): number[] {
+  const places = rowsOf(spots);
+  return spots.map((s, i) => {
+    let least = Number.POSITIVE_INFINITY;
+    for (const j of [i - 2, i - 1, i + 1, i + 2]) {
+      const o = spots[j];
+      if (o === undefined || places[j]?.row !== places[i]?.row) continue;
+      if ((lows[j] ?? false) !== (lows[i] ?? false)) continue;
+      least = Math.min(least, Math.abs(o.x - s.x));
+    }
+    return least;
+  });
+}
+
+/** The closed bodies of the cases at `spots`, their handles included, as wide as an opened one's front:
+ * what another case's plate keeps clear of. */
+const bodiesOf = (spots: readonly Spot[], box: Box): Rect[] =>
+  spots.map((s) => {
+    const foot = footOf(s.y, box);
+    const half = LID_HALF * box.picture;
+    return { x0: s.x - half, x1: s.x + half, y0: foot - CLOSED_HIGH * box.picture, y1: foot };
+  });
+
+/**
+ * How much lower than its place each plate stands, px. On a PC's arc a neighbour nearer the row's end stands
+ * lower: a plate as wide as `caps` that reaches under a neighbour stands under that neighbour's foot; a low
+ * plate of a staggered row stands a line and `LOW_GAP` under its neighbours' plates.
+ */
+function dropsOf(
+  spots: readonly Spot[],
+  box: Box,
+  lows: readonly boolean[],
+  caps: readonly number[],
+): number[] {
+  const { top } = plateDrop(box);
+  const places = rowsOf(spots);
+  const feet = spots.map((s) => footOf(s.y, box));
+  const neighbours = (i: number): number[] =>
+    [i - 1, i + 1].filter((j) => spots[j] !== undefined && places[j]?.row === places[i]?.row);
+  const highs = spots.map((s, i) => {
+    let down = 0;
+    for (const j of neighbours(i)) {
+      const reach = (caps[i] ?? 0) / 2 + LID_HALF * box.picture;
+      if (Math.abs((spots[j]?.x ?? 0) - s.x) < reach)
+        down = Math.max(down, (feet[j] ?? 0) + 1 - ((feet[i] ?? 0) + top));
+    }
+    return down;
+  });
+  return spots.map((_, i) => {
+    if (!(lows[i] ?? false)) return highs[i] ?? 0;
+    let down = lowDrop(box);
+    for (const j of neighbours(i))
+      down = Math.max(down, (feet[j] ?? 0) + (highs[j] ?? 0) + lowDrop(box) - (feet[i] ?? 0));
+    return down;
+  });
+}
+
+/** The plates for the cases at `spots` (row by row, left to right), each right under its case, at most
+ * `widest` wide; `lows` from `lowPlates` (none: every plate at the same height). */
 export function platesFor(
   spots: readonly Spot[],
   box: Box,
   room: Room,
-  widest: number,
+  plate: { widest: number; lows?: readonly boolean[] },
 ): PlateSlot[] {
+  const { widest, lows = [] } = plate;
   const { top, dy } = plateDrop(box);
-  // A case's closed body, its handle included: what another case's plate keeps clear of.
-  const bodies: Rect[] = spots.map((s) => {
-    const foot = footOf(s.y, box);
-    const half = box.picture / 2;
-    return { x0: s.x - half, x1: s.x + half, y0: foot - CLOSED_HIGH * box.picture, y1: foot };
-  });
+  const bodies = bodiesOf(spots, box);
   const front: Rect[] = room.blocks
     .filter((b) => b.height > 0)
     .map((b) => ({
@@ -96,10 +179,15 @@ export function platesFor(
       y0: room.height - b.bottom - b.height,
       y1: room.height - b.bottom,
     }));
-  const caps = pitches(spots).map((p) => plateCap(p, widest));
+  const caps = pitches(spots, lows).map((p) =>
+    Math.max(MIN_WIDTH, Math.min(widest, p - PLATE_APART)),
+  );
+  const downs = dropsOf(spots, box, lows, caps);
   const placed: Rect[] = [];
   return spots.map((s, i) => {
-    const y0 = footOf(s.y, box) + top;
+    const low = lows[i] ?? false;
+    const down = downs[i] ?? 0;
+    const y0 = footOf(s.y, box) + top + down;
     const rectOf = (width: number): Rect => ({
       x0: s.x - width / 2,
       x1: s.x + width / 2,
@@ -117,6 +205,6 @@ export function platesFor(
     while (width > MIN_WIDTH && !free(rectOf(width)))
       width = Math.max(MIN_WIDTH, width - SHRINK_STEP);
     placed.push(rectOf(width));
-    return { width, dy };
+    return { width, dy: dy + down, low };
   });
 }

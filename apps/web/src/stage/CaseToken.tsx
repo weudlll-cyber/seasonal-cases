@@ -127,7 +127,9 @@ function CaseTokenView({
       )}
     </>
   );
-  const className = `case-token${away ? ' is-away' : ''}${view.opened ? ' is-opened' : ''}${back ? ' is-back' : ''}`;
+  // `is-low`: its plate stands a line lower in a staggered row (D128).
+  const low = plate?.low === true ? ' is-low' : '';
+  const className = `case-token${away ? ' is-away' : ''}${view.opened ? ' is-opened' : ''}${back ? ' is-back' : ''}${low}`;
   return (
     <li className={className} style={style} data-case={view.number}>
       {onSelect !== undefined && !view.opened ? (

@@ -189,9 +189,10 @@
 
 /* Phone widths (D126): rows of five on their shelves (./phonePlan.ts `planPhone`), as high as they
    need; the screen scrolls down, never sideways, the prize row stays above (./plaques.css). The front
-   layer stands first in the stage's column, sticky and zero-high: what it holds overflows down over the
-   dimmed rows, in sight under the prize row however far the rows are scrolled. The stage clips rather
-   than hides its overflow, so it is no scroll box and the layer sticks to the screen. */
+   layer stands first in the stage's column and sticky, as high as what it holds: with a case at the front
+   the rows stand under it, so nothing of it lies over a case or a plate (D128), and scrolled down it stays
+   in sight under the prize row. The stage clips rather than hides its overflow, so it is no scroll box and
+   the layer sticks to the screen. */
 @media (max-width: 699px) {
   .stage {
     display: flex;
@@ -218,7 +219,6 @@
     align-items: center;
     gap: var(--sk-space-1);
     order: -1;
-    height: 0;
   }
 
   /* The owner's badge has its own phone rules after its base rule (./ownerBadge.css). */

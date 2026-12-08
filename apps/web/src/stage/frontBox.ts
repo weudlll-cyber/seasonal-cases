@@ -20,16 +20,18 @@ export function preferredFront(fontPx: number, fit: number): number {
   return Math.max(9.375 * fontPx, fit * 230);
 }
 
-/** The heights of the front case's parts that follow the text (./frontGhost.ts measures them). */
+/** The heights of the front case's parts that follow the text, and of the owner's badge beside it on a PC
+ * (./frontGhost.ts measures them). */
 export interface FrontParts {
   readonly gem: number;
   readonly label: number;
   readonly meaning: number;
+  readonly badge: number;
 }
 
 /** What they are at the root font of 16 px and no fit scale, where nothing can be measured; the meaning is
- * as high as the label (./front.css, D127). */
-export const DEFAULT_PARTS: FrontParts = { gem: 129, label: 19, meaning: 19 };
+ * as high as the label (./front.css, D127); the badge as its medal (./ownerBadge.css, 4.5 rem). */
+export const DEFAULT_PARTS: FrontParts = { gem: 129, label: 19, meaning: 19, badge: 72 };
 
 /** The arena the front case stands in: its box, its text parts, and where the plan sets the front case's
  * column (its bottom px above the arena's bottom, ./rowsPlan.ts). */
@@ -60,6 +62,11 @@ function frontFoot(arena: Arena): number {
 /** The risen gem's height: never more than 0.6 of the front case (./front.css, `.rise`; SC-N38), so a
  * smaller front case leaves the back row room above it. */
 const gemOf = (parts: FrontParts, cw: number): number => Math.min(parts.gem, 0.6 * cw);
+
+/** How high the front case with its open lid and risen artifact stands over its foot, px (`frontShape`'s
+ * upper part). */
+export const riseOf = (parts: FrontParts, cw: number): number =>
+  cw * FRONT_BODY + gemOf(parts, cw) + 5;
 
 /** The part of the arena the case at the front takes, in px, for a case width `cw` (./front.css). */
 function frontBlock(arena: Arena, cw: number): Block {

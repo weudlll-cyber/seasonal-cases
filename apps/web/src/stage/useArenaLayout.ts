@@ -24,7 +24,7 @@ import type { Block, Layout, Spot } from './spots.js';
 import { DEFAULT_PARTS, FRONT_LEAST, preferredFront, type FrontParts } from './frontBox.js';
 import { measureFrontParts } from './frontGhost.js';
 import { planPhone } from './phonePlan.js';
-import { platesFor, type PlateSlot } from './plates.js';
+import { lowPlates, platesFor, type PlateSlot } from './plates.js';
 import { boxOf, CASE_RATIO, widestPlate, type Box } from './caseBox.js';
 import { planRows } from './rowsPlan.js';
 import type { StageShape } from './rowsShape.js';
@@ -70,6 +70,13 @@ export type ArenaLayout = Layout & {
   shape: StageShape | null;
   // The scrollbar's width kept free (the spots are shifted by half of it).
   reserve: number;
+  // What the plan was made for, "width:height:fit" (px, the fit scale): the stage shows it as `data-plan`,
+  // so a browser test knows the plan in place is the one for the arena's box now (e2e/stageGeometry.ts).
+  planned: string;
+  // False where even the least case leaves an opened lid, the front case, a plate's ten characters or the
+  // owner badge's band without its room (./rowsPlan.ts `fits`, `badge`, D128); a phone's rows always fit.
+  // The stage shows it as `data-fits`.
+  fits: boolean;
 };
 
 /** What the screen is now, or null where there is nothing to measure. */
@@ -89,35 +96,41 @@ function read(scroller: HTMLElement, count: number): Reading | null {
   const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
   const free = phone ? left : null;
   const parts = measureFrontParts(stage) ?? DEFAULT_PARTS;
-  const key = [count, width, height, fontPx, fit, free, parts.gem, parts.label, parts.meaning].join(
-    ':',
-  );
+  const { gem, label, meaning, badge } = parts;
+  const key = [count, width, height, fontPx, fit, free, gem, label, meaning, badge].join(':');
   return { width, height, reserve, fontPx, fit, free, parts, key };
 }
 
 /** The two plans (idle: nothing at the front; held: a case at the front, D119), the front's width and,
  * on a PC, its column's bottom (px above the arena's bottom). */
+type Unmarked = Omit<ArenaLayout, 'planned'>;
 interface Plans {
-  readonly idle: ArenaLayout;
-  readonly held: ArenaLayout;
+  readonly idle: Unmarked;
+  readonly held: Unmarked;
   readonly front: number;
   readonly frontBottom: number | null;
 }
 
-/** A plan's layout with its plates, each right under its case (D127): clear of the other cases, each other,
- * the parts `blocks` and the walls; `back` the cases of the PC's back row (their plates are drawn over the
- * front row). */
+/** A plan's layout with its plates, each right under its case (D127), the low ones of a staggered row a line
+ * lower (`lows`, D128): clear of the other cases, each other, the parts `blocks` and the walls; `back` the
+ * cases of the PC's back row (their plates are drawn over the front row). */
 function laid(
-  plan: { spots: readonly Spot[]; height: number; box: Box; back: number },
+  plan: {
+    spots: readonly Spot[];
+    height: number;
+    box: Box;
+    back: number;
+    lows: readonly boolean[];
+  },
   r: Reading,
   blocks: readonly Block[],
 ): Pick<ArenaLayout, 'spots' | 'height' | 'plates' | 'plateH' | 'shelves' | 'reserve' | 'back'> {
-  const { spots, height, box, back } = plan;
+  const { spots, height, box, back, lows } = plan;
   const room = { width: r.width, height, blocks };
   return {
     spots,
     height,
-    plates: platesFor(spots, box, room, widestPlate(r.fontPx, r.fit)),
+    plates: platesFor(spots, box, room, { widest: widestPlate(r.fontPx, r.fit), lows }),
     plateH: box.plate,
     shelves: null,
     reserve: r.reserve,
@@ -130,12 +143,14 @@ function phonePlans(count: number, r: Reading, preferred: number, free: number):
   const phone = planPhone({ width: r.width, fontPx: r.fontPx, fit: r.fit }, count);
   const front = Math.min(preferred, Math.max(FRONT_LEAST, (free - PHONE_EXTRAS) / 1.25));
   const box = boxOf(phone.size, r.fontPx, r.fit);
-  const layout: ArenaLayout = {
-    ...laid({ ...phone.layout, box, back: 0 }, r, []),
+  const lows = lowPlates([phone.layout.spots], widestPlate(r.fontPx, r.fit));
+  const layout: Unmarked = {
+    ...laid({ ...phone.layout, box, back: 0, lows }, r, []),
     shelves: phone.shelves,
     token: phone.size / r.fit,
     ratio: CASE_RATIO,
     shape: null,
+    fits: true,
   };
   return { idle: layout, held: layout, front, frontBottom: null };
 }
@@ -156,19 +171,24 @@ function planFor(count: number, r: Reading): Plans {
     SIZE_FOR,
   );
   const common = { token: plan.size / r.fit, ratio: CASE_RATIO, shape: plan.shape };
-  const at = { height: r.height, box: plan.box, back: plan.back };
+  const at = { height: r.height, box: plan.box, back: plan.back, lows: plan.lows };
   // Held, the plates keep clear of the front case: the case with its risen artifact, its label and meaning.
   const blocks = [plan.frontAt.upper, plan.frontAt.lower];
   return {
-    idle: { ...laid({ ...at, spots: plan.idle }, r, []), ...common },
-    held: { ...laid({ ...at, spots: plan.held }, r, blocks), ...common },
+    idle: { ...laid({ ...at, spots: plan.idle }, r, []), ...common, fits: plan.fits },
+    // Held, the owner badge stands at the bottom left too (its band, ./rowsShift.ts).
+    held: {
+      ...laid({ ...at, spots: plan.held }, r, blocks),
+      ...common,
+      fits: plan.fits && plan.badge,
+    },
     front: plan.front,
     frontBottom: plan.frontBottom,
   };
 }
 
 /** The spots are centres in the arena's width less the scrollbar's: shifted by half of it. */
-const shifted = (l: ArenaLayout): ArenaLayout => ({
+const shifted = (l: Unmarked): Unmarked => ({
   ...l,
   spots: l.spots.map((s) => ({ x: s.x + l.reserve / 2, y: s.y })),
 });
@@ -185,7 +205,7 @@ export function useArenaLayout(
   layout: ArenaLayout | null;
 } {
   const scroller = useRef<HTMLDivElement>(null);
-  const [plans, setPlans] = useState<Pick<Plans, 'idle' | 'held'> | null>(null);
+  const [plans, setPlans] = useState<{ idle: ArenaLayout; held: ArenaLayout } | null>(null);
   const seen = useRef('');
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -200,7 +220,8 @@ export function useArenaLayout(
       // The front case's column on a PC (./front.css); a phone's stands in the page's flow.
       if (frontBottom === null) stage?.style.removeProperty('--front-bottom');
       else stage?.style.setProperty('--front-bottom', `${String(Math.round(frontBottom))}px`);
-      setPlans({ idle: shifted(idle), held: shifted(heldPlan) });
+      const planned = `${String(reading.width)}:${String(reading.height)}:${String(reading.fit)}`;
+      setPlans({ idle: { ...shifted(idle), planned }, held: { ...shifted(heldPlan), planned } });
     };
     lay();
     // A test's DOM has neither a size nor a ResizeObserver.

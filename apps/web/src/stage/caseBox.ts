@@ -7,7 +7,7 @@
  *                 the picture's height-to-width ratio less 0.12 widths), the shadow under it, and one line
  *                 for the owner's plate at the kit's small text token (D119, D127). The closed case itself, its handle included, is the lower
  *                 `CLOSED_HIGH` widths of the picture; the room above it is for an opened lid. The least
- *                 size is 36 px. `widestPlate` is the widest a plate may be (ten characters). The plans
+ *                 size is 36 px. `widestPlate` is how wide a plate is (ten characters, D128). The plans
  *                 (./rowsPlan.ts the PC's rows, ./phonePlan.ts the phone's shelves) and the plates
  *                 (./plates.ts) read these boxes.
  * Depends on:     nothing
@@ -30,6 +30,10 @@ const LID_HEADROOM = 0.45;
 // An opened case's lid reaches this many picture widths above its picture's box (a margin found by
 // e2e/stageOverlap.spec.ts at 31 cases, SC-N30): the phone's rows keep it free under the plates above.
 export const LID_RISE = 0.08;
+// An opened case's half width, in picture widths: its front face, the widest part, comes 8 % towards the
+// viewer under the perspective (./case.css). Two neighbours' opened cases and their plates keep clear of it
+// (./rowsPlan.ts, ./plates.ts).
+export const LID_HALF = 0.56;
 
 // The narrowest case and the widest (px, the case's stand, fit scale included).
 export const TOKEN_LEAST = 36;
@@ -49,8 +53,10 @@ export interface Box {
   readonly rise: number;
 }
 
-// The widest an owner plate is, in em of the text: a dot, ten wide letters of a name and the padding.
-const WIDEST_EM = 7.6;
+// The widest an owner plate is, in em of the text: ten characters of a name and the ellipsis after them
+// (./studio.css: 1.3 em and the border for the dot, its gap and the padding; ten letters of a name about 5.6
+// em, the ellipsis about 1 em; measured with the all-sizes test's names, e2e/stageSizes.spec.ts, D128).
+const WIDEST_EM = 8.2;
 
 /** The plate's text size, px: the kit's small text token as the fit scale makes it (`--sk-fit-font-size-
  * small`: 0.875 rem scaled, never under the text floor of 14 px and 0.875 rem; ./stage.css, D127). */

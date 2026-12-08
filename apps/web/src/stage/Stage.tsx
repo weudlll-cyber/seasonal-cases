@@ -162,7 +162,15 @@ function Arena(props: {
   // The glide is the browser's alone: nothing here draws again while the cases move (SC-N40).
   useFlip(scroller, layout?.spots ?? null, held, motion);
   return (
-    <div className="arena-scroll" role="region" aria-label="Cases" tabIndex={0} ref={scroller}>
+    <div
+      className="arena-scroll"
+      role="region"
+      aria-label="Cases"
+      tabIndex={0}
+      ref={scroller}
+      data-plan={layout?.planned}
+      data-fits={layout?.fits}
+    >
       <ol className="arena" style={arenaStyle(layout)}>
         <StageSet shape={layout?.shape ?? null} />
         <PhoneShelves shelves={layout?.shelves ?? null} />
