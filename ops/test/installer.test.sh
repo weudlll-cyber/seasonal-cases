@@ -277,6 +277,36 @@ website_root() {
 
 WEBSITE=(--mode website --port 3970 --website-origin https://example.org --ref master --yes)
 
+# Every header the kit's identityFrom reads (kit v0.57.1, K154, DECISIONS D129), written out here on
+# purpose and not taken from the kit's route list, so a header the route leaves out turns this red.
+IDENTITY='X-Acting-User-Id X-Acting-User X-Acting-User-Roles X-Acting-User-Email-Verified
+X-Acting-User-Can-Host X-Acting-User-Can-Test X-Acting-User-Steps X-Acting-User-Figure
+X-Acting-Guest X-Game-Testers-Only'
+# A header as nginx names it in a variable: lower case, "-" as "_".
+nginx_name() { printf '%s' "$1" | tr 'A-Z-' 'a-z_'; }
+
+# identity_nginx <route>: each header a browser sends is cleared on every path (in the base path's
+# block, before the sign-in's) and each comes from the authorize answer on the sign-in route.
+identity_nginx() {
+  local h v open signin
+  open=$(sed -n '/^location \^~ \/games\/cases\/ {/,/^}/p' "$1")
+  signin=$(sed -n '/^location = \/games\/cases\/auth\/website {/,/^}/p' "$1")
+  for h in $IDENTITY; do
+    v="sk_cases_$(nginx_name "$h")"
+    check 'grep -qx "    proxy_set_header $h \"\";" <<<"$open"' "a forged $h is not cleared"
+    check 'grep -qx "    auth_request_set \\\$$v \\\$upstream_http_$(nginx_name "$h");" <<<"$signin" && grep -qx "    proxy_set_header $h \\\$$v;" <<<"$signin"' "$h is not copied from the authorize answer"
+  done
+}
+
+# identity_caddy <route>: the same in Caddy: cleared before forward_auth, copied from its answer.
+identity_caddy() {
+  local h file=$1
+  for h in $IDENTITY; do
+    check 'grep -qx "		request_header -$h" "$file"' "a forged $h is not cleared"
+    check 'grep -Eq "^			copy_headers (.* )?$h( |\$)" "$file"' "$h is not copied from the authorize answer"
+  done
+}
+
 case_nginx() {
   setup website-nginx
   website_root
@@ -286,11 +316,7 @@ case_nginx() {
   check '[[ $(mode_of "$route") == 600 ]]' "the route file is not 0600"
   secret=$(value "$env" SC_PROXY_SECRET)
   check 'grep -q "proxy_set_header X-Sc-Proxy-Secret \"$secret\";" "$route"' "the secret is not in the sign-in route"
-  check 'grep -q "proxy_set_header X-Acting-User-Id \"\";" "$route"' "forged identity headers are not cleared"
-  # The player figure (D128) like the other identity headers: copied from the authorize answer to the
-  # sign-in, a forged one cleared.
-  check 'grep -q "auth_request_set \$sk_cases_x_acting_user_figure \$upstream_http_x_acting_user_figure;" "$route" && grep -q "proxy_set_header X-Acting-User-Figure \$sk_cases_x_acting_user_figure;" "$route"' "the figure is not copied from the authorize answer"
-  check 'grep -q "proxy_set_header X-Acting-User-Figure \"\";" "$route"' "a forged figure header is not cleared"
+  identity_nginx "$route"
   check '[[ $(grep -c "proxy_set_header Cookie \$sk_cases_cookie;" "$route") == 2 ]]' "the website cookie is not stripped on both routes"
   check 'grep -q "proxy_pass http://127.0.0.1:3800/api/games/cases/authorize;" "$route" && grep -q "proxy_pass http://127.0.0.1:3970;" "$route"' "route upstreams"
   check '[[ $(value "$env" SC_WEBSITE_NETWORK) == seasonal-site_default && $(value "$env" SC_WEBSITE_LOCAL_ORIGIN) == http://site:3800 ]]' "network or feed"
@@ -328,7 +354,7 @@ case_caddy() {
   check '[[ $(mode_of "$route") == 600 ]]' "the route file is not 0600"
   check 'grep -q "forward_auth @sk_cases_signin site:3800" "$route"' "Caddy route wrong"
   check 'grep -q "reverse_proxy sc-cases:3970" "$route"' "the game is not reached on the network"
-  check 'grep -q "copy_headers .*X-Acting-User-Figure" "$route" && grep -q "request_header -X-Acting-User-Figure" "$route"' "the figure is not copied, or a forged one not cleared"
+  identity_caddy "$route"
   check 'grep -q "^docker exec caddy123 caddy validate" "$ROOT/calls.log"' "no Caddy check"
   check '[[ $OUT == *"no account-changes feed"* ]]' "the missing feed was not said"
   # The trusted range: the website network's ranges, remembered (D37) …
