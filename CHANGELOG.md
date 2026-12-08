@@ -17,6 +17,9 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 - **Stricter all-sizes test:** the pill's text no larger than the label's, no text under the kit's small
   size, the screen's bottom at 0.26 to 0.30 H, nothing over anything else at any size; a found overlap
   names its size in px. The test no longer empties the folder it writes its pictures to.
+- **Journey 1 no longer reads the held meaning:** the unclaimed show read the front's meaning before it
+  was revealed, took the empty placeholder for a found prize, and then missed the plaque (and left its
+  show live for journey 2); it now waits for the revealed meaning.
 
 ## 1.2.0-rc.40 (kit v0.57.1)
 

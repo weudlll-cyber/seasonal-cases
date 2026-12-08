@@ -145,6 +145,9 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   (local filters `SK_STAGE_ONLY`, `SK_STAGE_COUNTS`, `SK_STAGE_THEMES`). 54 of 72 views pass; the 18
   red ones are BACKLOG 106. 72 pictures `C:\Users\weudl\SeasonalCompare\cases\SC-N43-pictures\`
   (`<size>-<theme>-<count>-<state>.png`, `findings.json`; the first build's 36 pictures are still there).
+  Journey 1 read the front's meaning while it was still held empty and took a blank for a prize (red in
+  CI 48157964670, journey 2 red after it); it now waits for the revealed meaning. CI on the final head:
+  e2e red only for `stageSizes.spec.ts` (BACKLOG 106), everything else green.
 - **SC-N41 (2026-12-08):** `1.2.0-rc.39`, kit v0.57.0 (D128). Opened lids clear every case (the rows move
   apart as far as needed, `rowsShift.ts` `heldClear`); staggered plates with at least ten characters
   (`plates.ts`, `phonePlan.ts`; BACKLOG 101 closed); the player figure (K153): the route copies

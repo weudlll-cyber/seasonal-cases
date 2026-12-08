@@ -157,7 +157,10 @@ async function unclaimedShow(page: Page): Promise<void> {
   await expect(page.getByLabel('Select Case 1', { exact: true })).toBeVisible();
   await page.locator('.case-token[data-case="1"] .case-body').click();
   await direct(page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
-  const prizeFound = (await page.locator('.centre-meaning').innerText()) !== 'No prize';
+  // The open step first holds an empty meaning (.is-held); read it only once it is revealed.
+  const meaning = page.locator('.centre-meaning:not(.is-held)');
+  await expect(meaning).toBeVisible();
+  const prizeFound = (await meaning.innerText()) !== 'No prize';
   await direct(page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
   await expect(page.locator('.owner-badge')).toHaveText('Case 1Unclaimed');
   await direct(page, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
