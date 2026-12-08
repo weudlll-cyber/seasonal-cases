@@ -1,15 +1,16 @@
 /**
  * @file   apps/web/src/stage/plates.test.ts
- * @brief  Tests the owner plates' placement (D127, D128): each plate right under its own case, at most 0.15
- *         case heights under its foot and centred; room gives ten characters; neighbours in a row share the
- *         pitch and never meet; a row too tight for whole plates is staggered, each plate whole; a plate is
- *         narrower, never moved, where the front case's parts are in its way. The
+ * @brief  Tests the owner plates' placement (D127, D128, D129): each plate starts right under its own case,
+ *         at most `PLATE_TOP` px under its foot, and centred; room gives ten characters; neighbours in a row
+ *         share the pitch and never meet; a row too tight for whole plates is staggered, each plate whole,
+ *         the low ones one plate line under their neighbours' (on an arc, under the lower neighbour's) and
+ *         never more; a plate is narrower, never moved, where the front case's parts are in its way. The
  *         plates of the PC's rows at the owner's arenas: ./rowsPlan.test.ts.
  */
 import { describe, expect, it } from 'vitest';
 
-import { lowDrop, lowPlates, PLATE_APART, plateDrop, platesFor } from './plates.js';
-import { boxOf, CLOSED_HIGH, footOf, widestPlate } from './caseBox.js';
+import { lowDrop, lowPlates, PLATE_APART, PLATE_TOP, plateDrop, platesFor } from './plates.js';
+import { boxOf, footOf, widestPlate } from './caseBox.js';
 
 describe('an owner plate', () => {
   const box = boxOf(60, 16, 1);
@@ -23,12 +24,12 @@ describe('an owner plate', () => {
     expect(widest).toBe(Math.round(8.2 * 14));
   });
 
-  it('stands right under its case, at most 0.15 case heights below its foot', () => {
+  it('starts right under its case, at most PLATE_TOP px below its foot', () => {
     for (const size of [36, 44, 60, 100, 128]) {
       const b = boxOf(size, 16, 1);
       const { top } = plateDrop(b);
       expect(top).toBeGreaterThanOrEqual(0);
-      expect(top).toBeLessThanOrEqual(0.15 * CLOSED_HIGH * b.picture + 1e-9);
+      expect(top).toBeLessThanOrEqual(PLATE_TOP);
       // The lift is from the place the box lays the plate at (under the stand).
       expect(footOf(100, b) + top).toBeCloseTo(100 - b.h / 2 + b.stand + plateDrop(b).dy, 9);
     }
@@ -55,6 +56,21 @@ describe('an owner plate', () => {
       expect(s.low).toBe(lows[i]);
       expect(s.dy).toBe(plateDrop(box).dy + (s.low ? lowDrop(box) : 0));
     });
+  });
+
+  it('on an arc, stands a low plate one line under the lower neighbour’s plate, never more', () => {
+    // Each case 6 px lower than the one before it, as towards a PC row's end; closer than a whole plate.
+    const spots = [0, 1, 2, 3].map((i) => ({ x: 80 + i * 100, y: 100 + 6 * i }));
+    const lows = lowPlates([spots], widest);
+    expect(lows).toEqual([false, true, false, true]);
+    const slots = platesFor(spots, box, { ...room, width: 500, height: 400 }, { widest, lows });
+    const top = (i: number): number => footOf(spots[i]?.y ?? 0, box) + plateDrop(box).top;
+    slots.forEach((s) => {
+      expect(s.width).toBe(widest);
+      if (!s.low) expect(s.dy).toBe(plateDrop(box).dy);
+    });
+    // Case 1 low: under case 2's plate (6 px lower than its own line), one plate line and its gap.
+    expect(top(1) + (slots[1]?.dy ?? 0) - plateDrop(box).dy).toBeCloseTo(top(2) + lowDrop(box), 9);
   });
 
   it('staggers a row whose held plan is tight though its idle one is not, so no plate changes height', () => {

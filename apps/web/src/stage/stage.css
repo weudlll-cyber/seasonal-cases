@@ -206,8 +206,8 @@ button.case-body:focus-visible {
   /* The plate stands right under its case, centred on it (D127), wide enough for ten characters at the
      kit's small text token and wider than its case where need be (D119, D128); ./plates.ts sets how wide
      it may be (`--plate-w`: it keeps clear of the other cases, the other plates, the front case and the
-     arena's walls) and where it stands (`--plate-dy`: lifted to stay within 0.15 case heights of the case's
-     foot, and a plate line lower in a staggered row, `is-low`). Its name is cut with an ellipsis where it
+     arena's walls) and where it stands (`--plate-dy`: lifted to start within 3 px of the case's foot, and a
+     plate line under its neighbours' in a staggered row, `is-low`, D129). Its name is cut with an ellipsis where it
      does not fit (D118); the whole name is the plate's accessible name and its title. */
   width: max-content;
   max-width: var(--plate-w, calc(max(var(--stand-w), (var(--stand-w) - 8px) * 1.2) + 8px));
