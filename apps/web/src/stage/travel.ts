@@ -27,6 +27,10 @@ export interface Box {
 }
 
 const TRAIL_DOTS = 6;
+// How long a case that flew home stays past its longest flight, resting on its place (fill forwards), before
+// the row shows it again: after slow frames a flight begins late, and with 30 cases at 1920x950 the case was
+// let go 4 px before it landed (SC-N40).
+export const RETURN_MARGIN_MS = 300;
 
 /** How one flight goes: its kind and its length in ms (./variety.ts gives both per show and case). */
 export interface FlightPlan {
@@ -188,10 +192,11 @@ export function useReturn(
   const { returning } = now;
   useEffect(() => {
     if (returning === null) return undefined;
-    // The longest flight home takes the slowest factor; a short straight move under reduced motion.
-    const wait = reducedMotion()
-      ? REDUCED_FLIGHT_MS
-      : STAGE_MOTION.closeMs + travelMs * FLIGHT_FACTOR_MAX;
+    // The longest flight home takes the slowest factor; a short straight move under reduced motion. The
+    // margin: a slow frame can start the flight late, and the case must be home before it is let go.
+    const wait =
+      RETURN_MARGIN_MS +
+      (reducedMotion() ? REDUCED_FLIGHT_MS : STAGE_MOTION.closeMs + travelMs * FLIGHT_FACTOR_MAX);
     const timer = window.setTimeout(() => {
       setSeen((s) => (s.returning === returning ? { ...s, returning: null } : s));
     }, wait);

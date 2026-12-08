@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ANA, liveView } from '../testing/views.js';
 import { LID_OPEN_DEG, motionVars, OPEN_PHASES, phaseVars, STAGE_MOTION } from './motion.js';
 import { Stage } from './Stage.js';
-import { useReturn, wayOf } from './travel.js';
+import { RETURN_MARGIN_MS, useReturn, wayOf } from './travel.js';
 import { FLIGHT_FACTOR_MAX } from './variety.js';
 
 afterEach(() => {
@@ -113,6 +113,11 @@ describe('the way home', () => {
     expect(result.current).toBe(7);
     act(() => {
       vi.advanceTimersByTime(STAGE_MOTION.closeMs + STAGE_MOTION.travelMs * FLIGHT_FACTOR_MAX);
+    });
+    // Home, it rests on its place a moment longer: a flight may start late.
+    expect(result.current).toBe(7);
+    act(() => {
+      vi.advanceTimersByTime(RETURN_MARGIN_MS);
     });
     expect(result.current).toBeNull();
     rerender({ selected: 3 });

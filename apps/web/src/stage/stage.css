@@ -155,12 +155,12 @@
   --stand-w: max(36px, calc(var(--fit, 1) * var(--token, 80px)));
   width: var(--stand-w);
   translate: -50% 0;
-  transition: opacity var(--sk-duration-base) var(--sk-ease-out);
 }
 
 /* The cases move to the other plan (D119) as a FLIP (./flip.ts): the plan is in place at once and each
-   case plays one animation of `transform` from its old box, about its top-left corner, in the show's
-   travel time. A resize or the first plan puts them in place at once; so does reduced motion. */
+   case plays one animation of `transform` from its old spot, in the show's travel time; it is the case's
+   only animation (its dimming is its body's, below). A resize or the first plan puts them in place at once;
+   so does reduced motion. */
 .case-token {
   transform-origin: 0 0;
   will-change: transform;
@@ -189,6 +189,7 @@
   background: none;
   color: var(--sk-color-text);
   font: inherit;
+  transition: opacity var(--sk-duration-base) var(--sk-ease-out);
 }
 
 button.case-body {
@@ -253,10 +254,10 @@ button.case-body:focus-visible {
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
-/* The rest dims while a case is at the front. The case at the front (or on its way back) is
-   away from its place: the place keeps its room, the case itself shows only at the front, so it
-   never shows twice (./front.css). */
-.stage-screen[data-dimmed='true'] .case-token:not(.is-away) {
+/* The rest dims while a case is at the front: its body, so the case itself carries only its glide (SC-N40).
+   The case at the front (or on its way back) is away from its place: the place keeps its room, the case
+   itself shows only at the front, so it never shows twice (./front.css). */
+.stage-screen[data-dimmed='true'] .case-token:not(.is-away) > .case-body {
   opacity: 0.4;
 }
 
