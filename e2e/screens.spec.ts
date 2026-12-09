@@ -83,6 +83,9 @@ const KNOWN = [
   // The owner's plate cuts a long name with an ellipsis; the full name stays its accessible name
   // and its title (D118).
   'cut text: [docked-screen] span.owner-name',
+  // The owner tag may end in an ellipsis where its name is long for its box; the full name stays its
+  // accessible name (D131, BACKLOG 107). The kit should let a game declare intended ellipses.
+  'cut text: [docked-screen] span.badge-name',
   // Confetti falls past the stage's edge, the motion as built (D30); it is decoration.
   'span.confetti-piece',
 ];

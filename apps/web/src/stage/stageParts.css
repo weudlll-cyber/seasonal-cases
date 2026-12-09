@@ -142,9 +142,16 @@
   font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
+/* The hint takes what the buttons leave (its basis is 0, so it never makes the row wrap) and wraps its own
+   words; the controls keep their words on one line, so the row stays one line wherever they fit (D134). */
 .direction-hint {
-  min-width: 9rem;
+  flex: 1 1 0;
+  min-width: 4rem;
   color: var(--sk-color-text-muted);
+}
+
+.direction-bar .sk-btn {
+  white-space: nowrap;
 }
 
 .direction-handover {
