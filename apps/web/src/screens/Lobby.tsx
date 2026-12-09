@@ -14,6 +14,15 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/base.js';
 import { Link } from '../lib/router.js';
 
+// The state in the words of the start card (./StartPage.tsx), so one thing has one name on every screen.
+const STATE_WORDS: Record<ShowSummary['state'], string> = {
+  setup: 'Being prepared',
+  registration: 'Registration open',
+  sealed: 'Sealed: starts soon',
+  live: 'Live now',
+  ended: 'Ended',
+};
+
 function Way({ show }: { show: ShowSummary }) {
   if (show.state === 'ended')
     return (
@@ -45,7 +54,7 @@ export function Lobby({ signature }: { signature: string }) {
         {shows.map((s) => (
           <li key={s.id}>
             <span data-sk-volatile>{formatTime(s.createdAt)}</span>
-            <span>{s.state}</span>
+            <span>{STATE_WORDS[s.state]}</span>
             <span>
               {counted(s.caseCount, 'case')} · {counted(s.winnerCount, 'prize')}
             </span>

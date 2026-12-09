@@ -120,6 +120,9 @@ async function reveal(page: Page, n: number): Promise<void> {
   await expect(page.locator('.centre .centre-meaning')).toBeVisible();
 }
 
+// A control that is not there fails the scene in 20 s, not the whole run in half an hour.
+test.use({ actionTimeout: 20_000 });
+
 test('the look-through', async ({ page, browser }) => {
   test.skip(OUT === '', 'SK_REVIEW_OUT names the folder for the pictures');
   test.setTimeout(1_800_000);
@@ -274,7 +277,14 @@ test('the look-through', async ({ page, browser }) => {
     await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'end-show-question' });
   });
   await scene('end show', async () => {
-    await direct(org.page, (bar) => bar.getByRole('button', { name: 'End now' }).click());
+    // The shots end at the phone size; the question is answered on the PC's bar.
+    await org.page.setViewportSize({ width: 1280, height: 720 });
+    // The resizes may have reset the question, so it is asked again when it is gone.
+    await direct(org.page, async (bar) => {
+      const now = bar.getByRole('button', { name: 'End now' });
+      if (!(await now.isVisible())) await bar.getByRole('button', { name: 'End show' }).click();
+      await now.click();
+    });
     await expect(org.page.getByRole('region', { name: 'The winners' })).toBeVisible({
       timeout: 30_000,
     });

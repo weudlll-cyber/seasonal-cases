@@ -1,6 +1,6 @@
 /**
  * @file   apps/web/src/screens/StartPage.tsx
- * @brief  The start page (`/`): the current or next show on the kit's start
+ * @brief  The start page (`/`): the logo and name, the current or next show on the kit's start
  *         card, its registration board, the sign-in for a guest and the lobby (DECISIONS D22,
  *         D24).
  *
@@ -97,7 +97,7 @@ function ShowCard({ show }: { show: PublicShowView }) {
       game="cases"
       season={show.season}
       title={titleText(show)}
-      icon={<BrandLogo />}
+      icon={<BrandLogo emblemOnly />}
       badge={<span className="start-badge">{stateText(show)}</span>}
       special={
         <p className="start-links">
@@ -115,8 +115,6 @@ function ShowCard({ show }: { show: PublicShowView }) {
       }
       facts={[counted(show.caseCount, 'case'), counted(show.winnerCount, 'prize'), takenText(show)]}
       signature={`${show.id}:${show.state}`}
-      // Only shrinks (`grow: false`, kit K158): grown, the card's text is oversized on a PC window (D136).
-      fit={{ afterFonts: true, grow: false }}
     />
   );
 }
@@ -140,6 +138,10 @@ export function StartPage({ me, mode, feed, showId, onSignIn, onEnter }: StartPa
   const localGuest = me === null && mode.mode === 'local';
   return (
     <main className="page start-page" data-sk-game="cases">
+      <header className="start-brand">
+        <BrandLogo className="start-logo" />
+        <h1>Seasonal Cases</h1>
+      </header>
       {/* Website mode signs in through the website (the header's link); local mode has its own
           accounts, and the development sign-in too in development (DECISIONS D24). */}
       {localGuest && <AccountEntry onEnter={onEnter} />}

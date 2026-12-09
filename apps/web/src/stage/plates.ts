@@ -44,6 +44,7 @@ export const PLATE_TOP = 3;
 // How many levels a row's plates stagger on at most: a PC's rows three (D133), a phone's shelves two (D128).
 // A plate never grows beyond this many times its ten characters: the longest name has 32 (D136).
 const NAME_TIMES = 3.2;
+const GROW_PLAY = 4;
 export const PC_LEVELS = 3;
 export const PHONE_LEVELS = 2;
 
@@ -235,16 +236,20 @@ export function platesFor(
       y0,
       y1: y0 + box.plate,
     });
-    const free = (r: Rect): boolean =>
+    // A plate grown past its ten characters keeps `GROW_PLAY` px from every other body: its painted edge (shadow,
+    // handle) is not the body's box, and the drops (`dropsOf`) were made for ten characters.
+    const free = (r: Rect, play = 0): boolean =>
       r.x0 >= 0 &&
       r.x1 <= room.width &&
       r.y1 <= room.height &&
       !placed.some((p) => meets(p, r)) &&
-      !bodies.some((c, j) => j !== i && meets(c, r)) &&
+      !bodies.some(
+        (c, j) => j !== i && meets({ ...c, y1: c.y1 + play, x1: c.x1 + play, x0: c.x0 - play }, r),
+      ) &&
       !front.some((b) => meets(b, r));
     const base = bases[i] ?? MIN_WIDTH;
     let width = caps[i] ?? MIN_WIDTH;
-    while (width > MIN_WIDTH && !free(rectOf(width)))
+    while (width > MIN_WIDTH && !free(rectOf(width), width > base ? GROW_PLAY : 0))
       width = Math.max(width > base ? base : MIN_WIDTH, width - SHRINK_STEP);
     placed.push(rectOf(width));
     return { width, dy: dy + down, level, low: level > 0 };
