@@ -23,6 +23,9 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   1280x720 at the rule (86.8 and 56.8 px); 1024x600 at 25.5 to 26.5 px and 900x800 at 13 px, where the
   stagger and the lids need the arena's height. The least case is 20 px (was 36); the stage's `max(36px)` on
   the case's width is gone.
+- **A case's button is never narrower than the kit's target size** (`--sk-floor-target`, D114): the sweep
+  found the buttons of the 13 to 26 px cases 20 to 21 px wide at 900x800 and 1024x600 (`small control`);
+  the picture stands centred in the wider button.
 - **The tag's name line** is as high as the show font's letters (1.3), so a short name is not clipped at a
   32 px root font (the sweep's `cut text` on "bot-9").
 - **All-sizes test:** the row case at the rule or under it where `data-limit` says `plates`; the front

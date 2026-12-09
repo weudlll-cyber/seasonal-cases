@@ -153,7 +153,9 @@
   top: calc(var(--y) - (var(--box-k) * (var(--stand-w) - 8px) + 6px + var(--plate-h, 25px)) / 2);
   /* The plan sets the case's width, never under ./caseBox.ts `TOKEN_LEAST` (D133). */
   --stand-w: calc(var(--fit, 1) * var(--token, 80px));
-  width: var(--stand-w);
+  /* The button is never narrower than the kit's target size, so a small case in a crowded row stays a target
+     (the sweep's `small control`, D114, D133); the picture stands centred in it. */
+  width: max(var(--stand-w), var(--sk-floor-target));
   translate: -50% 0;
 }
 
