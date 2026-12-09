@@ -60,6 +60,12 @@ function StandView(props: {
         model={modelOf(showId, view.number)}
         number={view.number}
         {...(ratio === undefined ? {} : { ratio })}
+        // An opened case in a row shows what was inside as a small symbol beside its number (D136).
+        mark={
+          view.opened && view.artifact !== null ? (
+            <ArtifactEmblem artifact={view.artifact} imageOnly />
+          ) : undefined
+        }
       >
         {view.artifact !== null ? (
           <ArtifactEmblem artifact={view.artifact} nameHidden />

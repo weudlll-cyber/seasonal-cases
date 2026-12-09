@@ -47,13 +47,6 @@ function Wall({ s }: { s: StageShape }) {
         width={s.width * 0.18}
         height={Math.max(0, s.wallY)}
       />
-      {lamps.map((x) => (
-        <polygon
-          key={`beam-${f(x)}`}
-          className="sg-beam"
-          points={`${f(x - 6)},${f(trussY + 18)} ${f(x + 6)},${f(trussY + 18)} ${f(x + 0.08 * s.width)},${f(s.edge.y0)} ${f(x - 0.08 * s.width)},${f(s.edge.y0)}`}
-        />
-      ))}
       <rect
         className="sg-truss"
         x={s.width * 0.03}
@@ -70,6 +63,22 @@ function Wall({ s }: { s: StageShape }) {
           />
           <rect className="sg-lens" x={x - 5} y={trussY + 16} width="10" height="2" />
         </g>
+      ))}
+    </g>
+  );
+}
+
+/** The light cones from the lamps, drawn after the screen so they lie in front of it, never behind (D136). */
+function Beams({ s }: { s: StageShape }) {
+  const trussY = Math.max(4, s.screenTop - 16);
+  return (
+    <g>
+      {LAMPS.map((share) => share * s.width).map((x) => (
+        <polygon
+          key={`beam-${f(x)}`}
+          className="sg-beam"
+          points={`${f(x - 6)},${f(trussY + 18)} ${f(x + 6)},${f(trussY + 18)} ${f(x + 0.08 * s.width)},${f(s.edge.y0)} ${f(x - 0.08 * s.width)},${f(s.edge.y0)}`}
+        />
       ))}
     </g>
   );
@@ -252,6 +261,7 @@ export const StageSet = memo(function StageSet({ shape }: { shape: StageShape | 
         <Defs />
         <Wall s={shape} />
         <Screen s={shape} />
+        <Beams s={shape} />
         <Level s={shape} />
         <Bench s={shape} />
       </svg>

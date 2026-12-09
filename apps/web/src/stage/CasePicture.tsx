@@ -40,6 +40,9 @@ export interface CasePictureProps {
   readonly number?: number;
   // The artifact, only once the view carries it; risen above the rim, or sitting inside.
   readonly children?: ReactNode;
+  // A small sign of what was inside, on the front beside the number (D136): the caller passes it for an opened
+  // case in a row only.
+  readonly mark?: ReactNode;
   readonly risen?: boolean;
   // The picture's height-to-width ratio (the stage's `--ratio`); the front's drawing follows it.
   readonly ratio?: number;
@@ -187,6 +190,7 @@ export function CasePicture({
   model = 0,
   number,
   children,
+  mark,
   risen = false,
   ratio = DEFAULT_RATIO,
 }: CasePictureProps) {
@@ -209,6 +213,7 @@ export function CasePicture({
         <span className="cp-front">
           <FrontArt model={model} ratio={ratio} />
           {number !== undefined && <span className="cp-number show-font">{number}</span>}
+          {mark !== undefined && <span className="cp-mark">{mark}</span>}
           <span className="cp-latch cp-latch-left" />
           <span className="cp-latch cp-latch-right" />
         </span>

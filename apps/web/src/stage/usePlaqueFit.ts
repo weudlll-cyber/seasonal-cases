@@ -1,15 +1,14 @@
 /**
  * @file   apps/web/src/stage/usePlaqueFit.ts
- * @brief  Sets the prize row's columns and marks each plaque narrower than its full text as short.
+ * @brief  Sets the prize row's columns and marks each plaque narrower than its full state as short.
  *
  * Responsibility: the slim prize row (./Plaques.tsx, D126) gives each plaque an even share of the row:
- *                 one line where the plaques fit at their least width, balanced lines where they do not
+ *                 one line where the plaques fit at their least width (the number and name whole, D136), balanced lines where they do not
  *                 (`--cols`, never a sideways scroll on a PC), at most two shown, one on a screen under
- *                 700 px high, the rest scrolling down in the row (`capLines`). Where that share is narrower than the
- *                 plaque's number and name, or its full state, the
- *                 plaque shows the dot, the number and the short state (./plaques.css). The full name and
- *                 state stay in the plaque's text, visually hidden, so their widths are measured in both
- *                 forms. Gives the screen the row's height (`--plaques-h`) for a phone's front layer.
+ *                 700 px high, the rest scrolling down in the row (`capLines`). Where that share is narrower
+ *                 than the plaque's full state, the plaque shows the dot, the number, the name and the
+ *                 short state (./plaques.css). The full state stays in the plaque's text, visually hidden,
+ *                 so its width is measured in both forms. Gives the screen the row's height (`--plaques-h`) for a phone's front layer.
  *                 Measures again when the row's size or the plaques' texts (`key`) change.
  * Depends on:     react
  */
@@ -23,25 +22,39 @@ const LEAST_EM = 5.4;
 const PHONE_BELOW = 700;
 const LOW_SCREEN = 700;
 
-/** Whether one plaque's full text is wider than the room its text has. */
+/** Whether one plaque's full state is wider than the room its text has (the name is always shown, D136). */
 function tooNarrow(li: HTMLElement): boolean {
   const text = li.querySelector<HTMLElement>('.plaque-text');
-  const number = li.querySelector<HTMLElement>('.plaque-number');
-  const name = li.querySelector<HTMLElement>('.plaque-name');
   const status = li.querySelector<HTMLElement>('.plaque-status');
-  if (text === null || number === null || name === null || status === null) return false;
-  const head = number.offsetWidth + HEAD_GAP + name.scrollWidth;
-  return Math.max(head, status.scrollWidth) > text.clientWidth + 0.5;
+  if (text === null || status === null) return false;
+  return status.scrollWidth > text.clientWidth + 0.5;
+}
+
+/** The width one plaque needs to show its number and name whole (D136): the widest head and what stands
+ * around the text (dot, figure, padding, border). */
+function headWidth(list: HTMLElement): number {
+  return Math.max(
+    0,
+    ...[...list.children].map((li) => {
+      const text = li.querySelector<HTMLElement>('.plaque-text');
+      const number = li.querySelector<HTMLElement>('.plaque-number');
+      const name = li.querySelector<HTMLElement>('.plaque-name');
+      if (text === null || number === null || name === null) return 0;
+      const head = number.offsetWidth + HEAD_GAP + name.scrollWidth;
+      return head + (li as HTMLElement).offsetWidth - text.clientWidth;
+    }),
+  );
 }
 
 /**
- * The row's columns: as many plaques as fit at their least width side by side; where more do not fit,
- * the lines are balanced (10 on 9 places: two lines of 5), so every plaque has the same width.
+ * The row's columns: as many plaques as fit at their least width (the short form, or the number and name
+ * whole where that is wider) side by side; where more do not fit, the lines are balanced (10 on 9 places: two
+ * lines of 5), so every plaque has the same width.
  */
 function columns(list: HTMLElement): number {
   const n = list.children.length;
   const style = getComputedStyle(list);
-  const least = parseFloat(style.fontSize) * LEAST_EM;
+  const least = Math.max(parseFloat(style.fontSize) * LEAST_EM, headWidth(list));
   const gap = parseFloat(style.columnGap) || 0;
   const fit = Math.max(1, Math.floor((list.clientWidth + gap) / (least + gap)));
   const lines = Math.ceil(n / Math.max(1, Math.min(n, fit)));

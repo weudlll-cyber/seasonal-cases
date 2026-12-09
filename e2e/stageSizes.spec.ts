@@ -136,6 +136,29 @@ test.afterAll(async () => {
   if (SHOTS !== '') writeFileSync(`${SHOTS}/findings.json`, JSON.stringify(looks, null, 1));
 });
 
+/** The start screen at every PC size: neither the page nor the docked content scrolls (D136); `when` names
+ * the state. */
+async function startScreenFits(when: string): Promise<void> {
+  const page = organiser;
+  for (const size of sizes.filter((z) => z.width >= PHONE_BELOW)) {
+    await page.setViewportSize(size);
+    await page.goto(GAME);
+    await expect(page.locator('.start-page .sk-start-card, .start-page h1').first()).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    const scroll = await page.evaluate(() =>
+      [document.scrollingElement, document.querySelector('.sk-docked-main')]
+        .filter((e): e is Element => e !== null)
+        .filter((e) => e.scrollHeight > e.clientHeight + 1)
+        .map(
+          (e) =>
+            `${e.tagName.toLowerCase()}.${e.className} ${String(e.scrollHeight)}/${String(e.clientHeight)}`,
+        ),
+    );
+    const where = `${when} at ${String(size.width)}x${String(size.height)}`;
+    expect(scroll, `the start screen ${where} scrolls`).toEqual([]);
+  }
+}
+
 /** A show with an owner on each chosen case, started, its owners' cases revealed. */
 async function readyShow(show: (typeof SHOWS)[number]): Promise<void> {
   const api = organiser.request;
@@ -156,9 +179,13 @@ async function readyShow(show: (typeof SHOWS)[number]): Promise<void> {
     });
     expect(claimed.ok(), `case ${String(caseNumber)} claimed`).toBe(true);
   }
+  await startScreenFits('while registration is open');
+  await startScreenFits('while registration is open');
   for (const step of ['close', 'seal', 'start']) {
     expect((await api.post(`${GAME}api/shows/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
   }
+  await startScreenFits('while a show is live');
+  await startScreenFits('while a show is live');
   await organiser.setViewportSize({ width: 1280, height: 720 });
   await organiser.goto(`${GAME}show`);
   await organiser.getByRole('button', { name: 'Begin' }).click();

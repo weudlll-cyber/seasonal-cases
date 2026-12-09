@@ -4,8 +4,9 @@
  *
  * Responsibility: pure (D119, D127, D128, D129). Each plate starts directly under its own case, centred on
  *                 it, its top at most `PLATE_TOP` px under the case's foot (`plateDrop`), in both PC rows and
- *                 on a phone; it never moves aside and never drops along a row's arc. It is as wide as ten
- *                 characters of a name at its text size (./caseBox.ts `widestPlate`). Where a row's cases
+ *                 on a phone; it never moves aside and never drops along a row's arc. It is at least as wide as
+ *                 ten characters of a name at its text size (./caseBox.ts `widestPlate`) and as wide as fits
+ *                 under its case beyond that (D136), cut only by what is in its way. Where a row's cases
  *                 stand closer than that and a gap (`PLATE_APART`), the row is staggered (D128, D133): the
  *                 plates alternate on as many levels as it takes (`plateLevels`: two on a phone, up to three
  *                 on a PC's rows), each level one plate line and 2 px under the one above (`LOW_GAP`; on a
@@ -41,6 +42,8 @@ export const LOW_GAP = 2;
 // D129: a plate's top stands at most this many px under its case's foot (the all-sizes test allows 6).
 export const PLATE_TOP = 3;
 // How many levels a row's plates stagger on at most: a PC's rows three (D133), a phone's shelves two (D128).
+// A plate never grows beyond this many times its ten characters: the longest name has 32 (D136).
+const NAME_TIMES = 3.2;
 export const PC_LEVELS = 3;
 export const PHONE_LEVELS = 2;
 
@@ -191,8 +194,9 @@ function dropsOf(
   return downs;
 }
 
-/** The plates for the cases at `spots` (row by row, left to right), each right under its case, at most
- * `widest` wide; `levels` from `plateLevels` (none: every plate at the same height). */
+/** The plates for the cases at `spots` (row by row, left to right), each right under its case, at least
+ * `widest` (ten characters) wide where nothing is in its way and wider where there is room (D136); `levels`
+ * from `plateLevels` (none: every plate at the same height). */
 export function platesFor(
   spots: readonly Spot[],
   box: Box,
@@ -210,9 +214,15 @@ export function platesFor(
       y0: room.height - b.bottom - b.height,
       y1: room.height - b.bottom,
     }));
-  const caps = pitches(spots, levels).map((p) =>
-    Math.max(MIN_WIDTH, Math.min(widest, p - PLATE_APART)),
-  );
+  const pitch = pitches(spots, levels);
+  // A plate keeps its ten characters where the row is tight (`base`) and takes as many as fit where there is
+  // room (D136): up to the distance to the nearest plate of its level, less the gap, and to the arena's walls;
+  // what is in its way shortens it a step at a time, but not under `base`.
+  const bases = pitch.map((p) => Math.max(MIN_WIDTH, Math.min(widest, p - PLATE_APART)));
+  const caps = pitch.map((p, i) => {
+    const wall = 2 * Math.min(spots[i]?.x ?? 0, room.width - (spots[i]?.x ?? 0));
+    return Math.max(bases[i] ?? MIN_WIDTH, Math.min(p - PLATE_APART, wall, widest * NAME_TIMES));
+  });
   const downs = dropsOf(spots, box, { widest, levels });
   const placed: Rect[] = [];
   return spots.map((s, i) => {
@@ -232,9 +242,10 @@ export function platesFor(
       !placed.some((p) => meets(p, r)) &&
       !bodies.some((c, j) => j !== i && meets(c, r)) &&
       !front.some((b) => meets(b, r));
+    const base = bases[i] ?? MIN_WIDTH;
     let width = caps[i] ?? MIN_WIDTH;
     while (width > MIN_WIDTH && !free(rectOf(width)))
-      width = Math.max(MIN_WIDTH, width - SHRINK_STEP);
+      width = Math.max(width > base ? base : MIN_WIDTH, width - SHRINK_STEP);
     placed.push(rectOf(width));
     return { width, dy: dy + down, level, low: level > 0 };
   });

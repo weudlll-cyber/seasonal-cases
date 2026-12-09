@@ -1,6 +1,6 @@
 /**
  * @file   apps/web/src/screens/StartPage.tsx
- * @brief  The start page (`/`): the logo and name, the current or next show on the kit's start
+ * @brief  The start page (`/`): the current or next show on the kit's start
  *         card, its registration board, the sign-in for a guest and the lobby (DECISIONS D22,
  *         D24).
  *
@@ -80,14 +80,24 @@ export function takenText(show: PublicShowView): string {
   return counted(show.players.length, 'owner');
 }
 
+/** The card's title (D136): the next show while it is being prepared, open or sealed; the show itself, named by
+ * its season, while it is live (the badge says "Live now"); the last show once it ended. */
+export function titleText(show: PublicShowView): string {
+  if (show.state === 'ended') return 'The last show';
+  if (show.state !== 'live') return 'The next show';
+  return show.season === null
+    ? 'Live show'
+    : `${show.season[0]?.toUpperCase() ?? ''}${show.season.slice(1)} show`;
+}
+
 function ShowCard({ show }: { show: PublicShowView }) {
   const onStage = show.state === 'sealed' || show.state === 'live';
   return (
     <StartCard
       game="cases"
       season={show.season}
-      title="The next show"
-      icon={<BrandLogo emblemOnly />}
+      title={titleText(show)}
+      icon={<BrandLogo />}
       badge={<span className="start-badge">{stateText(show)}</span>}
       special={
         <p className="start-links">
@@ -105,6 +115,8 @@ function ShowCard({ show }: { show: PublicShowView }) {
       }
       facts={[counted(show.caseCount, 'case'), counted(show.winnerCount, 'prize'), takenText(show)]}
       signature={`${show.id}:${show.state}`}
+      // Only shrinks (`grow: false`, kit K158): grown, the card's text is oversized on a PC window (D136).
+      fit={{ afterFonts: true, grow: false }}
     />
   );
 }
@@ -128,10 +140,6 @@ export function StartPage({ me, mode, feed, showId, onSignIn, onEnter }: StartPa
   const localGuest = me === null && mode.mode === 'local';
   return (
     <main className="page start-page" data-sk-game="cases">
-      <header className="start-brand">
-        <BrandLogo className="start-logo" />
-        <h1>Seasonal Cases</h1>
-      </header>
       {/* Website mode signs in through the website (the header's link); local mode has its own
           accounts, and the development sign-in too in development (DECISIONS D24). */}
       {localGuest && <AccountEntry onEnter={onEnter} />}

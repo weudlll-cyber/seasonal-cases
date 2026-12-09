@@ -10,7 +10,7 @@
  *                 "none"). On a PC the plan places it on the floor beside the front case, its medal a share
  *                 of the arena's height (D131, ./ownerTag.ts, ./ownerBadge.css); its name is in the kit's
  *                 fit lead size on one line, a long one cut with an ellipsis (the whole name in its title),
- *                 the step badges and rank chip under it where the line is short. A case nobody
+ *                 the step badges and rank chip (none where the player has no rank, D136) under it where the line is short. A case nobody
  *                 claimed shows "Unclaimed" in place of a name (D34). The name is the view's: the server
  *                 sends it only from this step on (D103). The rank chip stands in for the Discord badge
  *                 until website mode (BACKLOG 4). Under reduced motion the kit's motion.css stops the
@@ -76,7 +76,7 @@ export function OwnerBadge({ show }: { show: PublicShowView }) {
             {ownerText(view.ownerName)}
           </span>
           <StepBadges steps={view.ownerSteps} />
-          {view.ownerRank !== null && (
+          {view.ownerRank !== null && view.ownerRank > 0 && (
             <span className="rank-badge" title={`Seasonal rank ${String(view.ownerRank)}`}>
               Rank {view.ownerRank}
             </span>

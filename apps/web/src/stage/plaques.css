@@ -3,14 +3,14 @@
  * @brief  The slim prize row above the stage (./Plaques.tsx, D126).
  *
  * Responsibility: on a PC one line of slim plaques sharing the row's width evenly, each a dot in the
- *                 artifact's season colour, the prize's number and name over its state; a plaque
- *                 narrower than its full text (`data-short`, ./usePlaqueFit.ts) shows the dot, the number
- *                 and the short state, its full name and state visually hidden. More prizes than fit at
+ *                 artifact's season colour, the prize's number and name over its state; the name is always shown (D136),
+ *                 a plaque narrower than its full state (`data-short`, ./usePlaqueFit.ts) shows the short state
+ *                 instead, its full state visually hidden. More prizes than fit at
  *                 the least plaque width take balanced lines, at most two (one on a screen under 700 px
  *                 high), the rest scrolling down inside the row: the row never scrolls sideways on a PC,
  *                 and the arena gets the rest. The commitment stands at the row's end. On a phone the row stays above the stage while the cases
  *                 scroll (sticky), every plaque is short and the row swipes sideways. A pressed plaque
- *                 (`data-open`) shows its full name. A plaque in play is plain, a found one keeps its
+ *                 (`data-open`) shows its full state. A plaque in play is plain, a found one keeps its
  *                 colours, the one open at the front glows in Autumn's colour. Colours only from the
  *                 kit's tokens; text in the scaled tokens.
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/fit.css (the cases floors)
@@ -151,9 +151,9 @@
   text-align: end;
 }
 
-/* Short: the dot, the number and the short state; the full name and state are read out and in the
-   plaque's title. */
-.plaque[data-short='true']:not([data-open='true']) :is(.plaque-name, .plaque-status) {
+/* Short: the dot, the number, the name and the short state (D136: the name is always shown); the full state is
+   read out and in the plaque's title. */
+.plaque[data-short='true']:not([data-open='true']) .plaque-status {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -162,10 +162,6 @@
 
 .plaque[data-short='true']:not([data-open='true']) .plaque-short {
   display: block;
-}
-
-.plaque[data-short='true']:not([data-open='true']) .plaque-number::after {
-  content: none;
 }
 
 /* Found: its case has been opened; the plaque keeps its colours and says where it went. */
@@ -189,7 +185,7 @@
 }
 
 /* A phone: the row stays above the stage while the cases scroll down, every plaque is short and the
-   row swipes sideways (the kit's tab stop while it scrolls); a tap shows the full name. */
+   row swipes sideways (the kit's tab stop while it scrolls); a tap shows the full state. */
 @media (max-width: 699px) {
   .plaques {
     position: sticky;
@@ -211,7 +207,7 @@
     flex: none;
   }
 
-  .plaque:not([data-open='true']) :is(.plaque-name, .plaque-status) {
+  .plaque:not([data-open='true']) .plaque-status {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -220,9 +216,5 @@
 
   .plaque:not([data-open='true']) .plaque-short {
     display: block;
-  }
-
-  .plaque:not([data-open='true']) .plaque-number::after {
-    content: none;
   }
 }

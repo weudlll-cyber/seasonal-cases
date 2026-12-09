@@ -25,9 +25,12 @@ describe('an owner plate', () => {
   const room = { width: 400, height: 300, blocks: [] };
   const widest = widestPlate(16, 1);
 
-  it('has ten characters at the small text token where nothing is near', () => {
+  it('has ten characters at least at the small text token, and more where nothing is near (D136)', () => {
     const [only] = platesFor([{ x: 200, y: 100 }], box, room, { widest });
-    expect(only).toEqual({ width: widest, dy: plateDrop(box).dy, level: 0, low: false });
+    expect(only).toMatchObject({ dy: plateDrop(box).dy, level: 0, low: false });
+    // As many as fit, up to the longest name's 32 characters.
+    expect(only?.width).toBeGreaterThan(widest);
+    expect(only?.width).toBeLessThanOrEqual(3.2 * widest + 1e-9);
     // The kit's small token at a 16 px root: 14 px, ten wide letters, the ellipsis, the dot and padding.
     expect(widest).toBe(Math.round(7.9 * 14));
   });
@@ -60,7 +63,7 @@ describe('an owner plate', () => {
     expect(levels).toEqual([0, 1, 0, 1]);
     const slots = platesFor(spots, box, room, { widest, levels });
     slots.forEach((s, i) => {
-      expect(s.width).toBe(widest);
+      expect(s.width).toBeGreaterThanOrEqual(widest);
       expect(s.level).toBe(levels[i]);
       expect(s.dy).toBe(plateDrop(box).dy + s.level * lowDrop(box));
     });
@@ -74,7 +77,7 @@ describe('an owner plate', () => {
     const slots = platesFor(spots, box, { ...room, width: 500, height: 400 }, { widest, levels });
     const top = (i: number): number => footOf(spots[i]?.y ?? 0, box) + plateDrop(box).top;
     slots.forEach((s) => {
-      expect(s.width).toBe(widest);
+      expect(s.width).toBeGreaterThanOrEqual(widest);
       if (!s.low) expect(s.dy).toBe(plateDrop(box).dy);
     });
     // Case 1 low: under case 2's plate (6 px lower than its own line), one plate line and its gap.
@@ -98,7 +101,7 @@ describe('an owner plate', () => {
     expect(three).toEqual([0, 1, 2, 0, 1, 2]);
     const slots = platesFor(spots, box, { ...room, width: 600 }, { widest, levels: three });
     slots.forEach((s, i) => {
-      expect(s.width).toBe(widest);
+      expect(s.width).toBeGreaterThanOrEqual(widest);
       expect(s.level).toBe(three[i]);
       expect(s.dy).toBe(plateDrop(box).dy + s.level * lowDrop(box));
     });
@@ -127,7 +130,9 @@ describe('an owner plate', () => {
       { x: 120, y: 220 },
     ];
     const slots = platesFor(spots, box, { ...room, height: 400 }, { widest });
-    expect(slots.map((s) => s.width)).toEqual([widest, widest, widest]);
+    slots.forEach((s) => {
+      expect(s.width).toBeGreaterThanOrEqual(widest);
+    });
   });
 
   it('is narrower, never moved, where a part of the front case is in its way', () => {

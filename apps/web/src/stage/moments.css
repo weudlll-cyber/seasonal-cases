@@ -31,6 +31,12 @@
   box-shadow: var(--sk-shadow-raised);
 }
 
+.focus-players-empty {
+  margin: 0;
+  color: var(--sk-color-text-muted);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+}
+
 .focus-players {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));

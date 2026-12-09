@@ -185,7 +185,7 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
         ]);
         expectAllApart(rects);
         plates.forEach((p) => {
-          expect(p.width).toBe(WIDEST);
+          expect(p.width).toBeGreaterThanOrEqual(WIDEST);
         });
         rects.forEach(({ r }) => {
           expect(r.x0).toBeGreaterThanOrEqual(-0.5);

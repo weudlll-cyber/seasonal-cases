@@ -29,6 +29,7 @@ import './shell/fonts.css';
 import './shell/shell.css';
 import './stage/artifact.css';
 import './stage/stage.css';
+import './stage/openCase.css';
 import './stage/studio.css';
 import './stage/stageSet.css';
 import './stage/studioSet.css';

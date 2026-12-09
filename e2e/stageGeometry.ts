@@ -10,7 +10,8 @@
  *                 returns, per assertion, the faults it found as short English lines; none means the
  *                 assertion holds, with no exemption of any kind (D130). The plates' place is ./stagePlates.ts's, the template's checks are
  *                 ./stageTemplate.ts's.
- * Depends on:     @playwright/test (types), ./stageReads.ts, ./stagePlates.ts, ./stageTemplate.ts
+ * Depends on:     @playwright/test (types), ./stageReads.ts, ./stagePlates.ts, ./stageTemplate.ts,
+ *                 ./stageChecks.ts (D136: the cones, the prize names, no "Rank 0")
  */
 import type { Page } from '@playwright/test';
 
@@ -26,10 +27,11 @@ import {
   type Part,
   type SetRead,
 } from './stageReads.js';
+import { d136Faults, type D136Faults } from './stageChecks.js';
 import { underOf } from './stagePlates.js';
 import { feetOf, frontOf, labelsOf, nameOf, screenOf, sizeOf } from './stageTemplate.js';
 
-export interface Findings {
+export interface Findings extends D136Faults {
   // A case, lid, artifact, plate, pill, label or badge over another case or plate.
   readonly covers: string[];
   // An owner plate not directly under its own case (D127, D128).
@@ -172,6 +174,9 @@ const NONE: Findings = {
   text: [],
   labels: [],
   size: [],
+  lights: [],
+  prizes: [],
+  rank: [],
 };
 
 /** Every fault of the stage now with `count` cases, and what was allowed; `idle`: no case at the front. */
@@ -199,7 +204,8 @@ export async function stageFindings(
       }
     : {};
   const { findings, allowed } = judged(pc, cases, { front, arena, set });
-  return { findings: { ...findings, ...template }, allowed };
+  const decided = await d136Faults(page);
+  return { findings: { ...findings, ...template, ...decided }, allowed };
 }
 
 // The owner tag's parts, an item of its own beside the front case (D131).

@@ -56,6 +56,9 @@ export interface FocusBarProps {
 
 /** The owners by name, as the server lists them; a name carries its case number once revealed. */
 function Players({ show }: { show: PublicShowView }) {
+  // Nobody yet: say so rather than show an empty bar (D136).
+  if (show.players.length === 0)
+    return <p className="focus-players-empty">No players have joined yet</p>;
   return (
     <ul className="focus-players">
       {show.players.map((p, i) => (
