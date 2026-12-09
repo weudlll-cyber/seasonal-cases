@@ -9,6 +9,20 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.46 (kit v0.59.0)
+
+- **Kit v0.59.0** (K167, switch points in root-font steps): pinned in the four package files; the game
+  needed no migration. The sweep with the 32 px root font passed on that commit.
+- **The owner's findings** (D136): cones in front of the screen (`Beams` after `Screen` in `StageSet.tsx`); an
+  opened case has a brighter glow and the artifact symbol beside its number (`openCase.css`, `mark` on
+  `CasePicture`); the prize row always shows names (`usePlaqueFit.ts`, `plaques.css`); plates grow to
+  `NAME_TIMES` (3.2) times the ten characters where nothing is near (`plates.ts`); no "Rank 0"
+  (`OwnerBadge.tsx`); an empty players panel says "No players have joined yet"; the start card shows the
+  show's name with "Live now". Not changed, waiting for kit v0.60.0: the start screen's fit and the
+  scrollbar of point 7 (cause: the start screen itself overflows `.sk-docked-main`, not the preview bar).
+- **Tests:** `e2e/stageChecks.ts` (`d136Faults`) in the all-sizes test; `e2e/review.spec.ts`, the look-through of
+  every screen into `SK_REVIEW_OUT`.
+
 ## 1.2.0-rc.45
 
 - **The studio screen yields before the row cases shrink** (D135): where the arena is too low for the row

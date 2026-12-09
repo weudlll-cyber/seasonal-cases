@@ -148,6 +148,12 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Journey 1 read the front's meaning while it was still held empty and took a blank for a prize (red in
   CI 48157964670, journey 2 red after it); it now waits for the revealed meaning. CI on the final head:
   e2e red only for `stageSizes.spec.ts` (BACKLOG 106), everything else green.
+- **SC-N48 (2026-12-09):** `1.2.0-rc.46`, kit v0.59.0 (D136). The owner's points 1 to 5 and 8 are built, 6
+  needed no change, 7 and the fit part of 9 wait for kit v0.60.0 (not tagged when this piece was written; then
+  the game's own size rules go: `(max-width: 699px)` rules, `PHONE_BELOW` in `useArenaLayout.ts` and
+  `usePlaqueFit.ts`, the two `grow: false`). Needs the owner's word: shows have no name field, so the live
+  title reads "<Season> show". Look-through pictures `C:\Users\weudl\SeasonalCompare\cases\SC-N48-review\`
+  (`e2e/review.spec.ts`; its result-page step still times out, BACKLOG 110; v0.60.0 adoption is 109).
 - **SC-N47 (2026-12-09):** `1.2.0-rc.45` (D135). The studio screen yields before the row cases shrink
   (`rowsPlan.ts` `ScreenStep`, `rowsSearch.ts` `STEPS`): as in the template, lower, left out; `data-limit` is
   `rule`, `screen-lower`, `screen-out` or `plates`. 1280x720 with 24 cases: screen lower (23 px); 1024x600 with
@@ -360,7 +366,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.58.0, newest v0.58.0, current` (`pnpm kit:check`, 2026-12-09, end of task SC-N47;
+- **Kit:** `kit: pinned v0.59.0, newest v0.59.0, current` (`pnpm kit:check`, 2026-12-09, end of task SC-N48;
   v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is
   adopted, D129); the pin changes only on the owner's word,

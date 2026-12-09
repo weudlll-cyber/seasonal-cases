@@ -758,3 +758,21 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   stay); only then do the row cases shrink below the rule. The rows' lines move up into the room the screen
   frees; the back row never stands where the screen still is. Where there is room, the screen stays as in the
   template (bottom at 0.26 H, at most 0.30 H). One rule for every PC size; the phone keeps its own layout.
+- **D136 — The owner's findings of 2026-12-09 and kit v0.60.0 (owner, 2026-12-09).**
+  1. The light cones always stand in front of the studio screen.
+  2. An opened case shows a brighter glow past its lid and a small artifact symbol on the case front beside
+     the number.
+  3. The prize row always shows each prize's name; on phones it may be swiped.
+  4. Plates show as many characters as fit, at least ten.
+  5. The owner tag shows no "Rank 0".
+  6. 1920x950 with 24 cases: the empty floor stays.
+  7. The cause of the scrollbar at about 1920x990 with the preview bar is to be found.
+  8. An empty players panel says "No players have joined yet".
+  9. The start screen fits a PC window without scroll or oversized text; while the show is live it shows the
+     show's name with "Live now", not "The next show".
+  10. Kit v0.60.0: every screen meant to fit shows everything in one view, without a scrollbar, at every
+      desktop window from 1024x600 up, at any browser zoom and display scale; text never below 14 px; the
+      docked strip stays 100 to 190 px; a screen scrolls only in the phone layout or below 1024x600
+      (`data-sk-fit="scroll"`). After v0.60.0 the kit's sizes and layout are frozen until production: new size
+      or layout wishes are collected, not built; a real defect is still fixed. Until v0.60.0 is released the
+      game builds no size fix of its own (point 7 and the fit part of point 9 wait for it).

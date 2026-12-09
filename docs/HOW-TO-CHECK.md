@@ -160,6 +160,21 @@ SK_STAGE_SHOTS=C:/Users/weudl/SeasonalCompare/cases/<task>-pictures pnpm e2e:siz
   sizes with 30 cases and one theme about 4 min.
 - Verified 2026-12-08 (all views); 2026-12-09 (narrowed, with `SK_STAGE_SHOTS` under `.local/screens`).
 
+### 11. The look-through of every screen
+
+```
+SK_REVIEW_OUT=C:/Users/weudl/SeasonalCompare/cases/<task>-review pnpm e2e --project=screens e2e/review.spec.ts --reporter=dot
+```
+
+- Plays a show on an in-memory server and takes `<screen>/<size>-<theme>-<role>-<state>.png` at 1920x950,
+  1280x720 and 390x844 (dark at 1280x720); a step that fails is written to `errors.txt` in the folder and the
+  run goes on. The spec is in the `screens` project's `testMatch` (`e2e/playwright.config.ts`); its
+  `actionTimeout` is 20 s, and the end-show scene resizes to 1280x720 first (a phone viewport hid the bar).
+- Time: about 25 min. Run it in the background and open the pictures after.
+- The preview bar (56 px) is checked with `.local/probe/scroll-probe.mjs` (git-ignored): the preview's iframe
+  is 934 px high at a 990 px window.
+- Verified 2026-12-09.
+
 ## The servers on this PC
 
 The owner's development servers and the preview run hidden in the background (a tool's background
