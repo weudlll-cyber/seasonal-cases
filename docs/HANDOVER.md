@@ -155,7 +155,9 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   at 36 px. `pnpm e2e:sizes`: 72 of 72 views pass (BACKLOG 106 closed). Row cases: 1920x950 86.8 px and
   1280x720 56.8 px (the rule), 1024x600 25.5 to 26.5 px (58 to 60 %), 900x800 13 px (34 %), both `plates`. Needs
   the owner's word: whether such small cases are acceptable there, or which lever to take (a plate line lower
-  than the kit's small text, a gap under 2 px, fewer cases in the front row). Pictures
+  than the kit's small text, a gap under 2 px, fewer cases in the front row). The sweep
+  finds one `cut text` at 900x800 and a 32 px root font (the tag's name "bot-9", BACKLOG 107, needs the owner's
+  word); a case's button is never narrower than the kit's target size. Pictures
   `C:\Users\weudl\SeasonalCompare\cases\SC-N45-pictures\`.
 - **SC-T1 (2026-12-09):** documents only (D132): `docs/HOW-TO-CHECK.md`, the exact command for every
   check and helper, linked from CLAUDE.md "How we check" and "What runs" below.

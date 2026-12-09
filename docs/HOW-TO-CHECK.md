@@ -301,8 +301,10 @@ gh workflow run sweep.yml --ref kit/v0.44-adoption -f checks=probe
 - After fixing the sweep's findings: only the kind the fix can have changed (`probe`, `floors`,
   `axe` or `contrast`, comma separated). Cut text is `probe`.
 - On the PC only narrowed, never the full one:
-  `SK_SWEEP_CHECKS=probe SK_SWEEP_ONLY=<screens> pnpm sweep` (not yet verified).
-- Verified 2026-12-09 (the GitHub form).
+  `SK_SWEEP_CHECKS=probe SK_SWEEP_ONLY=<screens> pnpm sweep > .local/logs/<task>-sweep-local.txt 2>&1`
+  (it reproduces the GitHub finding, a few minutes; search the log for `sweep found`; it stores no
+  pictures).
+- Verified 2026-12-09 (the GitHub form and the local form).
 
 ## Comparing and pictures
 
