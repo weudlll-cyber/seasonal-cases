@@ -173,7 +173,9 @@ function dropsOf(
   const asked = (i: number, j: number): number => {
     const gap = Math.abs(at(xs, j) - at(xs, i));
     const fall = at(feet, j) - at(feet, i);
-    const body = gap < reach ? fall - top : 0;
+    // A `LOW_GAP` of play: the body's painted edge (its shadow and handle) is not its box (D134, measured at
+    // 900x800 with 24 cases: a plate lay 1.1 px into its neighbour's body).
+    const body = gap < reach ? fall - top + LOW_GAP : 0;
     const above = at(levels, j) < at(levels, i) && gap < widest + PLATE_APART;
     return Math.max(body, above ? fall + at(downs, j) + lowDrop(box) : 0);
   };

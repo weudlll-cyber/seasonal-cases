@@ -33,8 +33,6 @@ import { planRows } from './rowsSearch.js';
 import type { StageShape } from './rowsShape.js';
 import { tagMedal, type TagBox } from './ownerTag.js';
 
-// The count every size is planned for at least (D120): a show of fewer cases never gets larger ones.
-const SIZE_FOR = 30;
 // The scrollbar's width is always kept free, so the layout does not flip when one appears.
 const SCROLLBAR = 17;
 // A phone (CSS: under 700 px): the rows scroll down with the screen; the front case stands over them in
@@ -183,7 +181,6 @@ function planFor(count: number, r: Reading): Plans {
       parts: r.parts,
     },
     count,
-    SIZE_FOR,
   );
   const common = {
     token: plan.size / r.fit,

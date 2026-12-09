@@ -29,7 +29,7 @@ function neighbours(c: CaseRead, cases: readonly CaseRead[]): Box[] {
 
 /**
  * Each plate directly under its own case (D129, D133): centred on it, its top within 6 px under the case's
- * foot; a staggered row's plate of level k k plate heights and 2 px more, and on a PC's arc as far more as its
+ * foot; a staggered row's plate of level k k plate heights and 2 px more (and 2 px of play per level), and on a PC's arc as far more as its
  * neighbours up to four cases away hang lower (./apps/web/src/stage/plates.ts: the plates keep a plate line
  * under the plates above them and under the lower neighbours' bodies).
  */
@@ -40,7 +40,8 @@ export function underOf(cases: readonly CaseRead[], plateFont: number): string[]
     const { picture: pic, plate: pb } = c;
     if (pic === null || pb === null) return [];
     const fall = Math.max(pic.b, ...neighbours(c, cases).map((o) => o.b)) - pic.b;
-    const allowed = 6 + fall + c.level * step;
+    // Each hop of the stagger's asking adds the 2 px play the body clearance keeps (`LOW_GAP`, D134).
+    const allowed = 6 + fall + c.level * step + 2 * (c.level + 1);
     const dx = (pb.l + pb.r) / 2 - (pic.l + pic.r) / 2;
     const dy = pb.t - pic.b;
     const off = Math.abs(dx) > 1 || dy < -1 || dy > allowed;

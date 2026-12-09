@@ -4,7 +4,8 @@
  *         the rows' plays.
  *
  * Responsibility: pure. `planRows` starts at the template's rule and finds the largest case at which the plan fits, over the rows' plays
- *                 (`largest`), never larger than 30 cases get (D120); where even the least case does not fit,
+ *                 (`largest`), sized for the show's own number of cases (D134, which replaced the cap of
+ *                 30 cases of D120); where even the least case does not fit,
  *                 the largest at which the idle rows (`rests`) and the screen, the front case and the owner
  *                 tag (`stands`, D131) hold, then either alone, else the least case (`bestOf`), `fits` false
  *                 (its plan all the same).
@@ -66,15 +67,12 @@ function largest(
   return best;
 }
 
-/** The plan for n cases; `sizeFor` is the count every size is planned for at least (30, D120): n cases are
- * never larger than `sizeFor` cases; where even the least case does not fit n, the best that does not fit
- * (`bestOf`), `fits` false. */
-export function planRows(input: RowsInput, n: number, sizeFor = 30): RowsPlan {
+/** The plan for n cases, sized for n itself (D134): fewer cases get larger cases by the same rule at every
+ * size; where even the least case does not fit n, the best that does not fit (`bestOf`), `fits` false. */
+export function planRows(input: RowsInput, n: number): RowsPlan {
   const widest = widestPlate(input.fontPx, input.fit);
-  const most = mostFor(input, Math.max(n, sizeFor), widest);
-  // Every count is planned no larger than `sizeFor` cases are (D120), fitting or not.
-  const forM = n === sizeFor ? null : planRows(input, sizeFor, sizeFor);
-  const plan = bestOf(input, n, Math.min(most, forM?.box.picture ?? most));
+  const most = mostFor(input, n, widest);
+  const plan = bestOf(input, n, most);
   // Smaller than the template's rule only by what the plates, lids and screen need (D133).
   return { ...plan, limit: plan.box.picture >= most - 0.5 ? 'rule' : 'plates' };
 }

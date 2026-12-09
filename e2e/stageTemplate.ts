@@ -106,7 +106,7 @@ export function labelsOf(front: FrontRead, arena: ArenaRead): string[] {
 }
 
 // The template's rule for a row case (D126, D131): 0.78 of the tighter row's pitch, at most the width whose
-// closed height (0.75 widths) is 0.155 H, at most 120 px; planned for 30 cases at least (D120); 10 % either way.
+// closed height (0.75 widths) is 0.155 H, at most 120 px; planned for the show's own count (D134); 10 % either way.
 const PITCH_SHARE = 0.78;
 const ROW_HIGH = 0.155;
 const CLOSED_HIGH = 0.75;
@@ -118,7 +118,7 @@ export function ruleOf(arena: ArenaRead, count: number): number {
   const { box } = arena;
   const w = box.r - box.l;
   const h = box.b - box.t;
-  const m = Math.max(count, 30);
+  const m = count;
   const back = Math.round((m * 14) / 30);
   const widest = Math.round(7.9 * arena.plateFont);
   const pitch = (row: 'back' | 'front', n: number): number => {

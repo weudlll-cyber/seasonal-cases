@@ -302,11 +302,10 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
   it("makes a case as wide as the template's rule wherever that fits, never wider", () => {
     for (const n of [12, 24, 30]) {
       const plan = planRows(input, n);
-      // Planned for 30 cases at least (D120): the rule and its fit are those of max(n, 30).
-      const m = Math.max(n, 30);
-      const rule = mostFor(input, m, WIDEST);
+      // Sized for the show's own count (D134): the rule and its fit are those of n.
+      const rule = mostFor(input, n, WIDEST);
       expect(plan.box.picture).toBeLessThanOrEqual(rule + 1e-6);
-      if (planWith(input, m, rule, { lift: 0, drop: 0 }).fits)
+      if (planWith(input, n, rule, { lift: 0, drop: 0 }).fits)
         expect(plan.box.picture).toBeCloseTo(rule, 5);
       // Where no case fits, a case above the least one keeps the idle rows, or the screen, the front case
       // and the tag (D131).
@@ -358,9 +357,9 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
     }
   });
 
-  it('never gives fewer cases larger ones where 30 fit, and more cases no larger ones', () => {
-    const at30 = planRows(input, 30);
-    if (at30.fits) expect(planRows(input, 12).size).toBe(at30.size);
-    expect(planRows(input, 40).size).toBeLessThanOrEqual(at30.size);
+  it('sizes 12 cases for 12, never smaller than 30 cases get (D134)', () => {
+    // Each count has its own rule (the rows' pitch), so 12 cases, standing far apart, are never smaller
+    // than 30. Between other counts the plates' room may order them either way, so nothing more is claimed.
+    expect(planRows(input, 12).size).toBeGreaterThanOrEqual(planRows(input, 30).size - 1e-6);
   });
 });

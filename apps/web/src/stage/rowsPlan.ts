@@ -6,7 +6,7 @@
  *
  * Responsibility: pure. One composition for every PC size (./rowsShape.ts), never given up to make room
  *                 (D129), one rule for every PC size with no branch by size (D130, D131). A case's size is
- *                 planned for max(N, 30) cases (D120), and the N cases stand evenly across their rows' full
+ *                 planned for the show's N cases (D134; D120's cap at 30 cases is gone), and the N cases stand evenly across their rows' full
  *                 spans, the outermost at the spans' ends (D127). A case is as wide as the template's rule
  *                 allows (`mostFor`: the least of 0.78 of either row's pitch and the width whose closed
  *                 height is 0.155 H), less only where that is the only way to keep everything apart; never
