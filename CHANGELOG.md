@@ -20,6 +20,9 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (`OwnerBadge.tsx`); an empty players panel says "No players have joined yet"; the start card shows the
   show's name with "Live now". Not changed, waiting for kit v0.60.0: the start screen's fit and the
   scrollbar of point 7 (cause: the start screen itself overflows `.sk-docked-main`, not the preview bar).
+- **The phone's owner badge keeps the layer's width** (`ownerBadge.css`): with a short name and no rank chip it
+  shrank to its words and dropped its plate under the medal, out of the stage at 320x568 (red in CI on
+  `e2e/stageSizes.spec.ts`).
 - **Tests:** `e2e/stageChecks.ts` (`d136Faults`) in the all-sizes test; `e2e/review.spec.ts`, the look-through of
   every screen into `SK_REVIEW_OUT`.
 

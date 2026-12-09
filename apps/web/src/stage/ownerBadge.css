@@ -47,6 +47,9 @@
     order: 1;
     flex-wrap: wrap;
     justify-content: center;
+    /* The layer's whole width: a badge that shrinks to its words (short name, no rank chip, D136) is
+       narrower than the medal and the plate's basis together and would wrap the plate under the medal. */
+    width: 100%;
     max-width: 100%;
     margin: 0 auto;
     /* The medal at its least size; its figure's cell follows it. */
