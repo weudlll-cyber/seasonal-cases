@@ -46,7 +46,7 @@ export interface Findings {
   readonly scroll: string[];
   // The owner tag without its owner's whole figure, or the figure not inside the tag (D128).
   readonly tag: string[];
-  // On a PC: the studio screen hidden, covered or its bottom off 0.24 to 0.30 H (D126, D129).
+  // On a PC: the studio screen not as the plan reports it (shown or left out, its bottom, covered; D126, D135).
   readonly screen: string[];
   // On a PC: a row's feet more than 0.02 H off the template's line (D126).
   readonly feet: string[];
@@ -189,7 +189,7 @@ export async function stageFindings(
   const limit = pc ? await page.locator('.arena-scroll').getAttribute('data-limit') : null;
   const template = pc
     ? {
-        screen: screenOf(set, arena, cases),
+        screen: screenOf(set, arena, cases, limit),
         feet: feetOf(cases, arena, idle),
         front: frontOf(set),
         name: nameOf(set),

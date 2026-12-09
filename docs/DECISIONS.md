@@ -752,3 +752,9 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   default. Row cases are sized for the show's real number of cases (fewer cases, larger cases; 30 cases
   unchanged), by the same rule at every size. This replaces the cap at 30 cases of D120. Ten characters per
   plate stay (D133).
+- **D135 — The studio screen yields before the row cases shrink (owner, 2026-12-09).** Where the arena is too
+  low for the row cases at the template's rule with their ten-character plates (D133), the studio screen yields
+  first: it gets lower, and where that is not enough it is left out (the back wall, its lights and side walls
+  stay); only then do the row cases shrink below the rule. The rows' lines move up into the room the screen
+  frees; the back row never stands where the screen still is. Where there is room, the screen stays as in the
+  template (bottom at 0.26 H, at most 0.30 H). One rule for every PC size; the phone keeps its own layout.

@@ -15,10 +15,10 @@
  *                 characters wide, on a PC the rows' outermost cases at their spans' ends and no scrolling,
  *                 the pill no taller than the label and its text no larger, nothing outside the arena, the
  *                 owner tag with its owner's whole player figure; on a PC also the template (D129, D130):
- *                 the screen shown and uncovered, its bottom 0.26 to 0.30 H, the rows' feet on their lines
+ *                 the screen as the plan reports it (D135: as in the template, lower or left out) and uncovered, the rows' feet on their lines
  *                 (0.02 H of play; the rows may only part further), the front case 1.7 times a row case and
  *                 its label and meaning inside the arena (D133), a row case at the template's rule (D131) or
- *                 under it only where the planner says the ten-character plates need it (`data-limit`, D133),
+ *                 under it only where the planner says the ten-character plates need it after the screen has left (`data-limit`, D133, D135),
  *                 the tag's name no larger than the lead size, no text smaller than the
  *                 kit's small size. Every
  *                 look is held to all of it, with no exemption of any kind, at every PC size alike (D130);
@@ -82,13 +82,15 @@ interface Look {
   readonly state: 'idle' | 'opened';
   // A row case's picture width (px), from the stage.
   readonly rowCase: number | null;
+  // The studio screen's height (px), null where it is left out (D135); kept for the report.
+  readonly screen: number | null;
   // What the plan was made for, "width:height:fit" of the arena (`data-plan`), kept for the report.
   readonly plan: string | null;
   // The plan's own word (`data-fits`), kept for the report: false where even the least case leaves a lid,
   // the front case, a plate's ten characters or the tag without its room (./apps/web/src/stage/rowsPlan.ts).
   // The findings are asserted either way (D129).
   readonly fits: boolean;
-  // The planner's reason for the row case's size (`data-limit`, D133): `rule`, or `plates` where the ten-character
+  // The planner's reason for the row case's size (`data-limit`, D133): `rule`, `screen-lower`, `screen-out` (the rule kept by the screen yielding) or `plates` where the ten-character
   // plates, the ajar lids and the screen need more room than the template's rule leaves; null on a phone.
   readonly limit: string | null;
   readonly findings: Findings;
@@ -241,8 +243,21 @@ async function lookAt(
   const fits = (await scroller.getAttribute('data-fits')) === 'true';
   const plan = await scroller.getAttribute('data-plan');
   const limit = await scroller.getAttribute('data-limit');
-  const { rowCase } = await readSet(page);
-  looks.push({ size: name, theme, cases, state, rowCase, plan, fits, limit, findings, allowed });
+  const set = await readSet(page);
+  const screen = set.screen === null ? null : Math.round(set.screen.b - set.screen.t);
+  looks.push({
+    size: name,
+    theme,
+    cases,
+    state,
+    rowCase: set.rowCase,
+    screen,
+    plan,
+    fits,
+    limit,
+    findings,
+    allowed,
+  });
   if (SHOTS === '') return;
   await page.screenshot({ path: `${SHOTS}/${name}-${theme}-${String(cases)}-${state}.png` });
 }

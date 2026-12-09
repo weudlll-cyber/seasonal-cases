@@ -27,15 +27,29 @@ const FRONT_TIMES = 1.7;
 const FRONT_PLAY = 0.1;
 const ROWS = { back: { foot: 0.44, span: 0.84 }, front: { foot: 0.64, span: 0.9 } } as const;
 
-/** The screen shown, its bottom between 0.26 and 0.30 H, and no part of a case over it. */
-export function screenOf(set: SetRead, arena: ArenaRead, cases: readonly CaseRead[]): string[] {
+/**
+ * The studio screen as the plan reports it (D135, `limit` of ./apps/web/src/stage/rowsSearch.ts): with `rule` as
+ * in the template (shown, bottom 0.26 to 0.30 H); with `screen-lower` shown, its bottom at most 0.30 H (lower
+ * than 0.26 H is allowed only here); with `screen-out` or `plates` not drawn; no limit (a phone) is not judged.
+ * Never a part of a case over it.
+ */
+export function screenOf(
+  set: SetRead,
+  arena: ArenaRead,
+  cases: readonly CaseRead[],
+  limit: string | null,
+): string[] {
   const { screen } = set;
-  if (screen === null) return ['no studio screen'];
+  if (limit === null) return [];
+  const out = limit === 'screen-out' || limit === 'plates';
+  if (screen === null) return out ? [] : [`no studio screen, the plan says ${limit}`];
+  if (out) return [`studio screen shown, the plan says ${limit}`];
   const h = arena.box.b - arena.box.t;
   const bottom = (screen.b - arena.box.t) / h;
+  const least = limit === 'rule' ? SCREEN_LEAST - 0.002 : 0;
   const found =
-    bottom < SCREEN_LEAST - 0.002 || bottom > SCREEN_MOST + 0.002
-      ? [`screen bottom at ${bottom.toFixed(3)} H`]
+    bottom < least || bottom > SCREEN_MOST + 0.002
+      ? [`screen bottom at ${bottom.toFixed(3)} H, the plan says ${limit}`]
       : [];
   for (const c of cases)
     for (const p of c.parts)
@@ -131,7 +145,7 @@ export function ruleOf(arena: ArenaRead, count: number): number {
 
 /**
  * A row case at the template's rule, 10 % either way (D131), or below it only where the planner says the plates
- * need it (`limit` 'plates', D133: ./apps/web/src/stage/rowsPlan.ts); never above it.
+ * need it (`limit` 'plates', D133, D135: the screen has left by then, ./apps/web/src/stage/rowsPlan.ts); never above it.
  */
 export function sizeOf(
   set: SetRead,

@@ -148,7 +148,8 @@ SK_STAGE_SHOTS=C:/Users/weudl/SeasonalCompare/cases/<task>-pictures pnpm e2e:siz
 - Narrow it while working: `SK_STAGE_ONLY=1280x720,1024x600` (sizes), `SK_STAGE_COUNTS=24,30`,
   `SK_STAGE_THEMES=light`, each a comma list, put before `pnpm`. CI runs every view.
 - Pictures: `<size>-<theme>-<count>-<state>.png` (72 with no filter) and `findings.json` (per view:
-  the plan, `fits`, `limit` (`rule`, or `plates` where the planner says the plates need the room, D133),
+  the plan, `fits`, `limit` (the planner's step: `rule`, `screen-lower`, `screen-out`, or `plates` where the
+  cases are below the rule after the screen has left, D133, D135), the screen's height (null: left out),
   the row case's width, the findings by kind, and `allowed`, what the front case and the owner tag lie
   over, D131) in the `SK_STAGE_SHOTS` folder. The run does not empty the folder. While working, point it
   at `.local/screens/<topic>` (git-ignored); `C:/Users/weudl/SeasonalCompare/...` is for the owner's final

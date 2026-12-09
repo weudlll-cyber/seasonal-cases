@@ -9,6 +9,15 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.45
+
+- **The studio screen yields before the row cases shrink** (D135): where the arena is too low for the row
+  cases at the template's rule, the planner first lowers the screen (down to a screen just shown), then leaves
+  it out (the wall, its lights and side walls stay), and the rows' lines move up into the room; only then do
+  the cases shrink below the rule. It reports the step as `data-limit` (`rule`, `screen-lower`, `screen-out`,
+  `plates`). The all-sizes test holds the screen to the plan's word (as in the template, lower or left out) and
+  the row case to the rule unless the plan says `plates`; `findings.json` also keeps the screen's height.
+
 ## 1.2.0-rc.44 (kit v0.58.0)
 
 - **Kit v0.58.0** (K157 to K166): pinned in the four package files. The stand-in website now sends a figure
