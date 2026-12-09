@@ -153,8 +153,11 @@ function owners(show: PublicShowView, me: Me | null): Entry[] {
 
 export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardProps) {
   const reserve = useDockReserve();
+  // Only shrinks (`grow: false`, kit K158): grown to 1.5 the card pushed the cases out of sight (1920x950: none
+  // of them in view, 390x844: one of two).
   const fitRef = useFitScale<HTMLElement>('cases', `${show.id}:${String(show.caseCount)}`, true, {
     afterFonts: true,
+    grow: false,
   });
   const standings = new Map(personal?.standings.map((s) => [s.number, s.standing]) ?? []);
   const entries: Entry[] = show.board ?? owners(show, me);

@@ -13,8 +13,9 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
 - **Kit v0.58.0** (K157 to K166): pinned in the four package files. The stand-in website now sends a figure
   per member; journey 4 proves the website's own figure (member 7's, `ANA_FIGURE` in `e2e/stubShared.ts`)
-  reaches the board. sk-compare is run with `--root`. The stage's fit has `grow: false` (a finding: the kit's
-  growth to 1.5 took the stage 24 px of height at 1280x720).
+  reaches the board. sk-compare is run with `--root`. Two fits have `grow: false`, each a finding: the
+  stage's (the kit's growth to 1.5 took it 24 px of height at 1280x720) and the registration board's (grown,
+  its card pushed the cases out of sight: none in view at 1920x950, one of two at 390x844).
 - **A lower docked chat strip on the stage screen** (D134): `--sk-dock-strip-height: 120px` on the shell
   while the route is the stage (`data-screen`), other screens keep the kit's default. Arena height 1920x950
   490 to 560 px, 900x800 288 to 358 px; 1280x720 350 to 330 px and 1024x600 230 to 222 px (the kit's strip
