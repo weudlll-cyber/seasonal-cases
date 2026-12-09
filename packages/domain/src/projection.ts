@@ -159,6 +159,7 @@ export function showResult(model: ShowModel, people: People = nobody): ShowResul
     .filter((f): f is FoundPrize => f !== null)
     .sort((a, b) => a.slot - b.slot);
   return {
+    name: model.name,
     winners,
     cases,
     sealedAt: sealing.at,
@@ -193,6 +194,7 @@ export function publicView(
 ): PublicShowView {
   return {
     id: model.id,
+    name: model.name,
     state: model.state,
     registrationOpen: model.registrationOpen,
     createdAt: model.createdAt,

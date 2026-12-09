@@ -12,6 +12,8 @@ import { RankSchema, RoleSchema, ShowStateSchema, StepSchema } from './show.js';
 export const NAME_MAX = 32;
 export const LABEL_MAX = 60;
 export const SEED_MAX = 64;
+// The most characters of a show's own name (D137).
+export const SHOW_NAME_MAX = 40;
 
 export const SignInRequestSchema = z.object({
   name: z.string().trim().min(1).max(NAME_MAX),
@@ -31,6 +33,8 @@ export const MeSchema = z.object({
 export type Me = z.infer<typeof MeSchema>;
 
 export const CreateShowRequestSchema = z.object({
+  // An optional name for the show; empty: the screens name it by its season (D137).
+  name: z.string().trim().max(SHOW_NAME_MAX).default(''),
   cases: z.number().int(),
   winners: z.number().int(),
   // One optional label per prize slot, in slot order (CONCEPT §3.1).
@@ -47,6 +51,8 @@ export type QuickTestRequest = z.infer<typeof QuickTestRequestSchema>;
 
 export const ShowSummarySchema = z.object({
   id: z.string(),
+  // The show's own name; empty where it has none (D137).
+  name: z.string(),
   state: ShowStateSchema,
   caseCount: z.number().int(),
   winnerCount: z.number().int(),

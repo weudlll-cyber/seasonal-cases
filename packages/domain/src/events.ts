@@ -37,6 +37,8 @@ export type ShowEvent =
       readonly presentation?: Presentation;
       // Whether the host lists the show's open registration on the website (OPEN-ROUNDS.md).
       readonly listed?: boolean;
+      // The show's own name (D137); missing in shows from before it.
+      readonly name?: string;
     }
   | { readonly type: 'registrationOpened'; readonly at: string; readonly by: string }
   | {

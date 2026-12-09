@@ -67,6 +67,7 @@ export function accepted(outcome: Outcome): ShowModel {
 export function summary(model: ShowModel): ShowSummary {
   return {
     id: model.id,
+    name: model.name,
     state: model.state,
     caseCount: model.caseCount,
     winnerCount: model.prizes.length,

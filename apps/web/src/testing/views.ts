@@ -70,6 +70,7 @@ export function liveView(
   const all = cases(12, open ? { ...taken, 7: artifact } : taken);
   return {
     id: 'show-1',
+    name: '',
     state: 'live',
     registrationOpen: false,
     createdAt: '2026-11-21T20:00:00.000Z',
@@ -153,6 +154,7 @@ export function registrationView(): PublicShowView {
 /** An ended show's result: two winners, three cases. */
 export function resultOf(verified: boolean): ShowResult {
   return {
+    name: '',
     winners: [
       {
         slot: 1,

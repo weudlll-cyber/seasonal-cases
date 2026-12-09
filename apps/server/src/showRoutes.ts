@@ -55,6 +55,7 @@ function chronicle(shows: ShowService, people: People): ChronicleEntry[] {
     const { endedAt, winners, commitment, verified } = result;
     entries.push({
       id: model.id,
+      name: model.name,
       endedAt,
       caseCount: model.caseCount,
       winners,

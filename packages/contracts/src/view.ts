@@ -79,6 +79,8 @@ export const AssignmentEntrySchema = z.object({
 export type AssignmentEntry = z.infer<typeof AssignmentEntrySchema>;
 
 export const ShowResultSchema = z.object({
+  // The show's own name; empty where it has none (D137).
+  name: z.string(),
   winners: z.array(FoundPrizeSchema),
   cases: z.array(
     z.object({
@@ -104,6 +106,8 @@ export const CHRONICLE_LENGTH = 50;
 /** One ended show in the chronicle (CONCEPT §3.5): its winners and its proof. */
 export const ChronicleEntrySchema = z.object({
   id: z.string(),
+  // The show's own name; empty where it has none (D137).
+  name: z.string(),
   endedAt: z.string(),
   caseCount: z.number().int(),
   winners: z.array(FoundPrizeSchema),
@@ -114,6 +118,8 @@ export type ChronicleEntry = z.infer<typeof ChronicleEntrySchema>;
 
 export const PublicShowViewSchema = z.object({
   id: z.string(),
+  // The show's own name; empty where it has none: the screens then name it by its season (D137).
+  name: z.string(),
   state: ShowStateSchema,
   // Registration has no state of its own once closed: the show stays in 'registration',
   // closed, until it is sealed.

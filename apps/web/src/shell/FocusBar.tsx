@@ -118,6 +118,8 @@ export function FocusBar({ show, organiser, me, direct, target, sound }: FocusBa
     <div className="show-bar">
       <GameBar
         facts={[
+          // The show's own name leads the line where it has one (D137); a phone's bar keeps to the counts.
+          ...(show.name === '' ? [] : [{ text: show.name, desktopOnly: true }]),
           { text: `${counted(casesLeft, 'case')} left` },
           // Read out on a phone: the plaques above the stage show the prizes there.
           { text: `${counted(prizesLeft, 'prize')} left`, desktopOnly: true },

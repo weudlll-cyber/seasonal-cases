@@ -17,6 +17,7 @@ import { PASSWORD_LIMIT, type DeleteAccountRequest, type Me } from '@sc/contract
 import { useEffect, useState } from 'react';
 
 import { api, apiPath, post } from '../lib/base.js';
+import { roleText } from '../shell/ShellBar.js';
 import { Link } from '../lib/router.js';
 import { useAction } from '../lib/useAction.js';
 import { TextField } from '../screens/fields.js';
@@ -155,7 +156,7 @@ export function AccountPage({ me, website, onGone }: AccountPageProps) {
       <section className="sk-panel" aria-label="My account">
         <h1>My account</h1>
         <p>
-          {me.name} ({me.role === 'player' ? `player · rank ${String(me.rank)}` : me.role})
+          {me.name} ({roleText(me)})
         </p>
         {website ? (
           <p>

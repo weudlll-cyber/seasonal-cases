@@ -80,9 +80,11 @@ export function takenText(show: PublicShowView): string {
   return counted(show.players.length, 'owner');
 }
 
-/** The card's title (D136): the next show while it is being prepared, open or sealed; the show itself, named by
- * its season, while it is live (the badge says "Live now"); the last show once it ended. */
+/** The card's title (D136, D137): the show's own name where it has one; else the next show while it is being
+ * prepared, open or sealed; the show itself, named by its season, while it is live (the badge says "Live now");
+ * the last show once it ended. */
 export function titleText(show: PublicShowView): string {
+  if (show.name !== '') return show.name;
   if (show.state === 'ended') return 'The last show';
   if (show.state !== 'live') return 'The next show';
   return show.season === null

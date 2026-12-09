@@ -19,12 +19,12 @@ import { Link } from '../lib/router.js';
 import { ArtifactEmblem } from '../stage/ArtifactEmblem.js';
 
 function Entry({ entry }: { entry: ChronicleEntry }) {
+  // The show's own name leads where it has one (D137); else the date alone, as before.
+  const title =
+    entry.name === '' ? formatTime(entry.endedAt) : `${entry.name} · ${formatTime(entry.endedAt)}`;
   return (
-    <article
-      className="sk-panel chronicle-entry"
-      aria-label={`Show of ${formatTime(entry.endedAt)}`}
-    >
-      <h2>{formatTime(entry.endedAt)}</h2>
+    <article className="sk-panel chronicle-entry" aria-label={`Show of ${title}`}>
+      <h2>{title}</h2>
       <ol className="chronicle-winners">
         {entry.winners.map((w) => (
           <li key={w.slot}>

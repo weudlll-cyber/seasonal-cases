@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { liveView, registrationView } from '../testing/views.js';
-import { takenText } from './StartPage.js';
+import { takenText, titleText } from './StartPage.js';
 
 describe('takenText', () => {
   it('counts the held cases on an open board, though no case has an owner yet', () => {
@@ -26,5 +26,18 @@ describe('takenText', () => {
     expect(takenText({ ...live, players: [{ name: 'Ana', figure: null, caseNumber: null }] })).toBe(
       '1 owner',
     );
+  });
+});
+
+describe('titleText', () => {
+  it('names a live show by its season, the others by their place in time', () => {
+    expect(titleText(liveView('idle'))).toBe('Autumn show');
+    expect(titleText({ ...liveView('idle'), state: 'ended' })).toBe('The last show');
+    expect(titleText(registrationView())).toBe('The next show');
+  });
+
+  it('shows the own name of a show where it has one, in every state (D137)', () => {
+    expect(titleText({ ...liveView('idle'), name: 'Easter special' })).toBe('Easter special');
+    expect(titleText({ ...registrationView(), name: 'Easter special' })).toBe('Easter special');
   });
 });

@@ -4,6 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { SHOW_NAME_MAX } from '@sc/contracts';
+
 import { DEFAULT_SETTINGS } from './settings.js';
 import { artifactTable, prizeSlots, setupProblem } from './setup.js';
 
@@ -24,6 +26,13 @@ describe('setupProblem', () => {
     expect(setupProblem({ cases: 5, winners: 6 })).toMatch(/winners/);
     expect(setupProblem({ cases: 5, winners: 1.5 })).toMatch(/winners/);
     expect(setupProblem({ cases: 5, winners: 1, labels: ['a', 'b'] })).toMatch(/labels/);
+  });
+
+  it('accepts a show name of the longest length and refuses a longer one (D137)', () => {
+    expect(setupProblem({ cases: 5, winners: 1, name: 'x'.repeat(SHOW_NAME_MAX) })).toBeNull();
+    expect(setupProblem({ cases: 5, winners: 1, name: 'x'.repeat(SHOW_NAME_MAX + 1) })).toMatch(
+      /name/,
+    );
   });
 });
 

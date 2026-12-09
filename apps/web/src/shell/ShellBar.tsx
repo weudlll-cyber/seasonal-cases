@@ -74,10 +74,15 @@ export function linksOf(route: Route['name'], me: Me | null): readonly HeaderLin
   ];
 }
 
+/** The role as an account is described: "player · rank 2", "player" (no rank yet, D137), "organiser". */
+export function roleText(me: Me): string {
+  return me.role === 'player' && me.rank > 0 ? `player · rank ${String(me.rank)}` : me.role;
+}
+
 /** The signed-in account as the chip shows it: "Ana (player · rank 2)", "Olga (organiser)". */
 export function accountOf(me: Me | null, onSignOut: () => void): HeaderAccount | null {
   if (me === null) return null;
-  const role = me.role === 'player' ? `player · rank ${String(me.rank)}` : me.role;
+  const role = roleText(me);
   // A website member's steps go to the kit's chip exactly as the server received them (D65).
   return {
     name: me.name,

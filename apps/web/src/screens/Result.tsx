@@ -97,7 +97,12 @@ export function ResultView({ result, call }: { result: ShowResult; call: number 
       <ResultFrame
         game="cases"
         headline="The winners"
-        lines={<BackToCall callId={call} className="sk-btn result-call" />}
+        lines={
+          <>
+            {result.name !== '' && <p className="result-show">{result.name}</p>}
+            <BackToCall callId={call} className="sk-btn result-call" />
+          </>
+        }
         proof={<Proof result={result} />}
         reveal={<Reveal result={result} />}
         placings={<Placings result={result} />}

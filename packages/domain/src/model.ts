@@ -44,6 +44,8 @@ export interface ShowModel {
   readonly presentation: Presentation;
   // The host lists the open registration on the website (OPEN-ROUNDS.md).
   readonly listed: boolean;
+  // The show's own name; empty where it has none (D137).
+  readonly name: string;
   // Every claim in the order it was made; a player's latest one counts.
   readonly claims: readonly Claim[];
   // Index i: the owner of case i + 1 from the close of registration on.
@@ -75,6 +77,7 @@ function created(event: Created): ShowModel {
     // Older shows lack newer values (the volume since SC-N3): the defaults fill them.
     presentation: { ...DEFAULT_SETTINGS.presentation, ...event.presentation },
     listed: event.listed === true,
+    name: event.name ?? '',
     claims: [],
     owners: null,
     sealing: null,

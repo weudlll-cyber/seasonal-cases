@@ -74,13 +74,17 @@ function Claimants({ entry, closed }: { entry: Entry; closed: boolean }) {
         <PlayerFigure code={entry.holder.figure} name={entry.holder.name} />
         {entry.holder.name}
         <StepBadges steps={entry.holder.steps} />{' '}
-        <span className="board-rank">rank {entry.holder.rank}</span>
+        {entry.holder.rank > 0 && <span className="board-rank">rank {entry.holder.rank}</span>}
       </span>
       {entry.others.length > 0 && (
         <span className="board-others">
           also:{' '}
           {entry.others
-            .map((o) => `${o.name} (rank ${String(o.rank)}, ${formatTime(o.at)})`)
+            // No rank where the player has none (rank 0, D137).
+            .map(
+              (o) =>
+                `${o.name} (${o.rank > 0 ? `rank ${String(o.rank)}, ` : ''}${formatTime(o.at)})`,
+            )
             .join(', ')}
         </span>
       )}

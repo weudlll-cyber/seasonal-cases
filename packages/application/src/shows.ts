@@ -32,6 +32,8 @@ export type Outcome =
   | { readonly ok: false; readonly error: string; readonly notFound: boolean };
 
 export interface ShowSetup {
+  // The show's own name; empty or missing: the screens name it by its season (D137).
+  readonly name?: string;
   readonly cases: number;
   readonly winners: number;
   readonly labels: readonly string[];

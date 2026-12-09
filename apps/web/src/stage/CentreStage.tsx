@@ -6,7 +6,7 @@
  *                 closed case (./CasePicture.tsx) travels from its place to the front
  *                 (./travel.ts) while the lights go down; at "Open" the latches flip, the lid
  *                 swings open towards the viewer, the artifact rises out of the case in its
- *                 season colour and its meaning appears last ("Prize 1 · Gold", "Prize 1"
+ *                 season colour, its name stands under the case and its meaning appears last ("Prize 1 · Gold", "Prize 1"
  *                 without a label, or "No prize"), in the phases of ./motion.ts; at "Owner" it
  *                 stays while the lower third names the owner; after "Back to stage" it travels
  *                 home with its lid open (D49). The artifact rises straight up from the case's
@@ -61,12 +61,6 @@ function varietyOf(show: PublicShowView, number: number, phase: FrontCaseProps['
   return { plan, opening, style };
 }
 
-/** The artifact's label under the case: its name and its prize, or just its name. */
-function riseLabel(show: PublicShowView, artifact: NonNullable<CaseView['artifact']>): string {
-  const slot = show.prizeSlots.find((p) => p.slot === artifact.prizeSlot);
-  return slot === undefined ? artifact.name : `${artifact.name} · Prize ${String(slot.slot)}`;
-}
-
 function FrontCase({ show, view, phase }: FrontCaseProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { plan, opening, style } = varietyOf(show, view.number, phase);
@@ -103,7 +97,7 @@ function FrontCase({ show, view, phase }: FrontCaseProps) {
       {artifact !== null ? (
         <>
           <p className="rise-label" aria-hidden="true">
-            {riseLabel(show, artifact)}
+            {artifact.name}
           </p>
           <p className={`centre-meaning${artifact.prizeSlot === null ? ' is-blank' : ''}`}>
             {meaningText(show, view)}

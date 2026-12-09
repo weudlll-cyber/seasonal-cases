@@ -64,6 +64,7 @@ function ShowList({ shows, busy, act, dev }: ShowListProps) {
               {s.id}
             </span>
             <span>
+              {s.name === '' ? '' : `${s.name} · `}
               {s.state} · {counted(s.caseCount, 'case')} · {counted(s.winnerCount, 'winner')} ·{' '}
               <span data-sk-volatile>{formatTime(s.createdAt)}</span>
             </span>

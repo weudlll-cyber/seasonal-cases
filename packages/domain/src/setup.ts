@@ -6,7 +6,13 @@
  *                 artifact table from the settings (CONCEPT §6).
  * Depends on:     @sc/contracts, ./settings.js
  */
-import { CASES_RANGE, type Artifact, type PrizeSlot, type Season } from '@sc/contracts';
+import {
+  CASES_RANGE,
+  SHOW_NAME_MAX,
+  type Artifact,
+  type PrizeSlot,
+  type Season,
+} from '@sc/contracts';
 
 import type { ShowSettings } from './settings.js';
 
@@ -22,10 +28,16 @@ export interface SetupInput {
   readonly cases: number;
   readonly winners: number;
   readonly labels?: readonly string[];
+  readonly name?: string;
 }
 
 /** The first reason the setup is invalid, or null when it is valid. */
-export function setupProblem({ cases, winners, labels = [] }: SetupInput): string | null {
+export function setupProblem({
+  cases,
+  winners,
+  labels = [],
+  name = '',
+}: SetupInput): string | null {
   if (!Number.isInteger(cases) || cases < CASE_LIMITS.minCases || cases > CASE_LIMITS.maxCases) {
     return `cases must be a whole number from ${String(CASE_LIMITS.minCases)} to ${String(CASE_LIMITS.maxCases)}`;
   }
@@ -33,6 +45,9 @@ export function setupProblem({ cases, winners, labels = [] }: SetupInput): strin
     return `winners must be a whole number from ${String(CASE_LIMITS.minWinners)} to the number of cases`;
   }
   if (labels.length > winners) return 'there are more prize labels than winners';
+  if (name.length > SHOW_NAME_MAX) {
+    return `the show's name has at most ${String(SHOW_NAME_MAX)} characters`;
+  }
   return null;
 }
 

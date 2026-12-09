@@ -34,10 +34,8 @@
 /* What was inside, as a small symbol on the front beside the number (D136): the artifact's gem in its season
    colour on a dark round chip, so it reads on every model's front; sized with the case. */
 .case-token .cp-mark {
-  position: absolute;
-  right: 9%;
-  top: 50%;
-  translate: 0 -40%;
+  position: relative;
+  margin-top: calc(var(--ct) * 0.8);
   display: grid;
   place-items: center;
   padding: calc(var(--cw) * 0.03);
@@ -56,7 +54,10 @@
   box-shadow: 0 0 calc(var(--cw) * 0.08) var(--tint);
 }
 
-/* With the symbol on the front the number stands left of the middle, so the two sit side by side. */
-.case-token .cp-front:has(.cp-mark) .cp-number {
-  translate: -14% 0;
+/* With the symbol on the front the number and the symbol stand side by side as one centred row, a clear gap
+   between the number plate and the symbol (D137); the symbol never covers the plate. */
+.case-token .cp-front:has(.cp-mark) {
+  grid-auto-flow: column;
+  justify-content: center;
+  column-gap: calc(var(--cw) * 0.1);
 }

@@ -91,6 +91,12 @@ describe('the account', () => {
     expect(onSignOut).toHaveBeenCalledTimes(1);
   });
 
+  it('shows a player without a rank (rank 0) as just "player" (D137)', () => {
+    render(bar({ me: { ...ANA, rank: 0 } }));
+    expect(screen.getByTestId('signed-in-as').textContent).toContain('Ana (player)');
+    expect(screen.getByTestId('signed-in-as').textContent).not.toContain('rank');
+  });
+
   it('shows an organiser without a rank', () => {
     render(bar({ me: { ...ANA, name: 'Olga', role: 'organiser' } }));
     expect(screen.getByTestId('signed-in-as').textContent).toContain('Olga (organiser)');

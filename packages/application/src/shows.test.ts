@@ -60,6 +60,26 @@ describe('the show use cases', () => {
     expect(shows.list().map((m) => m.id)).toEqual([id]);
   });
 
+  it("keep the show's own name, trimmed, and leave it empty where none is given (D137)", () => {
+    const shows = service();
+    const named = shows.createShow(MOD, { ...setup, name: '  Easter special ' });
+    const plain = shows.createShow(MOD, setup);
+    if (!named.ok || !plain.ok) throw new Error('both shows are created');
+    expect(named.model.name).toBe('Easter special');
+    expect(publicView(named.model).name).toBe('Easter special');
+    expect(plain.model.name).toBe('');
+    // A replayed log folds to the same name.
+    expect(shows.get(named.model.id)?.name).toBe('Easter special');
+  });
+
+  it('refuse a name that is too long', () => {
+    const shows = service();
+    expect(shows.createShow(MOD, { ...setup, name: 'x'.repeat(41) })).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/name/) as unknown,
+    });
+  });
+
   it('answer an unknown show as not found and a refused command with its reason', () => {
     const shows = service();
     expect(shows.openRegistration('nope', MOD.id)).toMatchObject({ ok: false, notFound: true });

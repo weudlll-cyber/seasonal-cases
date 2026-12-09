@@ -285,14 +285,19 @@ test('the look-through', async ({ page, browser }) => {
       if (!(await now.isVisible())) await bar.getByRole('button', { name: 'End show' }).click();
       await now.click();
     });
-    await expect(org.page.getByRole('region', { name: 'The winners' })).toBeVisible({
-      timeout: 30_000,
-    });
+    // The ceremony plays on the stage; it is shot when its last step, "See the result", is there.
+    const seeResult = org.page.getByRole('link', { name: 'See the result' });
+    await expect(seeResult).toBeVisible({ timeout: 60_000 });
+    await shoot(org.page, { screen: 'ceremony', role: 'organiser', state: 'ended', dark: true });
+    await seeResult.click();
+    const winners = (page: Page) => page.getByRole('heading', { level: 1, name: 'The winners' });
+    await expect(winners(org.page)).toBeVisible();
     await shoot(org.page, { screen: 'result', role: 'organiser', state: 'ended', dark: true });
     await pl.page.goto(`/results/${id}`);
-    await expect(pl.page.getByRole('region', { name: 'The winners' })).toBeVisible();
+    await expect(winners(pl.page)).toBeVisible();
     await shoot(pl.page, { screen: 'result', role: 'player', state: 'ended' });
     await view.page.goto(`/results/${id}`);
+    await expect(winners(view.page)).toBeVisible();
     await shoot(view.page, { screen: 'result', role: 'viewer', state: 'ended' });
   });
   await scene('start ended', async () => {
