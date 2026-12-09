@@ -8,7 +8,8 @@
  *                 for the owner's plate at the kit's small text token (D119, D127). The closed case itself,
  *                 its handle included, is the lower `CLOSED_HIGH` widths of the picture; an opened one
  *                 reaches `reach` px over its foot, as ./caseReach.ts draws it (D129). The least size is
- *                 36 px. `widestPlate` is how wide a plate is (ten characters, D128). The plans
+ *                 `TOKEN_LEAST`: the PC's rows shrink below the template's rule only as far as the
+ *                 ten-character plates need (D133). `widestPlate` is how wide a plate is (ten characters, D128). The plans
  *                 (./rowsPlan.ts the PC's rows, ./phonePlan.ts the phone's shelves) and the plates
  *                 (./plates.ts) read these boxes.
  * Depends on:     ./caseReach.js
@@ -32,7 +33,7 @@ export const PICTURE_INSET = 8;
 export const LID_HALF = 0.56;
 
 // The narrowest case and the widest (px, the case's stand, fit scale included).
-export const TOKEN_LEAST = 36;
+export const TOKEN_LEAST = 20;
 export const TOKEN_MOST = 128;
 
 export interface Box {

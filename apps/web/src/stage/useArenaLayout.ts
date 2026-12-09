@@ -26,8 +26,9 @@ import type { Layout, Spot } from './spots.js';
 import { DEFAULT_PARTS, FRONT_LEAST, preferredFront, type FrontParts } from './frontBox.js';
 import { measureFrontParts } from './frontGhost.js';
 import { planPhone } from './phonePlan.js';
-import { lowPlates, platesFor, type PlateSlot } from './plates.js';
+import { PHONE_LEVELS, plateLevels, platesFor, type PlateSlot } from './plates.js';
 import { boxOf, CASE_RATIO, widestPlate, type Box } from './caseBox.js';
+import type { RowsPlan } from './rowsPlan.js';
 import { planRows } from './rowsSearch.js';
 import type { StageShape } from './rowsShape.js';
 import { tagMedal, type TagBox } from './ownerTag.js';
@@ -80,6 +81,9 @@ export type ArenaLayout = Layout & {
   // screen or the owner tag without its room (./rowsPlan.ts `fits`, D128, D129); a phone's rows always fit.
   // The stage shows it as `data-fits`.
   fits: boolean;
+  // Why the cases are the size they are (./rowsPlan.ts `limit`, D133): the stage shows it as `data-limit`;
+  // null on a phone, whose size the shelves' pitch gives.
+  limit: RowsPlan['limit'] | null;
 };
 
 /** What the screen is now, or null where there is nothing to measure. */
@@ -123,7 +127,7 @@ interface Plans {
 }
 
 /** A plan's layout with its plates, each right under its case (D127), the low ones of a staggered row a line
- * lower (`lows`, D128): clear of the other cases, each other and the walls; `back` the cases of the PC's back
+ * lower (`levels`, D128, D133): clear of the other cases, each other and the walls; `back` the cases of the PC's back
  * row (their plates are drawn over the front row). */
 function laid(
   plan: {
@@ -131,16 +135,16 @@ function laid(
     height: number;
     box: Box;
     back: number;
-    lows: readonly boolean[];
+    levels: readonly number[];
   },
   r: Reading,
 ): Pick<ArenaLayout, 'spots' | 'height' | 'plates' | 'plateH' | 'shelves' | 'reserve' | 'back'> {
-  const { spots, height, box, back, lows } = plan;
+  const { spots, height, box, back, levels } = plan;
   const room = { width: r.width, height, blocks: [] };
   return {
     spots,
     height,
-    plates: platesFor(spots, box, room, { widest: widestPlate(r.fontPx, r.fit), lows }),
+    plates: platesFor(spots, box, room, { widest: widestPlate(r.fontPx, r.fit), levels }),
     plateH: box.plate,
     shelves: null,
     reserve: r.reserve,
@@ -153,14 +157,15 @@ function phonePlans(count: number, r: Reading, preferred: number, free: number):
   const phone = planPhone({ width: r.width, fontPx: r.fontPx, fit: r.fit }, count);
   const front = Math.min(preferred, Math.max(FRONT_LEAST, (free - PHONE_EXTRAS) / 1.25));
   const box = boxOf(phone.size, r.fontPx, r.fit);
-  const lows = lowPlates([phone.layout.spots], widestPlate(r.fontPx, r.fit));
+  const levels = plateLevels([phone.layout.spots], widestPlate(r.fontPx, r.fit), PHONE_LEVELS);
   const layout: Unmarked = {
-    ...laid({ ...phone.layout, box, back: 0, lows }, r),
+    ...laid({ ...phone.layout, box, back: 0, levels }, r),
     shelves: phone.shelves,
     token: phone.size / r.fit,
     ratio: CASE_RATIO,
     shape: null,
     fits: true,
+    limit: null,
   };
   return { idle: layout, held: layout, front, frontBottom: null, tag: null };
 }
@@ -180,8 +185,13 @@ function planFor(count: number, r: Reading): Plans {
     count,
     SIZE_FOR,
   );
-  const common = { token: plan.size / r.fit, ratio: CASE_RATIO, shape: plan.shape };
-  const at = { height: r.height, box: plan.box, back: plan.back, lows: plan.lows };
+  const common = {
+    token: plan.size / r.fit,
+    ratio: CASE_RATIO,
+    shape: plan.shape,
+    limit: plan.limit,
+  };
+  const at = { height: r.height, box: plan.box, back: plan.back, levels: plan.levels };
   // Held, the plates keep their idle widths: the front case and the owner tag may lie over the dimmed rows'
   // cases and plates, which are whole again when the case goes back (D131, 2026-12-08).
   return {

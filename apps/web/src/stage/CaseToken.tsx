@@ -97,6 +97,14 @@ function placeStyle(spot: Spot | null, plate: PlateSlot | null, roll: number): C
   } as CSSProperties;
 }
 
+/** A plate's mark: `is-low` where it stands lower in a staggered row, its level for `data-level` (D128, D133). */
+const markOf = (
+  plate: PlateSlot | null | undefined,
+): { low: string; level: number | undefined } => ({
+  low: plate?.low === true ? ' is-low' : '',
+  level: plate?.level,
+});
+
 function CaseTokenView({
   showId,
   view,
@@ -127,11 +135,10 @@ function CaseTokenView({
       )}
     </>
   );
-  // `is-low`: its plate stands a line lower in a staggered row (D128).
-  const low = plate?.low === true ? ' is-low' : '';
+  const { low, level } = markOf(plate);
   const className = `case-token${away ? ' is-away' : ''}${view.opened ? ' is-opened' : ''}${back ? ' is-back' : ''}${low}`;
   return (
-    <li className={className} style={style} data-case={view.number}>
+    <li className={className} style={style} data-case={view.number} data-level={level}>
       {onSelect !== undefined && !view.opened ? (
         <button
           type="button"

@@ -25,7 +25,7 @@ import {
   type Box,
 } from './caseBox.js';
 import { DEFAULT_PARTS, FRONT_FACE } from './frontBox.js';
-import { lowPlates, platesFor, type PlateSlot } from './plates.js';
+import { PC_LEVELS, PLATE_APART, plateLevels, platesFor, type PlateSlot } from './plates.js';
 import { mostFor, planWith, type RowsInput, type RowsPlan } from './rowsPlan.js';
 import { lidsOf, reachInto, undersOf } from './rowsRoom.js';
 import { planRows } from './rowsSearch.js';
@@ -116,12 +116,12 @@ function movedRects(plan: RowsPlan, a: { width: number; height: number }, c: num
     x: s.x,
     y: line(s.x - a.width / 2) + plan.shift.drop - box.pictureH + box.h / 2,
   }));
-  const lows = plan.lows.slice(plan.back);
+  const levels = plan.levels.slice(plan.back);
   const room = { width: a.width, height: Number.POSITIVE_INFINITY, blocks: [] };
-  const plates = platesFor(spots, box, room, { widest: WIDEST, lows });
+  const plates = platesFor(spots, box, room, { widest: WIDEST, levels });
   return spots.flatMap((s, i) => [
     openRect(s, box),
-    plateRect(s, box, plates[i] ?? { width: 0, dy: 0, low: false }),
+    plateRect(s, box, plates[i] ?? { width: 0, dy: 0, level: 0, low: false }),
   ]);
 }
 
@@ -175,10 +175,13 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
       // stay apart and whole (D131, 2026-12-08).
       for (const spots of [plan.idle, plan.held]) {
         const room = { width: a.width, height: a.height, blocks: [] };
-        const plates = platesFor(spots, plan.box, room, { widest: WIDEST, lows: plan.lows });
+        const plates = platesFor(spots, plan.box, room, { widest: WIDEST, levels: plan.levels });
         const rects = spots.flatMap((s, i) => [
           { r: openRect(s, plan.box), owner: i },
-          { r: plateRect(s, plan.box, plates[i] ?? { width: 0, dy: 0, low: false }), owner: i },
+          {
+            r: plateRect(s, plan.box, plates[i] ?? { width: 0, dy: 0, level: 0, low: false }),
+            owner: i,
+          },
         ]);
         expectAllApart(rects);
         plates.forEach((p) => {
@@ -248,8 +251,8 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
       if (!plan.fits || lift + drop <= 2 * LINE_PLAY * a.height + 1e-9) continue;
       const back = plan.idle.slice(0, plan.back);
       const front = [...plan.idle.slice(plan.back), ...plan.held.slice(plan.back)];
-      const lows = plan.lows.slice(0, plan.back);
-      const unders = undersOf(back, plan.box, { width: a.width, widest: WIDEST, lows });
+      const levels = plan.levels.slice(0, plan.back);
+      const unders = undersOf(back, plan.box, { width: a.width, widest: WIDEST, levels });
       // Clear, and touching: one px less of part and something of the back row would reach a lid.
       expect(reachInto(unders, lidsOf(front, plan.box))).toBeLessThanOrEqual(1e-6);
       expect(reachInto(unders, lidsOf(front, plan.box))).toBeGreaterThan(-1);
@@ -333,19 +336,24 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
     }
   });
 
-  it('staggers a tight row: every second plate low, the same in both plans', () => {
+  it('staggers a tight row on as many levels as it needs, up to three, the same in both plans (D133)', () => {
     for (const n of [12, 24, 30]) {
       const plan = planRows(input, n);
       const back = plan.idle.slice(0, plan.back);
       const front = [plan.idle.slice(plan.back), plan.held.slice(plan.back)];
-      expect(plan.lows).toEqual([...lowPlates([back], WIDEST), ...lowPlates(front, WIDEST)]);
-      // A row is staggered where two neighbours stand closer than a plate and its gap.
-      const tight = (row: readonly Spot[]): boolean =>
-        row.some((s, i) => i > 0 && s.x - (row[i - 1]?.x ?? 0) < WIDEST + 4);
-      const backLows = plan.lows.slice(0, plan.back);
-      expect(backLows.some(Boolean)).toBe(tight(back));
-      backLows.forEach((low, i) => {
-        expect(low).toBe(tight(back) && i % 2 === 1);
+      const levelsOf = (plans: readonly (readonly Spot[])[]): number[] =>
+        plateLevels(plans, WIDEST, PC_LEVELS);
+      // The front row keeps its idle levels where it moves out and where it stays.
+      expect(plan.levels.slice(plan.back).length).toBe(levelsOf(front).length);
+      expect(plan.levels.slice(0, plan.back)).toEqual(levelsOf([back]));
+      // The back row alternates on as many levels as two plates of one level need to be a plate and a gap apart.
+      const least = Math.min(...back.slice(1).map((s, i) => s.x - (back[i]?.x ?? 0)));
+      const needs = Math.min(
+        PC_LEVELS,
+        Math.max(1, Math.ceil((WIDEST + PLATE_APART) / least - 1e-9)),
+      );
+      plan.levels.slice(0, plan.back).forEach((level, i) => {
+        expect(level).toBe(i % needs);
       });
     }
   });

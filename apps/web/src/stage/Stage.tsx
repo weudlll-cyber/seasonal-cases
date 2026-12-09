@@ -170,6 +170,7 @@ function Arena(props: {
       ref={scroller}
       data-plan={layout?.planned}
       data-fits={layout?.fits}
+      data-limit={layout?.limit ?? undefined}
     >
       <ol className="arena" style={arenaStyle(layout)}>
         <StageSet shape={layout?.shape ?? null} />

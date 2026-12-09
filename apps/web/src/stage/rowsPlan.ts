@@ -40,7 +40,7 @@ import {
   type Box,
 } from './caseBox.js';
 import type { FrontParts, FrontShape } from './frontBox.js';
-import { lowPlates } from './plates.js';
+import { PC_LEVELS, plateLevels } from './plates.js';
 import {
   AT,
   footLine,
@@ -91,8 +91,8 @@ export interface RowsPlan {
   readonly box: Box;
   readonly idle: readonly Spot[];
   readonly held: readonly Spot[];
-  // Which plates stand low in their staggered rows (./plates.ts `lowPlates`), the same in both plans.
-  readonly lows: readonly boolean[];
+  // The level each plate stands on in its staggered row (./plates.ts `plateLevels`), the same in both plans.
+  readonly levels: readonly number[];
   readonly shift: Shift;
   // How far (C, px) the front row moves out with a case at the front; 0 where the floor is enough (D131).
   readonly moved: number;
@@ -107,6 +107,10 @@ export interface RowsPlan {
   // The screen keeps 0.26 H, the front case's body and labels stand on the floor inside the arena and the
   // owner tag is clear (D131): what a plan that does not fit must still keep (./rowsSearch.ts).
   readonly stands: boolean;
+  // Why the cases are the size they are (D133): `rule` where they are the template's rule (`mostFor`),
+  // `plates` where the ten-character plates, the ajar lids and the screen need more room than the rule leaves
+  // and the cases are smaller; ./rowsSearch.ts sets it, `planWith` plans one size and says `rule`.
+  readonly limit: 'rule' | 'plates';
 }
 
 const pitch = (half: number, count: number): number =>
@@ -139,7 +143,7 @@ function rowSpots(
   });
 }
 
-/** The two rows on their lines, shifted by `shift`: their spots, the back row's low plates and what it
+/** The two rows on their lines, shifted by `shift`: their spots, the back row's plate levels and what it
  * leaves under it, and the front row as ./rowsShift.ts reads it. */
 function rowsAt(input: RowsInput, n: number, at: { picture: number; shift: Shift }) {
   const { picture, shift } = at;
@@ -156,17 +160,17 @@ function rowsAt(input: RowsInput, n: number, at: { picture: number; shift: Shift
   const foot = (x: number): number => frontLine(x) + shift.drop;
   const back = rowSpots({ count: counts.back, d: pitch(halfB, counts.back), cx }, backFoot, box);
   const front = rowSpots({ count: counts.front, d: pitch(halfF, counts.front), cx }, foot, box);
-  const backLows = lowPlates([back], widest);
+  const backLevels = plateLevels([back], widest, PC_LEVELS);
   const row: FrontRow = {
     box,
     spots: front,
     foot,
     half: halfF,
     widest,
-    lows: lowPlates([front], widest),
+    levels: plateLevels([front], widest, PC_LEVELS),
   };
-  const backUnder = undersOf(back, box, { width: w, widest, lows: backLows });
-  return { box, back, front, row, backLows, widest, backUnder };
+  const backUnder = undersOf(back, box, { width: w, widest, levels: backLevels });
+  return { box, back, front, row, backLevels, widest, backUnder };
 }
 
 /** The lowest the screen may end, px: `SCREEN_GAP` over the back row's opened lids under it. */
@@ -202,6 +206,18 @@ function partedRows(input: RowsInput, n: number, picture: number, play: Shift) {
   return { ...rows, shift };
 }
 
+/**
+ * The front row with the case at the front: moved out where that clears the front case and the back row's
+ * plates still clear every moved lid; else as it stands, the front case lying over it (D131, 2026-12-08, D133).
+ */
+function heldRow(input: RowsInput, rows: ReturnType<typeof rowsAt>, at: FrontShape) {
+  const { box, front, row } = rows;
+  const made = roomFor(input, row, at);
+  const clear = (spots: readonly Spot[]): boolean =>
+    reachInto(rows.backUnder, lidsOf(spots, box)) <= 1e-6;
+  return made !== null && clear(made.held) ? made : { held: front, levels: row.levels, c: 0 };
+}
+
 /** The plan at one picture width and play; `fits` says whether all of it holds. */
 export function planWith(input: RowsInput, n: number, picture: number, play: Shift): RowsPlan {
   const { width: w, height: h } = input;
@@ -209,18 +225,8 @@ export function planWith(input: RowsInput, n: number, picture: number, play: Shi
   const { box, back, front, row, widest, shift } = rows;
   const screenBottom = Math.min(AT.screenMost * h, screenRoom(input, back, box));
   const f = frontOf(input, row, picture);
-  // Where no make-room clears the front case, the row as it stands: the front case lies over it (D131,
-  // 2026-12-08).
-  const {
-    held,
-    lows: frontLows,
-    c: moved,
-  } = roomFor(input, row, f.at) ?? {
-    held: front,
-    lows: row.lows,
-    c: 0,
-  };
-  const lows = [...rows.backLows, ...frontLows];
+  const { held, levels: frontLevels, c: moved } = heldRow(input, rows, f.at);
+  const levels = [...rows.backLevels, ...frontLevels];
   // The back row's plates and bodies clear every front-row case opened, as it stands and moved out.
   const lidsClear = reachInto(rows.backUnder, lidsOf([...front, ...held], box)) <= 1e-6;
   const idle = [...back, ...front];
@@ -228,7 +234,7 @@ export function planWith(input: RowsInput, n: number, picture: number, play: Shi
   const tag = tagOf(input, widest, f.at);
   // Every plate keeps its ten characters, idle and with the case at the front, clear of the other cases,
   // plates and walls; the front case and the owner tag may lie over them (D131, 2026-12-08).
-  const plate = { widest, lows };
+  const plate = { widest, levels };
   const room = { width: w, height: h, blocks: [] };
   const rests =
     screenBottom >= AT.screenLeast * h - 1e-9 && lidsClear && wholePlates(idle, box, room, plate);
@@ -244,7 +250,7 @@ export function planWith(input: RowsInput, n: number, picture: number, play: Shi
     box,
     idle,
     held: all,
-    lows,
+    levels,
     shift,
     moved,
     shape: shapeOf({ width: w, height: h }, { screenBottom, spot, lift: shift.lift }),
@@ -252,5 +258,6 @@ export function planWith(input: RowsInput, n: number, picture: number, play: Shi
     fits: rests && stands && wholePlates(all, box, room, plate),
     rests,
     stands,
+    limit: 'rule',
   };
 }

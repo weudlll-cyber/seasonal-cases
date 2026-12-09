@@ -23,7 +23,7 @@
 import type { Block, Spot } from './spots.js';
 import { footOf, LID_HALF, type Box } from './caseBox.js';
 import { FRONT_FACE, frontShape, riseOf, type FrontParts, type FrontShape } from './frontBox.js';
-import { lowPlates, platesFor } from './plates.js';
+import { PC_LEVELS, plateLevels, platesFor } from './plates.js';
 import { spread } from './rowsShape.js';
 import { lowestOf, undersOf } from './rowsRoom.js';
 import { tagBeside, type TagBox } from './ownerTag.js';
@@ -42,14 +42,14 @@ export interface ShiftInput {
 }
 
 /** The front row as placed: its idle spots, its feet at x from the middle, its half span (L), the case box,
- * the plates' widest width and which of the idle row's plates stand low. */
+ * the plates' widest width and the level each of the idle row's plates stands on. */
 export interface FrontRow {
   readonly box: Box;
   readonly spots: readonly Spot[];
   readonly foot: (x: number) => number;
   readonly half: number;
   readonly widest: number;
-  readonly lows: readonly boolean[];
+  readonly levels: readonly number[];
 }
 
 /** The text under the front case's foot: the label, the meaning and their gaps (./frontBox.ts). */
@@ -92,7 +92,7 @@ export function frontOf(input: ShiftInput, row: FrontRow, picture: number) {
   // As low as the floor lets it: under the front row's bodies and plates above its body, its label and
   // meaning under those above them.
   const sized = frontShape({ width: w, height: h, parts, bottom: 0 }, cw);
-  const unders = undersOf(row.spots, row.box, { width: w, widest: row.widest, lows: row.lows });
+  const unders = undersOf(row.spots, row.box, { width: w, widest: row.widest, levels: row.levels });
   const over = (b: Block): number =>
     lowestOf(unders.filter((u) => u.x + u.half > b.x0 + 0.5 && u.x - u.half < b.x1 - 0.5));
   const clear = Math.max(over(sized.body) + GAP + FRONT_FACE * cw, over(sized.lower) + GAP);
@@ -103,11 +103,11 @@ export function frontOf(input: ShiftInput, row: FrontRow, picture: number) {
 }
 
 /** The cases at `spots` as drawn, each opened (its lid's top to its foot, as wide as its front) and each
- * plate at its widest, low plates a line lower (`lows`). */
+ * plate at its widest, each on its level (`levels`). */
 function rectsOf(
   spots: readonly Spot[],
   box: Box,
-  plate: { width: number; widest: number; lows: readonly boolean[] },
+  plate: { width: number; widest: number; levels: readonly number[] },
 ): Rect[] {
   const room = { width: plate.width, height: Number.POSITIVE_INFINITY, blocks: [] };
   const plates = platesFor(spots, box, room, plate);
@@ -122,11 +122,11 @@ function rectsOf(
   });
 }
 
-/** The front row moved out by C, each case on its line at its new place, and its plates' lows. */
+/** The front row moved out by C, each case on its line at its new place, and its plates' levels. */
 interface Moved {
   readonly c: number;
   readonly held: Spot[];
-  readonly lows: boolean[];
+  readonly levels: number[];
 }
 
 function movedBy(row: FrontRow, cx: number, c: number): Moved {
@@ -139,7 +139,7 @@ function movedBy(row: FrontRow, cx: number, c: number): Moved {
           x: s.x,
           y: row.foot(s.x - cx) - box.pictureH + box.h / 2,
         }));
-  return { c, held, lows: lowPlates([row.spots, held], row.widest) };
+  return { c, held, levels: plateLevels([row.spots, held], row.widest, PC_LEVELS) };
 }
 
 /** Whether every plate at `spots` keeps its ten characters, clear of the parts `blocks`. */
@@ -147,7 +147,7 @@ export function wholePlates(
   spots: readonly Spot[],
   box: Box,
   room: { width: number; height: number; blocks: readonly Block[] },
-  plate: { widest: number; lows: readonly boolean[] },
+  plate: { widest: number; levels: readonly number[] },
 ): boolean {
   return platesFor(spots, box, room, plate).every((p) => p.width >= plate.widest);
 }
@@ -164,7 +164,7 @@ export function roomFor(input: ShiftInput, row: FrontRow, front: FrontShape): Mo
   const blocks = [front.body, front.lower];
   const parts = blocks.map((b) => blockRect(b, h));
   const covered = (m: Moved): boolean =>
-    rectsOf(m.held, box, { width: w, widest, lows: m.lows }).some((r) =>
+    rectsOf(m.held, box, { width: w, widest, levels: m.levels }).some((r) =>
       parts.some((p) => meets(r, p)),
     );
   let found = movedBy(row, w / 2, 0);
@@ -185,7 +185,9 @@ export function roomFor(input: ShiftInput, row: FrontRow, front: FrontShape): Mo
       i === 0 || s.x - (found.held[i - 1]?.x ?? 0) >= 2 * LID_HALF * box.picture + GAP - 0.5,
   );
   const room = { width: w, height: h, blocks };
-  return apart && wholePlates(found.held, box, room, { widest, lows: found.lows }) ? found : null;
+  return apart && wholePlates(found.held, box, room, { widest, levels: found.levels })
+    ? found
+    : null;
 }
 
 /**

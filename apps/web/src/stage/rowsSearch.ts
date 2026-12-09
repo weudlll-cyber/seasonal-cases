@@ -3,7 +3,7 @@
  * @brief  The search for the PC plan (D126, D129): the largest case at which ./rowsPlan.ts's plan fits, over
  *         the rows' plays.
  *
- * Responsibility: pure. `planRows` finds the largest case at which the plan fits, over the rows' plays
+ * Responsibility: pure. `planRows` starts at the template's rule and finds the largest case at which the plan fits, over the rows' plays
  *                 (`largest`), never larger than 30 cases get (D120); where even the least case does not fit,
  *                 the largest at which the idle rows (`rests`) and the screen, the front case and the owner
  *                 tag (`stands`, D131) hold, then either alone, else the least case (`bestOf`), `fits` false
@@ -74,7 +74,9 @@ export function planRows(input: RowsInput, n: number, sizeFor = 30): RowsPlan {
   const most = mostFor(input, Math.max(n, sizeFor), widest);
   // Every count is planned no larger than `sizeFor` cases are (D120), fitting or not.
   const forM = n === sizeFor ? null : planRows(input, sizeFor, sizeFor);
-  return bestOf(input, n, Math.min(most, forM?.box.picture ?? most));
+  const plan = bestOf(input, n, Math.min(most, forM?.box.picture ?? most));
+  // Smaller than the template's rule only by what the plates, lids and screen need (D133).
+  return { ...plan, limit: plan.box.picture >= most - 0.5 ? 'rule' : 'plates' };
 }
 
 /** The plan for n cases up to `cap`: the largest that fits; where none does, the largest at which the idle

@@ -4,7 +4,7 @@
  *         how far that reaches into the opened lids of the row below or into the front case's rise.
  *
  * Responsibility: pure. A case in a row leaves its closed body down to its foot and its owner plate under
- *                 it (`undersOf`, ./plates.ts places the plates, the low ones of a staggered row included).
+ *                 it (`undersOf`, ./plates.ts places the plates, those of a staggered row's lower levels included).
  *                 Any case may be opened, so the plan keeps every case's opened lid free: it reaches the
  *                 box's `reach` above its foot, its ajar lid as drawn (./caseReach.ts, D130), and is at most
  *                 `LID_HALF` picture widths wide each side of its centre (./caseBox.ts). `reachInto` says how
@@ -33,11 +33,11 @@ export interface Top {
 }
 
 /** The parts of the cases at `spots` (one row, left to right): each body to its foot, each plate
- * (as ./plates.ts places it in an arena `width` wide, `lows` its staggered row's low plates) under it. */
+ * (as ./plates.ts places it in an arena `width` wide, `levels` its staggered row's plate levels) under it. */
 export function undersOf(
   spots: readonly Spot[],
   box: Box,
-  plate: { width: number; widest: number; lows: readonly boolean[] },
+  plate: { width: number; widest: number; levels: readonly number[] },
 ): Under[] {
   const room = { width: plate.width, height: Number.POSITIVE_INFINITY, blocks: [] };
   const plates = platesFor(spots, box, room, plate);
