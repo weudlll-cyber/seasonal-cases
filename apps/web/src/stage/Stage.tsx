@@ -140,10 +140,16 @@ function stageStyle(motion: ReturnType<typeof motionOf>, reserve: number): CSSPr
   return { ...motionVars(motion), '--dock-reserve': `${String(reserve)}px` } as CSSProperties;
 }
 
-/** The stage's evenly scaled fit; again once the show font has loaded (it changes the widths). */
+/**
+ * The stage's evenly scaled fit; again once the show font has loaded (it changes the widths). It only
+ * shrinks (`grow: false`, kit K158): the arena is the part that takes what the fixed parts leave, and the
+ * kit's growth up to 1.5 gave those parts the height the arena's rows need (1280x720: 350 px high at fit
+ * 1, 326 px at 1.5).
+ */
 function useStageFit(caseCount: number, step: string) {
   return useFitScale<HTMLElement>('cases', `${String(caseCount)}:${step}`, true, {
     afterFonts: true,
+    grow: false,
   });
 }
 

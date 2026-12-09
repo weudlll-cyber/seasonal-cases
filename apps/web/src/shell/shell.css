@@ -124,6 +124,13 @@ label {
   height: var(--sk-visible-height, 100dvh);
 }
 
+/* The stage screen sets the kit's docked chat strip lower (D134): the chat stays visible and scrolls,
+   and the stage gains height at every size. Set on the shell, a parent of the DockedScreen, so no other
+   screen changes (the kit's property, K159: 100 to 190 px). */
+.shell[data-screen='stage'] {
+  --sk-dock-strip-height: 120px;
+}
+
 .shell > .sk-docked {
   flex: 1;
   min-height: 0;

@@ -18,6 +18,8 @@
  *                 holds the website's one shared call, shown while it is live (D91), and its id
  *                 goes to the result's way back; standalone frames no call. The
  *                 show's row has no chat button: the dock's own bar shows the unread count (D106).
+ *                 The shell is marked with its route (`data-screen`), so the stage screen alone sets
+ *                 the dock's strip lower (./shell/shell.css, D134).
  *                 The development server has no chat origin (D105), so it runs as a standalone
  *                 install. The kit's theme hook sets <html data-theme> and follows the system while nothing is stored.
  * Depends on:     react, @seasonal/kit/react, ./account/*, ./lib/*, ./screens/*, ./shell/*,
@@ -107,7 +109,7 @@ export function App() {
     />
   );
   return (
-    <div className="shell">
+    <div className="shell" data-screen={route.name}>
       <ShellBar
         route={route.name}
         me={me}
