@@ -1,6 +1,7 @@
 /**
  * @file   e2e/noScroll.spec.ts
- * @brief  Asserts that the PC stage never scrolls: not the arena, not the page (SC-N31 piece 8, D120).
+ * @brief  Asserts that the PC stage never scrolls: not the arena, not the page (SC-N31 piece 8, D120), and that the
+ *         start screen with a full registration board does not scroll as a page (SC-N49, D137).
  *
  * Responsibility: with the kit's chat dock and call place present (the e2e stack has them), at the three
  *                 PC sizes (1920x950, 1280x720, 1024x600) and 30 cases, in light and dark: the arena's
@@ -104,5 +105,40 @@ test('the PC stage never scrolls, idle, held, in flight and back (dock present)'
       await page.waitForTimeout(900);
       await expectNone(page, `${at} idle again`);
     }
+  }
+});
+
+/** The docked screen's overflow in px: the start page's own scroll (its cases scroll inside their box). */
+async function mainOverflow(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const main = document.querySelector<HTMLElement>('.sk-docked-main');
+    return (main?.scrollHeight ?? 0) - (main?.clientHeight ?? 0);
+  });
+}
+
+test('the start screen with 30 cases and a full board does not scroll as a page (D137)', async ({
+  page,
+}) => {
+  // Held back until the kit's fit is adopted (SC-N49 piece 4): the card alone is taller than a 1280x720 window.
+  test.fixme(true, 'the start screen fits once the kit fit (v0.60.1) is adopted: SC-N49 piece 4');
+  await signInApi(page.request, 'Mia', 'organiser');
+  const made = await page.request.post('/api/shows', {
+    data: { cases: 30, winners: 3, labels: [] },
+    ...OWN_PAGE,
+  });
+  const { id } = (await made.json()) as { id: string };
+  for (const what of ['open', 'bots']) {
+    expect((await page.request.post(`/api/shows/${id}/${what}`, OWN_PAGE)).ok()).toBe(true);
+  }
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Registration board' })).toBeVisible();
+  for (const size of [...SIZES, { width: 1920, height: 934 }]) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(700);
+    const at = `${String(size.width)}x${String(size.height)}`;
+    expect(
+      await mainOverflow(page),
+      `${at}: the start screen scrolls as a page`,
+    ).toBeLessThanOrEqual(1);
   }
 });

@@ -21,6 +21,7 @@ import '@seasonal/kit/bar.css';
 // (same specificity) would otherwise show.
 import '@seasonal/kit/header.css';
 import '@seasonal/kit/steps.css';
+import '@seasonal/kit/scroll-box.css';
 import '@seasonal/kit/dock.css';
 import '@seasonal/kit/call.css';
 // The season figures of the owner's badge (./stage/OwnerBadge.tsx, D125).

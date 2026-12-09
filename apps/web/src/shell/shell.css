@@ -145,8 +145,17 @@ label {
   --dock-reserve: 0px !important;
 }
 
-.shell .board-screen {
+/* The start page fits its window (D137): its fixed parts keep their height and the board takes what is left;
+   the cases scroll inside it (the kit's ScrollBox), not the page. */
+/* On a phone the page scrolls as a whole (the kit marks the layout on <html>, K164). */
+:root[data-sk-view='desktop'] .shell .start-page {
   height: 100%;
+}
+
+:root[data-sk-view='desktop'] .shell .start-page > .board-screen {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
 }
 
 /* The stage's column: the show's row (while the show is live) above the stage, which takes what the
