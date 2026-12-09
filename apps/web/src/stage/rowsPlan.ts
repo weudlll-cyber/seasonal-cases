@@ -5,7 +5,8 @@
  *         the front it stands on the floor in front of them.
  *
  * Responsibility: pure. One composition for every PC size (./rowsShape.ts), never given up to make room
- *                 (D129), one rule for every PC size with no branch by size (D130, D131). A case's size is
+ *                 (D129) but for the studio screen, which yields first: lower, then left out (D135, `ScreenStep`);
+ *                 one rule for every PC size with no branch by size (D130, D131). A case's size is
  *                 planned for the show's N cases (D134; D120's cap at 30 cases is gone), and the N cases stand evenly across their rows' full
  *                 spans, the outermost at the spans' ends (D127). A case is as wide as the template's rule
  *                 allows (`mostFor`: the least of 0.78 of either row's pitch and the width whose closed
@@ -45,6 +46,7 @@ import {
   AT,
   footLine,
   rowCounts,
+  SCREEN_SHOWN,
   screenHalf,
   shapeOf,
   spanOf,
@@ -70,7 +72,11 @@ export interface RowsInput {
   readonly ratio: number;
   // The front case's text parts and the owner tag's box (./frontGhost.ts measures them).
   readonly parts: FrontParts;
+  // How far the screen has yielded in this plan (D135, ./rowsSearch.ts tries them in turn); 'full' where absent.
+  readonly step?: ScreenStep;
 }
+
+const stepOf = (input: RowsInput): ScreenStep => input.step ?? 'full';
 
 /** How far the back row stands above its line and the front row below its own (above where negative), px:
  * the play the search tries, and the part `partOf` adds. */
@@ -110,8 +116,19 @@ export interface RowsPlan {
   // Why the cases are the size they are (D133): `rule` where they are the template's rule (`mostFor`),
   // `plates` where the ten-character plates, the ajar lids and the screen need more room than the rule leaves
   // and the cases are smaller; ./rowsSearch.ts sets it, `planWith` plans one size and says `rule`.
-  readonly limit: 'rule' | 'plates';
+  readonly limit: Limit;
+  // How the studio screen stands in this plan (D135): as in the template, lower, or left out.
+  readonly screen: ScreenStep;
 }
+
+/** How the studio screen stands (D135): `full` as in the template (bottom 0.26 H least, 0.30 H most), `lower`
+ * down to the least a screen can be shown (`SCREEN_SHOWN`), `out` not drawn (the wall, lights and side walls stay). */
+export type ScreenStep = 'full' | 'lower' | 'out';
+
+/** Why the cases are the size they are (D133, D135): `rule` the template's rule with the screen as in the
+ * template; `screen-lower` and `screen-out` the rule kept by the screen yielding; `plates` the cases below the
+ * rule after the screen left (the plates, ajar lids and front case need more room than the rule leaves). */
+export type Limit = 'rule' | 'screen-lower' | 'screen-out' | 'plates';
 
 const pitch = (half: number, count: number): number =>
   count > 1 ? (2 * half) / (count - 1) : Number.POSITIVE_INFINITY;
@@ -173,9 +190,20 @@ function rowsAt(input: RowsInput, n: number, at: { picture: number; shift: Shift
   return { box, back, front, row, backLevels, widest, backUnder };
 }
 
-/** The lowest the screen may end, px: `SCREEN_GAP` over the back row's opened lids under it. */
+/** The least the screen's bottom may be (px from the arena's top) at a step: the template's 0.26 H, a screen just
+ * shown, or none (D135). */
+function screenLeast(h: number, step: ScreenStep): number {
+  if (step === 'full') return AT.screenLeast * h;
+  return step === 'lower' ? AT.screenTop * h + SCREEN_SHOWN : 0;
+}
+
+/** The lowest the screen may end, px: `SCREEN_GAP` over the back row's opened lids under it. Where the screen is
+ * left out, the back row may rise to where the screen would begin (`AT.screenTop`). */
 function screenRoom(input: RowsInput, back: readonly Spot[], box: Box): number {
   const { width: w } = input;
+  if (stepOf(input) === 'out') {
+    return Math.min(...back.map((s) => footOf(s.y, box) - box.reach)) - AT.screenTop * input.height;
+  }
   const reach = screenHalf(w) + LID_HALF * box.picture;
   const tops = back
     .filter((s) => Math.abs(s.x - w / 2) < reach)
@@ -192,7 +220,8 @@ function partOf(input: RowsInput, rows: ReturnType<typeof rowsAt>): Shift {
   const { box, back, front } = rows;
   const need = reachInto(rows.backUnder, lidsOf(front, box));
   if (!(need > 0)) return { lift: 0, drop: 0 };
-  const room = Math.max(0, screenRoom(input, back, box) - AT.screenLeast * input.height);
+  // The freed room (D135): where the screen yields, the back row rises into what it leaves.
+  const room = Math.max(0, screenRoom(input, back, box) - screenLeast(input.height, stepOf(input)));
   const lift = Math.min(need, room);
   return { lift, drop: need - lift };
 }
@@ -218,12 +247,16 @@ function heldRow(input: RowsInput, rows: ReturnType<typeof rowsAt>, at: FrontSha
   return made !== null && clear(made.held) ? made : { held: front, levels: row.levels, c: 0 };
 }
 
-/** The plan at one picture width and play; `fits` says whether all of it holds. */
+/** The plan at one picture width, play and screen step (D135); `fits` says whether all of it holds. */
 export function planWith(input: RowsInput, n: number, picture: number, play: Shift): RowsPlan {
+  const step = stepOf(input);
   const { width: w, height: h } = input;
   const rows = partedRows(input, n, picture, play);
   const { box, back, front, row, widest, shift } = rows;
-  const screenBottom = Math.min(AT.screenMost * h, screenRoom(input, back, box));
+  // A screen left out is not drawn: its bottom is its top (./rowsShape.ts).
+  const screenBottom =
+    step === 'out' ? AT.screenTop * h : Math.min(AT.screenMost * h, screenRoom(input, back, box));
+  const screenOk = step === 'out' || screenBottom >= screenLeast(h, step) - 1e-9;
   const f = frontOf(input, row, picture);
   const { held, levels: frontLevels, c: moved } = heldRow(input, rows, f.at);
   const levels = [...rows.backLevels, ...frontLevels];
@@ -236,11 +269,10 @@ export function planWith(input: RowsInput, n: number, picture: number, play: Shi
   // plates and walls; the front case and the owner tag may lie over them (D131, 2026-12-08).
   const plate = { widest, levels };
   const room = { width: w, height: h, blocks: [] };
-  const rests =
-    screenBottom >= AT.screenLeast * h - 1e-9 && lidsClear && wholePlates(idle, box, room, plate);
+  const rests = screenOk && lidsClear && wholePlates(idle, box, room, plate);
   const spot = { y: f.at.foot, rx: Math.max(0.75 * f.cw, 40), ry: Math.max(0.1 * f.cw, 8) };
   // The screen, the front case with its labels on the floor and the owner tag clear (D131).
-  const stands = screenBottom >= AT.screenLeast * h - 1e-9 && f.floor && tag.free;
+  const stands = screenOk && f.floor && tag.free;
   return {
     size: picture + PICTURE_INSET,
     front: f.cw,
@@ -259,5 +291,6 @@ export function planWith(input: RowsInput, n: number, picture: number, play: Shi
     rests,
     stands,
     limit: 'rule',
+    screen: step,
   };
 }

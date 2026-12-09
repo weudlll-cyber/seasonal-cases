@@ -4,7 +4,8 @@
  *         the rows' plays.
  *
  * Responsibility: pure. `planRows` starts at the template's rule and finds the largest case at which the plan fits, over the rows' plays
- *                 (`largest`), sized for the show's own number of cases (D134, which replaced the cap of
+ *                 (`largest`); the studio screen yields before the cases shrink: as in the template, lower,
+ *                 left out (D135, `STEPS`), and only then are the cases below the rule. Sized for the show's own number of cases (D134, which replaced the cap of
  *                 30 cases of D120); where even the least case does not fit,
  *                 the largest at which the idle rows (`rests`) and the screen, the front case and the owner
  *                 tag (`stands`, D131) hold, then either alone, else the least case (`bestOf`), `fits` false
@@ -13,7 +14,15 @@
  */
 import { PICTURE_INSET, TOKEN_LEAST, widestPlate } from './caseBox.js';
 import { LINE_PLAY } from './rowsShape.js';
-import { mostFor, planWith, type RowsInput, type RowsPlan, type Shift } from './rowsPlan.js';
+import {
+  mostFor,
+  planWith,
+  type Limit,
+  type RowsInput,
+  type RowsPlan,
+  type ScreenStep,
+  type Shift,
+} from './rowsPlan.js';
 
 // The plays tried, as shares of `LINE_PLAY`: the back row up, the front row down (up where negative).
 const LIFTS = [0, 0.5, 1];
@@ -67,25 +76,43 @@ function largest(
   return best;
 }
 
-/** The plan for n cases, sized for n itself (D134): fewer cases get larger cases by the same rule at every
- * size; where even the least case does not fit n, the best that does not fit (`bestOf`), `fits` false. */
+/** The screen's steps in the order it yields (D135): as in the template, lower, left out. */
+const STEPS: readonly ScreenStep[] = ['full', 'lower', 'out'];
+const LIMIT_OF: Record<ScreenStep, Limit> = {
+  full: 'rule',
+  lower: 'screen-lower',
+  out: 'screen-out',
+};
+
+/**
+ * The plan for n cases, sized for n itself (D134) and yielding in D135's order: the cases at the template's rule
+ * with the screen as in the template where that fits, else with the screen lower, else with it left out
+ * (`limit` names the step); only where even that does not fit are the cases smaller than the rule (`plates`,
+ * `bestOf` with the screen out), `fits` false where not even the least case fits.
+ */
 export function planRows(input: RowsInput, n: number): RowsPlan {
   const widest = widestPlate(input.fontPx, input.fit);
   const most = mostFor(input, n, widest);
-  const plan = bestOf(input, n, most);
-  // Smaller than the template's rule only by what the plates, lids and screen need (D133).
-  return { ...plan, limit: plan.box.picture >= most - 0.5 ? 'rule' : 'plates' };
+  for (const step of STEPS) {
+    const plan = largest({ ...input, step }, n, most);
+    if (plan !== null && plan.box.picture >= most - 0.5) {
+      return { ...plan, limit: LIMIT_OF[step] };
+    }
+  }
+  return { ...bestOf(input, n, most), limit: 'plates' };
 }
 
-/** The plan for n cases up to `cap`: the largest that fits; where none does, the largest at which the idle
- * rows hold and the front case with its labels and the owner tag still stand (D131), then the largest at
- * which they stand, then the largest at which the idle rows hold; else the least case. */
+/** The plan for n cases up to `cap` with the screen out: the largest that fits; where none does, the largest at
+ * which the idle rows hold and the front case with its labels and the owner tag still stand (D131), then the
+ * largest at which they stand, then the largest at which the idle rows hold; else the least case. */
 function bestOf(input: RowsInput, n: number, cap: number): RowsPlan {
+  const out = (holds?: (plan: RowsPlan) => boolean): RowsPlan | null =>
+    largest({ ...input, step: 'out' }, n, cap, holds);
   return (
-    largest(input, n, cap) ??
-    largest(input, n, cap, (plan) => plan.rests && plan.stands) ??
-    largest(input, n, cap, (plan) => plan.stands) ??
-    largest(input, n, cap, (plan) => plan.rests) ??
-    planWith(input, n, TOKEN_LEAST - PICTURE_INSET, { lift: 0, drop: 0 })
+    out() ??
+    out((plan) => plan.rests && plan.stands) ??
+    out((plan) => plan.stands) ??
+    out((plan) => plan.rests) ??
+    planWith({ ...input, step: 'out' }, n, TOKEN_LEAST - PICTURE_INSET, { lift: 0, drop: 0 })
   );
 }

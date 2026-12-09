@@ -206,15 +206,19 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
       // play; the part beyond the play keeps the screen at 0.26 H.
       expect(lift).toBeGreaterThanOrEqual(0);
       expect(drop).toBeGreaterThanOrEqual(-play);
-      if (lift > play)
+      // (the screen yields first where the rule needs the room, D135: only a full screen keeps 0.26 H)
+      if (lift > play && plan.screen === 'full')
         expect(plan.shape.screenBottom).toBeGreaterThanOrEqual(AT.screenLeast * a.height - 1e-6);
       // The screen ends between 0.26 H and 0.30 H where the plan fits, over every back-row lid under it.
       const { screenBottom } = plan.shape;
       expect(screenBottom).toBeLessThanOrEqual(AT.screenMost * a.height + 1e-9);
-      if (plan.fits) expect(screenBottom).toBeGreaterThanOrEqual(AT.screenLeast * a.height - 1e-9);
+      if (plan.fits && plan.screen === 'full')
+        expect(screenBottom).toBeGreaterThanOrEqual(AT.screenLeast * a.height - 1e-9);
       plan.idle.slice(0, plan.back).forEach((s) => {
         if (Math.abs(s.x - a.width / 2) < screenHalf(a.width) + LID_HALF * plan.box.picture)
-          expect(footOf(s.y, plan.box) - plan.box.reach).toBeGreaterThanOrEqual(screenBottom);
+          expect(footOf(s.y, plan.box) - plan.box.reach).toBeGreaterThanOrEqual(
+            screenBottom - 1e-6,
+          );
       });
       const middle = (spots: readonly Spot[]): Spot =>
         spots.reduce((m, s) => (Math.abs(s.x - a.width / 2) < Math.abs(m.x - a.width / 2) ? s : m));
@@ -354,6 +358,28 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
       plan.levels.slice(0, plan.back).forEach((level, i) => {
         expect(level).toBe(i % needs);
       });
+    }
+  });
+
+  it('lets the screen yield before the cases shrink: as in the template, lower, left out, then plates (D135)', () => {
+    for (const n of [12, 24, 30]) {
+      const plan = planRows(input, n);
+      const rule = mostFor(input, n, WIDEST);
+      const screen = { rule: 'full', 'screen-lower': 'lower', 'screen-out': 'out', plates: 'out' };
+      expect(plan.screen).toBe(screen[plan.limit]);
+      // A screen that yielded leaves the cases at the rule; only after it left may they be smaller.
+      if (plan.limit !== 'plates') expect(plan.box.picture).toBeGreaterThanOrEqual(rule - 0.5);
+      if (plan.limit === 'screen-out')
+        expect(plan.shape.screenBottom).toBe(AT.screenTop * a.height);
+      if (plan.limit === 'screen-lower')
+        expect(plan.shape.screenBottom).toBeLessThan(AT.screenLeast * a.height);
+      // Where the screen as in the template lets the rule fit, nothing yields.
+      if (planRows(input, n).limit !== 'rule')
+        expect(
+          [0, 0.5, 1].some(
+            (l) => planWith(input, n, rule, { lift: l * LINE_PLAY * a.height, drop: 0 }).fits,
+          ),
+        ).toBe(false);
     }
   });
 
