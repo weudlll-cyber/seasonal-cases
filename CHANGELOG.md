@@ -9,6 +9,26 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.43 (kit v0.57.1)
+
+- **The front case stands up into the front row** (D133): where the free floor in front of the front row is
+  too low for it, it takes the lowest foot at which its label and meaning stay inside the arena, over the
+  dimmed front row, and the row cases are no longer made smaller for its room.
+- **Plates on up to three levels** (D133): a tight row alternates its plates on as many levels as two plates
+  of one level need to be a plate and its gap apart (2 px now, was 4), at most three on a PC; every plate shows
+  ten characters. On the arc a plate also stands under the body of a lower neighbour that would cut into it.
+  Where the front row moves out for the front case and that would put a plate over a lid, it stays instead.
+- **Row cases at the template's rule, smaller only by what the plates need** (D133): the planner starts at the
+  rule and says why it went below it (`limit`: `rule` or `plates`, the stage's `data-limit`). 1920x950 and
+  1280x720 at the rule (86.8 and 56.8 px); 1024x600 at 25.5 to 26.5 px and 900x800 at 13 px, where the
+  stagger and the lids need the arena's height. The least case is 20 px (was 36); the stage's `max(36px)` on
+  the case's width is gone.
+- **The tag's name line** is as high as the show font's letters (1.3), so a short name is not clipped at a
+  32 px root font (the sweep's `cut text` on "bot-9").
+- **All-sizes test:** the row case at the rule or under it where `data-limit` says `plates`; the front
+  case's label and meaning inside the arena (in place of its body on the floor); plate levels in the
+  placement check (`e2e/stagePlates.ts`); 72 of 72 views pass.
+
 ## 1.2.0-rc.42 (kit v0.57.1)
 
 - **Row cases at the template's size where they fit** (D131): 1920x950 now plans its cases at the

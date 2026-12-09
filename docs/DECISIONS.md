@@ -737,3 +737,12 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   repository keeps `docs/HOW-TO-CHECK.md` with the exact, copyable way to run each check. Claude Code
   reads it before the first check of a task and writes into it, in the same commit, every check it had
   to search for, guess or retry.
+- **D133 — The front case stands up into the front row; plates keep ten characters on up to three levels (owner, 2026-12-09).**
+  Following the owner's yes of 2026-12-08 (the front case and the owner tag may lie over the dimmed rows while
+  a case is open): the front case's body no longer has to stand in front of the front row's feet line. It may
+  stand up into the dimmed front row, as far as needed so that the front case at 1.7 times a row case and
+  its labels ("Fallen Leaf", "No prize") fit inside the arena. This replaces that part of D131. Every owner
+  plate in the rows shows at least ten characters, always; plates are never shortened below that. Plates
+  stagger on up to three levels (alternating) to make room; where three levels are still not enough, the row
+  cases shrink below the template's rule, only by what the plates need. One rule for every PC size; the
+  plate stays directly under its own case (D127), each level at most one plate line lower than the one above.

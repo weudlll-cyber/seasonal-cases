@@ -148,6 +148,15 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Journey 1 read the front's meaning while it was still held empty and took a blank for a prize (red in
   CI 48157964670, journey 2 red after it); it now waits for the revealed meaning. CI on the final head:
   e2e red only for `stageSizes.spec.ts` (BACKLOG 106), everything else green.
+- **SC-N45 (2026-12-09):** `1.2.0-rc.43` (D133). The front case may stand up into the dimmed front row
+  (`rowsShift.ts` `frontOf`, the lowest foot its labels allow); plates stagger on up to three levels
+  (`plates.ts` `plateLevels`, `PC_LEVELS`; gap 2 px); the planner starts at the template's rule and sets
+  `limit` (`rule` or `plates`, shown as `data-limit`); the least case is 20 px and the stage no longer clamps it
+  at 36 px. `pnpm e2e:sizes`: 72 of 72 views pass (BACKLOG 106 closed). Row cases: 1920x950 86.8 px and
+  1280x720 56.8 px (the rule), 1024x600 25.5 to 26.5 px (58 to 60 %), 900x800 13 px (34 %), both `plates`. Needs
+  the owner's word: whether such small cases are acceptable there, or which lever to take (a plate line lower
+  than the kit's small text, a gap under 2 px, fewer cases in the front row). Pictures
+  `C:\Users\weudl\SeasonalCompare\cases\SC-N45-pictures\`.
 - **SC-T1 (2026-12-09):** documents only (D132): `docs/HOW-TO-CHECK.md`, the exact command for every
   check and helper, linked from CLAUDE.md "How we check" and "What runs" below.
 - **SC-N44 (2026-12-09):** `1.2.0-rc.42` (D131, K155). The front case's body stands on the floor in front of
@@ -332,8 +341,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.57.1, newest v0.57.1, current` (`pnpm kit:check`, 2026-12-08, end of task
-  SC-N43; v0.57.1's route fix, K154, is adopted, D129); the pin changes only on the owner's word,
+- **Kit:** `kit: pinned v0.57.1, newest v0.57.1, current` (`pnpm kit:check`, 2026-12-09, end of task SC-N45;
+  (earlier SC-N43); v0.57.1's route fix, K154, is adopted, D129); the pin changes only on the owner's word,
   branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139, the website's GAME-INTEGRATION.md §4) are not used

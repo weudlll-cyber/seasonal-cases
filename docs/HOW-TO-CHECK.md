@@ -148,12 +148,16 @@ SK_STAGE_SHOTS=C:/Users/weudl/SeasonalCompare/cases/<task>-pictures pnpm e2e:siz
 - Narrow it while working: `SK_STAGE_ONLY=1280x720,1024x600` (sizes), `SK_STAGE_COUNTS=24,30`,
   `SK_STAGE_THEMES=light`, each a comma list, put before `pnpm`. CI runs every view.
 - Pictures: `<size>-<theme>-<count>-<state>.png` (72 with no filter) and `findings.json` (per view:
-  the plan, `fits`, the findings by kind, and `allowed`, what the front case and the owner tag lie
-  over, D131) in the `SK_STAGE_SHOTS` folder. The run does not empty the folder.
+  the plan, `fits`, `limit` (`rule`, or `plates` where the planner says the plates need the room, D133),
+  the row case's width, the findings by kind, and `allowed`, what the front case and the owner tag lie
+  over, D131) in the `SK_STAGE_SHOTS` folder. The run does not empty the folder. While working, point it
+  at `.local/screens/<topic>` (git-ignored); `C:/Users/weudl/SeasonalCompare/...` is for the owner's final
+  pictures only, and nothing in it is deleted.
 - Read the findings with one `node -e` over `findings.json` (as in the SC-N44 report); a view
   fails where any list under `findings` is not empty.
-- Touches: ports 3980/5480, 3990/5485. Time: about 15 min for all 72 views.
-- Verified 2026-12-08.
+- Touches: ports 3980/5480, 3990/5485. Time: about 15 min for all 72 views; a narrowed run of three
+  sizes with 30 cases and one theme about 4 min.
+- Verified 2026-12-08 (all views); 2026-12-09 (narrowed, with `SK_STAGE_SHOTS` under `.local/screens`).
 
 ## The servers on this PC
 
@@ -364,3 +368,22 @@ pnpm exec vitest run apps/server/src/websiteRoutes.test.ts --reporter=dot
 - The stand-in website in the browser: the website-mode journeys (journey 4 and those that use
   `e2e/websiteServer.ts` / `e2e/standIn.ts`), run as in 8 (not yet verified).
 - Verified 2026-12-09 (the unit test).
+
+### 23. The row planner at a measured arena (no browser)
+
+```sh
+pnpm exec tsx C:/Users/weudl/AppData/Local/Temp/claude/s/<session>/scratchpad/plan.mts
+```
+
+- A scratch script (kept in the scratchpad, never in the repository) imports the planner by file URL
+  (`file:///C:/Users/weudl/seasonal-cases/apps/web/src/stage/rowsSearch.ts`, `rowsPlan.ts`, `frontBox.ts`,
+  `caseBox.ts`: `tsx` takes the repository's TypeScript as it is) and prints, per arena and count,
+  `planRows(input, n, 30)`: `plan.box.picture` against `mostFor(...)`, `fits`, `rests`, `stands`,
+  `limit`, `levels`, `shift`, `moved`. `input` is `{ width, height, fontPx: 16, fit, ratio: CASE_RATIO,
+parts: DEFAULT_PARTS }`; the arenas are the `plan` strings of `findings.json` (`width:height:fit`).
+  `planWith(input, n, picture, { lift, drop })` says why one size does not fit (its `rests` and `stands`,
+  the plates narrower than ten characters from `platesFor`).
+- Use it before a browser run to see what a planner change does at the four PC arenas (seconds, not
+  minutes); the browser run (10) is the proof.
+- Touches: nothing. Time: about 10 s.
+- Verified 2026-12-09.
