@@ -311,15 +311,15 @@ gh workflow run sweep.yml --ref kit/v0.44-adoption -f checks=probe
 ### 19. sk-compare
 
 ```sh
-USERPROFILE=C:/Users/weudl/seasonal-cases/.local/compare-home pnpm exec sk-compare --game cases --base <base-ref> --run "pnpm e2e --project=screens e2e/compare.spec.ts" > .local/logs/<task>-compare.log 2>&1
+pnpm exec sk-compare --game cases --base <base-ref> --root C:/Users/weudl/seasonal-cases/.local/compare-root --run "pnpm e2e --project=screens e2e/compare.spec.ts" > .local/logs/<task>-compare.log 2>&1
 ```
 
 - Once at the end of a chain that changes screens, base = the head the task started from. Run it in
-  the background.
-- `USERPROFILE` is redirected so it writes
-  `.local/compare-home/SeasonalCompare/cases/<kit version>/` (`index.md`, `old`, `new`, `changed`) and
-  never clears `C:\Users\weudl\SeasonalCompare` (it empties its whole `cases` folder first, kit
-  finding SC-N43).
+  the background. Never early: it compares the working tree, committed or not.
+- Kit v0.58.0 (K157): `--root` (or `SK_COMPARE_ROOT`) names the folder for the comparison, so it
+  writes under `.local/compare-root/cases/<kit version>/` and a run deletes only folders that carry
+  its `.sk-compare` marker; the redirected `USERPROFILE` is no longer needed. The `--run` must name
+  the spec file (or pass `--capture <files>`), else the run is refused before anything is cloned.
 - Touches: a temporary clone of the base, ports 3980–5485 of the browser tests. Time: about 5 min.
 - Output: the log's last lines list the changed screens; look at each `changed/*.png` (old left, new
   right).

@@ -4,10 +4,11 @@
  *
  * Responsibility: the website-mode ports and proxy secret (test values, never a real secret), and
  *                 the members the stand-in knows: their website ids, names, hosting rights and
- *                 steps (member 9: a 32-character name and three steps, for the header's run; members 20
+ *                 steps and figure (member 7's figure; member 9: a 32-character name and three steps, for the header's run; members 20
  *                 to 29: the owners of the all-sizes test, ./stageSizes.spec.ts).
  * Depends on:     @seasonal/kit/testing (types)
  */
+import { figureCode, randomFigure } from '@seasonal/kit';
 import type { StandInMember } from '@seasonal/kit/testing';
 
 export const GAME_PORT = 3990;
@@ -38,11 +39,17 @@ export const OWNERS = [
   'Josephine Albrecht',
 ] as const;
 
+// Member 7's figure as the website sends it (a seed no member id maps to, so the stand-in's own
+// per-role figure cannot be mistaken for it).
+export const ANA_FIGURE = figureCode(randomFigure('ana-website-figure'));
+
 export const MEMBERS: readonly StandInMember[] = [
   {
     id: 7,
     name: 'Ana',
     role: 'member',
+    // A fixed figure of the website's own: journey 4 proves it reaches the board (kit K161).
+    figure: ANA_FIGURE,
     steps: [{ ladder: 'holder', name: 'Golden', icon: STEP_ICON }],
   },
   { id: 8, name: 'Olga', role: 'member', canHost: true },
