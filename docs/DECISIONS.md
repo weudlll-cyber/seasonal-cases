@@ -746,3 +746,9 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   stagger on up to three levels (alternating) to make room; where three levels are still not enough, the row
   cases shrink below the template's rule, only by what the plates need. One rule for every PC size; the
   plate stays directly under its own case (D127), each level at most one plate line lower than the one above.
+- **D134 — More height for the stage; row cases sized for the show's own number of cases (owner, 2026-12-09).**
+  The stage screen sets the kit's docked chat strip lower (`--sk-dock-strip-height`, about 120 px; the chat
+  stays visible and scrolls), so the stage gains height at every size; the other screens keep the kit's
+  default. Row cases are sized for the show's real number of cases (fewer cases, larger cases; 30 cases
+  unchanged), by the same rule at every size. This replaces the cap at 30 cases of D120. Ten characters per
+  plate stay (D133).

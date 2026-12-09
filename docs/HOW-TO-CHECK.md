@@ -380,7 +380,7 @@ pnpm exec tsx C:/Users/weudl/AppData/Local/Temp/claude/s/<session>/scratchpad/pl
 - A scratch script (kept in the scratchpad, never in the repository) imports the planner by file URL
   (`file:///C:/Users/weudl/seasonal-cases/apps/web/src/stage/rowsSearch.ts`, `rowsPlan.ts`, `frontBox.ts`,
   `caseBox.ts`: `tsx` takes the repository's TypeScript as it is) and prints, per arena and count,
-  `planRows(input, n, 30)`: `plan.box.picture` against `mostFor(...)`, `fits`, `rests`, `stands`,
+  `planRows(input, n)` (sized for n itself since D134): `plan.box.picture` against `mostFor(input, n, ...)`, `fits`, `rests`, `stands`,
   `limit`, `levels`, `shift`, `moved`. `input` is `{ width, height, fontPx: 16, fit, ratio: CASE_RATIO,
 parts: DEFAULT_PARTS }`; the arenas are the `plan` strings of `findings.json` (`width:height:fit`).
   `planWith(input, n, picture, { lift, drop })` says why one size does not fit (its `rests` and `stands`,

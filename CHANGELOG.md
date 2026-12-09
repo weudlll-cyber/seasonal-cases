@@ -9,6 +9,27 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.44 (kit v0.58.0)
+
+- **Kit v0.58.0** (K157 to K166): pinned in the four package files. The stand-in website now sends a figure
+  per member; journey 4 proves the website's own figure (member 7's, `ANA_FIGURE` in `e2e/stubShared.ts`)
+  reaches the board. sk-compare is run with `--root`. The stage's fit has `grow: false` (a finding: the kit's
+  growth to 1.5 took the stage 24 px of height at 1280x720).
+- **A lower docked chat strip on the stage screen** (D134): `--sk-dock-strip-height: 120px` on the shell
+  while the route is the stage (`data-screen`), other screens keep the kit's default. Arena height 1920x950
+  490 to 560 px, 900x800 288 to 358 px; 1280x720 350 to 330 px and 1024x600 230 to 222 px (the kit's strip
+  was 100 px below 760 px high before; BACKLOG 108).
+- **Row cases sized for the show's own number of cases** (D134): the planner no longer caps a show at what
+  30 cases get. Case widths for 12 / 24 / 30 cases: 1920x950 115.7 / 108.5 / 86.8 px (was 86.8 for all),
+  1280x720 68.2 / 65.0 / 56.8 px (was 56.8), 1024x600 45.9 / 22.0 / 22.0 px (was 26.5 / 25.5 / 26.5), 900x800
+  84.7 / 47.6 / 38.1 px (was 13 for all). 30 cases are unchanged at the three larger sizes.
+- **The control row on one line at 900x800**: the hint takes what the buttons leave and the controls keep
+  their words together (`stageParts.css`); the stage gains 52 px there (arena 358 to 410 px).
+- **Plates keep 2 px of play from a lower neighbour's body** (`plates.ts`): 24 cases at 900x800 had a plate
+  1.1 px into its neighbour's body.
+- **Sweep:** the owner tag's ellipsis is allowed by name like `span.owner-name` (BACKLOG 107 closed).
+- **All-sizes test:** the template's rule is that of the show's own count; 72 of 72 views pass.
+
 ## 1.2.0-rc.43 (kit v0.57.1)
 
 - **The front case stands up into the front row** (D133): where the free floor in front of the front row is

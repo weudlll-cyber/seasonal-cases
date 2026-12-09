@@ -148,6 +148,15 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Journey 1 read the front's meaning while it was still held empty and took a blank for a prize (red in
   CI 48157964670, journey 2 red after it); it now waits for the revealed meaning. CI on the final head:
   e2e red only for `stageSizes.spec.ts` (BACKLOG 106), everything else green.
+- **SC-N46 (2026-12-09):** `1.2.0-rc.44`, kit v0.58.0 (D134). The stage screen sets the docked strip to 120 px
+  (`shell.css`, `data-screen` on the shell); the planner sizes row cases for the show's own count
+  (`rowsSearch.ts`; D120's cap at 30 is gone); the control row is one line at 900x800; the stage's fit has
+  `grow: false` (the kit's growth to 1.5 cost it height); the owner tag's ellipsis is allowed in the sweep
+  (BACKLOG 107 closed). Arena heights 1920x950 560, 1280x720 330, 1024x600 222, 900x800 410 px. Row cases for
+  12 / 24 / 30: 115.7 / 108.5 / 86.8 px (1920), 68.2 / 65.0 / 56.8 (1280), 45.9 / 22.0 / 22.0 (1024), 84.7 /
+  47.6 / 38.1 (900). `pnpm e2e:sizes`: 72 of 72. Needs the owner's word (BACKLOG 108): at 1024x600 with 24 and
+  30 cases the cases stay at 22 px, and the 120 px strip is taller than the kit's old 100 px on a short window.
+  Pictures `C:\Users\weudl\SeasonalCompare\cases\SC-N46-pictures\`.
 - **SC-N45 (2026-12-09):** `1.2.0-rc.43` (D133). The front case may stand up into the dimmed front row
   (`rowsShift.ts` `frontOf`, the lowest foot its labels allow); plates stagger on up to three levels
   (`plates.ts` `plateLevels`, `PC_LEVELS`; gap 2 px); the planner starts at the template's rule and sets
@@ -343,8 +352,10 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.57.1, newest v0.57.1, current` (`pnpm kit:check`, 2026-12-09, end of task SC-N45;
-  (earlier SC-N43); v0.57.1's route fix, K154, is adopted, D129); the pin changes only on the owner's word,
+- **Kit:** `kit: pinned v0.58.0, newest v0.58.0, current` (`pnpm kit:check`, 2026-12-09, end of task SC-N46;
+  v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage opts out with
+  `grow: false`, a finding), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is
+  adopted, D129); the pin changes only on the owner's word,
   branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139, the website's GAME-INTEGRATION.md §4) are not used
