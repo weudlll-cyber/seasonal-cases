@@ -7,7 +7,8 @@
  *         fits (at the owner's 1920x950 for 12, 24 and 30 cases); both rows on the template's lines within
  *         their play; the screen between 0.26 H and 0.30 H, clear of the back row; the case at the template's
  *         rule where that fits; the front case 1.7 row cases, its body on the floor in front of the front
- *         row's feet line; the back row never moves, the front row only where the floor is not enough and
+ *         row's feet line or, where that floor is too low, up into the front row with its labels inside the
+ *         arena (D133); the back row never moves, the front row only where the floor is not enough and
  *         no further than needed; the tag beside the front case; fewer cases spread over the full spans,
  *         which keep half a plate from the walls; more cases are never larger.
  */
@@ -226,11 +227,16 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
         Math.abs(footOf(front.y, plan.box) - sag(front, halfF) - AT.frontFoot * a.height - drop),
       ).toBeLessThanOrEqual(2);
       expect(plan.front).toBeCloseTo(FRONT_TIMES * plan.box.picture, 5);
-      // The front case's body stands on the floor in front of the front row's feet line where the plan fits.
-      if (plan.fits)
-        expect(plan.frontAt.foot - FRONT_FACE * plan.front).toBeGreaterThan(
-          AT.frontFoot * a.height + drop,
-        );
+      // The front case's label and meaning stand inside the arena where the plan fits (D133): its body on the
+      // free floor in front of the front row's feet line, or, where that floor is too low, up into the front row.
+      const { label, meaning } = DEFAULT_PARTS;
+      if (plan.fits) {
+        expect(plan.frontAt.foot + meaning + 1.5 * label + 8).toBeLessThanOrEqual(a.height + 1e-6);
+        const rowFoot = AT.frontFoot * a.height + drop;
+        const floorLeast = rowFoot + FRONT_FACE * plan.front;
+        const lowest = a.height - bottomLeast(a.height) - meaning - 1.5 * label - 8;
+        expect(plan.frontAt.foot).toBeGreaterThanOrEqual(Math.min(floorLeast, lowest) - 1e-6);
+      }
     }
   });
 

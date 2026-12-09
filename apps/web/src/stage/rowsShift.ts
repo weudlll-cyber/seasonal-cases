@@ -6,9 +6,10 @@
  * Responsibility: pure. From the rows as placed (./rowsPlan.ts, on the template's lines or parted by what
  *                 they need, D130): the front case, 1.7 row cases, stands centred on the free floor in front of
  *                 the front row, its body a gap in front of the front row's feet line, as low as the floor
- *                 lets it, so it clears the front row's plates where it can; its label and meaning stay on
- *                 the floor inside the arena (`frontOf`). Its lid and risen artifact may lie over the dimmed
- *                 rows behind it. Where the front case's body, label or meaning would still cover a front-row
+ *                 lets it, so it clears the front row's plates where it can; where the free floor is too low
+ *                 for that, it stands up into the dimmed front row as far as its label and meaning need to
+ *                 stay inside the arena, and never makes the row cases smaller for it (`frontOf`, D133). Its
+ *                 lid and risen artifact may lie over the dimmed rows behind it. Where the front case's body, label or meaning would still cover a front-row
  *                 case or plate, the front row makes room, the same at every size (`roomFor`): each case moves
  *                 out from the middle, x' = sign(dx) * (C + |dx| / L * (L - C)), with C as small as suffices;
  *                 where nothing is covered, nothing moves. The moved row keeps its cases apart and every plate
@@ -76,14 +77,17 @@ const blockRect = (b: Block, h: number): Rect => ({
 });
 
 /** The front case at a row case's picture width: its width, its column's bottom above the arena's bottom,
- * its shape; `floor` false where its body cannot stand in front of the front row's feet line with its label
- * and meaning inside the arena, or its rise would leave the arena's top. */
+ * its shape; `floor` false where its rise would leave the arena's top. The case never makes the row cases
+ * smaller: where the free floor in front of the front row is too low for its body (a gap in front of the
+ * row's feet line in the middle), it stands up into the dimmed front row as far as its label and meaning need
+ * to stay inside the arena (D133). */
 export function frontOf(input: ShiftInput, row: FrontRow, picture: number) {
   const { width: w, height: h, parts } = input;
   const cw = FRONT_TIMES * picture;
   const under = underFront(parts);
+  // The lowest its foot may stand: its label and meaning inside the arena, over the least room under them.
   const lowest = h - bottomLeast(h) - under;
-  // The body's top a gap in front of the front row's feet line in the middle (D131).
+  // On the free floor: the body's top a gap in front of the front row's feet line in the middle (D131).
   const least = row.foot(0) + GAP + FRONT_FACE * cw;
   // As low as the floor lets it: under the front row's bodies and plates above its body, its label and
   // meaning under those above them.
@@ -92,10 +96,10 @@ export function frontOf(input: ShiftInput, row: FrontRow, picture: number) {
   const over = (b: Block): number =>
     lowestOf(unders.filter((u) => u.x + u.half > b.x0 + 0.5 && u.x - u.half < b.x1 - 0.5));
   const clear = Math.max(over(sized.body) + GAP + FRONT_FACE * cw, over(sized.lower) + GAP);
-  const foot = Math.max(least, Math.min(lowest, clear));
+  const foot = Math.min(lowest, Math.max(least, clear));
   const bottom = h - foot - under;
   const at = frontShape({ width: w, height: h, parts, bottom }, cw);
-  return { cw, bottom, at, floor: least <= lowest + 1e-9 && foot - riseOf(parts, cw) >= 0 };
+  return { cw, bottom, at, floor: foot - riseOf(parts, cw) >= 0 };
 }
 
 /** The cases at `spots` as drawn, each opened (its lid's top to its foot, as wide as its front) and each

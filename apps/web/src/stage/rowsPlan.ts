@@ -17,10 +17,11 @@
  *                 back row's plates and the front row's ajar lids need more, the rows part by exactly what they
  *                 need (`partOf`), the back row up as far as the screen keeps 0.26 H, the front row down by the
  *                 rest. With a case at the front (./rowsShift.ts, D131) the back row and the front row stay;
- *                 the front case stands on the floor in front of the front row, which makes room only where
- *                 the front case would cover one of its cases or plates, and only as far as needed, else stays
- *                 under it; the owner tag stands beside the front case; both may lie over the dimmed rows
- *                 (D131, 2026-12-08). `planWith` plans one case size and play and says whether all of that
+ *                 the front case stands on the floor in front of the front row, or, where that floor is too
+ *                 low for it, up into the dimmed front row as far as its labels need to stay inside the arena
+ *                 (D133), which makes room only where the front case would cover one of its cases or plates, and
+ *                 only as far as needed, else stays under it; the owner tag stands beside the front case; both
+ *                 may lie over the dimmed rows (D131, 2026-12-08). `planWith` plans one case size and play and says whether all of that
  *                 holds (`fits`), the idle view alone (`rests`), the screen, front case and tag alone
  *                 (`stands`); ./rowsSearch.ts looks for the largest case that fits. Knows no
  *                 DOM: ./useArenaLayout.ts measures, ./StageSet.tsx draws the set.
