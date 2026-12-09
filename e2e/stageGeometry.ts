@@ -8,9 +8,9 @@
  * Responsibility: `stageFindings` reads the stage (./stageReads.ts: every case on the stage with its plate,
  *                 the case at the front with its label, pill and the owner badge, the set, the arena) and
  *                 returns, per assertion, the faults it found as short English lines; none means the
- *                 assertion holds, with no exemption of any kind (D130). The template's checks are
+ *                 assertion holds, with no exemption of any kind (D130). The plates' place is ./stagePlates.ts's, the template's checks are
  *                 ./stageTemplate.ts's.
- * Depends on:     @playwright/test (types), ./stageReads.ts, ./stageTemplate.ts
+ * Depends on:     @playwright/test (types), ./stageReads.ts, ./stagePlates.ts, ./stageTemplate.ts
  */
 import type { Page } from '@playwright/test';
 
@@ -26,7 +26,8 @@ import {
   type Part,
   type SetRead,
 } from './stageReads.js';
-import { feetOf, floorOf, frontOf, nameOf, screenOf, sizeOf } from './stageTemplate.js';
+import { underOf } from './stagePlates.js';
+import { feetOf, frontOf, labelsOf, nameOf, screenOf, sizeOf } from './stageTemplate.js';
 
 export interface Findings {
   // A case, lid, artifact, plate, pill, label or badge over another case or plate.
@@ -55,9 +56,9 @@ export interface Findings {
   readonly name: string[];
   // On a PC: a text shown smaller than the kit's small size (D130).
   readonly text: string[];
-  // On a PC with a case at the front: its body not on the floor in front of the front row's feet line (D131).
-  readonly floor: string[];
-  // On a PC: a row case more than 10 % off the template's rule (D131, ./stageTemplate.ts `ruleOf`).
+  // On a PC with a case at the front: its label or its meaning (the pill) not whole inside the arena (D133).
+  readonly labels: string[];
+  // On a PC: a row case above the template's rule, or more than 10 % under it where the planner does not say the plates need it (D131, D133, ./stageTemplate.ts `ruleOf`).
   readonly size: string[];
 }
 
@@ -95,38 +96,6 @@ function coversOf(items: readonly Item[]): { found: string[]; allowed: string[] 
         }
   });
   return { found, allowed };
-}
-
-/** A row's cases beside `c` (the nearest on each side) that stand in the high plate line. */
-function highNeighbours(c: CaseRead, cases: readonly CaseRead[]): Box[] {
-  const mid = (b: Box): number => (b.l + b.r) / 2;
-  const x = mid(c.picture ?? { l: 0, t: 0, r: 0, b: 0 });
-  const row = cases
-    .filter((o) => o !== c && o.back === c.back && o.picture !== null)
-    .map((o) => o.picture ?? { l: 0, t: 0, r: 0, b: 0 });
-  const left = row.filter((o) => mid(o) < x).sort((a, b) => mid(b) - mid(a))[0];
-  const right = row.filter((o) => mid(o) > x).sort((a, b) => mid(a) - mid(b))[0];
-  return [left, right].filter((o): o is Box => o !== undefined);
-}
-
-/**
- * Each plate directly under its own case (D129): centred on it, its top within 6 px under the case's foot; a
- * staggered row's low plate one plate height more, counted from the lower of its own and its neighbours'
- * feet: on a PC's arc the neighbour nearer the row's end stands lower, and the low plate keeps a plate line
- * under that neighbour's plate (./apps/web/src/stage/plates.ts).
- */
-function underOf(cases: readonly CaseRead[]): string[] {
-  return cases.flatMap((c) => {
-    const { picture: pic, plate: pb } = c;
-    if (pic === null || pb === null) return [];
-    const foot = c.low
-      ? Math.max(pic.b, ...highNeighbours(c, cases).map((o) => o.b)) - pic.b + (pb.b - pb.t) + 2
-      : 0;
-    const dx = (pb.l + pb.r) / 2 - (pic.l + pic.r) / 2;
-    const dy = pb.t - pic.b;
-    const off = Math.abs(dx) > 1 || dy < -1 || dy > 6 + foot;
-    return off ? [`case ${c.n}: dx ${px(dx)}, dy ${px(dy)}`] : [];
-  });
 }
 
 /**
@@ -201,7 +170,7 @@ const NONE: Findings = {
   front: [],
   name: [],
   text: [],
-  floor: [],
+  labels: [],
   size: [],
 };
 
@@ -216,6 +185,8 @@ export async function stageFindings(
   const arena = await readArena(page, pc);
   if (arena === null) return { findings: { ...NONE, outside: ['no arena'] }, allowed: [] };
   const set = await readSet(page);
+  // Why the planner sized the row cases as it did (`data-limit`, D133).
+  const limit = pc ? await page.locator('.arena-scroll').getAttribute('data-limit') : null;
   const template = pc
     ? {
         screen: screenOf(set, arena, cases),
@@ -223,8 +194,8 @@ export async function stageFindings(
         front: frontOf(set),
         name: nameOf(set),
         text: set.tiny.map((t) => `${t} under the small size ${px(set.small)} px`),
-        floor: floorOf(front, cases, arena),
-        size: sizeOf(set, arena, count),
+        labels: labelsOf(front, arena),
+        size: sizeOf(set, arena, { count, limit }),
       }
     : {};
   const { findings, allowed } = judged(pc, cases, { front, arena, set });
@@ -274,7 +245,7 @@ function judged(
   const findings: Findings = {
     ...NONE,
     covers: covers.found,
-    under: underOf(cases),
+    under: underOf(cases, arena.plateFont),
     ends: pc ? endsOf(cases, arena) : [],
     pill: pillOf(front, set),
     ten: short.filter((c) => !covered(c)).map(tenOf),

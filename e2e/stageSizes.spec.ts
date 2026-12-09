@@ -17,8 +17,9 @@
  *                 owner tag with its owner's whole player figure; on a PC also the template (D129, D130):
  *                 the screen shown and uncovered, its bottom 0.26 to 0.30 H, the rows' feet on their lines
  *                 (0.02 H of play; the rows may only part further), the front case 1.7 times a row case and
- *                 its body on the floor in front of the front row's feet line, a row case within 10 % of the
- *                 template's rule (D131), the tag's name no larger than the lead size, no text smaller than the
+ *                 its label and meaning inside the arena (D133), a row case at the template's rule (D131) or
+ *                 under it only where the planner says the ten-character plates need it (`data-limit`, D133),
+ *                 the tag's name no larger than the lead size, no text smaller than the
  *                 kit's small size. Every
  *                 look is held to all of it, with no exemption of any kind, at every PC size alike (D130);
  *                 `findings.json` keeps them for the report. The seal is the server's
@@ -87,6 +88,9 @@ interface Look {
   // the front case, a plate's ten characters or the tag without its room (./apps/web/src/stage/rowsPlan.ts).
   // The findings are asserted either way (D129).
   readonly fits: boolean;
+  // The planner's reason for the row case's size (`data-limit`, D133): `rule`, or `plates` where the ten-character
+  // plates, the ajar lids and the screen need more room than the template's rule leaves; null on a phone.
+  readonly limit: string | null;
   readonly findings: Findings;
   // What the front case and the owner tag lie over in the dimmed rows, allowed while a case stands open at
   // the front (D131, 2026-12-08), kept for the report: a view with an entry here passes only by that rule.
@@ -236,8 +240,9 @@ async function lookAt(
   const scroller = page.locator('.arena-scroll');
   const fits = (await scroller.getAttribute('data-fits')) === 'true';
   const plan = await scroller.getAttribute('data-plan');
+  const limit = await scroller.getAttribute('data-limit');
   const { rowCase } = await readSet(page);
-  looks.push({ size: name, theme, cases, state, rowCase, plan, fits, findings, allowed });
+  looks.push({ size: name, theme, cases, state, rowCase, plan, fits, limit, findings, allowed });
   if (SHOTS === '') return;
   await page.screenshot({ path: `${SHOTS}/${name}-${theme}-${String(cases)}-${state}.png` });
 }

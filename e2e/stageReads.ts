@@ -30,6 +30,8 @@ export interface CaseRead {
   n: string;
   back: boolean;
   low: boolean;
+  // Which level of its row's stagger its plate stands on (0: the highest, D133).
+  level: number;
   parts: Part[];
   picture: Box | null;
   plate: Box | null;
@@ -105,6 +107,7 @@ export function readCases(page: Page): Promise<CaseRead[]> {
         n: token.getAttribute('data-case') ?? '?',
         back: token.classList.contains('is-back'),
         low: token.classList.contains('is-low'),
+        level: Number(token.getAttribute('data-level') ?? 0),
         parts,
         picture: picture === null ? null : boxOf(picture),
         plate: plate === null ? null : boxOf(plate),
