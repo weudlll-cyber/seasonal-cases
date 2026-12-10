@@ -21,7 +21,8 @@
   top: 100%;
   right: var(--sk-gutter);
   z-index: 30;
-  width: min(100%, 26rem);
+  /* The bar's width less the gutter on both sides (the panel hangs from the right gutter). */
+  width: min(calc(100% - 2 * var(--sk-gutter)), 26rem);
   max-height: calc(var(--sk-visible-height, 100dvh) - var(--shell-height) - 7rem);
   overflow: auto;
   padding: var(--sk-space-1);

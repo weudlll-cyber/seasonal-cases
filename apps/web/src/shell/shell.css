@@ -162,7 +162,7 @@ label {
    It must be able to shrink: a card that never does pushes the page past its box, the page's scrollbar comes
    and goes with the form above it and the form moves on every frame (journey 5 after other specs). */
 :root[data-sk-view='desktop'] .shell .start-page .start-top > .sk-start-card {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-height: 0;
 }
 

@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react';
 
 import { api } from '../lib/base.js';
 import { Link } from '../lib/router.js';
+import { showName } from './showName.js';
 
 // The state in the words of the start card (./StartPage.tsx), so one thing has one name on every screen.
 const STATE_WORDS: Record<ShowSummary['state'], string> = {
@@ -25,14 +26,6 @@ const STATE_WORDS: Record<ShowSummary['state'], string> = {
   live: 'Live now',
   ended: 'Ended',
 };
-
-/** A show's name in the list (D138): its own name, else its season ("Autumn show"); the list holds many shows, so
- * no "next" or "last" here (the start card has those, ./StartPage.tsx). */
-function nameOf(show: ShowSummary): string {
-  if (show.name !== '') return show.name;
-  if (show.season === null) return 'Show';
-  return `${show.season[0]?.toUpperCase() ?? ''}${show.season.slice(1)} show`;
-}
 
 function Way({ show }: { show: ShowSummary }) {
   if (show.state === 'ended')
@@ -66,7 +59,7 @@ export function Lobby({ signature }: { signature: string }) {
         <ul className="lobby-list">
           {shows.map((s) => (
             <li key={s.id}>
-              <strong>{nameOf(s)}</strong>
+              <strong>{showName(s)}</strong>
               <span data-sk-volatile>{formatTime(s.createdAt)}</span>
               <span>{STATE_WORDS[s.state]}</span>
               <span>

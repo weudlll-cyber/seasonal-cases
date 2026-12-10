@@ -24,6 +24,7 @@ import { DevBoundary } from '../shell/DevBoundary.js';
 import { AdminAccounts } from './AccountsAdmin.js';
 import type { Act } from './QuickTestParts.js';
 import { SetupForm, type Setup } from './SetupForm.js';
+import { showName } from './showName.js';
 
 // The organiser's steps per show: path, label, tooltip.
 const STEPS: readonly (readonly [string, string, string])[] = [
@@ -60,11 +61,11 @@ function ShowList({ shows, busy, act, dev }: ShowListProps) {
       <ul className="admin-shows">
         {shows.map((s) => (
           <li key={s.id} data-show={s.id}>
-            <span className="admin-show-id" data-sk-volatile>
-              {s.id}
-            </span>
+            {/* The show by name (D138); its id is the tooltip, the id is no text to read. */}
+            <strong className="admin-show-name" title={s.id}>
+              {showName(s)}
+            </strong>
             <span>
-              {s.name === '' ? '' : `${s.name} · `}
               {s.state} · {counted(s.caseCount, 'case')} · {counted(s.winnerCount, 'winner')} ·{' '}
               <span data-sk-volatile>{formatTime(s.createdAt)}</span>
             </span>
