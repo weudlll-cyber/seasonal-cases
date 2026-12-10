@@ -120,8 +120,10 @@
 }
 
 @keyframes sc-fall {
+  /* To the confetti box's own bottom edge (its paint containment clips the rest), not a window's height. */
   to {
-    transform: translateY(110vh) rotate(540deg);
+    top: 100%;
+    transform: rotate(540deg);
   }
 }
 

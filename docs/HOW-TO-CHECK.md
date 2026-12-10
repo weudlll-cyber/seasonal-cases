@@ -190,6 +190,32 @@ SK_REVIEW_OUT=C:/Users/weudl/SeasonalCompare/cases/<task>-review pnpm e2e --proj
   is 934 px high at a 990 px window.
 - Verified 2026-12-09.
 
+### 11b. Contact sheets of the pictures
+
+```sh
+pnpm sheets C:/Users/weudl/SeasonalCompare/cases/<task>-review C:/Users/weudl/SeasonalCompare/cases/<task>-pictures C:/Users/weudl/SeasonalCompare/cases/<task>-sheets > .local/logs/<task>-sheets.txt 2>&1
+```
+
+- `tools/contactSheets.ts` (D138): one sheet per 24 pictures of each folder `<screen>` of the look-through (11) and
+  of the all-sizes folder per case count (10): thumbnails 480 px wide (portrait pictures 480 px high), each labelled
+  with its file name, written as `<screen>-<nn>.png` and `pictures-<count>-<nn>.png`. Chromium draws them. The
+  last line says `sheets made: N`. About 1 min for 300 pictures. It overwrites a sheet of the same name and deletes nothing.
+- Open every sheet (the Read tool shows a picture); open a single picture where a thumbnail looks off. The sheets
+  are for the whole look; read details from the single pictures.
+- Verified 2026-12-10.
+
+### 11c. The start screen's fit (30 players)
+
+```sh
+pnpm e2e --project=screens e2e/startFits.spec.ts --reporter=dot
+```
+
+- Plays a full registration board of 30 cases at every desktop window of `e2e/windows.ts` from 1024x600 up (and
+  1920x934), asserts the window is the one asked for, the board's `data-sk-fit="fit"` and no scroll of the docked
+  screen. It runs in CI's `e2e` job after the Chromium journeys (its own run, so the show is the current one) and
+  in the nightly `windows-150` job. About 30 s.
+- Verified 2026-12-10.
+
 ## The servers on this PC
 
 The owner's development servers and the preview run hidden in the background (a tool's background

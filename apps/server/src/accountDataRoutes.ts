@@ -40,7 +40,12 @@ async function ownAccount(ctx: Ctx, me: Me): Promise<Account> {
   if (account.kind === 'website') {
     throw new Refusal(403, 'Your account belongs to the website: delete or export it there.');
   }
-  if (account.kind !== 'local') throw new Refusal(403, 'Only a standalone account has data here.');
+  if (account.kind !== 'local') {
+    throw new Refusal(
+      403,
+      'A development sign-in keeps no data: only a standalone account has some.',
+    );
+  }
   return account;
 }
 

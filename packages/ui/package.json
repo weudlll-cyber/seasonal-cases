@@ -1,6 +1,6 @@
 {
   "name": "@sc/ui",
-  "version": "1.2.0-rc.47",
+  "version": "1.2.0-rc.48",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.60.1",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.60.2",
     "react": "19.3.1"
   },
   "devDependencies": {

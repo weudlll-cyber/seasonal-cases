@@ -7,7 +7,7 @@
  */
 import { z } from 'zod';
 
-import { RankSchema, RoleSchema, ShowStateSchema, StepSchema } from './show.js';
+import { RankSchema, RoleSchema, SeasonSchema, ShowStateSchema, StepSchema } from './show.js';
 
 export const NAME_MAX = 32;
 export const LABEL_MAX = 60;
@@ -53,6 +53,8 @@ export const ShowSummarySchema = z.object({
   id: z.string(),
   // The show's own name; empty where it has none (D137).
   name: z.string(),
+  // The season of the show's creation date: the lobby names a show without a name by it (D138).
+  season: SeasonSchema.nullable(),
   state: ShowStateSchema,
   caseCount: z.number().int(),
   winnerCount: z.number().int(),

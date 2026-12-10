@@ -72,7 +72,7 @@ jobs:
       - name: The all-sizes stage test at the 150 % windows
         run: pnpm e2e:sizes --reporter=dot
       - name: The size specs at the 150 % windows
-        run: pnpm e2e --project=screens e2e/noScroll.spec.ts e2e/stageOverlap.spec.ts e2e/ownerView.spec.ts --reporter=dot
+        run: pnpm e2e --project=screens e2e/noScroll.spec.ts e2e/startFits.spec.ts e2e/stageOverlap.spec.ts e2e/ownerView.spec.ts --reporter=dot
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

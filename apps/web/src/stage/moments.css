@@ -21,7 +21,7 @@
   top: 100%;
   right: var(--sk-gutter);
   z-index: 30;
-  width: min(92vw, 26rem);
+  width: min(100%, 26rem);
   max-height: calc(var(--sk-visible-height, 100dvh) - var(--shell-height) - 7rem);
   overflow: auto;
   padding: var(--sk-space-1);

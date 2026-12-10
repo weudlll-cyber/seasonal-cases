@@ -1,7 +1,7 @@
 /**
  * @file   e2e/noScroll.spec.ts
- * @brief  Asserts that the PC stage never scrolls: not the arena, not the page (SC-N31 piece 8, D120), and that the
- *         start screen with a full registration board does not scroll as a page (SC-N49, D137).
+ * @brief  Asserts that the PC stage never scrolls: not the arena, not the page (SC-N31 piece 8, D120). The start
+ *         screen's own test is ./startFits.spec.ts.
  *
  * Responsibility: with the kit's chat dock and call place present (the e2e stack has them), at the three
  *                 PC sizes (1920x950, 1280x720, 1024x600) and 30 cases, in light and dark: the arena's
@@ -69,46 +69,6 @@ async function expectNone(page: Page, when: string, tolerance = RESTING): Promis
     'fit',
   );
 }
-
-/** The docked screen's overflow in px: the start page's own scroll (its cases scroll inside their box). */
-async function mainOverflow(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    const main = document.querySelector<HTMLElement>('.sk-docked-main');
-    return (main?.scrollHeight ?? 0) - (main?.clientHeight ?? 0);
-  });
-}
-
-// First in the file: the start page shows the show that is current, and the stage test below leaves a live one
-// on the shared server, which has no route to end it.
-test('the start screen with 30 cases and a full board does not scroll as a page (D137)', async ({
-  page,
-}) => {
-  await signInApi(page.request, 'Mia', 'organiser');
-  const made = await page.request.post('/api/shows', {
-    data: { cases: 30, winners: 3, labels: [] },
-    ...OWN_PAGE,
-  });
-  const { id } = (await made.json()) as { id: string };
-  for (const what of ['open', 'bots']) {
-    expect((await page.request.post(`/api/shows/${id}/${what}`, OWN_PAGE)).ok()).toBe(true);
-  }
-  await page.goto('/');
-  await expect(page.getByRole('region', { name: 'Registration board' })).toBeVisible();
-  for (const size of [...DESKTOP, { width: 1920, height: 934, scale: 1, name: '1920x934' }]) {
-    await setWindow(page, size);
-    await page.waitForTimeout(700);
-    const at = `${String(size.width)}x${String(size.height)}`;
-    // The board takes its column, so the kit's fit does not mark it (or the card) as scrolling.
-    await expect(page.locator('.board-screen'), `${at}: the board's fit mark`).toHaveAttribute(
-      'data-sk-fit',
-      'fit',
-    );
-    expect(
-      await mainOverflow(page),
-      `${at}: the start screen scrolls as a page`,
-    ).toBeLessThanOrEqual(1);
-  }
-});
 
 test('the PC stage never scrolls, idle, held, in flight and back (dock present)', async ({
   page,

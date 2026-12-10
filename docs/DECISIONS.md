@@ -803,3 +803,7 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
      windows in between once for every game; no game scans more sizes. In Cases they are in `e2e/windows.ts` only
      with `SK_WINDOWS_150=1`, and the nightly job `windows-150` (`.github/workflows/browsers.yml`) sets it.
      This task stays on kit v0.60.1; v0.60.2 follows in the next task.
+- **D138 — The "All shows" panel and the contact sheets (owner, 2026-12-10).** The "All shows" panel on the start
+  screen may show only part of its list, with the kit's "More below" fade, and scroll inside its box, so that the
+  start screen fits its window. The look-through is reviewed through contact sheets (`pnpm sheets`, HOW-TO-CHECK),
+  so that every picture is seen.

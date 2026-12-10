@@ -2,7 +2,7 @@
  * @file   apps/web/src/screens/Lobby.tsx
  * @brief  The lobby on the start page: every show, newest first, with the way to it.
  *
- * Responsibility: one line per show with its state, cases, prizes and date (DECISIONS D24). The
+ * Responsibility: one line per show with its name, state, cases, prizes and date (DECISIONS D24, D138). The
  *                 stage follows the current show, so a sealed or live show links to the stage and
  *                 an ended one to its result. Read again whenever the current show changes. The list grows
  *                 with the shows, so it scrolls inside its own box, the kit's ScrollBox (D137), and the
@@ -25,6 +25,14 @@ const STATE_WORDS: Record<ShowSummary['state'], string> = {
   live: 'Live now',
   ended: 'Ended',
 };
+
+/** A show's name in the list (D138): its own name, else its season ("Autumn show"); the list holds many shows, so
+ * no "next" or "last" here (the start card has those, ./StartPage.tsx). */
+function nameOf(show: ShowSummary): string {
+  if (show.name !== '') return show.name;
+  if (show.season === null) return 'Show';
+  return `${show.season[0]?.toUpperCase() ?? ''}${show.season.slice(1)} show`;
+}
 
 function Way({ show }: { show: ShowSummary }) {
   if (show.state === 'ended')
@@ -58,6 +66,7 @@ export function Lobby({ signature }: { signature: string }) {
         <ul className="lobby-list">
           {shows.map((s) => (
             <li key={s.id}>
+              <strong>{nameOf(s)}</strong>
               <span data-sk-volatile>{formatTime(s.createdAt)}</span>
               <span>{STATE_WORDS[s.state]}</span>
               <span>

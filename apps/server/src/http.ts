@@ -9,7 +9,7 @@
  *                 ./config.js (types), ./session.js
  */
 import type { Outcome, ShowService } from '@sc/application';
-import { canDirect, type Me, type ShowSummary } from '@sc/contracts';
+import { canDirect, SEASONS, type Me, type ShowSummary } from '@sc/contracts';
 import type { ShowModel } from '@sc/domain';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { z } from 'zod';
@@ -68,6 +68,7 @@ export function summary(model: ShowModel): ShowSummary {
   return {
     id: model.id,
     name: model.name,
+    season: SEASONS.find((s) => s === model.blank.season) ?? null,
     state: model.state,
     caseCount: model.caseCount,
     winnerCount: model.prizes.length,

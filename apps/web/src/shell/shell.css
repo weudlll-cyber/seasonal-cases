@@ -140,10 +140,6 @@ label {
   overflow-y: auto;
 }
 
-.shell .stage-screen {
-  --dock-reserve: 0px !important;
-}
-
 /* The start page fits its window (D137): its fixed parts keep their height and the board takes what is left;
    the cases scroll inside it (the kit's ScrollBox), not the page. */
 /* On a phone the page scrolls as a whole (the kit marks the layout on <html>, K164). */
@@ -220,18 +216,13 @@ label {
    row leaves (D110). */
 .shell .stage-column {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  height: 100%;
+  min-height: 0;
 }
 
 /* Full screen shows the column alone on the browser's black: it brings the page's own background,
    or the row's facts would be dark text on black. */
 .shell .stage-column:fullscreen {
   background: var(--sk-page-background);
-}
-
-.shell .stage-column .stage-screen {
-  flex: 1;
-  min-height: 0;
-  height: auto;
 }

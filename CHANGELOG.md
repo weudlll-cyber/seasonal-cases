@@ -9,6 +9,24 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.48 (kit v0.60.2)
+
+- **Kit v0.60.2** (K168): pinned in the four package files. The game no longer tells the fit about a view
+  change (the stage's signature is `caseCount:step`, `Stage.tsx`); the kit's fit settles on its own.
+- **The start screen with 30 players fits its window** (D137, D138): the card and the board no longer size the
+  grid's rows (`contain: size`, `shell.css`), so the page does not scroll; the "All shows" panel shows part of
+  its list with the kit's "More below" and scrolls inside its box.
+- **"All shows" names each show** (D138): the show's own name, else its season ("Autumn show"); the show summary
+  carries `season`.
+- **"Download my data"** is fetched by the page and saved as a file; a refusal (a development sign-in has no
+  data) is a sentence on the page, never the server's raw JSON (`AccountPage.tsx`).
+- **No window measure of the game's own on the stage** (K155): the stage screen takes the box the stage column
+  leaves it (`stage.css`, `shell.css`), `--dock-reserve` is gone, the focus panel's width is the bar's, the
+  confetti falls to its box's edge. The focus panel's height still reads `--shell-height` (BACKLOG 112).
+- **Tests:** the start screen's fit test is its own spec, `e2e/startFits.spec.ts`, and checks that the window is the
+  one asked for; it runs in CI's `e2e` job and in the nightly `windows-150` job. `pnpm sheets` makes contact
+  sheets of the pictures (`tools/contactSheets.ts`, HOW-TO-CHECK 11b).
+
 ## 1.2.0-rc.47 (kit v0.60.1)
 
 - **Four fixes** (SC-N49, D137): no "rank 0" in the header, the account page or the registration board for a

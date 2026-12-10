@@ -10,8 +10,7 @@
  *                 direction holder gets the bar, "Begin" and clickable cases (once begun). The
  *                 screen scales down evenly where there is no room (the kit's `useFitScale`, the
  *                 cases' floors of `data-sk-game="cases"`, fitted again once the show font has
- *                 loaded: `afterFonts`) and keeps the dock's height free
- *                 (DECISIONS D7); the cases sit in a named area ("Cases"). On a phone the rows scroll
+ *                 loaded: `afterFonts`) and takes the box the docked screen leaves it (D7, D138); the cases sit in a named area ("Cases"). On a phone the rows scroll
  *                 down with the screen and the front case with the owner's badge stands over them in
  *                 the part in sight (D126). On a phone the bar lives in the direction panel of the show's row above the stage
  *                 (`barInline`, ../shell/FocusBar.tsx, D110). An organiser or admin who does not
@@ -23,9 +22,9 @@
  *                 ./flip.js, ./StageSet.js, ./StudioSet.js, ./travel.js, ./arenaStyle.js,
  *                 ./useArenaLayout.js
  */
-import { useDockReserve, useDockView, useFitScale } from '@seasonal/kit/react';
+import { useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
-import { useRef, type CSSProperties } from 'react';
+import { useRef } from 'react';
 
 import { useApplauseStep, type ApplauseStep } from './applause.js';
 import { FocusBar } from '../shell/FocusBar.js';
@@ -135,17 +134,9 @@ function holderActions(show: PublicShowView, isHolder: boolean, direct: Direct) 
   return { onSelect, begin };
 }
 
-/** The stage's CSS variables: the motion's timings and the dock's height. */
-function stageStyle(motion: ReturnType<typeof motionOf>, reserve: number): CSSProperties {
-  return { ...motionVars(motion), '--dock-reserve': `${String(reserve)}px` } as CSSProperties;
-}
-
 /** The stage's evenly scaled fit (the kit's, with its design size); again once the show font has loaded. */
 function useStageFit(caseCount: number, step: string) {
-  // The view (the kit's mark, K164) is part of what the fit is of: a window that turns from a phone's layout to a
-  // PC's is fitted again once the stage has the new one (SC-N49).
-  const view = useDockView();
-  return useFitScale<HTMLElement>('cases', `${String(caseCount)}:${step}:${view}`, true, {
+  return useFitScale<HTMLElement>('cases', `${String(caseCount)}:${step}`, true, {
     afterFonts: true,
   });
 }
@@ -213,7 +204,6 @@ function DirectionLine(props: StageProps & { lost: boolean }) {
 
 export function Stage(props: StageProps) {
   const { show, organiser, me, direct, applause = null, sound } = props;
-  const reserve = useDockReserve();
   const cheer = useApplauseStep(applause);
   const { selected, step, begun } = show.live;
   const fitRef = useStageFit(show.caseCount, step);
@@ -224,7 +214,7 @@ export function Stage(props: StageProps) {
   const { onSelect, begin } = holderActions(show, holding, direct);
   const motion = motionOf(show.presentation);
   const returning = useReturn(selected, motion.travelMs);
-  const style = stageStyle(motion, reserve);
+  const style = motionVars(motion);
   const opening = show.state === 'live' && !begun;
   return (
     <div className="stage-column" ref={column}>
