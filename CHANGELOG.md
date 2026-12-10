@@ -11,6 +11,9 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
 ## 1.2.0-rc.48 (kit v0.60.2)
 
+- **Admin lists shows by name; one helper** (`screens/showName.ts`: the name, else "<Season> show") serves the
+  lobby and the admin list; the admin row shows the id only as a tooltip. The stage's focus panel stays inside
+  the gutters on a phone (`moments.css`); the start card keeps its content height (`flex: 1 1 auto`).
 - **Kit v0.60.2** (K168): pinned in the four package files. The game no longer tells the fit about a view
   change (the stage's signature is `caseCount:step`, `Stage.tsx`); the kit's fit settles on its own.
 - **The start screen with 30 players fits its window** (D137, D138): the card and the board no longer size the

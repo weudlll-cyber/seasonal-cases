@@ -362,6 +362,11 @@ gh workflow run sweep.yml --ref kit/v0.44-adoption -f checks=probe
   (it reproduces the GitHub finding, a few minutes; search the log for `sweep found`; it stores no
   pictures).
 - Verified 2026-12-09 (the GitHub form and the local form).
+- One job's log when `gh run view` answers 503 or is too long:
+  `gh api repos/weudlll-cyber/seasonal-cases/actions/jobs/<job-id>/logs > .local/logs/<task>-job.txt`
+  (job ids: `gh run view <run-id> --json jobs`). Verified 2026-12-10.
+- The look-through and the all-sizes test each need the machine to themselves: a typecheck or unit
+  run at the same time closed the browser once ("Target page, context or browser has been closed").
 
 ## Comparing and pictures
 

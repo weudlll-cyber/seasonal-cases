@@ -148,6 +148,16 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Journey 1 read the front's meaning while it was still held empty and took a blank for a prize (red in
   CI 48157964670, journey 2 red after it); it now waits for the revealed meaning. CI on the final head:
   e2e red only for `stageSizes.spec.ts` (BACKLOG 106), everything else green.
+- **SC-N50 (2026-12-10):** `1.2.0-rc.48`, kit v0.60.2 (D138). The kit's fit measures a part that ends flush
+  with its box at its natural height, so the stage screen's `calc(100dvh ...)` height, `--dock-reserve`,
+  `useDockView` and the opening card's `max-height`/`overflow` are gone (the last one the kit counted as a
+  scroll). "All shows" and the admin list name each show (`screens/showName.ts`), "Download my data" shows a
+  sentence instead of raw JSON, the start screen's 1920x950 fit test (`e2e/startFits.spec.ts`) applies the
+  window and runs in CI and in the nightly windows-150 job. Window measures that stay: BACKLOG 112; BACKLOG 113
+  explained (the transparent box over the top row's lids is 3.6 px higher than the arena; nothing visible is cut).
+  ResizeObserver loop messages are still in the vite log under v0.60.2. Pictures
+  `...\SeasonalCompare\cases\SC-N50-pictures\`, `...-review\`, contact sheets `...-sheets\`
+  (`pnpm sheets <review> <pictures> <out>`, HOW-TO-CHECK 11c).
 - **SC-N49 (2026-12-10):** `1.2.0-rc.47`, kit v0.60.1 (D137). Four fixes (no "rank 0", the artifact sign clear of
   the case number, the phone's front labels once, the look-through captures ceremony and result), the optional
   show name, the kit v0.60.1 adoption (the game's own px media queries, gem sizes, `PHONE_BELOW`, `grow: false`
@@ -376,8 +386,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.60.1, newest v0.60.1, current` (`pnpm kit:check`, 2026-12-10, end of task SC-N49;
-  v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
+- **Kit:** `kit: pinned v0.60.2, newest v0.60.2, current` (`pnpm kit:check`, 2026-12-10, end of task SC-N50;
+  v0.60.2 is adopted (SC-N50 entry); v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is
   adopted, D129); the pin changes only on the owner's word,
   branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
