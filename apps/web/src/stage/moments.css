@@ -58,12 +58,11 @@
   align-items: center;
   gap: var(--sk-space-1);
   max-width: min(92%, 40rem);
-  /* Never taller than the stage: at the 32 px root font and on a low stage the card scrolls inside itself
-     (title, facts, table and "Begin" all stay reachable) instead of being cut at the stage's top (SC-N33). */
-  max-height: calc(94% - var(--sk-space-1));
-  overflow-y: auto;
-  /* A smaller top and bottom than the sides: at 1024x600 the card was 2 px taller than the stage let it be, scrolled
-     inside itself, and the kit's fit counted that as hidden content (SC-N49). */
+  /* No height limit and no scroll of its own (SC-N50): the kit's fit measures a part that fills its box at its natural
+     height (v0.60.2), and a card limited by a share of that shorter stage scrolled inside itself, which the fit counts as
+     hidden content. The card is part of the fitted screen: where it does not fit, the fit shrinks it (SC-N33's
+     32 px root font included), and the kit's last resort is the screen's own scroll. */
+  /* A smaller top and bottom than the sides, so the card stays low (SC-N49). */
   padding: var(--sk-space-1) var(--sk-space-3);
   border-radius: var(--sk-radius-card);
   background: var(--sk-color-card);

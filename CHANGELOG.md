@@ -23,6 +23,9 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 - **No window measure of the game's own on the stage** (K155): the stage screen takes the box the stage column
   leaves it (`stage.css`, `shell.css`), `--dock-reserve` is gone, the focus panel's width is the bar's, the
   confetti falls to its box's edge. The focus panel's height still reads `--shell-height` (BACKLOG 112).
+- **The opening card has no height limit and no scroll of its own** (`moments.css`): v0.60.2 measures a part that
+  fills its box at its natural height, so a card limited to a share of the stage scrolled inside itself and the
+  fit counted it as hidden content (the sweep found it at 1920x950, 1280x720 and 1024x600).
 - **Tests:** the start screen's fit test is its own spec, `e2e/startFits.spec.ts`, and checks that the window is the
   one asked for; it runs in CI's `e2e` job and in the nightly `windows-150` job. `pnpm sheets` makes contact
   sheets of the pictures (`tools/contactSheets.ts`, HOW-TO-CHECK 11b).
