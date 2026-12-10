@@ -64,7 +64,9 @@ function Reveal({ result }: { result: ShowResult }) {
       {result.cases.map((c) => (
         <li key={c.number} className={c.artifact.prizeSlot === null ? '' : 'is-prize'}>
           <span className="result-number show-font">{c.number}</span>
-          <ArtifactEmblem artifact={c.artifact} />
+          {/* A blank's name ("Fallen Leaf") is read out and shown in the list below; only a prize's name
+              stands in its cell, so the reveal is lean enough to show every case at 1024x600 (SC-N51). */}
+          <ArtifactEmblem artifact={c.artifact} nameHidden={c.artifact.prizeSlot === null} />
         </li>
       ))}
     </ol>

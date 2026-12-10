@@ -9,7 +9,8 @@
  *                 the least plaque width take balanced lines, at most two (one on a screen under 700 px
  *                 high), the rest scrolling down inside the row: the row never scrolls sideways on a PC,
  *                 and the arena gets the rest. The commitment stands at the row's end. On a phone the row stays above the stage while the cases
- *                 scroll (sticky), every plaque is short and the row swipes sideways. A pressed plaque
+ *                 scroll (sticky), every plaque is short and whole (at most 85 % of the row, words wrapped) and the row swipes sideways a plaque
+ *                 at a time, a soft shadow at its end saying that more follow (SC-N51). A pressed plaque
  *                 (`data-open`) shows its full state. A plaque in play is plain, a found one keeps its
  *                 colours, the one open at the front glows in Autumn's colour. Colours only from the
  *                 kit's tokens; text in the scaled tokens.
@@ -190,18 +191,43 @@
   z-index: 5;
 }
 
+/* The row swipes sideways, a plaque at a time (SC-N51, D136 point 3): each plaque stays whole (it is at most 85 % of the
+   row, so the next one always shows its edge, and its words wrap instead of being cut), the row snaps to a plaque,
+   and a soft shadow at the row's end says that more plaques follow, until the last one is reached. The shadow is the
+   classic "scroll shadows": one pair fixed to the row, one pair scrolling with the content that covers it at the ends. */
 :root[data-sk-view='phone'] .plaque-row {
+  --row-ground: var(--sk-sidebar-background);
+  --row-shadow: color-mix(in srgb, var(--sk-color-text) 28%, transparent);
   overflow-x: auto;
+  scroll-snap-type: x proximity;
   scrollbar-width: thin;
+  background:
+    linear-gradient(to right, var(--row-ground) 30%, transparent) left center / 1.5rem 100%
+      no-repeat local,
+    linear-gradient(to left, var(--row-ground) 30%, transparent) right center / 1.5rem 100%
+      no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--row-shadow), transparent) left center / 0.75rem
+      100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--row-shadow), transparent) right center /
+      0.75rem 100% no-repeat scroll;
 }
 
 :root[data-sk-view='phone'] .plaque-list {
   display: flex;
-  width: max-content;
+  width: 100%;
 }
 
 :root[data-sk-view='phone'] .plaque {
   flex: none;
+  max-width: 85%;
+  scroll-snap-align: start;
+}
+
+/* Where a plaque is capped its name and state wrap, never cut. */
+:root[data-sk-view='phone'] .plaque :is(.plaque-head, .plaque-name, .plaque-short) {
+  flex-wrap: wrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 :root[data-sk-view='phone'] .plaque:not([data-open='true']) .plaque-status {
