@@ -92,7 +92,9 @@
   position: absolute;
   inset: 0;
   z-index: 5;
-  overflow: hidden;
+  /* Clipped by paint containment, not `overflow: hidden`: the falling pieces are no hidden content for the
+     kit's fit, which counted them (354 px) and marked the ceremony's stage `scroll` (SC-N49). */
+  contain: paint;
   pointer-events: none;
 }
 
@@ -176,6 +178,21 @@
 
 .direction-confirm-text {
   font-weight: var(--sk-font-weight-strong);
+}
+
+/* While the question is open it is the whole bar: the other controls step aside, so the bar keeps its one line
+   (a second row was 40 px over the stage at 1024x600 and the kit's fit marked the stage `scroll`, SC-N49). */
+.direction-bar:has(.direction-confirm) > :not(.direction-confirm, .direction-error) {
+  display: none;
+}
+
+.direction-bar:has(.direction-confirm) > .direction-confirm {
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.direction-bar:has(.direction-confirm) .direction-confirm-text {
+  margin-right: auto;
 }
 
 .direction-error {

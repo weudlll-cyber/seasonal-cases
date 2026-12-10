@@ -22,6 +22,7 @@
  */
 import { useDockView } from '@seasonal/kit/react';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 
 import type { Layout, Spot } from './spots.js';
 import { DEFAULT_PARTS, FRONT_LEAST, preferredFront, type FrontParts } from './frontBox.js';
@@ -267,19 +268,19 @@ export function useArenaLayout(
     lay();
     // A test's DOM has neither a size nor a ResizeObserver.
     if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(lay);
+    // A new plan is committed at once, not at React's next turn: the kit's fit measures in the next frame, and a
+    // stage still at the old plan's places would be measured as over its box, marked `scroll` and stay so (SC-N49).
+    const replan = (): void => {
+      flushSync(lay);
+    };
+    const observer = new ResizeObserver(replan);
     observer.observe(el);
     // The screen's own height changes the room a phone's arena and front case have.
     const screen = el.closest('.stage-screen');
     if (screen !== null) observer.observe(screen);
     // The fit scale (`--fit`, the kit's `useFitScale`) is set on the screen's style and changes the
     // cases' size without changing the arena's box: plan again when the style changes.
-    const styled =
-      typeof MutationObserver === 'undefined'
-        ? null
-        : new MutationObserver(() => {
-            lay();
-          });
+    const styled = typeof MutationObserver === 'undefined' ? null : new MutationObserver(replan);
     if (screen !== null) styled?.observe(screen, { attributes: true, attributeFilter: ['style'] });
     return () => {
       observer.disconnect();

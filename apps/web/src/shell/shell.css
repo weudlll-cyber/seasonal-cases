@@ -159,8 +159,38 @@ label {
   min-height: 0;
 }
 
+/* The card takes what the page leaves it, as the kit's own rule has it inside the docked screen (frames.css): it is
+   fitted to a box of a definite height, not to its own content's, so a fractional height is never "over" (SC-N49). */
+:root[data-sk-view='desktop'] .shell .start-page .start-top > .sk-start-card {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* With a board the page is two columns: the card above the lobby on the left, the board the page's whole height
+   on the right (its cases scroll in their box). */
+:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) {
+  display: grid;
+  grid-template:
+    'top board' minmax(min-content, 2fr)
+    'lobby board' minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--sk-space-2);
+}
+
+:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .start-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-2);
+  grid-area: top;
+}
+
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .lobby {
-  max-height: 34%;
+  grid-area: lobby;
+  align-self: start;
+  max-height: 100%;
+}
+
+:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .board-screen {
+  grid-area: board;
 }
 
 :root[data-sk-view='desktop'] .shell .start-page .lobby-scroll {
@@ -171,8 +201,6 @@ label {
 }
 
 :root[data-sk-view='desktop'] .shell .start-page > .board-screen {
-  flex: 1 1 0;
-  height: auto;
   min-height: 0;
 }
 

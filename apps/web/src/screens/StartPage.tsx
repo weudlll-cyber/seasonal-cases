@@ -116,7 +116,9 @@ function ShowCard({ show }: { show: PublicShowView }) {
         </p>
       }
       facts={[counted(show.caseCount, 'case'), counted(show.winnerCount, 'prize'), takenText(show)]}
-      signature={`${show.id}:${show.state}`}
+      // The card fits again when what it says changes (the picks come in while it is open) and once the fonts are in.
+      signature={`${show.id}:${show.state}:${takenText(show)}:${titleText(show)}`}
+      fit={{ afterFonts: true }}
     />
   );
 }
@@ -146,22 +148,21 @@ export function StartPage({ me, mode, feed, showId, onSignIn, onEnter }: StartPa
       </header>
       {/* Website mode signs in through the website (the header's link); local mode has its own
           accounts, and the development sign-in too in development (DECISIONS D24). */}
-      {localGuest && <AccountEntry onEnter={onEnter} />}
-      {localGuest && mode.dev && onSignIn !== undefined && <DevSignInForm onSignIn={onSignIn} />}
-      {showId === null && <p className="sk-panel">There is no show yet.</p>}
-      {show !== null && (
-        <>
-          <ShowCard show={show} />
-          {show.state === 'registration' && (
-            <RegistrationBoard
-              show={show}
-              me={me}
-              personal={feed.personal}
-              error={error}
-              {...(onClaim === undefined ? {} : { onClaim })}
-            />
-          )}
-        </>
+      {/* The top block: on a PC with a board it is the left column, the board stands beside it (./screens.css). */}
+      <div className="start-top">
+        {localGuest && <AccountEntry onEnter={onEnter} />}
+        {localGuest && mode.dev && onSignIn !== undefined && <DevSignInForm onSignIn={onSignIn} />}
+        {showId === null && <p className="sk-panel">There is no show yet.</p>}
+        {show !== null && <ShowCard show={show} />}
+      </div>
+      {show?.state === 'registration' && (
+        <RegistrationBoard
+          show={show}
+          me={me}
+          personal={feed.personal}
+          error={error}
+          {...(onClaim === undefined ? {} : { onClaim })}
+        />
       )}
       <Lobby signature={show === null ? '' : `${show.id}:${show.state}`} />
     </main>

@@ -98,6 +98,11 @@ test('the start screen with 30 cases and a full board does not scroll as a page 
     await setWindow(page, size);
     await page.waitForTimeout(700);
     const at = `${String(size.width)}x${String(size.height)}`;
+    // The board takes its column, so the kit's fit does not mark it (or the card) as scrolling.
+    await expect(page.locator('.board-screen'), `${at}: the board's fit mark`).toHaveAttribute(
+      'data-sk-fit',
+      'fit',
+    );
     expect(
       await mainOverflow(page),
       `${at}: the start screen scrolls as a page`,

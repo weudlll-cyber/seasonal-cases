@@ -22,6 +22,16 @@
 /* On a desktop the app header already names the game and the card has the emblem: the logo and the title
    are read out and not drawn, so the page keeps the room for the card and the board (D137, the screen fits). */
 :root[data-sk-view='desktop'] .start-brand {
+  display: contents;
+}
+
+:root[data-sk-view='desktop'] .start-brand .start-logo {
+  display: none;
+}
+
+/* The title itself is the 1 px box for screen readers (the kit's pattern): the kit's probe takes such a box
+   for no text, and a title clipped by its parent for cut text. */
+:root[data-sk-view='desktop'] .start-brand h1 {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -37,8 +47,14 @@
 
 /* The card keeps its content's height: the page scrolls (CONCEPT §7), so a long board or lobby
    below it never squeezes the card until it cuts its own icon and facts. */
-.start-page > .sk-start-card {
+.start-page .start-top > .sk-start-card {
   flex-shrink: 0;
+}
+
+/* The top block (sign-in forms, the card) takes part in the page's own layout; a PC with a board makes it a
+   column (../shell/shell.css). */
+.start-top {
+  display: contents;
 }
 
 /* The emblem lies wholly inside the round frame, in both themes: its box (420 x 374) is 72 % of the

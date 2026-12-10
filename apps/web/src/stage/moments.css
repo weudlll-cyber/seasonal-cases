@@ -62,7 +62,9 @@
      (title, facts, table and "Begin" all stay reachable) instead of being cut at the stage's top (SC-N33). */
   max-height: calc(94% - var(--sk-space-1));
   overflow-y: auto;
-  padding: var(--sk-space-2) var(--sk-space-3);
+  /* A smaller top and bottom than the sides: at 1024x600 the card was 2 px taller than the stage let it be, scrolled
+     inside itself, and the kit's fit counted that as hidden content (SC-N49). */
+  padding: var(--sk-space-1) var(--sk-space-3);
   border-radius: var(--sk-radius-card);
   background: var(--sk-color-card);
   box-shadow: var(--sk-shadow-raised);
