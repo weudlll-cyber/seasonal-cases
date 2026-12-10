@@ -52,6 +52,10 @@ const SCREEN_ASPECT = 4.7;
 // A screen lower than this is not drawn.
 export const SCREEN_SHOWN = 16;
 
+/** Whether a screen this high (px) is drawn. The plan puts a lowered screen's bottom at exactly `SCREEN_SHOWN` below
+ * its top, and the difference of two fractional positions (a 1.5 display scale) may come out a hair under it. */
+export const screenShown = (height: number): boolean => height >= SCREEN_SHOWN - 1e-6;
+
 /** The most the screen can be wide each side of the middle, px: what the back row keeps clear of. */
 export const screenHalf = (w: number): number => (SCREEN_SHARE * w) / 2;
 
@@ -128,7 +132,7 @@ export function shapeOf(
     height: h,
     wallY: wall,
     screenTop,
-    screenBottom: screenBottom - screenTop >= SCREEN_SHOWN ? screenBottom : screenTop,
+    screenBottom: screenShown(screenBottom - screenTop) ? screenBottom : screenTop,
     screenWidth,
     bench: {
       half,

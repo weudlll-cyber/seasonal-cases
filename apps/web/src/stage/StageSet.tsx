@@ -17,7 +17,7 @@
 import { memo } from 'react';
 
 import emblem from '../../../../assets/brand/emblem.webp';
-import { SCREEN_SHOWN, type StageShape } from './rowsShape.js';
+import { screenShown, type StageShape } from './rowsShape.js';
 
 const f = (n: number): string => n.toFixed(1);
 // The lamps along the truss, as shares of the width.
@@ -105,7 +105,7 @@ function Screen({ s }: { s: StageShape }) {
             rx={pillarW / 2}
           />
         ))}
-      {height >= SCREEN_SHOWN && (
+      {screenShown(height) && (
         <g>
           <rect
             className="sg-screen"
