@@ -160,10 +160,21 @@ label {
 }
 
 /* The card takes what the page leaves it, as the kit's own rule has it inside the docked screen (frames.css): it is
-   fitted to a box of a definite height, not to its own content's, so a fractional height is never "over" (SC-N49). */
+   fitted to a box of a definite height, not to its own content's, so a fractional height is never "over" (SC-N49).
+   Beside a board it may shrink; without one it keeps its content (a live show with three shows listed cut the
+   card's last lines at 1280x720). */
 :root[data-sk-view='desktop'] .shell .start-page .start-top > .sk-start-card {
   flex: 1 1 auto;
   min-height: 0;
+}
+
+/* Without a board nothing beside it needs the room: the lobby's list is what gives way. */
+:root[data-sk-view='desktop']
+  .shell
+  .start-page:not(:has(.board-screen))
+  .start-top
+  > .sk-start-card {
+  flex: 1 0 auto;
 }
 
 /* With a board the page is two columns: the card above the lobby on the left, the board the page's whole height
@@ -171,7 +182,7 @@ label {
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) {
   display: grid;
   grid-template:
-    'top board' minmax(min-content, 2fr)
+    'top board' minmax(0, 2fr)
     'lobby board' minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr);
   gap: var(--sk-space-2);
 }

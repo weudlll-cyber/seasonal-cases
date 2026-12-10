@@ -7,8 +7,9 @@
  * Responsibility: drives the game in local mode (the project `screens`, in-memory) through its screens: the
  *                 sign-in, the start page (no show, registration, live, ended), the stage (opening, idle,
  *                 selected, opened, owner, back to stage, last case, panels, end-show question), the result,
- *                 the chronicle, my matches, the admin page, the account with its deletion question and the
- *                 privacy page, as the organiser (who directs), a player (with their own case) and a viewer.
+ *                 the chronicle, my matches, the start page of an upcoming named show, the admin page (also with
+ *                 a name typed into the show form), the account with its data download and its deletion
+ *                 question and the privacy page, as the organiser (who directs), a player (with their own case) and a viewer.
  *                 Each scene is shot at every window, light, and dark at four of them, as `<screen>/<size>-<theme>-<role>-<state>.png`; `scrolls.json` lists, per picture, every
  *                 box that scrolls. Does nothing unless `SK_REVIEW_OUT` names the folder; a scene that fails
  *                 is written to `errors.txt` there and the run goes on. Test data lives in the in-memory
@@ -125,7 +126,7 @@ test.use({ actionTimeout: 20_000 });
 
 test('the look-through', async ({ page, browser }) => {
   test.skip(OUT === '', 'SK_REVIEW_OUT names the folder for the pictures');
-  test.setTimeout(1_800_000);
+  test.setTimeout(5_400_000);
   mkdirSync(OUT, { recursive: true });
   const base = test.info().project.use.baseURL ?? 'http://127.0.0.1:3980';
 
@@ -308,6 +309,25 @@ test('the look-through', async ({ page, browser }) => {
     await shoot(pl.page, { screen: 'matches', role: 'player', state: 'one-show' });
   });
 
+  // A named show that is made but not opened yet: the start page's "upcoming" state for each role (before the
+  // next show goes live: a live show is the one the start page shows).
+  await scene('start upcoming', async () => {
+    const named = await org.page.request.post('/api/shows', {
+      data: { name: 'Autumn gala', cases: 12, winners: 3, labels: [] },
+      ...OWN_PAGE,
+    });
+    expect(named.ok()).toBe(true);
+    for (const who of [
+      { a: org, role: 'organiser' },
+      { a: pl, role: 'player' },
+      { a: view, role: 'viewer' },
+    ]) {
+      await who.a.page.goto('/');
+      await expect(who.a.page.locator('h1').first()).toBeVisible();
+      await shoot(who.a.page, { screen: 'start', role: who.role, state: 'upcoming' });
+    }
+  });
+
   // The last case: a show of two cases, one opened.
   await scene('last case', async () => {
     const small = await org.page.request.post('/api/shows', {
@@ -335,10 +355,22 @@ test('the look-through', async ({ page, browser }) => {
     await expect(admin.page.getByRole('form', { name: 'Settings' })).toBeVisible();
     await shoot(admin.page, { screen: 'admin', role: 'admin', state: 'settings' });
   });
+  await scene('admin show form with a name', async () => {
+    await admin.page.goto('/admin');
+    await admin.page.getByLabel('Show name (optional)').fill('Winter gala with a long name');
+    await shoot(admin.page, { screen: 'admin', role: 'admin', state: 'show-form-named' });
+    await org.page.goto('/admin');
+    await expect(org.page.getByRole('form', { name: 'Show setup' })).toBeVisible();
+    await shoot(org.page, { screen: 'admin', role: 'organiser', state: 'shows' });
+  });
   await scene('account', async () => {
     await admin.page.goto('/account');
     await expect(admin.page.getByRole('button', { name: 'Download my data' })).toBeVisible();
     await shoot(admin.page, { screen: 'account', role: 'admin', state: 'page' });
+    // The download starts a file; its click shows what the page says after it.
+    await admin.page.getByRole('button', { name: 'Download my data' }).click();
+    await admin.page.waitForTimeout(500);
+    await shoot(admin.page, { screen: 'account', role: 'admin', state: 'data-download' });
     await admin.page
       .getByRole('button', { name: /^Delete/ })
       .first()

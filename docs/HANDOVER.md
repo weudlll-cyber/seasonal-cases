@@ -376,8 +376,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.59.0, newest v0.59.0, current` (`pnpm kit:check`, 2026-12-09, end of task SC-N48;
-  v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
+- **Kit:** `kit: pinned v0.60.1, newest v0.60.1, current` (`pnpm kit:check`, 2026-12-10, end of task SC-N49;
+  v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is
   adopted, D129); the pin changes only on the owner's word,
   branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the

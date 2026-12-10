@@ -162,8 +162,13 @@ SK_STAGE_SHOTS=C:/Users/weudl/SeasonalCompare/cases/<task>-pictures pnpm e2e:siz
 - Read the findings with one `node -e` over `findings.json` (as in the SC-N44 report); a view
   fails where any list under `findings` is not empty.
 - Touches: ports 3980/5480, 3990/5485. Time: about 20 min for all 96 views; four windows with 24 cases and one
-  theme about 6 min.
-- Verified 2026-12-08 (all views); 2026-12-09 (narrowed, with `SK_STAGE_SHOTS` under `.local/screens`).
+  theme about 6 min. Start it as a background run: the spec sets its own timeout (2,400,000 ms), a
+  `--timeout` flag changes nothing.
+- A stale `scroll` mark (the stage says `data-sk-fit="scroll"` while nothing is cut) comes from a layout that
+  changed after the kit's fit without the box resizing (an async re-plan, a row that grew): read the part
+  that is `hidden` in the kit's `measure` (`src/fit.ts`) before touching sizes.
+- Verified 2026-12-08 (all views); 2026-12-09 (narrowed, with `SK_STAGE_SHOTS` under `.local/screens`);
+  2026-12-10 (all 96 views at head 310a5f5, no faults).
 
 ### 11. The look-through of every screen
 

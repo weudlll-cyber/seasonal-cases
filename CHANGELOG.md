@@ -25,6 +25,13 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   window, its brand line is visually hidden on a PC. The stage's arena has no minimum height of its own on a
   PC, the studio clips by paint containment, not `overflow: hidden`, and its least height is 12.5 rem: the
   kit's fit marked the stage `scroll` at 1024x600 with 30 cases.
+- **The start page of a show in registration is two columns on a PC** (card and lobby left, the board right,
+  `shell.css`) so 30 players do not scroll the page; its card is a definite box (the kit's strict
+  `overflows` marked a fractional-height card `scroll`). The kit's fit is told what changes after it: the
+  stage's signature carries the view (`useDockView`), the arena re-plans synchronously (`flushSync` in
+  `useArenaLayout.ts`), a screen at the least height is drawn at a 1.5 display scale (`screenShown`).
+  Confetti is clipped by paint containment, the end-show question takes the whole bar, the opening card has
+  less padding: none of them counts as cut content for the kit any more.
 - **Tests on the kit's windows** (`e2e/windows.ts`): the kit's check sizes plus 1280x630 at 1.5, 1279x663
   at 1.5 and 1920x1200; `data-sk-fit` asserted at every PC size from 1024x600; the start screen's
   no-scroll check is live (D137); the look-through takes `SK_REVIEW_ONLY`.
