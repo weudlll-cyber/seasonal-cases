@@ -49,6 +49,8 @@ export async function setWindow(
   w: Pick<GameWindow, 'width' | 'height' | 'scale'>,
 ): Promise<void> {
   await page.setViewportSize({ width: w.width, height: w.height });
+  // The session stays attached: detaching it drops the override and the page falls back to the browser's own
+  // window (1280x720) while Playwright still reports the size it was given.
   const session = await page.context().newCDPSession(page);
   await session.send('Emulation.setDeviceMetricsOverride', {
     width: w.width,
@@ -56,7 +58,6 @@ export async function setWindow(
     deviceScaleFactor: w.scale,
     mobile: false,
   });
-  await session.detach();
 }
 
 /** The kit's layout now, from its mark on <html> (`data-sk-view`), `null` before the kit has marked it. */
