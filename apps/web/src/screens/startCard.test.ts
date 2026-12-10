@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { liveView, registrationView } from '../testing/views.js';
-import { takenText, titleText } from './StartPage.js';
+import { factsLine, takenText, titleText } from './StartPage.js';
 
 describe('takenText', () => {
   it('counts the held cases on an open board, though no case has an owner yet', () => {
@@ -25,6 +25,15 @@ describe('takenText', () => {
     const live = liveView('idle');
     expect(takenText({ ...live, players: [{ name: 'Ana', figure: null, caseNumber: null }] })).toBe(
       '1 owner',
+    );
+  });
+});
+
+describe('factsLine', () => {
+  it('puts the cases, the prizes and the taken ones in one line (SC-N51)', () => {
+    const live = liveView('idle');
+    expect(factsLine(live)).toBe(
+      `${String(live.caseCount)} cases · ${String(live.winnerCount)} prizes · ${takenText(live)}`,
     );
   });
 });

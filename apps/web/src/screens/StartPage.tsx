@@ -92,6 +92,15 @@ export function titleText(show: PublicShowView): string {
     : `${show.season[0]?.toUpperCase() ?? ''}${show.season.slice(1)} show`;
 }
 
+/** The card's facts in one line: the cases, the prizes and how many are taken. */
+export function factsLine(show: PublicShowView): string {
+  return [
+    counted(show.caseCount, 'case'),
+    counted(show.winnerCount, 'prize'),
+    takenText(show),
+  ].join(' · ');
+}
+
 function ShowCard({ show }: { show: PublicShowView }) {
   const onStage = show.state === 'sealed' || show.state === 'live';
   return (
@@ -115,7 +124,8 @@ function ShowCard({ show }: { show: PublicShowView }) {
           )}
         </p>
       }
-      facts={[counted(show.caseCount, 'case'), counted(show.winnerCount, 'prize'), takenText(show)]}
+      // One line, so the card needs no inner scroll on a low window (SC-N51): "12 cases · 3 prizes · 6 owners".
+      facts={[factsLine(show)]}
       // The card fits again when what it says changes (the picks come in while it is open) and once the fonts are in.
       signature={`${show.id}:${show.state}:${takenText(show)}:${titleText(show)}`}
       fit={{ afterFonts: true }}

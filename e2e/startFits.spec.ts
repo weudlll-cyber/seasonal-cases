@@ -59,4 +59,17 @@ test('the start screen with 30 cases and a full board does not scroll as a page 
       .poll(() => mainOverflow(page), { message: `${at}: the start screen scrolls as a page` })
       .toBeLessThanOrEqual(1);
   }
+  // Live, with no board: the card (name, state, link, facts) needs no inner scroll at any desktop window (SC-N51).
+  for (const step of ['close', 'seal', 'start']) {
+    expect((await page.request.post(`/api/shows/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
+  }
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Go to the stage' })).toBeVisible();
+  for (const size of DESKTOP) {
+    await setWindow(page, size);
+    await expect(
+      page.locator('.sk-start-card'),
+      `${size.name}: the live card's fit mark`,
+    ).toHaveAttribute('data-sk-fit', 'fit');
+  }
 });
