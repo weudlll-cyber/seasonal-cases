@@ -113,21 +113,13 @@ function PlaqueItem({ p }: { p: Plaque }) {
   );
 }
 
-export function Plaques({
-  show,
-  onRow,
-}: {
-  show: PublicShowView;
-  // The row's height after its lines are balanced and capped: the stage's fit follows it (./Stage.tsx).
-  onRow?: (height: number) => void;
-}) {
+export function Plaques({ show }: { show: PublicShowView }) {
   // A phone's row swipes sideways and is a Tab stop while it scrolls (WCAG 2.1.1, axe
   // `scrollable-region-focusable`); it names itself then.
   const row = useScrollTabStop(undefined, 'Prizes');
   const list = show.commitment === null ? [] : plaques(show);
   const fit = usePlaqueFit(
     list.map((p) => `${p.artifact.name}|${p.status}|${p.figure ?? ''}`).join('/'),
-    onRow,
   );
   if (show.commitment === null) return null;
   return (

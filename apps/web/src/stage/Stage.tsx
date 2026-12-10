@@ -25,7 +25,7 @@
  */
 import { useDockReserve, useDockView, useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
-import { useRef, useState, type CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 
 import { useApplauseStep, type ApplauseStep } from './applause.js';
 import { FocusBar } from '../shell/FocusBar.js';
@@ -142,18 +142,12 @@ function stageStyle(motion: ReturnType<typeof motionOf>, reserve: number): CSSPr
 
 /** The stage's evenly scaled fit (the kit's, with its design size); again once the show font has loaded. */
 function useStageFit(caseCount: number, step: string) {
-  const [rowHeight, setRowHeight] = useState(0);
-  // The view (the kit's mark, K164) and the prize row's height are part of what the fit is of: a window that
-  // turns from a phone's layout to a PC's, or a row that drops a line once its plaques are balanced, is fitted
-  // again, or the first fit's "scroll" would stay (SC-N49).
+  // The view (the kit's mark, K164) is part of what the fit is of: a window that turns from a phone's layout to a
+  // PC's is fitted again once the stage has the new one (SC-N49).
   const view = useDockView();
-  const fitRef = useFitScale<HTMLElement>(
-    'cases',
-    `${String(caseCount)}:${step}:${view}:${String(rowHeight)}`,
-    true,
-    { afterFonts: true },
-  );
-  return { fitRef, setRowHeight };
+  return useFitScale<HTMLElement>('cases', `${String(caseCount)}:${step}:${view}`, true, {
+    afterFonts: true,
+  });
 }
 
 /** Every case on the half circle of the arena, in its named scroll area; the holder's click selects one. */
@@ -222,7 +216,7 @@ export function Stage(props: StageProps) {
   const reserve = useDockReserve();
   const cheer = useApplauseStep(applause);
   const { selected, step, begun } = show.live;
-  const { fitRef, setRowHeight } = useStageFit(show.caseCount, step);
+  const fitRef = useStageFit(show.caseCount, step);
   // The bar exists only while the show is live: after the end only "See the result" stays.
   const holding = holderView(show, organiser, me) !== null;
   const lost = useLostDirection(holding);
@@ -256,7 +250,7 @@ export function Stage(props: StageProps) {
         aria-label="Stage"
       >
         <h1 className="sk-visually-hidden">Seasonal Cases: the stage</h1>
-        <Plaques show={show} onRow={setRowHeight} />
+        <Plaques show={show} />
         <StateNote show={show} />
         <ApplauseCount applause={applause} />
         <div className="stage" data-sk-fit-fixed>

@@ -10,7 +10,6 @@
  *                 short state (./plaques.css). The full state stays in the plaque's text, visually hidden,
  *                 so its width is measured in both forms. Gives the screen the row's height (`--plaques-h`) for a phone's front layer.
  *                 Measures again when the row's size or the plaques' texts (`key`) change.
- *                 Tells its owner the row's height (`onRow`) once it has settled.
  * Depends on:     react
  */
 import { useLayoutEffect, useRef, type RefObject } from 'react';
@@ -79,10 +78,7 @@ function capLines(list: HTMLElement): void {
 }
 
 /** A ref for the plaques' list: it gets `--cols` and its line cap, each plaque `data-short`. */
-export function usePlaqueFit(
-  key: string,
-  onRow?: (height: number) => void,
-): RefObject<HTMLOListElement | null> {
+export function usePlaqueFit(key: string): RefObject<HTMLOListElement | null> {
   const ref = useRef<HTMLOListElement>(null);
   useLayoutEffect(() => {
     const list = ref.current;
@@ -100,8 +96,6 @@ export function usePlaqueFit(
       if (screen !== null && screen.style.getPropertyValue('--plaques-h') !== high) {
         screen.style.setProperty('--plaques-h', high);
       }
-      // The row's height is part of what the stage's fit is of: the stage fits again when it changes (./Stage.tsx).
-      onRow?.(row?.offsetHeight ?? 0);
     };
     fit();
     // A test's DOM has no ResizeObserver.
