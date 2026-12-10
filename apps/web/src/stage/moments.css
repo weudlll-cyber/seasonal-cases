@@ -245,30 +245,28 @@
 /* The opening on a phone: in the stage's column above the cases, so it is in sight while the rows
    below scroll (./stageParts.css, D126), without the artifact table the plaques above already show
    (SC-N2 piece 10: absolute in a stage as tall as its rows, the card was cut off). */
-@media (max-width: 699px) {
-  .opening {
-    order: -1;
-    position: relative;
-    left: auto;
-    bottom: auto;
-    max-width: calc(100% - 2 * var(--sk-space-1));
-    margin: 0 auto;
-    padding: var(--sk-space-1) var(--sk-space-2);
-    translate: none;
-    max-height: none;
-    overflow-y: visible;
-  }
+:root[data-sk-view='phone'] .opening {
+  order: -1;
+  position: relative;
+  left: auto;
+  bottom: auto;
+  max-width: calc(100% - 2 * var(--sk-space-1));
+  margin: 0 auto;
+  padding: var(--sk-space-1) var(--sk-space-2);
+  translate: none;
+  max-height: none;
+  overflow-y: visible;
+}
 
-  .opening-table {
-    display: none;
-  }
+:root[data-sk-view='phone'] .opening-table {
+  display: none;
+}
 
-  /* The ceremony as well: in the column above the rows, not over a stage as tall as its rows (SC-N3
-     piece 8). */
-  .ceremony {
-    order: -1;
-    position: relative;
-    inset: auto;
-    padding: var(--sk-space-1);
-  }
+/* The ceremony as well: in the column above the rows, not over a stage as tall as its rows (SC-N3
+   piece 8). */
+:root[data-sk-view='phone'] .ceremony {
+  order: -1;
+  position: relative;
+  inset: auto;
+  padding: var(--sk-space-1);
 }

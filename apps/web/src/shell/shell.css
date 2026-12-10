@@ -140,8 +140,7 @@ label {
   overflow-y: auto;
 }
 
-.shell .stage-screen,
-.shell .board-screen {
+.shell .stage-screen {
   --dock-reserve: 0px !important;
 }
 

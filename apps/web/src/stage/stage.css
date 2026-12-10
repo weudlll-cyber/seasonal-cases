@@ -18,7 +18,6 @@
   gap: var(--sk-space-1);
   height: calc(100dvh - var(--shell-height) - var(--dock-reserve, 0px));
   padding: var(--sk-space-1) var(--sk-gutter);
-  overflow: hidden;
 }
 
 /* The show's season tints the studio's floor glow (SC-N2 piece 8); autumn without a season. */

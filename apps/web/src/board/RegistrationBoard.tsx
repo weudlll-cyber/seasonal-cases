@@ -11,13 +11,7 @@
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./ArtifactTable.js,
  *                 ../lib/PlayerFigure.js, ../stage/ownerRule.js
  */
-import {
-  ScrollBox,
-  StepBadges,
-  useDockReserve,
-  useFitScale,
-  useScrollTabStop,
-} from '@seasonal/kit/react';
+import { ScrollBox, StepBadges, useFitScale, useScrollTabStop } from '@seasonal/kit/react';
 import {
   ownerText,
   type BoardCase,
@@ -27,7 +21,6 @@ import {
   type Standing,
 } from '@sc/contracts';
 import { formatTime } from '@sc/ui';
-import type { CSSProperties } from 'react';
 
 import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { isOwnCase, ownerRevealed } from '../stage/ownerRule.js';
@@ -162,25 +155,19 @@ function owners(show: PublicShowView, me: Me | null): Entry[] {
 }
 
 export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardProps) {
-  const reserve = useDockReserve();
   // The cases scroll inside their own box with the kit's "More below" sign; the box is a named Tab stop
   // while it scrolls (D137).
   const casesBox = useScrollTabStop(undefined, 'Cases');
-  // Only shrinks (`grow: false`, kit K158): grown to 1.5 the card pushed the cases out of sight (1920x950: none
-  // of them in view, 390x844: one of two).
   const fitRef = useFitScale<HTMLElement>('cases', `${show.id}:${String(show.caseCount)}`, true, {
     afterFonts: true,
-    grow: false,
   });
   const standings = new Map(personal?.standings.map((s) => [s.number, s.standing]) ?? []);
   const entries: Entry[] = show.board ?? owners(show, me);
-  const style = { '--dock-reserve': `${String(reserve)}px` } as CSSProperties;
   return (
     <section
       className="board-screen"
       data-sk-game="cases"
       ref={fitRef}
-      style={style}
       aria-label="Registration board"
     >
       <header className="board-head" data-sk-fit-fixed>

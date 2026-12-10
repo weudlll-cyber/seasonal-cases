@@ -4,8 +4,8 @@
  *
  * Responsibility: the slim prize row (./Plaques.tsx, D126) gives each plaque an even share of the row:
  *                 one line where the plaques fit at their least width (the number and name whole, D136), balanced lines where they do not
- *                 (`--cols`, never a sideways scroll on a PC), at most two shown, one on a screen under
- *                 700 px high, the rest scrolling down in the row (`capLines`). Where that share is narrower
+ *                 (`--cols`, never a sideways scroll on a PC), at most two shown, one on a low screen (the
+ *                 kit's mark), the rest scrolling down in the row (`capLines`). Where that share is narrower
  *                 than the plaque's full state, the plaque shows the dot, the number, the name and the
  *                 short state (./plaques.css). The full state stays in the plaque's text, visually hidden,
  *                 so its width is measured in both forms. Gives the screen the row's height (`--plaques-h`) for a phone's front layer.
@@ -18,9 +18,9 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 const HEAD_GAP = 4;
 // A plaque's least width in its font's em: the short form, "in play" beside the dot.
 const LEAST_EM = 5.4;
-// A phone (CSS: under 700 px wide) swipes its row sideways; a PC screen under 700 px high gets one line.
-const PHONE_BELOW = 700;
-const LOW_SCREEN = 700;
+// The layout is the kit's (K164, K167): a phone swipes its row sideways; a PC under the kit's low-strip height
+// (the mark `data-sk-low-strip` on <html>) gets one line.
+const root = (): HTMLElement => document.documentElement;
 
 /** Whether one plaque's full state is wider than the room its text has (the name is always shown, D136). */
 function tooNarrow(li: HTMLElement): boolean {
@@ -62,13 +62,13 @@ function columns(list: HTMLElement): number {
 }
 
 /**
- * A PC's row shows at most two lines of plaques, one on a screen under 700 px high; more scroll down
+ * A PC's row shows at most two lines of plaques, one on a low screen (the kit's mark); more scroll down
  * inside it (SC-N39 piece 5: the arena keeps the height its cases need). The cap is the measured top of
  * the first line that does not fit, so a plaque whose short state wraps is never cut.
  */
 function capLines(list: HTMLElement): void {
-  const phone = window.innerWidth < PHONE_BELOW;
-  const allowed = window.innerHeight < LOW_SCREEN ? 1 : 2;
+  const phone = root().dataset['skView'] === 'phone';
+  const allowed = root().hasAttribute('data-sk-low-strip') ? 1 : 2;
   const tops = [...new Set([...list.children].map((li) => (li as HTMLElement).offsetTop))];
   tops.sort((a, b) => a - b);
   const first = tops[0] ?? 0;

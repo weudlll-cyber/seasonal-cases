@@ -50,10 +50,8 @@
 /* A PC's row is at most two lines high, one where the screen is under 700 px high (the cap is
    ./usePlaqueFit.ts `capLines`): more prizes scroll down inside it, never sideways, so the arena keeps
    the height its cases need (SC-N39 piece 5: an arena of 184 px at 1024x600 held no two cases apart). */
-@media (min-width: 700px) {
-  .plaque-list {
-    overflow-y: auto;
-  }
+:root[data-sk-view='desktop'] .plaque-list {
+  overflow-y: auto;
 }
 
 .plaque-body {
@@ -186,35 +184,33 @@
 
 /* A phone: the row stays above the stage while the cases scroll down, every plaque is short and the
    row swipes sideways (the kit's tab stop while it scrolls); a tap shows the full state. */
-@media (max-width: 699px) {
-  .plaques {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-  }
+:root[data-sk-view='phone'] .plaques {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
 
-  .plaque-row {
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
+:root[data-sk-view='phone'] .plaque-row {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
 
-  .plaque-list {
-    display: flex;
-    width: max-content;
-  }
+:root[data-sk-view='phone'] .plaque-list {
+  display: flex;
+  width: max-content;
+}
 
-  .plaque {
-    flex: none;
-  }
+:root[data-sk-view='phone'] .plaque {
+  flex: none;
+}
 
-  .plaque:not([data-open='true']) .plaque-status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-  }
+:root[data-sk-view='phone'] .plaque:not([data-open='true']) .plaque-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
 
-  .plaque:not([data-open='true']) .plaque-short {
-    display: block;
-  }
+:root[data-sk-view='phone'] .plaque:not([data-open='true']) .plaque-short {
+  display: block;
 }

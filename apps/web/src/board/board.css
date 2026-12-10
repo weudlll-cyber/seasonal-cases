@@ -13,9 +13,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--sk-space-1);
-  height: calc(100dvh - var(--shell-height) - 3.5rem - var(--dock-reserve, 0px));
-  min-height: 320px;
-  overflow: hidden;
 }
 
 .board-head {
@@ -52,7 +49,7 @@
 
 .board-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(150px, calc(var(--fit, 1) * 180px)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(9.5rem, calc(var(--fit, 1) * 11rem)), 1fr));
   gap: var(--sk-space-1);
   margin: 0;
   padding: 2px;
@@ -162,14 +159,7 @@ button.board-case-body:hover {
 }
 
 /* A phone: the lobby is a normal page that scrolls (CONCEPT §7), the board in its flow. */
-@media (max-width: 699px) {
-  .board-screen {
-    height: auto;
-    overflow: visible;
-  }
-
-  .board-scroll {
-    flex: none;
-    overflow: visible;
-  }
+:root[data-sk-view='phone'] .board-scroll {
+  flex: none;
+  overflow: visible;
 }

@@ -20,6 +20,7 @@
  * Depends on:     react, ./rowsSearch.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
  *                 ./frontBox.js, ./frontGhost.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js
  */
+import { useDockView } from '@seasonal/kit/react';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 import type { Layout, Spot } from './spots.js';
@@ -35,10 +36,9 @@ import { tagMedal, type TagBox } from './ownerTag.js';
 
 // The scrollbar's width is always kept free, so the layout does not flip when one appears.
 const SCROLLBAR = 17;
-// A phone (CSS: under 700 px): the rows scroll down with the screen; the front case stands over them in
+// A phone (the kit's view, `useDockView`): the rows scroll down with the screen; the front case stands over them in
 // the part of the screen in sight under the prize row (./stageParts.css), with its label and meaning
 // (about 150 px) and the owner's badge under it (about 96 px).
-const PHONE_BELOW = 700;
 const PHONE_EXTRAS = 150 + 96;
 
 interface Reading {
@@ -85,8 +85,7 @@ export type ArenaLayout = Layout & {
 };
 
 /** What the screen is now, or null where there is nothing to measure. */
-function read(scroller: HTMLElement, count: number): Reading | null {
-  const phone = window.innerWidth < PHONE_BELOW;
+function read(scroller: HTMLElement, count: number, phone: boolean): Reading | null {
   // Only a phone's arena scrolls (down); the PC arena never does, so its whole box is planned (D120).
   const reserve = phone ? SCROLLBAR : 0;
   const width = scroller.offsetWidth - reserve;
@@ -105,9 +104,20 @@ function read(scroller: HTMLElement, count: number): Reading | null {
   else stage.style.setProperty('--tag-medal', `${String(tagMedal(height))}px`);
   const parts = measureFrontParts(stage) ?? DEFAULT_PARTS;
   const { gem, label, meaning, badge, badgeW } = parts;
-  const key = [count, width, height, fontPx, fit, free, gem, label, meaning, badge, badgeW].join(
-    ':',
-  );
+  const key = [
+    count,
+    phone,
+    width,
+    height,
+    fontPx,
+    fit,
+    free,
+    gem,
+    label,
+    meaning,
+    badge,
+    badgeW,
+  ].join(':');
   return { width, height, reserve, fontPx, fit, free, parts, key };
 }
 
@@ -233,13 +243,14 @@ export function useArenaLayout(
   layout: ArenaLayout | null;
 } {
   const scroller = useRef<HTMLDivElement>(null);
+  const phone = useDockView() === 'phone';
   const [plans, setPlans] = useState<{ idle: ArenaLayout; held: ArenaLayout } | null>(null);
   const seen = useRef('');
   useLayoutEffect(() => {
     const el = scroller.current;
     if (el === null) return undefined;
     const lay = (): void => {
-      const reading = read(el, count);
+      const reading = read(el, count, phone);
       if (reading === null || reading.key === seen.current) return;
       seen.current = reading.key;
       const { idle, held: heldPlan, front, frontBottom, tag } = planFor(count, reading);
@@ -274,6 +285,6 @@ export function useArenaLayout(
       observer.disconnect();
       styled?.disconnect();
     };
-  }, [count]);
+  }, [count, phone]);
   return { scroller, layout: plans === null ? null : held ? plans.held : plans.idle };
 }

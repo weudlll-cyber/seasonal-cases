@@ -144,18 +144,6 @@
   );
 }
 
-@media (max-height: 640px) and (max-width: 699px) {
-  .case-picture.is-risen {
-    --above: max(
-      calc(var(--cw) * 0.56),
-      calc(
-        min(var(--sk-fit-font-size-title, var(--sk-font-size-title)) * 2.2, var(--cw) * 0.6) +
-          var(--sk-fit-font-size-title, var(--sk-font-size-title)) * 0.6
-      )
-    );
-  }
-}
-
 .is-risen .cp-content {
   bottom: 104%;
 }
