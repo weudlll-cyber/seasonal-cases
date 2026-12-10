@@ -32,8 +32,8 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   `useArenaLayout.ts`), a screen at the least height is drawn at a 1.5 display scale (`screenShown`).
   Confetti is clipped by paint containment, the end-show question takes the whole bar, the opening card has
   less padding: none of them counts as cut content for the kit any more.
-- **Tests on the kit's windows** (`e2e/windows.ts`): the kit's check sizes plus 1280x630 at 1.5, 1279x663
-  at 1.5 and 1920x1200; `data-sk-fit` asserted at every PC size from 1024x600; the start screen's
+- **Tests on the kit's windows** (`e2e/windows.ts`): the kit's check sizes plus 1920x1200; 1280x630 and
+  1279x663 at 1.5 run only in the nightly job `windows-150` and by hand (`SK_WINDOWS_150=1`, D137 point 9); `data-sk-fit` asserted at every PC size from 1024x600; the start screen's
   no-scroll check is live (D137); the look-through takes `SK_REVIEW_ONLY`.
 
 ## 1.2.0-rc.46 (kit v0.59.0)

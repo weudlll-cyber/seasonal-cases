@@ -797,3 +797,9 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
      too); games adopt v0.60.1, not v0.60.0. After v0.60.1 the kit's sizes and layout are frozen until a game is
      in production; new size or layout wishes go out as "Kit finding (after the freeze)", a real defect is still
      fixed. A screen the probe reports as `fitScrolls` is a finding for the game's own screen design.
+  9. Every game (owner, 2026-12-10): the two 150 % windows (1280x630 and 1279x663 at devicePixelRatio 1.5) run only
+     in the nightly sweep and in the one full sweep at the end of a large rebuild or an adoption, never on every
+     push or pull request; every other run keeps to the few standard check sizes. The kit's fit proof covers the
+     windows in between once for every game; no game scans more sizes. In Cases they are in `e2e/windows.ts` only
+     with `SK_WINDOWS_150=1`, and the nightly job `windows-150` (`.github/workflows/browsers.yml`) sets it.
+     This task stays on kit v0.60.1; v0.60.2 follows in the next task.

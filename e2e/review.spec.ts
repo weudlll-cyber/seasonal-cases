@@ -5,16 +5,16 @@
  *         `SK_REVIEW_OUT`.
  *
  * Responsibility: drives the game in local mode (the project `screens`, in-memory) through its screens: the
- *                 sign-in, the start page (no show, registration, live, ended), the stage (opening, idle,
- *                 selected, opened, owner, back to stage, last case, panels, end-show question), the result,
- *                 the chronicle, my matches, the start page of an upcoming named show, the admin page (also with
- *                 a name typed into the show form), the account with its data download and its deletion
- *                 question and the privacy page, as the organiser (who directs), a player (with their own case) and a viewer.
- *                 Each scene is shot at every window, light, and dark at four of them, as `<screen>/<size>-<theme>-<role>-<state>.png`; `scrolls.json` lists, per picture, every
- *                 box that scrolls. Does nothing unless `SK_REVIEW_OUT` names the folder; a scene that fails
- *                 is written to `errors.txt` there and the run goes on. Test data lives in the in-memory
- *                 server and goes with it.
- * Depends on:     @playwright/test, node:fs, ./helpers.ts. Runs only as the project `screens`.
+ *                 sign-in, the start page (no show, upcoming named show, registration, 30 players, live, ended),
+ *                 the stage (opening, idle, selected, opened, owner, back to stage, last case, panels, end-show
+ *                 question), the result, the chronicle, my matches, the admin page (also with a name typed into
+ *                 the show form), the account (data download, deletion question) and the privacy page, as the
+ *                 organiser, a player (with their own case) and a viewer. Each scene is shot at every window,
+ *                 light, and dark at four of them, as `<screen>/<size>-<theme>-<role>-<state>.png`;
+ *                 `scrolls.json` lists, per picture, every box that scrolls. Does nothing unless `SK_REVIEW_OUT`
+ *                 names the folder; a scene that fails is written to `errors.txt` there and the run goes on.
+ *                 Test data lives in the in-memory server and goes with it.
+ * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./scrollingBoxes.ts. Runs only as the project `screens`.
  */
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 
@@ -22,6 +22,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 import { setTheme } from '@seasonal/kit/testing';
 
 import { direct, OWN_PAGE } from './helpers.js';
+import { scrollingBoxes } from './scrollingBoxes.js';
 import { setWindow, WINDOWS } from './windows.js';
 
 const OUT = process.env['SK_REVIEW_OUT'] ?? '';
@@ -39,26 +40,6 @@ const PLAYERS = [
   'Lena',
 ];
 const scrolls: Record<string, string[]> = {};
-
-/** The boxes of the page that scroll vertically or sideways now. */
-function scrollingBoxes(page: Page): Promise<string[]> {
-  return page.evaluate(() =>
-    [document.scrollingElement, ...Array.from(document.querySelectorAll('*'))]
-      .filter((e): e is Element => e !== null)
-      .filter((e) => {
-        const s = getComputedStyle(e);
-        const y =
-          e.scrollHeight > e.clientHeight + 1 &&
-          (/(auto|scroll)/.test(s.overflowY) || e === document.scrollingElement);
-        const x = e.scrollWidth > e.clientWidth + 1 && /(auto|scroll)/.test(s.overflowX);
-        return y || x;
-      })
-      .map(
-        (e) =>
-          `${e.tagName.toLowerCase()}.${e.className.slice(0, 30)} ${String(e.scrollHeight)}/${String(e.clientHeight)} x${String(e.scrollWidth)}/${String(e.clientWidth)}`,
-      ),
-  );
-}
 
 /** One scene at every size (and its themes): `screen` the folder, `role` and `state` the file's words. */
 async function shoot(
@@ -309,8 +290,7 @@ test('the look-through', async ({ page, browser }) => {
     await shoot(pl.page, { screen: 'matches', role: 'player', state: 'one-show' });
   });
 
-  // A named show that is made but not opened yet: the start page's "upcoming" state for each role (before the
-  // next show goes live: a live show is the one the start page shows).
+  // A named show not opened yet, before the next goes live (the start page shows the live one).
   await scene('start upcoming', async () => {
     const named = await org.page.request.post('/api/shows', {
       data: { name: 'Autumn gala', cases: 12, winners: 3, labels: [] },
@@ -325,6 +305,25 @@ test('the look-through', async ({ page, browser }) => {
       await who.a.page.goto('/');
       await expect(who.a.page.locator('h1').first()).toBeVisible();
       await shoot(who.a.page, { screen: 'start', role: who.role, state: 'upcoming' });
+    }
+  });
+
+  // 30 players on the board must not scroll the page (D137); the two-case show below goes live, so it is shown after.
+  await scene('registration full board', async () => {
+    const full = await org.page.request.post('/api/shows', {
+      data: { cases: 30, winners: 3, labels: [] },
+      ...OWN_PAGE,
+    });
+    const { id: thirty } = (await full.json()) as { id: string };
+    await step(org.page, thirty, 'open');
+    await step(org.page, thirty, 'bots');
+    for (const who of [
+      { a: org, role: 'organiser' },
+      { a: view, role: 'viewer' },
+    ]) {
+      await who.a.page.goto('/');
+      await expect(who.a.page.locator('.board-screen')).toBeVisible();
+      await shoot(who.a.page, { screen: 'start', role: who.role, state: 'registration-30-full' });
     }
   });
 

@@ -10,6 +10,8 @@
 #                 waits for this run. The job `image` builds and scans the production image every
 #                 night, which ./ci.yml does only when the image's files changed (the check tiers,
 #                 kit HANDBOOK "Check tiers", K150).
+#                 The job `windows-150` runs the all-sizes stage test and the size specs at the owner's two 150 %
+#                 windows (D137), which no push or pull request runs.
 #                 After seasonal-mini-games .github/workflows/browsers.yml, with its action SHAs.
 # Depends on:     .github/actions/setup, .github/actions/image, e2e/
 name: Browsers
@@ -50,6 +52,31 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-results-firefox-webkit
+          path: test-results
+          retention-days: 7
+
+  # The owner's two 150 % windows (1280x630 and 1279x663 at devicePixelRatio 1.5, D137, owner decision of 2026-12-10):
+  # the all-sizes stage test and the size specs of the `screens` project, at those two windows only. They run here
+  # and in the one full sweep at the end of a large rebuild or an adoption, never on a push or a pull request.
+  windows-150:
+    runs-on: ubuntu-latest
+    env:
+      SK_WINDOWS_150: '1'
+      SK_STAGE_ONLY: 1280x630@1.5,1279x663@1.5
+      SK_REVIEW_ONLY: 1280x630@1.5,1279x663@1.5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Playwright browser (Chromium)
+        run: pnpm exec playwright install --with-deps chromium
+      - name: The all-sizes stage test at the 150 % windows
+        run: pnpm e2e:sizes --reporter=dot
+      - name: The size specs at the 150 % windows
+        run: pnpm e2e --project=screens e2e/noScroll.spec.ts e2e/stageOverlap.spec.ts e2e/ownerView.spec.ts --reporter=dot
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results-windows-150
           path: test-results
           retention-days: 7
 

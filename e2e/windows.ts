@@ -3,8 +3,9 @@
  * @brief  The windows the game's size tests and the look-through use: the kit's check sizes plus the owner's.
  *
  * Responsibility: one list, `WINDOWS` (SC-N49, D137): the kit's own check sizes (`SWEEP_SIZES`: 1920x950,
- *                 1280x720, 1024x600, 390x844, 320x568), the owner's laptop and screen at Windows 150 %
- *                 (1280x630 and 1279x663 at devicePixelRatio 1.5) and the owner's PC (1920x1200). `setWindow`
+ *                 1280x720, 1024x600, 390x844, 320x568) and the owner's PC (1920x1200); the owner's laptop and
+ *                 screen at Windows 150 % (1280x630 and 1279x663 at devicePixelRatio 1.5) are in the list only
+ *                 where `SK_WINDOWS_150=1` is set: the nightly sweep and a full sweep by hand. `setWindow`
  *                 puts a page in one, pixel ratio included; `viewOf` reads the kit's layout mark, so a test never
  *                 decides "phone" or "desktop" by a width of its own; `fitsOnDesktop` says whether the kit
  *                 promises a fit there (a desktop window from 1024x600 up, `data-sk-fit="fit"`). The 32 px root
@@ -30,11 +31,16 @@ const named = (width: number, height: number, scale: number): GameWindow => ({
   name: `${String(width)}x${String(height)}${scale === 1 ? '' : `@${String(scale)}`}`,
 });
 
+// The owner's two 150 % windows (D137, owner decision of 2026-12-10): they run only in the nightly sweep
+// (`.github/workflows/browsers.yml`, job `windows-150`) and in the one full sweep at the end of a large rebuild or
+// an adoption, never on a push or a pull request. The kit's fit proof covers the sizes between them.
+const WINDOWS_150: readonly GameWindow[] = [named(1280, 630, 1.5), named(1279, 663, 1.5)];
+
+/** The windows of a run: the kit's check sizes and 1920x1200; `SK_WINDOWS_150=1` adds the two 150 % windows. */
 export const WINDOWS: readonly GameWindow[] = [
   ...SWEEP_SIZES.map((s) => named(s.width, s.height, 1)),
-  named(1280, 630, 1.5),
-  named(1279, 663, 1.5),
   named(1920, 1200, 1),
+  ...(process.env['SK_WINDOWS_150'] === '1' ? WINDOWS_150 : []),
 ];
 
 /** Puts the page in the window, at its pixel ratio (Chromium's own emulation; a ratio of 1 resets it). */

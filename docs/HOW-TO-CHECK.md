@@ -146,13 +146,17 @@ SK_STAGE_SHOTS=C:/Users/weudl/SeasonalCompare/cases/<task>-pictures pnpm e2e:siz
 - The only way to start `e2e/stageSizes.spec.ts`: the script fixes the config, the `chromium` project
   and the spec. Without `SK_STAGE_SHOTS` it takes no pictures.
 - The windows are one list, `e2e/windows.ts` `WINDOWS` (D137): the kit's check sizes (`SWEEP_SIZES`: 1920x950,
-  1280x720, 1024x600, 390x844, 320x568), 1280x630 and 1279x663 at devicePixelRatio 1.5 (the names carry `@1.5`)
-  and 1920x1200. The layout (phone or desktop) is read from the kit's `data-sk-view`, and on a desktop window
+  1280x720, 1024x600, 390x844, 320x568) and 1920x1200. The owner's two 150 % windows (1280x630 and 1279x663 at
+  devicePixelRatio 1.5, the names carry `@1.5`) are in the list only with `SK_WINDOWS_150=1` (D137, 2026-12-10):
+  no push and no pull request runs them. They run in the nightly job `windows-150` of
+  `.github/workflows/browsers.yml` (on demand: `gh workflow run browsers.yml --ref <branch>`) and by hand:
+  `SK_WINDOWS_150=1 SK_STAGE_ONLY=1280x630@1.5,1279x663@1.5 pnpm e2e:sizes --reporter=dot`; the same variable
+  adds them to the look-through (11) and to the size specs of the `screens` project. The layout (phone or desktop) is read from the kit's `data-sk-view`, and on a desktop window
   from 1024x600 up the test asks for `data-sk-fit="fit"` on the stage and no scroll of the docked screen. The
   32 px root font part of the kit's check runs once in the sweep workflow (`sweep.yml`), not here.
 - Narrow it while working: `SK_STAGE_ONLY=1280x720,1280x630@1.5` (windows by name), `SK_STAGE_COUNTS=24,30`,
   `SK_STAGE_THEMES=light`, each a comma list, put before `pnpm`. CI runs every view.
-- Pictures: `<window>-<theme>-<count>-<state>.png` (96 with no filter: 8 windows) and `findings.json` (per view:
+- Pictures: `<window>-<theme>-<count>-<state>.png` (72 with no filter: 6 windows; 96 with the 150 % windows) and `findings.json` (per view:
   the plan, `fits`, `limit` (the planner's step: `rule`, `screen-lower`, `screen-out`, or `plates` where the
   cases are below the rule after the screen has left, D133, D135), the screen's height (null: left out),
   the row case's width, the findings by kind, and `allowed`, what the front case and the owner tag lie
@@ -177,8 +181,8 @@ SK_REVIEW_OUT=C:/Users/weudl/SeasonalCompare/cases/<task>-review pnpm e2e --proj
 ```
 
 - Plays a show on an in-memory server and takes `<screen>/<window>-<theme>-<role>-<state>.png` at every window of
-  `e2e/windows.ts` (see 10), light, and dark at 1920x950, 1280x720, 1280x630@1.5 and 390x844 (`SK_REVIEW_ONLY=1280x720,390x844`
-  narrows it by window name); a step that fails is written to `errors.txt` in the folder and the
+  `e2e/windows.ts` (see 10, the 150 % windows only with `SK_WINDOWS_150=1`), light, and dark at 1920x950, 1280x720,
+  1280x630@1.5 and 390x844 (`SK_REVIEW_ONLY=1280x720,390x844` narrows it by window name); a step that fails is written to `errors.txt` in the folder and the
   run goes on. The spec is in the `screens` project's `testMatch` (`e2e/playwright.config.ts`); its
   `actionTimeout` is 20 s, and the end-show scene resizes to 1280x720 first (a phone viewport hid the bar).
 - Time: about 25 min. Run it in the background and open the pictures after.
