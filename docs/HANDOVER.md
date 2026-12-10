@@ -148,6 +148,16 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Journey 1 read the front's meaning while it was still held empty and took a blank for a prize (red in
   CI 48157964670, journey 2 red after it); it now waits for the revealed meaning. CI on the final head:
   e2e red only for `stageSizes.spec.ts` (BACKLOG 106), everything else green.
+- **SC-N49 (2026-12-10):** `1.2.0-rc.47`, kit v0.60.1 (D137). Four fixes (no "rank 0", the artifact sign clear of
+  the case number, the phone's front labels once, the look-through captures ceremony and result), the optional
+  show name, the kit v0.60.1 adoption (the game's own px media queries, gem sizes, `PHONE_BELOW`, `grow: false`
+  and `overflow: hidden` on the fitted boxes are gone; the start screen's lists scroll in the kit's
+  `ScrollBox`), the size tests on the kit's windows (`e2e/windows.ts`) and the complete look-through
+  (`C:\Users\weudl\SeasonalCompare\cases\SC-N49-pictures\` and `...\SC-N49-review\`). The stage's arena has no
+  minimum height on a PC and the studio clips by `contain: paint`: the kit's fit counts hidden content and
+  marked the stage `scroll` at 1024x600 with 30 cases. Open: own window measures that stay (BACKLOG 112), and
+  at 1024x600 with 30 cases the top row's empty case boxes reach 3.6 px past the arena (BACKLOG 113, needs the
+  owner with 108).
 - **SC-N48 (2026-12-09):** `1.2.0-rc.46`, kit v0.59.0 (D136). The owner's points 1 to 5 and 8 are built, 6
   needed no change, 7 and the fit part of 9 wait for kit v0.60.0 (not tagged when this piece was written; then
   the game's own size rules go: `(max-width: 699px)` rules, `PHONE_BELOW` in `useArenaLayout.ts` and

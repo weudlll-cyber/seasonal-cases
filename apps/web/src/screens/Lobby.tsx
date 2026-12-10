@@ -4,10 +4,13 @@
  *
  * Responsibility: one line per show with its state, cases, prizes and date (DECISIONS D24). The
  *                 stage follows the current show, so a sealed or live show links to the stage and
- *                 an ended one to its result. Read again whenever the current show changes.
+ *                 an ended one to its result. Read again whenever the current show changes. The list grows
+ *                 with the shows, so it scrolls inside its own box, the kit's ScrollBox (D137), and the
+ *                 start page keeps to its window.
  * Depends on:     react, @sc/contracts, @sc/ui, ../lib/*
  */
 import { counted, type ShowSummary } from '@sc/contracts';
+import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 import { formatTime } from '@sc/ui';
 import { useEffect, useState } from 'react';
 
@@ -41,6 +44,7 @@ function Way({ show }: { show: ShowSummary }) {
 
 export function Lobby({ signature }: { signature: string }) {
   const [shows, setShows] = useState<ShowSummary[]>([]);
+  const listBox = useScrollTabStop(undefined, 'All shows');
   useEffect(() => {
     api<ShowSummary[]>('/shows')
       .then(setShows)
@@ -50,18 +54,20 @@ export function Lobby({ signature }: { signature: string }) {
   return (
     <section className="sk-panel lobby" aria-label="All shows">
       <h2>All shows</h2>
-      <ul className="lobby-list">
-        {shows.map((s) => (
-          <li key={s.id}>
-            <span data-sk-volatile>{formatTime(s.createdAt)}</span>
-            <span>{STATE_WORDS[s.state]}</span>
-            <span>
-              {counted(s.caseCount, 'case')} · {counted(s.winnerCount, 'prize')}
-            </span>
-            <Way show={s} />
-          </li>
-        ))}
-      </ul>
+      <ScrollBox className="lobby-scroll" boxRef={listBox}>
+        <ul className="lobby-list">
+          {shows.map((s) => (
+            <li key={s.id}>
+              <span data-sk-volatile>{formatTime(s.createdAt)}</span>
+              <span>{STATE_WORDS[s.state]}</span>
+              <span>
+                {counted(s.caseCount, 'case')} · {counted(s.winnerCount, 'prize')}
+              </span>
+              <Way show={s} />
+            </li>
+          ))}
+        </ul>
+      </ScrollBox>
     </section>
   );
 }

@@ -151,6 +151,25 @@ label {
   height: 100%;
 }
 
+/* The lobby's list scrolls inside its own box (the kit's ScrollBox); beside the board it has at most a third. */
+:root[data-sk-view='desktop'] .shell .start-page > .lobby {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .lobby {
+  max-height: 34%;
+}
+
+:root[data-sk-view='desktop'] .shell .start-page .lobby-scroll {
+  /* The fade of "More below" ends in the panel's colour. */
+  --sk-scroll-fade: var(--sk-color-card);
+  min-height: 0;
+  overflow-y: auto;
+}
+
 :root[data-sk-view='desktop'] .shell .start-page > .board-screen {
   flex: 1 1 0;
   height: auto;

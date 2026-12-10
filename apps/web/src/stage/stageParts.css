@@ -216,6 +216,11 @@
   overflow: visible;
 }
 
+/* A phone's arena is as high as the plan's rows (./arenaStyle.ts); the screen scrolls. */
+:root[data-sk-view='phone'] .arena {
+  min-height: var(--arena-min, 260px);
+}
+
 :root[data-sk-view='phone'] .front-layer {
   position: sticky;
   top: calc(var(--plaques-h, 4rem) + var(--sk-space-2));

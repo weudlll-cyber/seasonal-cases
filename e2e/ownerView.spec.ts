@@ -20,16 +20,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
 import { direct, signInApi, OWN_PAGE } from './helpers.js';
+import { setWindow, WINDOWS } from './windows.js';
 
 const NAME = process.env['SK_MEASURE_NAME'] ?? 'n31-measure';
 const SEED = 'sc-n1-01';
-const SIZES = [
-  { width: 1920, height: 950 },
-  { width: 1280, height: 720 },
-  { width: 1024, height: 600 },
-  { width: 390, height: 844 },
-  { width: 320, height: 568 },
-];
 const COUNTS = [12, 30];
 
 interface Text {
@@ -237,8 +231,8 @@ test('measure the game as the owner sees it (dock present)', async ({ page }) =>
     await page.setViewportSize({ width: 1920, height: 950 });
     await setTheme(page, 'light');
     await startShow(page, cases);
-    for (const size of SIZES) {
-      await page.setViewportSize(size);
+    for (const size of WINDOWS) {
+      await setWindow(page, size);
       await page.waitForTimeout(900);
       const key = `${String(size.width)}x${String(size.height)}-N${String(cases)}`;
       out[key] = { texts: await texts(page), stage: await stage(page) };
@@ -254,8 +248,8 @@ test('measure the game as the owner sees it (dock present)', async ({ page }) =>
     }
   }
   // The start page's texts, signed in as the organiser with a show current.
-  for (const size of SIZES) {
-    await page.setViewportSize(size);
+  for (const size of WINDOWS) {
+    await setWindow(page, size);
     await page.goto('/');
     await page.waitForTimeout(1200);
     out[`start-${String(size.width)}x${String(size.height)}`] = await texts(page);

@@ -776,3 +776,24 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
       (`data-sk-fit="scroll"`). After v0.60.0 the kit's sizes and layout are frozen until production: new size
       or layout wishes are collected, not built; a real defect is still fixed. Until v0.60.0 is released the
       game builds no size fix of its own (point 7 and the fit part of point 9 wait for it).
+- **D137 — The show's name, no rank 0, the artifact sign and the front's labels (owner, 2026-12-10); the kit's
+  answers of 2026-12-10.**
+  1. Every show gets an optional name in the admin form (at most 40 characters); where it is empty the screens
+     keep the season name ("Winter show"). The name stands on the start card, the stage's top line, the
+     opening's title, the admin's list, the chronicle and the result.
+  2. No "rank 0" anywhere for a player without a rank, the header's signed-in line included.
+  3. The artifact sign on an opened case stands clear of the case number.
+  4. The phone's front labels show each fact once.
+  5. Kit answer: the start screen with the registration board (1386 px of content in 664 px) does not fit with
+     v0.60.0 either (832 px even at the 0.6 floor); it is Cases' layout: the list that grows with the number of
+     players goes into its own box that scrolls inside, the kit's ScrollBox, so the screen itself fits. This is
+     no game-own size rule (K155): the box takes the space left, no breakpoint.
+  6. Kit answer: the start card cut by the docked strip at 1280x720 is covered by v0.60.0's guarantee; checked
+     again after the adoption.
+  7. Kit answer: the sk-preview's 56 px bar stays a kit finding for the kit's tools; until it is fixed "fits" is
+     judged at the window size the game gets inside the preview (934 px high at a 990 px browser window).
+  8. Kit v0.60.0 is released (tag `v0.60.0`, seasonal-kit master `4b6eadf`; its proof passes all 23 cases,
+     1280x630 and 1279x663 at Windows 150 % included). v0.60.1 follows (the app header grows on large windows
+     too); games adopt v0.60.1, not v0.60.0. After v0.60.1 the kit's sizes and layout are frozen until a game is
+     in production; new size or layout wishes go out as "Kit finding (after the freeze)", a real defect is still
+     fixed. A screen the probe reports as `fitScrolls` is a finding for the game's own screen design.

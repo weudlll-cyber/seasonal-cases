@@ -36,22 +36,15 @@ import { setTheme } from '@seasonal/kit/testing';
 
 import { direct, OWN_PAGE } from './helpers.js';
 import { stageFindings, type Findings } from './stageGeometry.js';
+import { fitsOnDesktop, setWindow, viewOf, WINDOWS, type GameWindow } from './windows.js';
 import { planSettled, readSet } from './stageReads.js';
 import { gameAt, startSite, type WebsiteStandIn } from './standIn.js';
 import { OWNER_FIRST, OWNERS } from './stubShared.js';
 
 const SHOTS = process.env['SK_STAGE_SHOTS'] ?? '';
 
-// The PC sizes (the dock beside the stage), then the phones (D128).
-const SIZES = [
-  { width: 1920, height: 950 },
-  { width: 1280, height: 720 },
-  { width: 1024, height: 600 },
-  { width: 900, height: 800 },
-  { width: 390, height: 844 },
-  { width: 320, height: 568 },
-];
-const PHONE_BELOW = 700;
+// The windows are the kit's check sizes and the owner's (./windows.ts, D137); the working window of the flow.
+const WORK = { width: 1280, height: 720, scale: 1 };
 
 // Per show: the cases revealed (back row, then front row) and the case brought to the front.
 const SHOWS = [
@@ -67,9 +60,7 @@ const list = (name: string): string[] =>
 const ONLY = list('SK_STAGE_ONLY');
 const COUNTS = list('SK_STAGE_COUNTS').map(Number);
 const THEMES = list('SK_STAGE_THEMES');
-const sizes = SIZES.filter(
-  (s) => ONLY.length === 0 || ONLY.includes(`${String(s.width)}x${String(s.height)}`),
-);
+const sizes = WINDOWS.filter((w) => ONLY.length === 0 || ONLY.includes(w.name));
 const shows = SHOWS.filter((s) => COUNTS.length === 0 || COUNTS.includes(s.cases));
 const themes = (['light', 'dark'] as const).filter(
   (t) => THEMES.length === 0 || THEMES.includes(t),
@@ -159,7 +150,7 @@ async function readyShow(show: (typeof SHOWS)[number]): Promise<void> {
   for (const step of ['close', 'seal', 'start']) {
     expect((await api.post(`${GAME}api/shows/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
   }
-  await organiser.setViewportSize({ width: 1280, height: 720 });
+  await setWindow(organiser, WORK);
   await organiser.goto(`${GAME}show`);
   await organiser.getByRole('button', { name: 'Begin' }).click();
   for (const n of show.open) await reveal(n);
@@ -182,7 +173,7 @@ async function reveal(n: number, back = true): Promise<void> {
 /** Ends the show, asking or not (a prize may still be hidden). */
 async function endShow(): Promise<void> {
   const page = organiser;
-  await page.setViewportSize({ width: 1280, height: 720 });
+  await setWindow(page, WORK);
   await direct(page, async (bar) => {
     await bar.getByRole('button', { name: 'End show' }).click();
     const now = bar.getByRole('button', { name: 'End now' });
@@ -215,7 +206,7 @@ async function settled(page: Page): Promise<void> {
 async function lookAll(cases: number, state: Look['state']): Promise<void> {
   const page = organiser;
   for (const size of sizes) {
-    await page.setViewportSize(size);
+    await setWindow(page, size);
     for (const theme of themes) await lookAt(page, { size, theme, cases, state });
   }
 }
@@ -223,19 +214,20 @@ async function lookAll(cases: number, state: Look['state']): Promise<void> {
 /** One look: its findings, and its picture where pictures are asked for. */
 async function lookAt(
   page: Page,
-  at: { size: { width: number; height: number }; theme: 'light' | 'dark' } & Pick<
-    Look,
-    'cases' | 'state'
-  >,
+  at: { size: GameWindow; theme: 'light' | 'dark' } & Pick<Look, 'cases' | 'state'>,
 ): Promise<void> {
   const { size, theme, cases, state } = at;
   await setTheme(page, theme);
   await settled(page);
   if (state === 'idle') await expect(page.locator('.centre')).toHaveCount(0);
   else await expect(page.locator('.owner-badge')).toBeVisible();
-  const name = `${String(size.width)}x${String(size.height)}`;
+  const name = size.name;
+  // The layout is the kit's (its mark on <html>), not a width of the test's own; the kit promises a fit where it
+  // says so (a desktop window from 1024x600 up, `data-sk-fit`).
+  const view = await viewOf(page);
   const { findings, allowed } = await stageFindings(page, {
-    pc: size.width >= PHONE_BELOW,
+    pc: view === 'desktop',
+    fit: fitsOnDesktop(size),
     idle: state === 'idle',
     count: cases,
   });
@@ -269,7 +261,7 @@ test('every size, 12, 24 and 30 cases: nothing over another case or plate', asyn
   for (const show of shows) {
     await readyShow(show);
     await lookAll(show.cases, 'idle');
-    await organiser.setViewportSize({ width: 1280, height: 720 });
+    await setWindow(organiser, WORK);
     await settled(organiser);
     await reveal(show.front, false);
     await lookAll(show.cases, 'opened');

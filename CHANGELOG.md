@@ -9,6 +9,26 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.47 (kit v0.60.1)
+
+- **Four fixes** (SC-N49, D137): no "rank 0" in the header, the account page or the registration board for a
+  player without a rank (`roleText` in `ShellBar.tsx`); the artifact sign on an opened case stands clear of
+  the case number (`openCase.css`); the phone's front labels show each fact once (`CentreStage.tsx`); the
+  look-through captures the ceremony and the result (`e2e/review.spec.ts`).
+- **An optional show name** (D137): `name` in the setup form, the contracts, the domain's `ShowSetup`
+  and the views; empty means the season's name ("Winter show"); the start card, the opening, the focus bar,
+  the chronicle and the result show it.
+- **Kit v0.60.1** (K164 to K168): pinned in the four package files. The game's own size rules are gone:
+  the px media queries are the kit's view marks (`data-sk-view`, `useDockView`), the short-phone gem sizes,
+  `PHONE_BELOW` and the window measures, `grow: false` and `overflow: hidden` on the fitted stage. The start
+  screen's lists scroll in the kit's `ScrollBox` (registration board, lobby), the start page fits its
+  window, its brand line is visually hidden on a PC. The stage's arena has no minimum height of its own on a
+  PC, the studio clips by paint containment, not `overflow: hidden`, and its least height is 12.5 rem: the
+  kit's fit marked the stage `scroll` at 1024x600 with 30 cases.
+- **Tests on the kit's windows** (`e2e/windows.ts`): the kit's check sizes plus 1280x630 at 1.5, 1279x663
+  at 1.5 and 1920x1200; `data-sk-fit` asserted at every PC size from 1024x600; the start screen's
+  no-scroll check is live (D137); the look-through takes `SK_REVIEW_ONLY`.
+
 ## 1.2.0-rc.46 (kit v0.59.0)
 
 - **Kit v0.59.0** (K167, switch points in root-font steps): pinned in the four package files; the game

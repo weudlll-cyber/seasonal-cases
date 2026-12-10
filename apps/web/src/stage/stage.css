@@ -49,8 +49,9 @@
   flex: 1;
   /* The studio takes what the screen leaves it (the dock's reserve and the plaques are out of it): a
      minimum of 22 rem made it 38 px taller than the screen at 1024x600 with the dock, so the front case's
-     foot lay under the dock (SC-N31 piece 10). Only a stage squeezed below 14 rem keeps that much. */
-  min-height: 14rem;
+     foot lay under the dock (SC-N31 piece 10). Only a stage squeezed below 12.5 rem keeps that much (14 rem was 12 px
+     too much at 1024x600 with 30 cases: the kit's fit marked the stage `scroll`, SC-N49). */
+  min-height: 12.5rem;
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius-card);
   background:
@@ -65,7 +66,9 @@
       transparent 55%
     ),
     linear-gradient(var(--studio-wall) 0 56%, var(--studio-floor) 56% 100%);
-  overflow: hidden;
+  /* Clipped by paint containment, not `overflow: hidden`: cases still at an old plan's places while the
+     window changes are no hidden content for the kit's fit, which would mark the stage `scroll` (SC-N49). */
+  contain: paint;
 }
 
 /* Lights down while a case is at the front: the overlay darkens, the spotlight stays. */
@@ -122,17 +125,18 @@
 .arena-scroll {
   position: absolute;
   inset: 0;
-  /* The PC arena never scrolls: the plan fits every case in its whole box (D120). A phone's is as high as
-     its rows, and the screen scrolls (./stageParts.css). */
-  overflow: hidden;
+  /* The PC arena never scrolls: the plan fits every case in its whole box (D120); the stage clips what is
+     outside it. A phone's is as high as its rows, and the screen scrolls (./stageParts.css). */
+  overflow: visible;
 }
 
 .arena {
   position: relative;
   width: 100%;
   height: 100%;
-  /* The plan's height (./useArenaLayout.ts): a phone's rows as high as they need. */
-  min-height: var(--arena-min, 260px);
+  /* The PC arena has no minimum height of its own (a phone's: ./stageParts.css): after a window gets lower,
+     the old plan's height would be hidden content the kit's fit counts, and it would mark the stage `scroll`
+     until the next fit (1024x600, 30 cases, SC-N49). */
   /* A case's box height in picture widths: the picture's room and the shadow (./caseBox.ts `boxOf`). */
   --box-k: calc(var(--ratio, 1.15) - 0.06);
   margin: 0;

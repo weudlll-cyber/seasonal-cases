@@ -19,6 +19,17 @@
   margin: 0;
 }
 
+/* On a desktop the app header already names the game and the card has the emblem: the logo and the title
+   are read out and not drawn, so the page keeps the room for the card and the board (D137, the screen fits). */
+:root[data-sk-view='desktop'] .start-brand {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .start-logo {
   width: 64px;
   height: auto;

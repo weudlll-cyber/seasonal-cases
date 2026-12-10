@@ -20,22 +20,10 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 import { direct, signInApi, OWN_PAGE } from './helpers.js';
+import { setWindow, WINDOWS } from './windows.js';
 
 const RECORD = process.env['SK_OVERLAP_RECORD'] ?? '';
 const SEED = 'sc-n1-01';
-
-// The default walk's desktop sizes, the owner's two, and the edges below them.
-const SIZES = [
-  { width: 1920, height: 950 },
-  { width: 1897, height: 952 },
-  { width: 1536, height: 768 },
-  { width: 1366, height: 768 },
-  { width: 1280, height: 720 },
-  { width: 1024, height: 600 },
-  { width: 900, height: 800 },
-  { width: 699, height: 844 },
-  { width: 390, height: 844 },
-];
 
 // Shows to measure: the cases (one to four rings of the arc) and which of them are open first.
 const SHOWS = [
@@ -173,8 +161,8 @@ test('no case covers another case’s number or name on the stage', async ({ pag
     for (const n of show.open) await reveal(page, n);
     for (const when of ['idle', 'front'] as const) {
       if (when === 'front') await bringToFront(page, show.front);
-      for (const size of SIZES) {
-        await page.setViewportSize(size);
+      for (const size of WINDOWS) {
+        await setWindow(page, size);
         await expect(page.locator('.case-token')).toHaveCount(show.cases);
         // The fit scale and the layout settle after a resize.
         await page.waitForTimeout(600);

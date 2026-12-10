@@ -177,12 +177,13 @@ const NONE: Findings = {
   lights: [],
   prizes: [],
   rank: [],
+  fit: [],
 };
 
 /** Every fault of the stage now with `count` cases, and what was allowed; `idle`: no case at the front. */
 export async function stageFindings(
   page: Page,
-  look: { pc: boolean; idle: boolean; count: number },
+  look: { pc: boolean; fit: boolean; idle: boolean; count: number },
 ): Promise<Judged> {
   const { pc, idle, count } = look;
   const cases = await readCases(page);
@@ -204,7 +205,7 @@ export async function stageFindings(
       }
     : {};
   const { findings, allowed } = judged(pc, cases, { front, arena, set });
-  const decided = await d136Faults(page);
+  const decided = await d136Faults(page, look.fit);
   return { findings: { ...findings, ...template, ...decided }, allowed };
 }
 

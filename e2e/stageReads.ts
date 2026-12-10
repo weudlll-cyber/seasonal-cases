@@ -58,7 +58,7 @@ export async function planSettled(page: Page): Promise<boolean> {
     const scroller = document.querySelector<HTMLElement>('.arena-scroll');
     if (scroller === null || scroller.classList.contains('is-gliding')) return false;
     const plan = scroller.dataset['plan'] ?? '';
-    const phone = window.innerWidth < 700;
+    const phone = document.documentElement.dataset['skView'] === 'phone';
     const width = scroller.offsetWidth - (phone ? 17 : 0);
     const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
     const [w, h, f] = plan.split(':');

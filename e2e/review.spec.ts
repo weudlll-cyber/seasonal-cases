@@ -1,15 +1,15 @@
 /**
  * @file   e2e/review.spec.ts
  * @brief  The look-through of every screen as a viewer sees it (SC-N48): pictures of each screen and state, in
- *         each role that sees it, at three sizes, into the folder `SK_REVIEW_OUT`.
+ *         each role that sees it, at the kit's check sizes and the owner's (./windows.ts), into the folder
+ *         `SK_REVIEW_OUT`.
  *
  * Responsibility: drives the game in local mode (the project `screens`, in-memory) through its screens: the
  *                 sign-in, the start page (no show, registration, live, ended), the stage (opening, idle,
  *                 selected, opened, owner, back to stage, last case, panels, end-show question), the result,
  *                 the chronicle, my matches, the admin page, the account with its deletion question and the
  *                 privacy page, as the organiser (who directs), a player (with their own case) and a viewer.
- *                 Each scene is shot at 1920x950, 1280x720 and 390x844, light, and (the stage) dark at 1280x720,
- *                 as `<screen>/<size>-<theme>-<role>-<state>.png`; `scrolls.json` lists, per picture, every
+ *                 Each scene is shot at every window, light, and dark at four of them, as `<screen>/<size>-<theme>-<role>-<state>.png`; `scrolls.json` lists, per picture, every
  *                 box that scrolls. Does nothing unless `SK_REVIEW_OUT` names the folder; a scene that fails
  *                 is written to `errors.txt` there and the run goes on. Test data lives in the in-memory
  *                 server and goes with it.
@@ -21,13 +21,14 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 import { setTheme } from '@seasonal/kit/testing';
 
 import { direct, OWN_PAGE } from './helpers.js';
+import { setWindow, WINDOWS } from './windows.js';
 
 const OUT = process.env['SK_REVIEW_OUT'] ?? '';
-const SIZES = [
-  { width: 1920, height: 950 },
-  { width: 1280, height: 720 },
-  { width: 390, height: 844 },
-] as const;
+// The windows are the kit's check sizes and the owner's (./windows.ts, D137); `SK_REVIEW_ONLY` (a comma list of
+// names such as 1280x720,390x844) narrows a local run. Dark is shot where the kit's layouts differ most.
+const ONLY = (process.env['SK_REVIEW_ONLY'] ?? '').split(',').filter((v) => v !== '');
+const SIZES = WINDOWS.filter((w) => ONLY.length === 0 || ONLY.includes(w.name));
+const DARK_AT = new Set(['1920x950', '1280x720', '1280x630@1.5', '390x844']);
 const PLAYERS = [
   'Annabel Whitfield',
   'Bartholomew Reyes',
@@ -61,17 +62,16 @@ function scrollingBoxes(page: Page): Promise<string[]> {
 /** One scene at every size (and its themes): `screen` the folder, `role` and `state` the file's words. */
 async function shoot(
   page: Page,
-  at: { screen: string; role: string; state: string; dark?: boolean },
+  at: { screen: string; role: string; state: string },
 ): Promise<void> {
   for (const size of SIZES) {
-    await page.setViewportSize(size);
+    await setWindow(page, size);
     await page.waitForTimeout(700);
-    const themes =
-      at.dark === true && size.width === 1280 ? (['light', 'dark'] as const) : (['light'] as const);
+    const themes = DARK_AT.has(size.name) ? (['light', 'dark'] as const) : (['light'] as const);
     for (const theme of themes) {
       await setTheme(page, theme);
       await page.waitForTimeout(300);
-      const name = `${String(size.width)}x${String(size.height)}-${theme}-${at.role}-${at.state}`;
+      const name = `${size.name}-${theme}-${at.role}-${at.state}`;
       const path = `${at.screen}/${name}.png`;
       mkdirSync(`${OUT}/${at.screen}`, { recursive: true });
       await page.screenshot({ path: `${OUT}/${path}` });
@@ -207,28 +207,23 @@ test('the look-through', async ({ page, browser }) => {
   await org.page.goto('/show');
   await scene('stage opening', async () => {
     await expect(org.page.getByRole('button', { name: 'Begin' })).toBeVisible();
-    await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'opening', dark: true });
+    await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'opening' });
   });
   await org.page.getByRole('button', { name: 'Begin' }).click();
   await expect(org.page.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');
   await scene('stage idle', async () => {
-    await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'idle', dark: true });
+    await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'idle' });
     for (const who of [
       { a: pl, role: 'player' },
       { a: view, role: 'viewer' },
     ]) {
       await who.a.page.goto('/show');
       await expect(who.a.page.locator('.stage-screen')).toBeVisible();
-      await shoot(who.a.page, {
-        screen: 'stage',
-        role: who.role,
-        state: 'idle',
-        dark: who.role === 'player',
-      });
+      await shoot(who.a.page, { screen: 'stage', role: who.role, state: 'idle' });
     }
   });
   await scene('stage panels', async () => {
-    await org.page.setViewportSize({ width: 1280, height: 720 });
+    await setWindow(org.page, { width: 1280, height: 720, scale: 1 });
     await org.page.getByRole('button', { name: 'Players' }).click();
     await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'players-panel' });
     await org.page.keyboard.press('Escape');
@@ -236,7 +231,7 @@ test('the look-through', async ({ page, browser }) => {
   await scene('stage selected', async () => {
     await org.page.locator('.case-token[data-case="2"] .case-body').click();
     await expect(org.page.locator('.stage-screen')).toHaveAttribute('data-step', 'selected');
-    await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'selected', dark: true });
+    await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'selected' });
     await pl.page.goto('/show');
     await shoot(pl.page, { screen: 'stage', role: 'player', state: 'selected' });
   });
@@ -244,13 +239,13 @@ test('the look-through', async ({ page, browser }) => {
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
     await expect(org.page.locator('.centre .centre-meaning')).toBeVisible();
     await org.page.waitForTimeout(1800);
-    await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'opened', dark: true });
+    await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'opened' });
     await shoot(pl.page, { screen: 'stage', role: 'player', state: 'opened' });
   });
   await scene('stage owner', async () => {
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
     await expect(org.page.locator('.owner-badge')).toBeVisible();
-    await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'owner', dark: true });
+    await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'owner' });
     await shoot(view.page, { screen: 'stage', role: 'viewer', state: 'owner' });
   });
   await scene('stage back', async () => {
@@ -260,7 +255,6 @@ test('the look-through', async ({ page, browser }) => {
       screen: 'stage',
       role: 'organiser',
       state: 'back-to-stage',
-      dark: true,
     });
   });
   await scene('stage own case', async () => {
@@ -272,13 +266,13 @@ test('the look-through', async ({ page, browser }) => {
     await shoot(pl.page, { screen: 'stage', role: 'player', state: 'own-case-back' });
   });
   await scene('end show question', async () => {
-    await org.page.setViewportSize({ width: 1280, height: 720 });
+    await setWindow(org.page, { width: 1280, height: 720, scale: 1 });
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'End show' }).click());
     await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'end-show-question' });
   });
   await scene('end show', async () => {
     // The shots end at the phone size; the question is answered on the PC's bar.
-    await org.page.setViewportSize({ width: 1280, height: 720 });
+    await setWindow(org.page, { width: 1280, height: 720, scale: 1 });
     // The resizes may have reset the question, so it is asked again when it is gone.
     await direct(org.page, async (bar) => {
       const now = bar.getByRole('button', { name: 'End now' });
@@ -288,11 +282,11 @@ test('the look-through', async ({ page, browser }) => {
     // The ceremony plays on the stage; it is shot when its last step, "See the result", is there.
     const seeResult = org.page.getByRole('link', { name: 'See the result' });
     await expect(seeResult).toBeVisible({ timeout: 60_000 });
-    await shoot(org.page, { screen: 'ceremony', role: 'organiser', state: 'ended', dark: true });
+    await shoot(org.page, { screen: 'ceremony', role: 'organiser', state: 'ended' });
     await seeResult.click();
     const winners = (page: Page) => page.getByRole('heading', { level: 1, name: 'The winners' });
     await expect(winners(org.page)).toBeVisible();
-    await shoot(org.page, { screen: 'result', role: 'organiser', state: 'ended', dark: true });
+    await shoot(org.page, { screen: 'result', role: 'organiser', state: 'ended' });
     await pl.page.goto(`/results/${id}`);
     await expect(winners(pl.page)).toBeVisible();
     await shoot(pl.page, { screen: 'result', role: 'player', state: 'ended' });
