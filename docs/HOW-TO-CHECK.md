@@ -365,6 +365,12 @@ gh workflow run sweep.yml --ref kit/v0.44-adoption -f checks=probe
 - One job's log when `gh run view` answers 503 or is too long:
   `gh api repos/weudlll-cyber/seasonal-cases/actions/jobs/<job-id>/logs > .local/logs/<task>-job.txt`
   (job ids: `gh run view <run-id> --json jobs`). Verified 2026-12-10.
+- Re-taking only what a change touched: the look-through takes `SK_REVIEW_ONLY=390x844,320x568` (sizes), the
+  all-sizes test `SK_STAGE_ONLY=390x844,320x568` and, with `SK_STAGE_COUNTS=30 SK_STAGE_THEMES=dark`, a single
+  picture; a narrowed run keeps the other pictures of its folder. The full all-sizes run took 17 minutes and once
+  ended on "still moving after 5 s: div.stage" at its last picture (the trace teardown timed out); the narrowed
+  re-run of that one picture passed. A run that answers "Timed out waiting 60000ms from config.webServer" is
+  started again once. No pipes in any command (`ls | head` is refused by the guard): use the file tools.
 - The look-through and the all-sizes test each need the machine to themselves: a typecheck or unit
   run at the same time closed the browser once ("Target page, context or browser has been closed").
 

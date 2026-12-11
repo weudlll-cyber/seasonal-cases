@@ -189,6 +189,13 @@
   position: sticky;
   top: 0;
   z-index: 5;
+  /* The row has the whole width and the commitment its own line below it (SC-N51): beside it the row was
+     160 px wide on 320x568 and a plaque wrapped to four lines. */
+  flex-wrap: wrap;
+}
+
+:root[data-sk-view='phone'] .plaques .stage-commitment {
+  width: auto;
 }
 
 /* The row swipes sideways, a plaque at a time (SC-N51, D136 point 3): each plaque stays whole (it is at most 85 % of the
@@ -198,6 +205,7 @@
 :root[data-sk-view='phone'] .plaque-row {
   --row-ground: var(--sk-sidebar-background);
   --row-shadow: color-mix(in srgb, var(--sk-color-text) 28%, transparent);
+  flex: 1 1 100%;
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scrollbar-width: thin;

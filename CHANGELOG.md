@@ -9,6 +9,19 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.49 (kit v0.60.2, D139)
+
+- **The start card is one line leaner** (`StartPage.tsx` `factsLine`: "12 cases · 3 prizes · 6 owners"), so the live
+  and ended cards need no inner scroll at 1024x600; `e2e/startFits.spec.ts` checks the live card's fit mark at
+  every desktop window.
+- **The result's reveal names only the prizes** (`Result.tsx`: a blank's name is read out and listed under "All
+  cases"), so every case shows at 1024x600 without the docked strip cutting the last row.
+- **The phone's ceremony and front layer are leaner** (`moments.css`, `stageParts.css`): the shown winners one line
+  each, the artifact's name and the prize side by side, so more of them is in sight under the kit's "More below".
+- **The phone prize row swipes a plaque at a time** (`plaques.css`): each plaque whole (at most 85 % of the
+  row, words wrapped), the commitment on its own line, a soft shadow at the row's end while more follow.
+- BACKLOG 108 and 113 closed (D139).
+
 ## 1.2.0-rc.48 (kit v0.60.2)
 
 - **Admin lists shows by name; one helper** (`screens/showName.ts`: the name, else "<Season> show") serves the

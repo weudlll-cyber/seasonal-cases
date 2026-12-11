@@ -807,3 +807,11 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   screen may show only part of its list, with the kit's "More below" fade, and scroll inside its box, so that the
   start screen fits its window. The look-through is reviewed through contact sheets (`pnpm sheets`, HOW-TO-CHECK),
   so that every picture is seen.
+- **D139 — The 600 px window, the phone prize row, the kit's next release (owner, 2026-12-11).** The 3.6 px of
+  the invisible box above the top row at 1024x600 with 30 cases stays; nothing visible is cut (BACKLOG 113
+  closed). The docked strip on the stage stays at 120 px and the screen yields on low windows (BACKLOG 108
+  closed). On phones the prize row is swiped sideways (D136 point 3) and shows a visible cue that there is
+  more. Kit v0.60.3 is being built (kit note of 2026-12-11): the kit tests it against all three games' sweeps,
+  fixes every finding whose cause is in the kit and then sends each game one complete list of the findings whose
+  cause is in the game. Until v0.60.3 is released no game sends single kit findings about the fit, the probe, the
+  scroll box or the preview; v0.60.3 is adopted in the task after SC-N51, with the kit's list.
