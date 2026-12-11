@@ -148,6 +148,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Journey 1 read the front's meaning while it was still held empty and took a blank for a prize (red in
   CI 48157964670, journey 2 red after it); it now waits for the revealed meaning. CI on the final head:
   e2e red only for `stageSizes.spec.ts` (BACKLOG 106), everything else green.
+- **SC-N52 (2026-12-11):** `1.2.0-rc.50`, kit v0.60.3 (D140). The kit's strip has a line of its own; the SC-N51 phone
+  layout rules (ceremony rows, front caption) stay: at rest the strip still lies over the foot. The kit's collapsed-plaque trace does not occur here; `e2e/phonePlaques.spec.ts` holds the plaques'
+  numbers. The look-through takes a `-end.png` where "More below" shows. Kit findings sent in the report: a scroll
+  box about as high as the strip's line shows nothing at its end ("All shows" at 1024x600), a strip over the
+  continuing content at rest, ResizeObserver notices still in the vite log. Open: BACKLOG 112, 115.
 - **SC-N51 (2026-12-11):** `1.2.0-rc.49`, kit v0.60.2 (D139). The start card's facts in one line (no inner scroll),
   the result's reveal naming only prizes (every case in sight at 1024x600), leaner phone ceremony and front
   layer, the phone prize row swiping a plaque at a time with a shadow cue; BACKLOG 108 and 113 closed. What
@@ -392,8 +397,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.60.2, newest v0.60.2, current` (`pnpm kit:check`, 2026-12-11, end of task SC-N51;
-  v0.60.2 is adopted (SC-N50 entry); v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
+- **Kit:** `kit: pinned v0.60.3, newest v0.60.3, current` (`pnpm kit:check`, 2026-12-11, end of task SC-N52;
+  v0.60.3 is adopted (SC-N52 entry, D140); v0.60.2 is adopted (SC-N50 entry); v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is
   adopted, D129); the pin changes only on the owner's word,
   branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the

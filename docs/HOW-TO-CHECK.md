@@ -356,7 +356,12 @@ gh workflow run sweep.yml --ref kit/v0.44-adoption -f checks=probe
 ```
 
 - After fixing the sweep's findings: only the kind the fix can have changed (`probe`, `floors`,
-  `axe` or `contrast`, comma separated). Cut text is `probe`.
+  `axe` or `contrast`, comma separated). Cut text is `probe`. Since kit v0.60.3 the probe also names
+  "fixed parts over one another" (`fixedOverlaps`) and "content in a collapsed box" (`collapsedFits`), and waits
+  until no animation or transition runs (2 s at most, then says what still moved). A finding that the sweep names
+  but a by-hand measure does not show is first measured on our tree (SC-N52: `e2e/phonePlaques.spec.ts` for the
+  plaques, then `SK_SWEEP_CHECKS=probe SK_SWEEP_ONLY=opening,selected,open,owner,ceremony pnpm sweep`, 19 minutes,
+  passed).
 - On the PC only narrowed, never the full one:
   `SK_SWEEP_CHECKS=probe SK_SWEEP_ONLY=<screens> pnpm sweep > .local/logs/<task>-sweep-local.txt 2>&1`
   (it reproduces the GitHub finding, a few minutes; search the log for `sweep found`; it stores no
@@ -371,6 +376,12 @@ gh workflow run sweep.yml --ref kit/v0.44-adoption -f checks=probe
   ended on "still moving after 5 s: div.stage" at its last picture (the trace teardown timed out); the narrowed
   re-run of that one picture passed. A run that answers "Timed out waiting 60000ms from config.webServer" is
   started again once. No pipes in any command (`ls | head` is refused by the guard): use the file tools.
+- The look-through takes a second picture, `<name>-end.png`, with every "More below" box scrolled to its end, for
+  the start page's board, the owner screen and the ceremony (`end: true` in `e2e/review.spec.ts`). A narrowed
+  look-through at 320x568 and 1024x600 takes 5 to 9 minutes. A viewport-height or root-font measure that needs the
+  page's own size logic to hear it goes through the event `sk-root-font` on `document` (as the kit's sweep does).
+- `startFits.spec.ts` and `noScroll.spec.ts` are run one command each: together in one command the start spec ran
+  after the stage spec's started show and did not find its "Registration board" (SC-N52); alone it passes.
 - The look-through and the all-sizes test each need the machine to themselves: a typecheck or unit
   run at the same time closed the browser once ("Target page, context or browser has been closed").
 

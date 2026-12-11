@@ -9,6 +9,21 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.50 (kit v0.60.3, D140)
+
+- **Kit v0.60.3 adopted** (`5b31c3e`): its "More below" strip has a line of its own, the probe names fixed parts over
+  one another and content in a collapsed box and waits for animations. No change was needed in the game's code
+  to take it; CLAUDE.md links the kit's "Working principles" (K169).
+- **The two phone layout rules of SC-N51 stay** (`moments.css`: the ceremony's one-line rows;
+  `stageParts.css`: the front layer's side-by-side caption): the kit's strip keeps its line free at the end of a scroll box only, at rest it
+  still lies over the foot, and without the rules "See the result" was wholly under it at 320x568 and the owner's
+  badge left the stage (the all-sizes test's "front badge" finding).
+- **The phone plaques hold their numbers** (`e2e/phonePlaques.spec.ts`): at 390x844 and 320x568, at 16 px and 32 px,
+  every plaque at least 40 px and at most 85 % of its row, its text whole, no word broken mid-letters at 16 px. The
+  kit's trace of a collapsed plaque does not occur here; `plaques.css` is unchanged.
+- **The look-through takes a second picture where "More below" shows** (`e2e/review.spec.ts` `end: true` for the
+  start page's board, the owner screen and the ceremony): the box scrolled to its end (`-end.png`).
+
 ## 1.2.0-rc.49 (kit v0.60.2, D139)
 
 - **The start card is one line leaner** (`StartPage.tsx` `factsLine`: "12 cases · 3 prizes · 6 owners"), so the live

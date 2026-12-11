@@ -815,3 +815,13 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   fixes every finding whose cause is in the kit and then sends each game one complete list of the findings whose
   cause is in the game. Until v0.60.3 is released no game sends single kit findings about the fit, the probe, the
   scroll box or the preview; v0.60.3 is adopted in the task after SC-N51, with the kit's list.
+- **D140 — Kit v0.60.3 adopted, the phone plaques (2026-12-11).** Kit v0.60.3 (`5b31c3e`) is adopted. The kit's
+  trace of a collapsed `.plaque-body` (14 x 747 px at a 32 px root font on 320x568 and 390x844) does not occur on
+  this tree: at both phone windows, both root fonts, with 12 and 30 cases, on the idle, selected, open and owner
+  screens the least plaque is 119.7 px, none is wider than 85 % of its row, none has text cut, and the narrowed
+  probe sweep of those screens passes. The plaque rules (`plaques.css`) are unchanged; `e2e/phonePlaques.spec.ts`
+  holds the numbers (at least 40 px, at most 85 % of the row, text whole, no word broken mid-letters at the
+  default font). The kit's strip has a line of its own at the end of a scroll box only; at rest it still lies over what stands at the
+  box's foot, so the two phone layout rules of SC-N51 (the ceremony's one-line rows, the front layer's side-by-side
+  caption) stay: without them "See the result" lay wholly under the strip at 320x568 and the owner's badge left the
+  stage (all-sizes finding "front badge").
