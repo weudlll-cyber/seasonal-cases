@@ -29,6 +29,9 @@ The owner is addressed in German by the planning chat, never by files in this re
   `packages/ui/src/pending/` with a header line naming the kit backlog item it waits for, and
   listed in `docs/BACKLOG.md` as an adoption item.
 - The kit version changes only on the owner's word.
+- The kit's [Working principles](C:/Users/weudl/seasonal-kit/docs/HANDBOOK.md#working-principles-k169)
+  (K169) apply to every topic here: one solution for everyone, the goal in numbers first, compute
+  do not look, cause before fix, done means frozen.
 
 ## Architecture rules
 
