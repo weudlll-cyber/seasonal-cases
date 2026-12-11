@@ -825,3 +825,13 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   box's foot, so the two phone layout rules of SC-N51 (the ceremony's one-line rows, the front layer's side-by-side
   caption) stay: without them "See the result" lay wholly under the strip at 320x568 and the owner's badge left the
   stage (all-sizes finding "front badge").
+- **D141 — "All shows" keeps room for two rows (2026-12-11).** On the start page of a desktop window the lobby's
+  panel is never lower than its heading, its padding and the room for two list rows, and, where three or more
+  shows are listed, the kit's "More below" line; a list of two rows asks for two rows, of one for one. The room is
+  counted in rem from the row's own height (two lines of its text, the gap and the rule under it: 55 px at a 16 px
+  root font), never from the window. The show card gives way first through the kit's fit (smaller title, never under
+  the kit's floors); where the card is at its floor and still over its box (the kit's fit mark `scroll`), it is as
+  high as its words and the page scrolls as a whole (the kit's last resort, K168), on the board's screen as well as
+  without it. The windows where the page scrolls are listed in the SC-N53 report. `e2e/lobbyRoom.spec.ts` holds the
+  room (two whole rows at rest, or all of a shorter list) at every window, root font and start state; the
+  `startFits` spec allows the page to scroll only where the card is at its floor.

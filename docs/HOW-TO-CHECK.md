@@ -382,6 +382,13 @@ gh workflow run sweep.yml --ref kit/v0.44-adoption -f checks=probe
   page's own size logic to hear it goes through the event `sk-root-font` on `document` (as the kit's sweep does).
 - `startFits.spec.ts` and `noScroll.spec.ts` are run one command each: together in one command the start spec ran
   after the stage spec's started show and did not find its "Registration board" (SC-N52); alone it passes.
+- The start page's "All shows" room (two whole rows at rest) at every window, root font and start state, for a guest,
+  an organiser, a player and a viewer (SC-N53, D141):
+  `SK_LOBBY_OUT=C:/Users/weudl/seasonal-cases/.local/logs/<task>-lobby.md pnpm e2e --project=screens e2e/lobbyRoom.spec.ts --reporter=dot > .local/logs/<task>-lobby-run.txt 2>&1`
+  (about 25 minutes for all four roles and the six windows; `SK_LOBBY_ONLY=1024x600,1280x720` and
+  `SK_LOBBY_ROLES=organiser` narrow it to 8 minutes; `SK_WINDOWS_150=1` adds the two 150 % windows). The file is
+  the table: window, font, role, state, box, list and panel heights, row heights, rows seen at rest, the card's
+  title size and fit mark with its box over its content, and whether the page scrolls.
 - The look-through and the all-sizes test each need the machine to themselves: a typecheck or unit
   run at the same time closed the browser once ("Target page, context or browser has been closed").
 

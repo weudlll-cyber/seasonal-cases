@@ -5,8 +5,10 @@
  *
  * Responsibility: at every desktop window of ./windows.ts from 1024x600 up (and 1920x934, the window of the
  *                 owner's first report) the board takes its column, the kit's fit mark on it says "fit", and the
- *                 docked screen's scroll box is its client box (the cases scroll inside their own box). The window
- *                 is checked to be the one asked for, so a test that is not in it fails instead of passing.
+ *                 docked screen's scroll box is its client box (the cases scroll inside their own box); only where the
+ *                 start card is at the kit's floor does the page scroll as a whole, to give "All shows" its room
+ *                 (SC-N53, D141; ./lobbyRoom.spec.ts holds the room). The window is checked to be the one asked for,
+ *                 so a test that is not in it fails instead of passing.
  * Depends on:     @playwright/test, ./helpers.ts, ./windows.ts. Runs as the project `screens` (its own step in
  *                 CI's e2e job, after the journeys: the start page shows the show that is current, and a
  *                 journey's show must not be it).
@@ -25,6 +27,11 @@ async function mainOverflow(page: Page): Promise<number> {
     const main = document.querySelector<HTMLElement>('.sk-docked-main');
     return (main?.scrollHeight ?? 0) - (main?.clientHeight ?? 0);
   });
+}
+
+/** The kit's fit mark of the start card (`fit`, or `scroll` at its floor). */
+async function cardMark(page: Page): Promise<string | null> {
+  return page.locator('.sk-start-card').getAttribute('data-sk-fit');
 }
 
 test('the start screen with 30 cases and a full board does not scroll as a page (D137)', async ({
@@ -55,11 +62,15 @@ test('the start screen with 30 cases and a full board does not scroll as a page 
       'data-sk-fit',
       'fit',
     );
+    // The page scrolls as a whole only where the card is at the kit's floor and the lobby keeps its room (SC-N53, D141).
     await expect
-      .poll(() => mainOverflow(page), { message: `${at}: the start screen scrolls as a page` })
-      .toBeLessThanOrEqual(1);
+      .poll(async () => ((await mainOverflow(page)) <= 1 ? 'fits' : await cardMark(page)), {
+        message: `${at}: the start screen scrolls as a page`,
+      })
+      .toMatch(/^(fits|scroll)$/);
   }
-  // Live, with no board: the card (name, state, link, facts) needs no inner scroll at any desktop window (SC-N51).
+  // Live, with no board: the card (name, state, link, facts) has no inner scroll at any desktop window (SC-N51): it
+  // is whole in its box, or, at the kit's floor, as high as its words and the page scrolls (SC-N53, D141).
   for (const step of ['close', 'seal', 'start']) {
     expect((await page.request.post(`/api/shows/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
   }
@@ -67,9 +78,11 @@ test('the start screen with 30 cases and a full board does not scroll as a page 
   await expect(page.getByRole('link', { name: 'Go to the stage' })).toBeVisible();
   for (const size of DESKTOP) {
     await setWindow(page, size);
-    await expect(
-      page.locator('.sk-start-card'),
-      `${size.name}: the live card's fit mark`,
-    ).toHaveAttribute('data-sk-fit', 'fit');
+    await expect
+      .poll(
+        () => page.locator('.sk-start-card').evaluate((c) => c.scrollHeight - c.clientHeight <= 1),
+        { message: `${size.name}: the live card is whole` },
+      )
+      .toBe(true);
   }
 });

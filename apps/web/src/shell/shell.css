@@ -148,13 +148,46 @@ label {
 }
 
 /* The lobby's list scrolls inside its own box (the kit's ScrollBox); beside the board it has at most a third.
-   Below the card it gives way first (its shrink factor is 8): a live show with three shows listed cut the card's
-   last lines at 1280x720 while the list kept its height. */
+   The panel is never lower than its heading, its padding and the room for two list rows and, where more follow, the
+   kit's "More below" line (SC-N53, D141). The room is counted from the row's own height (two lines of the text, the gap
+   and the rule under it) and never from the window; the card gives way to it. Below the card the lobby gives way
+   down to that room only (its shrink factor is 8): a live show with three shows listed cut the card's last lines at
+   1280x720 while the list kept its height. */
+:root[data-sk-view='desktop'] .shell .start-page {
+  --lobby-strip: calc(var(--sk-space-3) * 1.5);
+  /* A row at its tallest: two lines of its text, the gap and the rule under it (55 px at 16 px, 111 px at 32 px). */
+  --lobby-row: 3.5rem;
+  --lobby-rows: 1;
+  --lobby-more: 0;
+  --lobby-room: calc(
+    var(--lobby-rows) * var(--lobby-row) + (var(--lobby-rows) - 1) * var(--sk-space-1) +
+      var(--lobby-more) * var(--lobby-strip)
+  );
+  /* The panel's padding and border, and its heading (one line at 1.25, the gap under it). */
+  --lobby-need: calc(
+    2 * var(--sk-space-3) + 2px + 1.25 * var(--sk-fit-font-size-lead, var(--sk-font-size-lead)) +
+      var(--sk-space-1) + var(--lobby-room)
+  );
+}
+
+/* Two rows: room for two; three or more: room for two and the line that says more follows. */
+:root[data-sk-view='desktop'] .shell .start-page:has(.lobby-list li:nth-child(2)) {
+  --lobby-rows: 2;
+}
+
+:root[data-sk-view='desktop'] .shell .start-page:has(.lobby-list li:nth-child(3)) {
+  --lobby-more: 1;
+}
+
 :root[data-sk-view='desktop'] .shell .start-page > .lobby {
   display: flex;
   flex: 0 8 auto;
   flex-direction: column;
-  min-height: 0;
+  min-height: var(--lobby-need);
+}
+
+:root[data-sk-view='desktop'] .shell .start-page > .lobby > h2 {
+  line-height: 1.25;
 }
 
 /* The card takes what the page leaves it, as the kit's own rule has it inside the docked screen (frames.css): it is
@@ -166,13 +199,20 @@ label {
   min-height: 0;
 }
 
+/* Where even the kit's floors leave the card over its box, the card is as high as its words and the page scrolls
+   as a whole (the kit's fit: a screen at its floor scrolls, K168), instead of the card scrolling in a few lines. */
+:root[data-sk-view='desktop'] .shell .start-page .start-top > .sk-start-card[data-sk-fit='scroll'] {
+  flex-shrink: 0;
+  min-height: min-content;
+}
+
 /* With a board the page is two columns: the card above the lobby on the left, the board the page's whole height
    on the right (its cases scroll in their box). */
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) {
   display: grid;
   grid-template:
     'top board' minmax(min-content, 2fr)
-    'lobby board' minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr);
+    'lobby board' minmax(var(--lobby-need), 1fr) / minmax(0, 2fr) minmax(0, 3fr);
   gap: var(--sk-space-2);
 }
 
@@ -187,6 +227,15 @@ label {
    row grew to the card's natural height and the page scrolled (SC-N49). */
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .start-top > .sk-start-card {
   contain: size;
+}
+
+/* Beside the board the card at its floor sets the row's least height too, so the page scrolls as a whole there. */
+:root[data-sk-view='desktop']
+  .shell
+  .start-page:has(.board-screen)
+  > .start-top
+  > .sk-start-card[data-sk-fit='scroll'] {
+  contain: none;
 }
 
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .lobby {
@@ -204,6 +253,8 @@ label {
 :root[data-sk-view='desktop'] .shell .start-page .lobby-scroll {
   /* The fade of "More below" ends in the panel's colour. */
   --sk-scroll-fade: var(--sk-color-card);
+  /* The kit's line is the one the room was counted with (the kit's own value, K143, set once on the lobby). */
+  --sk-scroll-fade-height: var(--lobby-strip);
   min-height: 0;
   overflow-y: auto;
 }
