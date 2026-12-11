@@ -272,11 +272,3 @@
   inset: auto;
   padding: var(--sk-space-1);
 }
-
-/* The winners already shown stand as one line each (prize, artifact) on a phone, so the whole ceremony with its
-   "See the result" and "Back to the call" is in sight at 320x568 and the kit's "More below" fade never lies over the
-   buttons (SC-N51). The current winner keeps its case over its caption. */
-:root[data-sk-view='phone'] .ceremony-shown li:not(.is-now) {
-  flex-direction: row;
-  gap: var(--sk-space-2);
-}

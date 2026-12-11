@@ -22,7 +22,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 import { setTheme } from '@seasonal/kit/testing';
 
 import { direct, OWN_PAGE } from './helpers.js';
-import { scrollingBoxes } from './scrollingBoxes.js';
+import { scrollingBoxes, scrollMoreBoxes } from './scrollingBoxes.js';
 import { setWindow, WINDOWS } from './windows.js';
 
 const OUT = process.env['SK_REVIEW_OUT'] ?? '';
@@ -44,7 +44,7 @@ const scrolls: Record<string, string[]> = {};
 /** One scene at every size (and its themes): `screen` the folder, `role` and `state` the file's words. */
 async function shoot(
   page: Page,
-  at: { screen: string; role: string; state: string },
+  at: { screen: string; role: string; state: string; end?: boolean },
 ): Promise<void> {
   for (const size of SIZES) {
     await setWindow(page, size);
@@ -58,6 +58,13 @@ async function shoot(
       mkdirSync(`${OUT}/${at.screen}`, { recursive: true });
       await page.screenshot({ path: `${OUT}/${path}` });
       scrolls[path] = await scrollingBoxes(page);
+      // Where the kit's "More below" sign is up, a second picture with every such box scrolled to its end: the last
+      // row then lies clear above the sign's own line (kit v0.60.3, SC-N52).
+      if (at.end === true && (await scrollMoreBoxes(page, 'end')) > 0) {
+        await page.waitForTimeout(250);
+        await page.screenshot({ path: `${OUT}/${path.replace(/\.png$/, '-end.png')}` });
+        await scrollMoreBoxes(page, 'top');
+      }
     }
     await setTheme(page, 'light');
   }
@@ -169,7 +176,7 @@ test('the look-through', async ({ page, browser }) => {
     ]) {
       await who.a.page.goto('/');
       await expect(who.a.page.locator('.board-screen')).toBeVisible();
-      await shoot(who.a.page, { screen: 'start', role: who.role, state: who.state });
+      await shoot(who.a.page, { screen: 'start', role: who.role, state: who.state, end: true });
     }
   });
 
@@ -227,8 +234,8 @@ test('the look-through', async ({ page, browser }) => {
   await scene('stage owner', async () => {
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
     await expect(org.page.locator('.owner-badge')).toBeVisible();
-    await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'owner' });
-    await shoot(view.page, { screen: 'stage', role: 'viewer', state: 'owner' });
+    await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'owner', end: true });
+    await shoot(view.page, { screen: 'stage', role: 'viewer', state: 'owner', end: true });
   });
   await scene('stage back', async () => {
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
@@ -264,7 +271,7 @@ test('the look-through', async ({ page, browser }) => {
     // The ceremony plays on the stage; it is shot when its last step, "See the result", is there.
     const seeResult = org.page.getByRole('link', { name: 'See the result' });
     await expect(seeResult).toBeVisible({ timeout: 60_000 });
-    await shoot(org.page, { screen: 'ceremony', role: 'organiser', state: 'ended' });
+    await shoot(org.page, { screen: 'ceremony', role: 'organiser', state: 'ended', end: true });
     await seeResult.click();
     const winners = (page: Page) => page.getByRole('heading', { level: 1, name: 'The winners' });
     await expect(winners(org.page)).toBeVisible();

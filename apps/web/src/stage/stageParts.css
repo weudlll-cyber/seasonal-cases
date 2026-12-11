@@ -267,18 +267,6 @@
   order: 1;
 }
 
-/* The artifact's name and the prize stand side by side under the front case where they fit (they wrap under one
-   another where they do not), so the front layer is a line lower than the screen in sight on 320x568 and the
-   owner's badge is not under the kit's "More below" fade (SC-N51). */
-:root[data-sk-view='phone'] .centre {
-  flex-flow: row wrap;
-  justify-content: center;
-}
-
-:root[data-sk-view='phone'] .centre > .centre-case {
-  flex: 1 0 100%;
-}
-
 :root[data-sk-view='phone'] .spotlight {
   inset: 0 5%;
 }
