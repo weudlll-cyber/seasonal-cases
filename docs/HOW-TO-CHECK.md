@@ -394,6 +394,10 @@ gh workflow run sweep.yml --ref kit/v0.44-adoption -f checks=probe
   `SK_LOBBY_ROLES=organiser` narrow it to 8 minutes; `SK_WINDOWS_150=1` adds the two 150 % windows). The file is
   the table: window, font, role, state, box, list and panel heights, row heights, rows seen at rest, the card's
   title size and fit mark with its box over its content, and whether the page scrolls.
+- How a full stage uses its height (SC-N57: screen, stage, host bar, chat strip, gap, floor under the lowest name
+  line), as organiser and player at the two 150 % windows, 1920x950 and 1920x1200, with 24 and 30 owned cases:
+  `env SK_FILL_OUT=C:/Users/weudl/SeasonalCompare/cases/<task>-fill pnpm e2e --project=screens e2e/stageFill.spec.ts --reporter=dot > .local/logs/<task>-fill-run.txt 2>&1`
+  (16 pictures and `index.md`).
 - The kit probe gate on every scroll-box screen (SC-N53, kit v0.60.4): sign overlaps, sign jumps, sign words and
   ResizeObserver loop notices, all expected 0, plus the page scroll in px, at 1920x950, 1280x720, 1024x600,
   390x844 and 320x568, 16 px and 32 px:
@@ -420,6 +424,9 @@ notices | page scroll px`). SC-N53 result: every sign number 0; one loop notice 
 pnpm exec sk-compare --game cases --base <base-ref> --root C:/Users/weudl/seasonal-cases/.local/compare-root --run "pnpm e2e --project=screens e2e/compare.spec.ts" > .local/logs/<task>-compare.log 2>&1
 ```
 
+- Where `compare.spec.ts` imports a helper the base does not have yet (SC-N57: `standIn.ts`), name every file
+  to copy: `--capture e2e/compare.spec.ts,<helper>,e2e/playwright.config.ts`; without it the base run ends in
+  "No tests found".
 - Once at the end of a chain that changes screens, base = the head the task started from. Run it in
   the background. Never early: it compares the working tree, committed or not.
 - Kit v0.58.0 (K157): `--root` (or `SK_COMPARE_ROOT`) names the folder for the comparison, so it

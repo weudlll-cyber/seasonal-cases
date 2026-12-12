@@ -9,6 +9,13 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.53 (kit v0.60.6, D143, D144)
+
+- **The stage screen is half its height or gone** (D143): where the stage lacks height, the docked chat strip gets lower first (never under the kit's 100 px), then the screen keeps its proportions down to half its full height, then it is left out, and only then the cases get smaller.
+- **The stage uses its height** (D144): the gap to the chat strip is the kit's smallest spacing, the front edge under the cases is gone and the rows stand on the stage's bottom; name plates no longer run below the stage at 1280x630 at 150 % with 30 cases.
+- **Kit v0.60.6 adopted:** "All shows" counts its "More below" strip with the kit's `--sk-scroll-fade-height`; `sk-compare` takes the winners' ceremony with "Back to the call".
+- **Tests:** `e2e/stageSizes.spec.ts` holds the new numbers (screen, chat strip, rows on the bottom); `e2e/stageFill.spec.ts` (`SK_FILL_OUT=<dir>`) measures how a full stage uses its height.
+
 ## 1.2.0-rc.52 (kit v0.60.5, D142)
 
 - **Kit v0.60.5 adopted** (`5411071`): the "More below" strip is `calc(var(--sk-font-size-small) + var(--sk-space-1))` (1.375rem). "All shows" no longer sets its own strip height (`--sk-scroll-fade-height` override deleted); its room is counted with the kit's tokens (D141 note).

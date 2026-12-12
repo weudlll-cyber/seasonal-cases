@@ -758,6 +758,7 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   stay); only then do the row cases shrink below the rule. The rows' lines move up into the room the screen
   frees; the back row never stands where the screen still is. Where there is room, the screen stays as in the
   template (bottom at 0.26 H, at most 0.30 H). One rule for every PC size; the phone keeps its own layout.
+  The order of giving way and the screen's least height are D143's (2026-12-12).
 - **D136 — The owner's findings of 2026-12-09 and kit v0.60.0 (owner, 2026-12-09).**
   1. The light cones always stand in front of the studio screen.
   2. An opened case shows a brighter glow past its lid and a small artifact symbol on the case front beside
@@ -838,3 +839,14 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   room follows the kit's strip (the small text's size plus one `--sk-space-1`, 1.375rem at a 16 px root font); the
   lobby no longer sets its own strip height.
 - **D142 — Words stay whole at a large root font (2026-12-12).** At a 16 px and a 32 px root font, at 1920x950, 1280x720, 1024x600, 390x844 and 320x568, a word is broken inside only where that single word is wider than its whole box, and nothing runs over its box sideways. The game uses `overflow-wrap: break-word` (never `anywhere`, which lowers a box's least width to one letter and lets its neighbours take the room), gives boxes the least width they need in rem (`min(Nrem, 100%)`) or lets their rows wrap, and uses no media or container query, no window measure and no fixed pixel for a width, height or font size (K155). A phone plaque row that is at least half of the stage's scroll area is not pinned (`data-plaques="free"`), so the board can be reached by scrolling. A commitment string that cannot wrap is cut with an ellipsis and its full value stays in the title of its line. The "All shows" room of D141 is unchanged and no room is made for the kit's "More below" strip beyond it.
+- **D143 — The order of giving way on the stage, the screen's floor (owner, 2026-12-12; extends D134 and D135).**
+  Where the PC stage lacks height, each step is used up before the next: the docked chat strip gets lower, never
+  under the kit's least height (100 px; the stage's set height stays 120 px where there is room, D134); the studio
+  screen gets lower in its own proportions, down to half its full height (its height where the stage has room);
+  below half it is not shown and its space goes to the cases; only then do the row cases get smaller (D135). The
+  screen is at least half its full height or absent.
+- **D144 — No front edge, no reserve under the rows, a small gap to the chat (owner, 2026-12-12).** The PC stage
+  has no front edge (rim and lip under the cases) and runs to its box's bottom; nothing is kept free under the
+  lowest name line: the rows stand on the stage's bottom. The gap between the host bar (for a player, the stage)
+  and the chat strip is the kit's smallest spacing token (`--sk-space-1`). The front case keeps its spot and may
+  lie over the dimmed rows and plates.

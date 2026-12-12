@@ -11,8 +11,8 @@
  *                 Test seed `sc-n1-01`); what no data pins, a show's id and the times the server
  *                 writes, carries `data-sk-volatile` in the app (HANDBOOK K140). The ceremony is taken at its
  *                 end with "Back to the call" beside "See the result", in website mode behind the kit's
- *                 stand-in website, whose shared call says it is live; the kit moves the fixed clock past
- *                 the ceremony's steps (`advanceClockMs`, kit v0.60.6). Its show is driven through the API
+ *                 stand-in website, whose shared call says it is live; `open` waits for the last step (the
+ *                 page's timers run on under the fixed clock). Its show is driven through the API
  *                 without a seed, so its artifacts may differ from run to run. The registration's mail page
  *                 is not taken, it needs the mail server.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./helpers.ts, ./standIn.ts. Runs only as the
@@ -94,8 +94,6 @@ async function endedShow(page: Page): Promise<string> {
  */
 const ceremony = (site: WebsiteStandIn): SweepScreen => ({
   name: 'ceremony',
-  // Past the ceremony's steps (three winners, 2.5 s each).
-  advanceClockMs: 15_000,
   open: async (page) => {
     const game = gameAt(site);
     await page.context().clearCookies();

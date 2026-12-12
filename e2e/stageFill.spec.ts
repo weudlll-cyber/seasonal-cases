@@ -66,6 +66,7 @@ function measure(page: Page): Promise<Record<string, number | null>> {
     const stage = rect('.stage');
     const bar = rect('.direction-bar');
     const chat = rect('.sk-chat-dock');
+    // The front edge is gone since D144 (0); the column stays so tables of before and after line up.
     const front = rect('.sg-front');
     const plates = Array.from(document.querySelectorAll('.case-owner'), (p) =>
       p.getBoundingClientRect(),
