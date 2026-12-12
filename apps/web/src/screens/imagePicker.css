@@ -26,7 +26,11 @@
 
 /* More specific than the settings form's own label rules (./screens.css), which stack and grow. */
 .setting .image-picker .image-choice {
-  flex: none;
+  /* A choice shrinks to the row and its name wraps at its spaces, so a long name never makes the page wider than the
+     window (SC-N54). */
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  max-width: 100%;
   flex-direction: row;
   align-items: center;
   gap: 6px;
@@ -37,6 +41,12 @@
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface);
   cursor: pointer;
+}
+
+/* The preview's name drops under its image where the row is narrower than both (a large root font: the radio, the image
+   and "snowflake" are 280 px). */
+.image-choice .artifact {
+  flex-wrap: wrap;
 }
 
 .image-choice:has(input:checked) {

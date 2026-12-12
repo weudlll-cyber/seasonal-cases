@@ -144,6 +144,18 @@
   animation: sc-emerge 700ms var(--sk-ease-out);
 }
 
+/* A winner's chip is never wider than the stage, and its artifact's name drops under the image where both do not fit
+   (a large root font on a phone: 285 px of content in 254 px, SC-N54). */
+.ceremony-shown li {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ceremony-shown .artifact {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
 /* The current winner: its case opening, the artifact rising out of it (./CasePicture.tsx). */
 .ceremony-shown li.is-now {
   background: none;

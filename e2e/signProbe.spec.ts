@@ -20,16 +20,15 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 import { probe } from '@seasonal/kit/testing';
 
 import { direct, endEarly, openShow, signInApi, OWN_PAGE } from './helpers.js';
-import { setRootFont, setWindow } from './windows.js';
+import { setRootFont, setWindow, WINDOWS } from './windows.js';
 
 const OUT = process.env['SK_PROBE_OUT'] ?? '';
-const SIZES = [
-  { width: 1920, height: 950 },
-  { width: 1280, height: 720 },
-  { width: 1024, height: 600 },
-  { width: 390, height: 844 },
-  { width: 320, height: 568 },
-] as const;
+// The kit's check sizes; `SK_PROBE_ONLY` (window names, comma list, with `SK_WINDOWS_COMPARE=1` for 1280x630 and
+// 1279x663) narrows or changes them.
+const ONLY = (process.env['SK_PROBE_ONLY'] ?? '').split(',').filter((v) => v !== '');
+const SIZES = WINDOWS.filter((w) =>
+  ONLY.length === 0 ? w.name !== '1920x1200' : ONLY.includes(w.name),
+);
 type Counter = { __roLoops: number };
 
 /** Counts the loop notices of every page of the context on `window.__roLoops`. */

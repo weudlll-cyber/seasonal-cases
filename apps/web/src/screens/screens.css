@@ -11,12 +11,16 @@
 
 .start-brand {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sk-space-2);
 }
 
+/* The title keeps its words whole: at a large root font it takes its own line under the logo instead of shrinking
+   beside it until a word breaks (SC-N54). */
 .start-brand h1 {
   margin: 0;
+  flex: 1 1 auto;
 }
 
 /* On a desktop the app header already names the game and the card has the emblem: the logo and the title
@@ -126,6 +130,7 @@
 
 .admin-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sk-space-1);
 }
 
@@ -313,7 +318,9 @@
 /* The name and the season share a row where there is room and take a row each where not, at the
    largest text size too (D60). */
 .setting-artifact label {
-  flex: 1 1 10rem;
+  /* Never wider than the row: 10 rem is 320 px at a 32 px root font, which made the admin page wider than a 320 px
+     window (SC-N54). */
+  flex: 1 1 min(10rem, 100%);
 }
 
 .setting label {

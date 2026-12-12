@@ -107,8 +107,9 @@
 
 .artifact-name {
   min-width: 0;
-  /* A long name wraps; it is never cut with an ellipsis (D60). */
-  overflow-wrap: anywhere;
+  /* A long name wraps at its spaces; it is never cut with an ellipsis (D60), and a word breaks only where it is
+     wider than its whole box (SC-N54). */
+  overflow-wrap: break-word;
 }
 
 /* A name that is only read out (`nameHidden`) is the kit's 1 px box (css/shell.css:127). The rising

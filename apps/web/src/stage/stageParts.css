@@ -12,7 +12,11 @@
  */
 
 .stage-commitment {
-  flex: none;
+  /* It may shrink and wrap ("commitment" over its value) where the row is narrow; at a 32 px root font it was 377 px on a
+     326 px row (SC-N54). */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
   margin-left: auto;
   color: var(--sk-color-text-muted);
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
@@ -73,8 +77,9 @@
 .lower-third-name {
   font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   font-weight: var(--sk-font-weight-heading);
-  /* A long name wraps to a second line; it is never cut with an ellipsis (D60). */
-  overflow-wrap: anywhere;
+  /* A long name wraps to a second line; it is never cut with an ellipsis (D60), and a word breaks only where it is
+     wider than its whole box (SC-N54). */
+  overflow-wrap: break-word;
 }
 
 .rank-badge {

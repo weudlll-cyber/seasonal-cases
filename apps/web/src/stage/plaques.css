@@ -139,7 +139,7 @@
 .plaque-short {
   display: none;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* The commitment at the row's end (../stageParts.css), its word over its value: as high as a
@@ -194,6 +194,12 @@
   flex-wrap: wrap;
 }
 
+/* A row that is half the scroll area or more (../stage/usePlaqueFit.ts) is not pinned: pinned it covered the whole
+   area and the cases could not be seen at 320x568 and a 32 px root font (SC-N54). */
+:root[data-sk-view='phone'] .stage-screen[data-plaques='free'] .plaques {
+  position: static;
+}
+
 :root[data-sk-view='phone'] .plaques .stage-commitment {
   width: auto;
 }
@@ -235,7 +241,7 @@
 :root[data-sk-view='phone'] .plaque :is(.plaque-head, .plaque-name, .plaque-short) {
   flex-wrap: wrap;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 :root[data-sk-view='phone'] .plaque:not([data-open='true']) .plaque-status {

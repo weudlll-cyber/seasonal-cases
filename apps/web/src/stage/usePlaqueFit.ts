@@ -9,7 +9,9 @@
  *                 than the plaque's full state, the plaque shows the dot, the number, the name and the
  *                 short state (./plaques.css). The full state stays in the plaque's text, visually hidden,
  *                 so its width is measured in both forms. Gives the screen the row's height (`--plaques-h`) for a phone's front layer.
- *                 Measures again when the row's size or the plaques' texts (`key`) change.
+ *                 A phone's row that is half the scroll area or more is not pinned (`data-plaques="free"` on the
+ *                 screen, ./plaques.css), so the cases can be seen under it.
+ *                 Measures again when the row's or the screen's size or the plaques' texts (`key`) change.
  * Depends on:     react
  */
 import { useLayoutEffect, useRef, type RefObject } from 'react';
@@ -92,8 +94,15 @@ export function usePlaqueFit(key: string): RefObject<HTMLOListElement | null> {
       // The row's height for a phone's front layer, which stands in sight under it (./stageParts.css).
       const row = list.closest<HTMLElement>('.plaques');
       const screen = list.closest<HTMLElement>('.stage-screen');
-      const high = `${String(row?.offsetHeight ?? 0)}px`;
-      if (screen !== null && screen.style.getPropertyValue('--plaques-h') !== high) {
+      if (screen === null) return;
+      // A row that is half the scroll area or more cannot stay above the cases (at 320x568 and a 32 px root font the
+      // area was 125 px and the row 205 px: the board never showed, SC-N54): it scrolls away with the page.
+      const free = (row?.offsetHeight ?? 0) * 2 > screen.clientHeight;
+      const high = free ? '0px' : `${String(row?.offsetHeight ?? 0)}px`;
+      if (screen.dataset['plaques'] !== (free ? 'free' : 'pinned')) {
+        screen.dataset['plaques'] = free ? 'free' : 'pinned';
+      }
+      if (screen.style.getPropertyValue('--plaques-h') !== high) {
         screen.style.setProperty('--plaques-h', high);
       }
     };
@@ -102,6 +111,8 @@ export function usePlaqueFit(key: string): RefObject<HTMLOListElement | null> {
     if (typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(fit);
     observer.observe(list);
+    const area = list.closest<HTMLElement>('.stage-screen');
+    if (area !== null) observer.observe(area);
     return () => {
       observer.disconnect();
     };

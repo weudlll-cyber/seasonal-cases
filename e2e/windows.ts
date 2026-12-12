@@ -36,11 +36,14 @@ const named = (width: number, height: number, scale: number): GameWindow => ({
 // an adoption, never on a push or a pull request. The kit's fit proof covers the sizes between them.
 const WINDOWS_150: readonly GameWindow[] = [named(1280, 630, 1.5), named(1279, 663, 1.5)];
 
-/** The windows of a run: the kit's check sizes and 1920x1200; `SK_WINDOWS_150=1` adds the two 150 % windows. */
+/** The windows of a run: the kit's check sizes and 1920x1200; `SK_WINDOWS_150=1` adds the two 150 % windows,
+ * `SK_WINDOWS_COMPARE=1` the same two sizes at a ratio of 1. */
 export const WINDOWS: readonly GameWindow[] = [
   ...SWEEP_SIZES.map((s) => named(s.width, s.height, 1)),
   named(1920, 1200, 1),
   ...(process.env['SK_WINDOWS_150'] === '1' ? WINDOWS_150 : []),
+  // `SK_WINDOWS_COMPARE=1`: the two sk-compare sizes at a ratio of 1, for a check that leaves the 150 % windows out (SC-N54).
+  ...(process.env['SK_WINDOWS_COMPARE'] === '1' ? [named(1280, 630, 1), named(1279, 663, 1)] : []),
 ];
 
 /** Puts the page in the window, at its pixel ratio (Chromium's own emulation; a ratio of 1 resets it). */

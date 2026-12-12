@@ -79,7 +79,10 @@ a {
 }
 
 /* Nothing makes a page wider than the window, whatever the text size (D60, BACKLOG 66): a field, a
-   label and a fieldset may shrink below their content's width, and a long word breaks. */
+   label and a fieldset may shrink below their content's width. A word stays whole; only one wider
+   than its whole box breaks (`break-word`, not `anywhere`: `anywhere` lowers the box's least width
+   to one letter, so a flex or grid neighbour takes the room and the word breaks although it fits;
+   SC-N54). */
 fieldset,
 label,
 input,
@@ -97,7 +100,7 @@ textarea {
 h1,
 h2,
 label {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* The normal pages (lobby, admin) scroll; the stage screens fit (CONCEPT §7). */
@@ -110,7 +113,15 @@ label {
   padding: var(--sk-space-2) var(--sk-gutter);
 }
 
+/* The short hash stays one piece inside its line; where the box is narrower than it, the end is an ellipsis (the whole
+   value is in the title of the line that holds it, SC-N54). */
 .commitment {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 
