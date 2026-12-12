@@ -51,9 +51,10 @@ function measure(page: Page): Promise<Room | null> {
     const box = document.querySelector<HTMLElement>('.lobby-scroll');
     if (box === null) return null;
     const at = box.getBoundingClientRect();
-    // At rest the kit's strip lies over the box's foot while more follows: what is under it is not seen.
+    // At rest the kit's strip is the box's bottom border while it scrolls (its words are drawn over it only while the box
+    // is not cut by the window, so the pseudo element's height is not always there): what is under it is not seen.
     const strip =
-      box.dataset['skScrolls'] === 'true' ? parseFloat(getComputedStyle(box, '::after').height) : 0;
+      box.dataset['skScrolls'] === 'true' ? parseFloat(getComputedStyle(box).borderBottomWidth) : 0;
     const items = Array.from(box.querySelectorAll('li'));
     const seen = items.filter((li) => {
       const r = li.getBoundingClientRect();
