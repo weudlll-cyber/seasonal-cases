@@ -271,12 +271,11 @@ export function useArenaLayout(
     lay();
     // A test's DOM has neither a size nor a ResizeObserver.
     if (typeof ResizeObserver === 'undefined') return undefined;
-    // Committed at once, not at React's next turn, so the kit's fit keeps no stale plan (SC-N49); after a resize on the
-    // next frame: inside the observer's callback the commit takes the kit header's pending fold with it, an RO loop (D145).
-    const replan = (): void => {
+    // Planned on the next frame, never where the change is seen: inside a resize delivery it resizes what others
+    // observe (the strip, the kit header's pending fold), an RO loop (D145). Committed whole, not at React's turn (SC-N49).
+    const later = onNextFrame(() => {
       flushSync(lay);
-    };
-    const later = onNextFrame(replan);
+    });
     const observer = new ResizeObserver(later.ask);
     observer.observe(el);
     // The screen's own height changes the room a phone's arena and front case have.
@@ -284,7 +283,7 @@ export function useArenaLayout(
     if (screen !== null) observer.observe(screen);
     // The fit scale (`--fit`, the kit's `useFitScale`) is set on the screen's style and changes the
     // cases' size without changing the arena's box: plan again when the style changes.
-    const styled = typeof MutationObserver === 'undefined' ? null : new MutationObserver(replan);
+    const styled = typeof MutationObserver === 'undefined' ? null : new MutationObserver(later.ask);
     if (screen !== null) styled?.observe(screen, { attributes: true, attributeFilter: ['style'] });
     return () => {
       observer.disconnect();
