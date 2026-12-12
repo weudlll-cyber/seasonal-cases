@@ -237,6 +237,17 @@
   scroll-snap-align: start;
 }
 
+/* A plaque with its owner's figure beside the text keeps the name whole: the text drops under the dot and the figure
+   where its longest word does not fit beside them ("Hal/ving" on 320x568 at a 32 px root font, SC-N54). */
+:root[data-sk-view='phone'] .plaque-body {
+  flex-wrap: wrap;
+}
+
+:root[data-sk-view='phone'] .plaque-text {
+  flex: 1 1 auto;
+  min-width: min-content;
+}
+
 /* Where a plaque is capped its name and state wrap, never cut. */
 :root[data-sk-view='phone'] .plaque :is(.plaque-head, .plaque-name, .plaque-short) {
   flex-wrap: wrap;

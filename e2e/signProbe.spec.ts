@@ -26,6 +26,8 @@ const OUT = process.env['SK_PROBE_OUT'] ?? '';
 // The kit's check sizes; `SK_PROBE_ONLY` (window names, comma list, with `SK_WINDOWS_COMPARE=1` for 1280x630 and
 // 1279x663) narrows or changes them.
 const ONLY = (process.env['SK_PROBE_ONLY'] ?? '').split(',').filter((v) => v !== '');
+// `SK_PROBE_SCREENS` (screen names as the table writes them, comma list) walks only those screens: a re-check of one.
+const SCREENS = (process.env['SK_PROBE_SCREENS'] ?? '').split(',').filter((v) => v !== '');
 const SIZES = WINDOWS.filter((w) =>
   ONLY.length === 0 ? w.name !== '1920x1200' : ONLY.includes(w.name),
 );
@@ -65,6 +67,7 @@ let found = 0;
 
 /** One screen at every size and both fonts; one table row each. */
 async function walk(page: Page, screen: string): Promise<void> {
+  if (SCREENS.length > 0 && !SCREENS.includes(screen)) return;
   for (const { width, height } of SIZES) {
     for (const font of [16, 32]) {
       const before = await loops(page);
