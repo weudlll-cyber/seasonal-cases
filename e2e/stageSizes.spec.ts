@@ -15,8 +15,8 @@
  *                 characters wide, on a PC the rows' outermost cases at their spans' ends and no scrolling,
  *                 the pill no taller than the label and its text no larger, nothing outside the arena, the
  *                 owner tag with its owner's whole player figure; on a PC also the template (D129, D130):
- *                 the screen as the plan reports it (D135: as in the template, lower or left out) and uncovered, the rows' feet on their lines
- *                 (0.02 H of play; the rows may only part further), the front case 1.7 times a row case and
+ *                 the screen as the plan reports it (D135: as in the template, lower or left out), at half its full height or gone (D143) and uncovered, the rows their lines
+ *                 apart at least and on the stage's bottom (0.02 H of play, D144), the chat strip never under the kit's least height, the front case 1.7 times a row case and
  *                 its label and meaning inside the arena (D133), a row case at the template's rule (D131) or
  *                 under it only where the planner says the ten-character plates need it after the screen has left (`data-limit`, D133, D135),
  *                 the tag's name no larger than the lead size, no text smaller than the

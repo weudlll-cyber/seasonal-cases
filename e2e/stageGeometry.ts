@@ -29,7 +29,7 @@ import {
 } from './stageReads.js';
 import { d136Faults, type D136Faults } from './stageChecks.js';
 import { underOf } from './stagePlates.js';
-import { feetOf, frontOf, labelsOf, nameOf, screenOf, sizeOf } from './stageTemplate.js';
+import { chatOf, feetOf, frontOf, labelsOf, nameOf, screenOf, sizeOf } from './stageTemplate.js';
 
 export interface Findings extends D136Faults {
   // A case, lid, artifact, plate, pill, label or badge over another case or plate.
@@ -50,8 +50,10 @@ export interface Findings extends D136Faults {
   readonly tag: string[];
   // On a PC: the studio screen not as the plan reports it (shown or left out, its bottom, covered; D126, D135).
   readonly screen: string[];
-  // On a PC: a row's feet more than 0.02 H off the template's line (D126).
+  // On a PC: the rows closer than their lines (D130) or not on the stage's bottom (D144).
   readonly feet: string[];
+  // On a PC: the chat strip under the kit's least height (D143).
+  readonly chat: string[];
   // On a PC: the front case not 1.7 times a row case (10 % either way, D126).
   readonly front: string[];
   // On a PC: the owner tag's name larger than the lead size (D126).
@@ -169,6 +171,7 @@ const NONE: Findings = {
   tag: [],
   screen: [],
   feet: [],
+  chat: [],
   front: [],
   name: [],
   text: [],
@@ -191,12 +194,15 @@ export async function stageFindings(
   const arena = await readArena(page, pc);
   if (arena === null) return { findings: { ...NONE, outside: ['no arena'] }, allowed: [] };
   const set = await readSet(page);
+  const strip = page.locator('.sk-chat-dock');
+  const chat = (await strip.count()) > 0 ? ((await strip.boundingBox())?.height ?? null) : null;
   // Why the planner sized the row cases as it did (`data-limit`, D133).
   const limit = pc ? await page.locator('.arena-scroll').getAttribute('data-limit') : null;
   const template = pc
     ? {
         screen: screenOf(set, arena, cases, limit),
         feet: feetOf(cases, arena, idle),
+        chat: chatOf(chat),
         front: frontOf(set),
         name: nameOf(set),
         text: set.tiny.map((t) => `${t} under the small size ${px(set.small)} px`),
