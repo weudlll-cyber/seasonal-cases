@@ -9,6 +9,18 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.51 (kit v0.60.4, D141)
+
+- **Kit v0.60.4 adopted** (`ec3fdd6`): the "More below" strip is the scroll box's own border; the game's
+  `--sk-scroll-fade` is deleted. The two phone layout rules stay (removal check: "See the result" is cut
+  at 320x568 without the ceremony rule, the front badge falls outside the case without the `.centre` rule).
+- **"All shows" keeps room for two rows** (D141): the lobby's least height is chrome plus two rows plus the
+  strip, in rem; the show card gives way first, the page scrolls only where the card is at the kit's floor.
+  `e2e/lobbyRoom.spec.ts` holds the numbers for four roles, six states, six sizes, 16 px and 32 px.
+- **Tests:** `e2e/signProbe.spec.ts` runs the kit probe on every scroll-box screen (sizes 1920x950 to
+  320x568, 16 px and 32 px) and counts ResizeObserver loop notices; the ceremony with "Back to the call" is a
+  screen of the compare spec; `setRootFont` moved into `e2e/windows.ts`.
+
 ## 1.2.0-rc.50 (kit v0.60.3, D140)
 
 - **Kit v0.60.3 adopted** (`5b31c3e`): its "More below" strip has a line of its own, the probe names fixed parts over

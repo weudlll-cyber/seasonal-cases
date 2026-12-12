@@ -186,6 +186,8 @@ SK_REVIEW_OUT=C:/Users/weudl/SeasonalCompare/cases/<task>-review pnpm e2e --proj
   run goes on. The spec is in the `screens` project's `testMatch` (`e2e/playwright.config.ts`); its
   `actionTimeout` is 20 s, and the end-show scene resizes to 1280x720 first (a phone viewport hid the bar).
 - Time: about 25 min. Run it in the background and open the pictures after.
+- `SK_REVIEW_FONT=32` sets the root font to 32 px after each window is set (the helper `setRootFont` in
+  `e2e/windows.ts`); use a folder of its own per font (SC-N53: `<task>-review-16`, `<task>-review-32`).
 - The preview bar (56 px) is checked with `.local/probe/scroll-probe.mjs` (git-ignored): the preview's iframe
   is 934 px high at a 990 px window.
 - Verified 2026-12-09.
@@ -200,6 +202,9 @@ pnpm sheets C:/Users/weudl/SeasonalCompare/cases/<task>-review C:/Users/weudl/Se
   of the all-sizes folder per case count (10): thumbnails 480 px wide (portrait pictures 480 px high), each labelled
   with its file name, written as `<screen>-<nn>.png` and `pictures-<count>-<nn>.png`. Chromium draws them. The
   last line says `sheets made: N`. About 1 min for 300 pictures. It overwrites a sheet of the same name and deletes nothing.
+  The pictures folder (second argument) must exist; for a look-through alone point it at the empty
+  `.local/empty-pictures` (SC-N53). Count the thumbnails from the files (the pictures of the look-through
+  folder), not from the layout.
 - Open every sheet (the Read tool shows a picture); open a single picture where a thumbnail looks off. The sheets
   are for the whole look; read details from the single pictures.
 - Verified 2026-12-10.
@@ -389,6 +394,13 @@ gh workflow run sweep.yml --ref kit/v0.44-adoption -f checks=probe
   `SK_LOBBY_ROLES=organiser` narrow it to 8 minutes; `SK_WINDOWS_150=1` adds the two 150 % windows). The file is
   the table: window, font, role, state, box, list and panel heights, row heights, rows seen at rest, the card's
   title size and fit mark with its box over its content, and whether the page scrolls.
+- The kit probe gate on every scroll-box screen (SC-N53, kit v0.60.4): sign overlaps, sign jumps, sign words and
+  ResizeObserver loop notices, all expected 0, plus the page scroll in px, at 1920x950, 1280x720, 1024x600,
+  390x844 and 320x568, 16 px and 32 px:
+  `SK_PROBE_OUT=C:/Users/weudl/SeasonalCompare/cases/<task>-probe.md pnpm e2e --project=screens e2e/signProbe.spec.ts --reporter=dot > .local/logs/<task>-probe-run.txt 2>&1`
+  (about 25 minutes; the file is the table `screen | window | font | signOverlaps | signJumps | signWords | loop
+notices | page scroll px`). SC-N53 result: every sign number 0; one loop notice at stage idle, 1280x720, 16 px
+  (the kit's, BACKLOG 116).
 - The look-through and the all-sizes test each need the machine to themselves: a typecheck or unit
   run at the same time closed the browser once ("Target page, context or browser has been closed").
 
