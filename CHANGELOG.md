@@ -14,6 +14,8 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 - **Kit v0.60.5 adopted** (`5411071`): the "More below" strip is `calc(var(--sk-font-size-small) + var(--sk-space-1))` (1.375rem). "All shows" no longer sets its own strip height (`--sk-scroll-fade-height` override deleted); its room is counted with the kit's tokens (D141 note).
 
 - **Words stay whole at a large root font** (D142): `overflow-wrap: anywhere` is gone from the game's titles, labels, tile and chip names and plaque text (`break-word` instead); the result tiles and list, the ceremony chips, the image picker, the admin buttons and the start page's brand got rem least widths or wrapping rows; a phone plaque with its owner's figure wraps its text under the dot.
+- **The players panel** (show row, "Players"): its columns are at most the panel's width (`min(9rem, 100%)`), so a name wraps whole at 320x568 and 32 px instead of being cut at the panel's edge.
+- **The lobby spec** counts the kit's strip as the box's bottom border: the strip's words (the box's `::after`) are absent while the box is cut by the window, which made the spec count no whole row there (a measuring defect, not a layout one).
 - **The stage at 320x568 and a 32 px root font:** a pinned plaque row that covers half of the scroll area or more is released (`usePlaqueFit.ts`, `data-plaques="free"`), so the board can be scrolled into view; the commitment string wraps or is cut with an ellipsis (full value in the title).
 - **Tests:** `SK_WINDOWS_COMPARE=1` adds 1280x630 and 1279x663 to the all-windows list; `SK_PROBE_ONLY` and `SK_PROBE_SCREENS` narrow the sign probe.
 
