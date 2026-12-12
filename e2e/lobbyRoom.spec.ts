@@ -18,7 +18,7 @@ import { dirname } from 'node:path';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 import { endEarly, OWN_PAGE } from './helpers.js';
-import { setWindow, WINDOWS, type GameWindow } from './windows.js';
+import { setRootFont, setWindow, WINDOWS, type GameWindow } from './windows.js';
 
 const OUT = process.env['SK_LOBBY_OUT'] ?? '';
 // `SK_LOBBY_ONLY` (window names, comma list) and `SK_LOBBY_ROLES` narrow a local run while a rule is being set.
@@ -79,10 +79,7 @@ function measure(page: Page): Promise<Room | null> {
 /** The root font and the window, said the way the kit's own sweep says it, and a pixel off the height and back. */
 async function place(page: Page, w: GameWindow, font: number): Promise<void> {
   await setWindow(page, w);
-  await page.evaluate((px) => {
-    document.documentElement.style.fontSize = `${String(px)}px`;
-    document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: px } }));
-  }, font);
+  await setRootFont(page, font);
   await page.setViewportSize({ width: w.width, height: w.height - 1 });
   await setWindow(page, w);
   await page.waitForTimeout(900);
@@ -118,9 +115,7 @@ async function walk(who: Actor, state: string): Promise<void> {
         .soft(room.seen, `${w.name} ${String(font)}px ${who.role} ${state}: whole rows at rest`)
         .toBeGreaterThanOrEqual(want);
     }
-    await who.page.evaluate(() => {
-      document.documentElement.style.fontSize = '';
-    });
+    await setRootFont(who.page, null);
   }
 }
 

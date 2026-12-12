@@ -23,13 +23,14 @@ import { setTheme } from '@seasonal/kit/testing';
 
 import { direct, OWN_PAGE } from './helpers.js';
 import { scrollingBoxes, scrollMoreBoxes } from './scrollingBoxes.js';
-import { setWindow, WINDOWS } from './windows.js';
+import { setRootFont, setWindow, WINDOWS } from './windows.js';
 
 const OUT = process.env['SK_REVIEW_OUT'] ?? '';
 // The windows are the kit's check sizes and the owner's (./windows.ts, D137); `SK_REVIEW_ONLY` (a comma list of
 // names such as 1280x720,390x844) narrows a local run. Dark is shot where the kit's layouts differ most.
 const ONLY = (process.env['SK_REVIEW_ONLY'] ?? '').split(',').filter((v) => v !== '');
 const SIZES = WINDOWS.filter((w) => ONLY.length === 0 || ONLY.includes(w.name));
+const FONT = Number(process.env['SK_REVIEW_FONT'] ?? '') || null; // `SK_REVIEW_FONT=32`: the root font in px
 const DARK_AT = new Set(['1920x950', '1280x720', '1280x630@1.5', '390x844']);
 const PLAYERS = [
   'Annabel Whitfield',
@@ -48,6 +49,7 @@ async function shoot(
 ): Promise<void> {
   for (const size of SIZES) {
     await setWindow(page, size);
+    await setRootFont(page, FONT);
     await page.waitForTimeout(700);
     const themes = DARK_AT.has(size.name) ? (['light', 'dark'] as const) : (['light'] as const);
     for (const theme of themes) {

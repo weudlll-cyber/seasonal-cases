@@ -9,9 +9,9 @@
  *                 opened twice. It does nothing unless `SK_COMPARE_OUT` names the folder, which
  *                 `sk-compare` sets; every normal run skips it. The data is fixed (names, the Quick
  *                 Test seed `sc-n1-01`); what no data pins, a show's id and the times the server
- *                 writes, carries `data-sk-volatile` in the app (HANDBOOK K140). The ceremony (a timer) and the
- *                 registration's mail page are not taken: the first would be "not comparable", the
- *                 second needs the mail server.
+ *                 writes, carries `data-sk-volatile` in the app (HANDBOOK K140). The ceremony is taken at its end
+ *                 (SC-N53: the setup waits for "See the result"); the registration's mail page is not taken, it
+ *                 needs the mail server.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./helpers.ts. Runs only as the project
  *                 `screens`.
  */
@@ -76,6 +76,16 @@ async function endedShow(page: Page): Promise<string> {
   return id;
 }
 
+/** The ceremony of a show the organiser ended early, as it stands when its last step, "See the result", is there. */
+async function endedOnStage(page: Page): Promise<void> {
+  await startShow(page);
+  await page.getByRole('button', { name: 'Begin' }).click();
+  const bar = page.getByRole('navigation', { name: 'Direction' });
+  await bar.getByRole('button', { name: 'End show' }).click();
+  await bar.getByRole('button', { name: 'End now' }).click();
+  await expect(page.getByRole('link', { name: 'See the result' })).toBeVisible({ timeout: 90_000 });
+}
+
 const stage = (name: string, step: Parameters<typeof stageAt>[0], shown: string): SweepScreen => ({
   name,
   setup: stageAt(step),
@@ -121,6 +131,13 @@ test('capture for sk-compare', async ({ page }) => {
     stage('open', 'open', '.stage-screen[data-step="open"]'),
     // The owner's badge since SC-N38 (D125); a base before it shows the lower third.
     stage('owner', 'owner', '.owner-badge, .lower-third'),
+    {
+      // The ceremony's end, with "See the result" and "Back to the call" (SC-N53): the setup plays it out once; the
+      // screen is looked at where it stands, so no timer decides what is taken.
+      name: 'ceremony',
+      setup: endedOnStage,
+      open: at('/show', (p) => p.getByRole('link', { name: 'See the result' })),
+    },
     {
       name: 'result',
       setup: async (p) => {

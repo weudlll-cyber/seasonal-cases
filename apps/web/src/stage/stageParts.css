@@ -269,8 +269,8 @@
 
 /* The artifact's name and the prize stand side by side under the front case where they fit (they wrap under one
    another where they do not): a line lower, so at 320x568 the owner's badge stays inside the stage and is not cut
-   at its foot (the all-sizes test's "front badge" finding when this rule was away, SC-N52). It is a layout of the
-   content, not a size of the window; the kit's "More below" line no longer decides it. */
+   at its foot. It is a layout of the content, not of the kit's "More below" strip: with kit v0.60.4, where no row lies
+   under the strip, the all-sizes test still found "front badge" outside the stage at 320x568 without it (SC-N53). */
 :root[data-sk-view='phone'] .centre {
   flex-flow: row wrap;
   justify-content: center;

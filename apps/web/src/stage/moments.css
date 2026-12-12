@@ -274,9 +274,9 @@
 }
 
 /* The winners already shown stand as one line each (prize, artifact) on a phone, so the whole ceremony with its
-   "See the result" and "Back to the call" stays in sight at 320x568. The kit's strip (v0.60.3) keeps a line free at
-   the end of a scroll box only; at rest it still lies over whatever stands at the box's foot, and without this rule
-   "See the result" was wholly under it (SC-N52 look-through). The current winner keeps its case over its caption. */
+   "See the result" and "Back to the call" stays in sight at 320x568. With kit v0.60.4 no row lies under the strip, but
+   without this rule the stacked winners push "See the result" down past the box's foot at 320x568 (it shows only its
+   top edge at rest, SC-N53 look-through). The current winner keeps its case over its caption. */
 :root[data-sk-view='phone'] .ceremony-shown li:not(.is-now) {
   flex-direction: row;
   gap: var(--sk-space-2);

@@ -251,9 +251,7 @@ label {
 }
 
 :root[data-sk-view='desktop'] .shell .start-page .lobby-scroll {
-  /* The fade of "More below" ends in the panel's colour. */
-  --sk-scroll-fade: var(--sk-color-card);
-  /* The kit's line is the one the room was counted with (the kit's own value, K143, set once on the lobby). */
+  /* The kit's strip (the box's own bottom border while it scrolls, v0.60.4) is the one the room was counted with. */
   --sk-scroll-fade-height: var(--lobby-strip);
   min-height: 0;
   overflow-y: auto;

@@ -6,7 +6,7 @@
  *                 1280x720, 1024x600, 390x844, 320x568) and the owner's PC (1920x1200); the owner's laptop and
  *                 screen at Windows 150 % (1280x630 and 1279x663 at devicePixelRatio 1.5) are in the list only
  *                 where `SK_WINDOWS_150=1` is set: the nightly sweep and a full sweep by hand. `setWindow`
- *                 puts a page in one, pixel ratio included; `viewOf` reads the kit's layout mark, so a test never
+ *                 puts a page in one, pixel ratio included, `setRootFont` sets the root font the kit's way; `viewOf` reads the kit's layout mark, so a test never
  *                 decides "phone" or "desktop" by a width of its own; `fitsOnDesktop` says whether the kit
  *                 promises a fit there (a desktop window from 1024x600 up, `data-sk-fit="fit"`). The 32 px root
  *                 font part of the kit's check runs in the sweep workflow (`sweep.yml`), once.
@@ -58,6 +58,19 @@ export async function setWindow(
     deviceScaleFactor: w.scale,
     mobile: false,
   });
+}
+
+/**
+ * The root font in px (`null`: the default again), said the way the kit's own sweep says it: the style on <html> and the
+ * `sk-root-font` event with the size now in force, which the page's size logic listens for (SC-N53).
+ */
+export async function setRootFont(page: Page, px: number | null): Promise<void> {
+  await page.evaluate((size) => {
+    const html = document.documentElement;
+    html.style.fontSize = size === null ? '' : `${String(size)}px`;
+    const now = parseFloat(getComputedStyle(html).fontSize);
+    document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: now } }));
+  }, px);
 }
 
 /** The kit's layout now, from its mark on <html> (`data-sk-view`), `null` before the kit has marked it. */

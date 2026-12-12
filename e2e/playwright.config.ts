@@ -17,6 +17,8 @@
  *                 `stageOverlap.spec.ts`, which measures whether a case covers another's number, and
  *                 `phonePlaques.spec.ts`, which holds the phone prize row to its numbers (SC-N52).
  *                 `lobbyRoom.spec.ts`, which holds the start page's "All shows" box to two whole rows (SC-N53).
+ *                 `signProbe.spec.ts`, which holds every scrolling screen to the kit's "More below" gate and to no
+ *                 ResizeObserver loop notice (SC-N53).
  * Depends on:     @playwright/test, ./server.ts, ./websiteServer.ts, apps/web
  */
 import { defineConfig, devices } from '@playwright/test';
@@ -107,7 +109,7 @@ export default defineConfig({
     {
       name: 'screens',
       testMatch:
-        /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startFits|phonePlaques|lobbyRoom)\.spec\.ts/,
+        /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startFits|phonePlaques|lobbyRoom|signProbe)\.spec\.ts/,
       // The sweep walks ten screens at many sizes and takes about half an hour: the hour its spec
       // means. Without it the report said "Test timeout of 90000ms exceeded" (the file's 90 s
       // default) after the findings, although the spec sets one hour for the test itself.
