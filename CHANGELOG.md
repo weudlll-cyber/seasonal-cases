@@ -18,8 +18,9 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   strip, in rem; the show card gives way first, the page scrolls only where the card is at the kit's floor.
   `e2e/lobbyRoom.spec.ts` holds the numbers for four roles, six states, six sizes, 16 px and 32 px.
 - **Tests:** `e2e/signProbe.spec.ts` runs the kit probe on every scroll-box screen (sizes 1920x950 to
-  320x568, 16 px and 32 px) and counts ResizeObserver loop notices; the ceremony with "Back to the call" is a
-  screen of the compare spec; `setRootFont` moved into `e2e/windows.ts`.
+  320x568, 16 px and 32 px) and counts ResizeObserver loop notices, and takes the ceremony's end with "Back to
+  the call"; the compare spec cannot take the ceremony (the kit's capture fixes the page clock, so the ceremony
+  never reaches "See the result"); `setRootFont` moved into `e2e/windows.ts`.
 
 ## 1.2.0-rc.50 (kit v0.60.3, D140)
 
