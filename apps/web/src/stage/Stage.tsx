@@ -8,7 +8,7 @@
  *                 a case only from its Owner step on, D103; the viewer's own case reads "Yours",
  *                 D104), and only the
  *                 direction holder gets the bar, "Begin" and clickable cases (once begun). The
- *                 screen scales down evenly where there is no room (the kit's `useFitScale`, the
+ *                 screen scales down evenly where there is no room and never grows (D145) (the kit's `useFitScale`, the
  *                 cases' floors of `data-sk-game="cases"`, fitted again once the show font has
  *                 loaded: `afterFonts`) and takes the box the docked screen leaves it (D7, D138); the cases sit in a named area ("Cases"). On a phone the rows scroll
  *                 down with the screen and the front case with the owner's badge stands over them in
@@ -134,10 +134,15 @@ function holderActions(show: PublicShowView, isHolder: boolean, direct: Direct) 
   return { onSelect, begin };
 }
 
-/** The stage's evenly scaled fit (the kit's, with its design size); again once the show font has loaded. */
+/**
+ * The stage's evenly scaled fit (the kit's, with its design size); again once the show font has loaded.
+ * It only shrinks (`grow: false`, D145): a player's stage, without the bar, stays no larger than the
+ * organiser's.
+ */
 function useStageFit(caseCount: number, step: string) {
   return useFitScale<HTMLElement>('cases', `${String(caseCount)}:${step}`, true, {
     afterFonts: true,
+    grow: false,
   });
 }
 
