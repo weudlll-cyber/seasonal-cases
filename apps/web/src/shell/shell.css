@@ -137,9 +137,15 @@ label {
 
 /* The stage screen sets the kit's docked chat strip lower (D134): the chat stays visible and scrolls,
    and the stage gains height at every size. Set on the shell, a parent of the DockedScreen, so no other
-   screen changes (the kit's property, K159: 100 to 190 px). */
+   screen changes (the kit's property, K159: 100 to 190 px). Where the stage lacks height, the stage sets it
+   lower still, down to the kit's least (D143, ../stage/chatRoom.ts). */
 .shell[data-screen='stage'] {
   --sk-dock-strip-height: 120px;
+}
+
+/* On a PC the stage screen's gap to the dock is the kit's small spacing token (D144). */
+:root[data-sk-view='desktop'] .shell[data-screen='stage'] > .sk-docked {
+  gap: var(--sk-space-1);
 }
 
 .shell > .sk-docked {

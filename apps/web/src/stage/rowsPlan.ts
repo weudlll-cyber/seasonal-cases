@@ -1,8 +1,8 @@
 /**
  * @file   apps/web/src/stage/rowsPlan.ts
  * @brief  The PC stage of design F (D126, D129, D131): two rows of cases scaled to the arena's box, the back
- *         row on the bench, the front row on the lower level, both on the template's lines; with a case at
- *         the front it stands on the floor in front of them.
+ *         row on the bench, the front row on the lower level, apart as the template's lines set them, standing
+ *         on the stage's bottom (D144); with a case at the front it stands on the floor in front of them.
  *
  * Responsibility: pure. One composition for every PC size (./rowsShape.ts), never given up to make room
  *                 (D129) but for the studio screen, which yields first: lower, then left out (D135, `ScreenStep`);
@@ -16,9 +16,10 @@
  *                 cases above it, each plate starts right under its case (./plates.ts, staggered where a row
  *                 is tight). The template's lines are the least distance between the rows (D130): where the
  *                 back row's plates and the front row's ajar lids need more, the rows part by exactly what they
- *                 need (`partOf`), the back row up as far as the screen keeps 0.26 H, the front row down by the
- *                 rest. With a case at the front (./rowsShift.ts, D131) the back row and the front row stay;
- *                 the front case stands on the floor in front of the front row, or, where that floor is too
+ *                 need (`partOf`). The rows then move as a whole until the lowest name line stands on the
+ *                 stage's bottom (D144), the screen taking what room that leaves over the back row. With a case
+ *                 at the front (./rowsShift.ts, D131) the back row and the front row stay; the front case keeps
+ *                 its spot, on the floor in front of the front row's line, or, where that floor is too
  *                 low for it, up into the dimmed front row as far as its labels need to stay inside the arena
  *                 (D133), which makes room only where the front case would cover one of its cases or plates, and
  *                 only as far as needed, else stays under it; the owner tag stands beside the front case; both
@@ -27,32 +28,15 @@
  *                 (`stands`); ./rowsSearch.ts looks for the largest case that fits. Knows no
  *                 DOM: ./useArenaLayout.ts measures, ./StageSet.tsx draws the set.
  * Depends on:     ./spots.js (type), ./caseBox.js, ./frontBox.js (types), ./plates.js, ./rowsShape.js,
- *                 ./rowsRoom.js, ./rowsShift.js, ./ownerTag.js (type)
+ *                 ./rowsRoom.js, ./rowsScreen.js, ./rowsShift.js, ./ownerTag.js (type)
  */
 import type { Spot } from './spots.js';
-import {
-  boxOf,
-  CLOSED_HIGH,
-  footOf,
-  LID_HALF,
-  PICTURE_INSET,
-  TOKEN_MOST,
-  widestPlate,
-  type Box,
-} from './caseBox.js';
+import { boxOf, CLOSED_HIGH, PICTURE_INSET, TOKEN_MOST, widestPlate, type Box } from './caseBox.js';
 import type { FrontParts, FrontShape } from './frontBox.js';
 import { PC_LEVELS, plateLevels } from './plates.js';
-import {
-  AT,
-  footLine,
-  rowCounts,
-  SCREEN_SHOWN,
-  screenHalf,
-  shapeOf,
-  spanOf,
-  type StageShape,
-} from './rowsShape.js';
-import { lidsOf, reachInto, undersOf } from './rowsRoom.js';
+import { AT, footLine, rowCounts, shapeOf, spanOf, type StageShape } from './rowsShape.js';
+import { floorLeft, lidsOf, reachInto, undersOf } from './rowsRoom.js';
+import { backTop, screenLeast, screenRoom, type Limit, type ScreenStep } from './rowsScreen.js';
 import { frontOf, roomFor, tagOf, wholePlates, type FrontRow } from './rowsShift.js';
 import type { TagBox } from './ownerTag.js';
 
@@ -60,8 +44,6 @@ import type { TagBox } from './ownerTag.js';
 // of the arena's height (D126).
 const PITCH_SHARE = 0.78;
 const ROW_HIGH = 0.155;
-// The screen keeps this far (px) over the back row's opened lids.
-const SCREEN_GAP = 4;
 
 /** What the plan needs of the screen, px. */
 export interface RowsInput {
@@ -120,15 +102,6 @@ export interface RowsPlan {
   // How the studio screen stands in this plan (D135): as in the template, lower, or left out.
   readonly screen: ScreenStep;
 }
-
-/** How the studio screen stands (D135): `full` as in the template (bottom 0.26 H least, 0.30 H most), `lower`
- * down to the least a screen can be shown (`SCREEN_SHOWN`), `out` not drawn (the wall, lights and side walls stay). */
-export type ScreenStep = 'full' | 'lower' | 'out';
-
-/** Why the cases are the size they are (D133, D135): `rule` the template's rule with the screen as in the
- * template; `screen-lower` and `screen-out` the rule kept by the screen yielding; `plates` the cases below the
- * rule after the screen left (the plates, ajar lids and front case need more room than the rule leaves). */
-export type Limit = 'rule' | 'screen-lower' | 'screen-out' | 'plates';
 
 const pitch = (half: number, count: number): number =>
   count > 1 ? (2 * half) / (count - 1) : Number.POSITIVE_INFINITY;
@@ -190,27 +163,6 @@ function rowsAt(input: RowsInput, n: number, at: { picture: number; shift: Shift
   return { box, back, front, row, backLevels, widest, backUnder };
 }
 
-/** The least the screen's bottom may be (px from the arena's top) at a step: the template's 0.26 H, a screen just
- * shown, or none (D135). */
-function screenLeast(h: number, step: ScreenStep): number {
-  if (step === 'full') return AT.screenLeast * h;
-  return step === 'lower' ? AT.screenTop * h + SCREEN_SHOWN : 0;
-}
-
-/** The lowest the screen may end, px: `SCREEN_GAP` over the back row's opened lids under it. Where the screen is
- * left out, the back row may rise to where the screen would begin (`AT.screenTop`). */
-function screenRoom(input: RowsInput, back: readonly Spot[], box: Box): number {
-  const { width: w } = input;
-  if (stepOf(input) === 'out') {
-    return Math.min(...back.map((s) => footOf(s.y, box) - box.reach)) - AT.screenTop * input.height;
-  }
-  const reach = screenHalf(w) + LID_HALF * box.picture;
-  const tops = back
-    .filter((s) => Math.abs(s.x - w / 2) < reach)
-    .map((s) => footOf(s.y, box) - box.reach);
-  return Math.min(...tops) - SCREEN_GAP;
-}
-
 /**
  * How far the rows part beyond the play (D130): by exactly what the back row's plates and bodies reach into
  * the front row's opened lids; the back row rises as far as the screen keeps 0.26 H, the front row drops by
@@ -221,7 +173,11 @@ function partOf(input: RowsInput, rows: ReturnType<typeof rowsAt>): Shift {
   const need = reachInto(rows.backUnder, lidsOf(front, box));
   if (!(need > 0)) return { lift: 0, drop: 0 };
   // The freed room (D135): where the screen yields, the back row rises into what it leaves.
-  const room = Math.max(0, screenRoom(input, back, box) - screenLeast(input.height, stepOf(input)));
+  const step = stepOf(input);
+  const room = Math.max(
+    0,
+    screenRoom({ ...input, step }, back, box) - screenLeast(input.height, step),
+  );
   const lift = Math.min(need, room);
   return { lift, drop: need - lift };
 }
@@ -233,6 +189,32 @@ function partedRows(input: RowsInput, n: number, picture: number, play: Shift) {
   const shift = { lift: play.lift + part.lift, drop: play.drop + part.drop };
   const rows = part.lift + part.drop > 0 ? rowsAt(input, n, { picture, shift }) : first;
   return { ...rows, shift };
+}
+
+/** How far (px) the rows' lowest owner plate is above the stage's bottom, the front row at `front`. */
+const floorUnder = (
+  input: RowsInput,
+  rows: ReturnType<typeof rowsAt>,
+  front: { spots: readonly Spot[]; levels: readonly number[] },
+): number =>
+  floorLeft(input.height, [
+    ...rows.backUnder,
+    ...undersOf(front.spots, rows.box, {
+      width: input.width,
+      widest: rows.widest,
+      levels: front.levels,
+    }),
+  ]);
+
+/** The rows moved as a whole by `by` px, down where positive. */
+function movedDown(
+  input: RowsInput,
+  n: number,
+  rows: ReturnType<typeof partedRows>,
+  by: number,
+): ReturnType<typeof partedRows> {
+  const shift = { lift: rows.shift.lift - by, drop: rows.shift.drop + by };
+  return { ...rowsAt(input, n, { picture: rows.box.picture, shift }), shift };
 }
 
 /**
@@ -251,14 +233,27 @@ function heldRow(input: RowsInput, rows: ReturnType<typeof rowsAt>, at: FrontSha
 export function planWith(input: RowsInput, n: number, picture: number, play: Shift): RowsPlan {
   const step = stepOf(input);
   const { width: w, height: h } = input;
-  const rows = partedRows(input, n, picture, play);
-  const { box, back, front, row, widest, shift } = rows;
-  // A screen left out is not drawn: its bottom is its top (./rowsShape.ts).
+  const template = partedRows(input, n, picture, play);
+  // The case at the front keeps its spot: placed from the rows on the template's lines (D144).
+  const f = frontOf(input, template.row, picture);
+  // The rows stand on the stage's bottom (D144): nothing is kept free under the lowest name line. The
+  // moved-out row's plates count too: they may stand a level lower.
+  let rows = movedDown(input, n, template, floorUnder(input, template, template.row));
+  let made = heldRow(input, rows, f.at);
+  const low = floorUnder(input, rows, { spots: made.held, levels: made.levels });
+  if (low < -0.5) {
+    rows = movedDown(input, n, rows, low);
+    made = heldRow(input, rows, f.at);
+  }
+  const { box, back, front, widest, shift } = rows;
+  const { held, levels: frontLevels, c: moved } = made;
+  // A screen left out is not drawn: its bottom is its top (./rowsShape.ts). The back row stays in the arena.
   const screenBottom =
-    step === 'out' ? AT.screenTop * h : Math.min(AT.screenMost * h, screenRoom(input, back, box));
-  const screenOk = step === 'out' || screenBottom >= screenLeast(h, step) - 1e-9;
-  const f = frontOf(input, row, picture);
-  const { held, levels: frontLevels, c: moved } = heldRow(input, rows, f.at);
+    step === 'out'
+      ? AT.screenTop * h
+      : Math.min(AT.screenMost * h, screenRoom({ ...input, step }, back, box));
+  const screenOk =
+    backTop(back, box) >= -1e-6 && (step === 'out' || screenBottom >= screenLeast(h, step) - 1e-9);
   const levels = [...rows.backLevels, ...frontLevels];
   // The back row's plates and bodies clear every front-row case opened, as it stands and moved out.
   const lidsClear = reachInto(rows.backUnder, lidsOf([...front, ...held], box)) <= 1e-6;

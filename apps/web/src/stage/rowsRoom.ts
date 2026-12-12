@@ -73,6 +73,13 @@ export function reachInto(unders: readonly Under[], tops: readonly Top[]): numbe
   return reach;
 }
 
+// Under the lowest name line, px (D144).
+const FLOOR_GAP = 2;
+
+/** How far (px) the `unders` end above the bottom of an arena `height` high; negative where below it. */
+export const floorLeft = (height: number, unders: readonly Under[]): number =>
+  height - FLOOR_GAP - lowestOf(unders);
+
 /** The lowest edge of all the `unders`, px. */
 export const lowestOf = (unders: readonly Under[]): number =>
   unders.reduce((m, u) => Math.max(m, u.bottom), Number.NEGATIVE_INFINITY);

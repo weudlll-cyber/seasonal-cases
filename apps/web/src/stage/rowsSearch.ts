@@ -10,19 +10,12 @@
  *                 the largest at which the idle rows (`rests`) and the screen, the front case and the owner
  *                 tag (`stands`, D131) hold, then either alone, else the least case (`bestOf`), `fits` false
  *                 (its plan all the same).
- * Depends on:     ./caseBox.js, ./rowsShape.js, ./rowsPlan.js
+ * Depends on:     ./caseBox.js, ./rowsShape.js, ./rowsPlan.js, ./rowsScreen.js (types)
  */
 import { PICTURE_INSET, TOKEN_LEAST, widestPlate } from './caseBox.js';
 import { LINE_PLAY } from './rowsShape.js';
-import {
-  mostFor,
-  planWith,
-  type Limit,
-  type RowsInput,
-  type RowsPlan,
-  type ScreenStep,
-  type Shift,
-} from './rowsPlan.js';
+import { mostFor, planWith, type RowsInput, type RowsPlan, type Shift } from './rowsPlan.js';
+import type { Limit, ScreenStep } from './rowsScreen.js';
 
 // The plays tried, as shares of `LINE_PLAY`: the back row up, the front row down (up where negative).
 const LIFTS = [0, 0.5, 1];

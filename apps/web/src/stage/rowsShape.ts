@@ -1,15 +1,15 @@
 /**
  * @file   apps/web/src/stage/rowsShape.ts
  * @brief  The PC stage of design F (D126) as fractions of the arena: the wall with its screen, the bench
- *         with the back row, the lower level with the front row, its lit front edge.
+ *         with the back row, the lower level with the front row.
  *
  * Responsibility: pure. One composition for every PC size, scaled to the arena's box (W x H), never given
  *                 up to make room (D129): the screen on the wall from 0.045 H down to at least 0.26 H and at
  *                 most 0.30 H, never covered by a case; the bench's back edge at 0.415 H, the back row's feet
- *                 on its top at 0.44 H, the front row's feet on the lower level at 0.64 H, the lower level's
- *                 lit front edge at 0.90 H; each row and the bench bend down by `SAG` H at their ends. A row
- *                 stands at most `LINE_PLAY` H off its line (./rowsPlan.ts picks how far), the bench with
- *                 the back row. The back row holds round(N x 14/30) cases across 0.84 of the width, the
+ *                 on its top at 0.44 H, the front row's feet on the lower level at 0.64 H; each row and the
+ *                 bench bend down by `SAG` H at their ends. These lines set the distance between the rows;
+ *                 the rows as a whole stand on the stage's bottom (D144, ./rowsPlan.ts), the bench with the
+ *                 back row. The back row holds round(N x 14/30) cases across 0.84 of the width, the
  *                 front row the rest across 0.90, each less where an owner plate under its outermost case
  *                 would leave the arena (`rowCounts`, `spanOf`); with a case at the front the front row
  *                 moves out from the middle (`spread`). Knows no DOM and no case size: ./rowsPlan.ts sizes
@@ -34,7 +34,6 @@ export const AT = {
   frontFoot: 0.64,
   // The front case's foot on the spot, where its label and meaning leave the room under it.
   frontCase: 0.72,
-  edge: 0.9,
 } as const;
 // How much lower a row's ends stand than its middle, as a share of the height.
 const SAG = 0.08;
@@ -49,12 +48,11 @@ const FRONT_SPAN = 0.9;
 const BENCH_HALF = 0.47;
 const SCREEN_SHARE = 0.42;
 const SCREEN_ASPECT = 4.7;
-// A screen lower than this is not drawn.
-export const SCREEN_SHOWN = 16;
+/** The least share of its full height a screen is shown at (D143): lower than that it is left out. */
+export const SCREEN_FLOOR = 0.5;
 
-/** Whether a screen this high (px) is drawn. The plan puts a lowered screen's bottom at exactly `SCREEN_SHOWN` below
- * its top, and the difference of two fractional positions (a 1.5 display scale) may come out a hair under it. */
-export const screenShown = (height: number): boolean => height >= SCREEN_SHOWN - 1e-6;
+/** The screen's full height in an arena `h` px high: the template's room on the wall (D143). */
+export const screenFull = (h: number): number => (AT.screenMost - AT.screenTop) * h;
 
 /** The most the screen can be wide each side of the middle, px: what the back row keeps clear of. */
 export const screenHalf = (w: number): number => (SCREEN_SHARE * w) / 2;
@@ -101,8 +99,6 @@ export interface StageShape {
   readonly screenBottom: number;
   readonly screenWidth: number;
   readonly bench: Bench;
-  // The lower level's lit front edge, y = y0 + sag * (x / (width / 2))^2, ending at the arena's bottom.
-  readonly edge: { readonly y0: number; readonly sag: number };
   // The lit spot the front case stands on, in the middle.
   readonly spot: { readonly y: number; readonly rx: number; readonly ry: number };
 }
@@ -125,14 +121,18 @@ export function shapeOf(
   const { screenBottom, spot, lift } = at;
   const wall = AT.wall * h - lift;
   const screenTop = AT.screenTop * h;
-  const screenWidth = Math.min(SCREEN_SHARE * w, SCREEN_ASPECT * (screenBottom - screenTop));
+  // A lower screen keeps the full one's proportions (D143).
+  const full = screenFull(h);
+  const screenWidth =
+    (Math.min(SCREEN_SHARE * w, SCREEN_ASPECT * full) * Math.max(0, screenBottom - screenTop)) /
+    full;
   const half = Math.min(BENCH_HALF * w, w / 2 - 4);
   return {
     width: w,
     height: h,
     wallY: wall,
     screenTop,
-    screenBottom: screenShown(screenBottom - screenTop) ? screenBottom : screenTop,
+    screenBottom: Math.max(screenTop, screenBottom),
     screenWidth,
     bench: {
       half,
@@ -142,7 +142,6 @@ export function shapeOf(
       depth: (AT.benchFront - AT.wall) * h,
       face: AT.benchFace * h,
     },
-    edge: { y0: AT.edge * h, sag: Math.min(SAG * h, 0.97 * h - AT.edge * h) },
     spot,
   };
 }

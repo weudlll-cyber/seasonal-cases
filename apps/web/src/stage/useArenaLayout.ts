@@ -8,8 +8,8 @@
  *                 ./phonePlan.ts on a phone, D118), give the front case's width to ./front.css as
  *                 `--front-cw` on the stage (on a PC also its column's place, `--front-bottom`, and the
  *                 owner tag's medal and box, `--tag-medal`, `--tag-bottom`, `--tag-end`, `--tag-width`,
- *                 D131), and plan again whenever any of it changes (a resize, the fit
- *                 scale, the root font). The plan needs no measuring of the cases themselves: a case's box
+ *                 D131), set the chat strip as much lower as the plan needs (D143, ./chatRoom.ts), and plan
+ *                 again whenever any of it changes (a resize, the fit scale, the root font). The plan needs no measuring of the cases themselves: a case's box
  *                 follows from its size. A PC plan has two sets of spots, idle and held (the back row
  *                 stays, the front row makes room for the case at the front only where the floor in front
  *                 of it is not enough, D131), and the hook returns the one
@@ -17,8 +17,8 @@
  *                 arena's height, the size to set as `--token`, and on a phone the rows' shelves;
  *                 null where nothing can be measured (a test's DOM has no size), so the cases then stand
  *                 in the middle.
- * Depends on:     react, ./rowsSearch.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
- *                 ./frontBox.js, ./frontGhost.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js
+ * Depends on:     react, ./chatRoom.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
+ *                 ./frontBox.js, ./frontGhost.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js, ./stageMarks.js
  */
 import { useDockView } from '@seasonal/kit/react';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
@@ -30,8 +30,9 @@ import { measureFrontParts } from './frontGhost.js';
 import { planPhone } from './phonePlan.js';
 import { PHONE_LEVELS, plateLevels, platesFor, type PlateSlot } from './plates.js';
 import { boxOf, CASE_RATIO, widestPlate, type Box } from './caseBox.js';
+import { planWithChat } from './chatRoom.js';
 import type { RowsPlan } from './rowsPlan.js';
-import { planRows } from './rowsSearch.js';
+import { chatGiven, giveChat, placeTag } from './stageMarks.js';
 import type { StageShape } from './rowsShape.js';
 import { tagMedal, type TagBox } from './ownerTag.js';
 
@@ -94,8 +95,9 @@ function read(scroller: HTMLElement, count: number, phone: boolean): Reading | n
   const stage = scroller.closest<HTMLElement>('.stage');
   if (width <= 0 || screen === null || stage === null) return null;
   const left = Math.round(screen.clientHeight - stage.offsetTop);
-  // A phone's rows take the height they need: the screen scrolls (./phonePlan.ts).
-  const height = phone ? left : scroller.offsetHeight;
+  // A phone's rows take the height they need: the screen scrolls (./phonePlan.ts). A PC's arena is read
+  // with the chat strip at its full height: what the strip gives now is taken off (D143, ./chatRoom.ts).
+  const height = phone ? left : scroller.offsetHeight - chatGiven(stage);
   if (height <= 0) return null;
   const fontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
@@ -133,6 +135,9 @@ interface Plans {
   // On a PC: the owner tag's box beside the front case (./ownerTag.ts), px from the arena's top left; else
   // null.
   readonly tag: TagBox | null;
+  // The arena's height the plans are made for, and what the chat strip gives of it (D143); a phone gives 0.
+  readonly height: number;
+  readonly give: number;
 }
 
 /** A plan's layout with its plates, each right under its case (D127), the low ones of a staggered row a line
@@ -176,23 +181,35 @@ function phonePlans(count: number, r: Reading, preferred: number, free: number):
     fits: true,
     limit: null,
   };
-  return { idle: layout, held: layout, front, frontBottom: null, tag: null };
+  return {
+    idle: layout,
+    held: layout,
+    front,
+    frontBottom: null,
+    tag: null,
+    height: r.height,
+    give: 0,
+  };
 }
 
 /** The plans for `count` cases: each layout, the stand width as `--token`, the front case's width. */
-function planFor(count: number, r: Reading): Plans {
-  if (r.free !== null) return phonePlans(count, r, preferredFront(r.fontPx, r.fit), r.free);
-  const plan = planRows(
+function planFor(count: number, reading: Reading): Plans {
+  if (reading.free !== null) {
+    const preferred = preferredFront(reading.fontPx, reading.fit);
+    return phonePlans(count, reading, preferred, reading.free);
+  }
+  const { plan, give } = planWithChat(
     {
-      width: r.width,
-      height: r.height,
-      fontPx: r.fontPx,
-      fit: r.fit,
+      width: reading.width,
+      height: reading.height,
+      fontPx: reading.fontPx,
+      fit: reading.fit,
       ratio: CASE_RATIO,
-      parts: r.parts,
+      parts: reading.parts,
     },
     count,
   );
+  const r = { ...reading, height: reading.height + give };
   const common = {
     token: plan.size / r.fit,
     ratio: CASE_RATIO,
@@ -208,22 +225,9 @@ function planFor(count: number, r: Reading): Plans {
     front: plan.front,
     frontBottom: plan.frontBottom,
     tag: plan.tag,
+    height: r.height,
+    give,
   };
-}
-
-const TAG_VARS = ['--tag-bottom', '--tag-end', '--tag-width'] as const;
-
-/** The owner tag's box as the stage's `--tag-bottom` (px over the arena's bottom), `--tag-end` (its right end,
- * px from the arena's left) and `--tag-width` (./ownerBadge.css); none on a phone. */
-function placeTag(stage: HTMLElement, tag: Plans['tag'], height: number): void {
-  if (tag === null) {
-    for (const v of TAG_VARS) stage.style.removeProperty(v);
-    return;
-  }
-  const px = (n: number): string => `${String(Math.round(n))}px`;
-  stage.style.setProperty('--tag-bottom', px(height - tag.y1));
-  stage.style.setProperty('--tag-end', px(tag.x1));
-  stage.style.setProperty('--tag-width', px(tag.x1 - tag.x0));
 }
 
 /** The spots are centres in the arena's width less the scrollbar's: shifted by half of it. */
@@ -254,15 +258,17 @@ export function useArenaLayout(
       const reading = read(el, count, phone);
       if (reading === null || reading.key === seen.current) return;
       seen.current = reading.key;
-      const { idle, held: heldPlan, front, frontBottom, tag } = planFor(count, reading);
+      const made = planFor(count, reading);
+      const { idle, held: heldPlan, front, frontBottom, tag, height, give } = made;
       const stage = el.closest<HTMLElement>('.stage');
+      giveChat(stage, give);
       stage?.style.setProperty('--front-cw', `${String(Math.round(front))}px`);
       // The front case's column on a PC (./front.css); a phone's stands in the page's flow.
       if (frontBottom === null) stage?.style.removeProperty('--front-bottom');
       else stage?.style.setProperty('--front-bottom', `${String(Math.round(frontBottom))}px`);
       // The owner tag's place on a PC (./ownerBadge.css); a phone's stands under the front case.
-      if (stage !== null) placeTag(stage, tag, reading.height);
-      const planned = `${String(reading.width)}:${String(reading.height)}:${String(reading.fit)}`;
+      if (stage !== null) placeTag(stage, tag, height);
+      const planned = `${String(reading.width)}:${String(height)}:${String(reading.fit)}`;
       setPlans({ idle: { ...shifted(idle), planned }, held: { ...shifted(heldPlan), planned } });
     };
     lay();
@@ -285,6 +291,9 @@ export function useArenaLayout(
     return () => {
       observer.disconnect();
       styled?.disconnect();
+      // Another screen keeps the kit's strip (D134); the stage that is left takes back what it gave.
+      giveChat(el.closest('.stage'), 0);
+      seen.current = '';
     };
   }, [count, phone]);
   return { scroller, layout: plans === null ? null : held ? plans.held : plans.idle };

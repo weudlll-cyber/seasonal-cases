@@ -5,10 +5,9 @@
  *
  * Responsibility: one SVG behind the cases (./rowsShape.ts `StageShape`): the back wall down to its
  *                 skirting line, a truss with lamps and soft light cones, two short glowing pillars, the
- *                 framed screen on the wall with the game's emblem (`--set-emblem`, D122), the raised
- *                 lower level reaching back to the wall with its curved front edge, a glowing light strip
- *                 and a front face, the lit spot in the front's middle, and along the back the curved
- *                 bench: its lighter top, end walls, panelled front face, lit front edge and its shadow.
+ *                 framed screen on the wall with the game's emblem (`--set-emblem`, D122), the lower level
+ *                 from the wall to the stage's bottom, the lit spot in the front's middle, and along the back
+ *                 the curved bench: its lighter top, end walls, panelled front face, lit front edge and its shadow.
  *                 Nothing in it moves or carries text; it is hidden from assistive technology. Colours
  *                 are tokens of ./stageSet.css with a light and a dark value. On a phone only the
  *                 shelves under the rows of five are drawn (`PhoneShelves`, ./phonePlan.ts).
@@ -17,7 +16,7 @@
 import { memo } from 'react';
 
 import emblem from '../../../../assets/brand/emblem.webp';
-import { screenShown, type StageShape } from './rowsShape.js';
+import type { StageShape } from './rowsShape.js';
 
 const f = (n: number): string => n.toFixed(1);
 // The lamps along the truss, as shares of the width.
@@ -77,7 +76,7 @@ function Beams({ s }: { s: StageShape }) {
         <polygon
           key={`beam-${f(x)}`}
           className="sg-beam"
-          points={`${f(x - 6)},${f(trussY + 18)} ${f(x + 6)},${f(trussY + 18)} ${f(x + 0.08 * s.width)},${f(s.edge.y0)} ${f(x - 0.08 * s.width)},${f(s.edge.y0)}`}
+          points={`${f(x - 6)},${f(trussY + 18)} ${f(x + 6)},${f(trussY + 18)} ${f(x + 0.08 * s.width)},${f(s.height)} ${f(x - 0.08 * s.width)},${f(s.height)}`}
         />
       ))}
     </g>
@@ -105,7 +104,7 @@ function Screen({ s }: { s: StageShape }) {
             rx={pillarW / 2}
           />
         ))}
-      {screenShown(height) && (
+      {height > 0.5 && (
         <g>
           <rect
             className="sg-screen"
@@ -131,23 +130,13 @@ function Screen({ s }: { s: StageShape }) {
   );
 }
 
+/** The lower level, from the wall to the stage's bottom (no front edge, D144), and the front case's spot. */
 function Level({ s }: { s: StageShape }) {
-  const cx = s.width / 2;
-  const { y0, sag } = s.edge;
-  const end = y0 + sag;
-  // The front face below the lit edge, its lower edge a darker line before the arena's bottom.
-  const face = Math.max(2, Math.min(0.03 * s.height, s.height - end - 1));
+  const top = Math.max(0, s.wallY);
   return (
     <g>
-      <path
-        className="sg-level"
-        d={`M0 ${f(Math.max(0, s.wallY))} H${f(s.width)} V${f(end)} ${back(cx, cx, y0, end)} Z`}
-      />
-      <ellipse className="sg-spot" cx={cx} cy={s.spot.y} rx={s.spot.rx} ry={s.spot.ry} />
-      <path className="sg-front" d={`${arc(cx, cx, y0, end)} V${f(s.height)} H0 Z`} />
-      <path className="sg-strip-glow" d={arc(cx, cx, y0, end)} />
-      <path className="sg-strip" d={arc(cx, cx, y0, end)} />
-      <path className="sg-front-line" d={arc(cx, cx, y0 + face, end + face)} />
+      <rect className="sg-level" y={top} width={s.width} height={Math.max(0, s.height - top)} />
+      <ellipse className="sg-spot" cx={s.width / 2} cy={s.spot.y} rx={s.spot.rx} ry={s.spot.ry} />
     </g>
   );
 }

@@ -22,6 +22,11 @@
   padding: var(--sk-space-1) var(--sk-gutter);
 }
 
+/* On a PC the screen ends on the dock's gap: no padding of its own under the stage or the bar (D144). */
+:root[data-sk-view='desktop'] .stage-screen {
+  padding-bottom: 0;
+}
+
 /* The show's season tints the studio's floor glow (SC-N2 piece 8); autumn without a season. */
 .stage-screen {
   --season-tint: var(--sk-color-autumn);

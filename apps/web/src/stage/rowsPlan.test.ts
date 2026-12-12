@@ -4,8 +4,9 @@
  *         cases (`CASES_RANGE.max`, 36): every case opened at once, its ajar lid included, and every
  *         plate (the staggered rows' low ones too) inside the arena and clear of every other case and plate,
  *         and of the front case's body, label and meaning and of the owner tag, wherever the plan says it
- *         fits (at the owner's 1920x950 for 12, 24 and 30 cases); both rows on the template's lines within
- *         their play; the screen between 0.26 H and 0.30 H, clear of the back row; the case at the template's
+ *         fits (at the owner's 1920x950 for 12, 24 and 30 cases); the rows at least as far apart as the
+ *         template's lines, on the arena's bottom (D144); the screen at half its full height at least or
+ *         gone (D143), clear of the back row; the case at the template's
  *         rule where that fits; the front case 1.7 row cases, its body on the floor in front of the front
  *         row's feet line or, where that floor is too low, up into the front row with its labels inside the
  *         arena (D133); the back row never moves, the front row only where the floor is not enough and
@@ -24,13 +25,23 @@ import {
   widestPlate,
   type Box,
 } from './caseBox.js';
-import { DEFAULT_PARTS, FRONT_FACE } from './frontBox.js';
+import { DEFAULT_PARTS } from './frontBox.js';
 import { PC_LEVELS, PLATE_APART, plateLevels, platesFor, type PlateSlot } from './plates.js';
 import { mostFor, planWith, type RowsInput, type RowsPlan } from './rowsPlan.js';
-import { lidsOf, reachInto, undersOf } from './rowsRoom.js';
+import { lidsOf, lowestOf, reachInto, undersOf } from './rowsRoom.js';
 import { planRows } from './rowsSearch.js';
 import { bottomLeast, FRONT_TIMES } from './rowsShift.js';
-import { AT, footLine, LINE_PLAY, rowCounts, screenHalf, spanOf, spread } from './rowsShape.js';
+import {
+  AT,
+  footLine,
+  LINE_PLAY,
+  rowCounts,
+  SCREEN_FLOOR,
+  screenFull,
+  screenHalf,
+  spanOf,
+  spread,
+} from './rowsShape.js';
 import type { Block, Spot } from './spots.js';
 
 // The arenas of the PC sweep sizes (website mode with the dock: 1920x950, 1280x720, 1024x600, 900x800,
@@ -197,29 +208,28 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
     }
   });
 
-  it('keeps both rows on their lines or parted, the screen clear of the back row; the front case 1.7 row cases', () => {
+  it('keeps the rows their lines apart at least and on the bottom, the screen half its height or gone', () => {
     for (const n of [2, 13, 30, MOST]) {
       const plan = planRows(input, n);
       const { lift, drop } = plan.shift;
       const play = LINE_PLAY * a.height + 1e-9;
-      // The lines are the least distance (D130): the back row only higher, the front row lower but for the
-      // play; the part beyond the play keeps the screen at 0.26 H.
-      expect(lift).toBeGreaterThanOrEqual(0);
-      expect(drop).toBeGreaterThanOrEqual(-play);
-      // (the screen yields first where the rule needs the room, D135: only a full screen keeps 0.26 H)
-      if (lift > play && plan.screen === 'full')
-        expect(plan.shape.screenBottom).toBeGreaterThanOrEqual(AT.screenLeast * a.height - 1e-6);
-      // The screen ends between 0.26 H and 0.30 H where the plan fits, over every back-row lid under it.
-      const { screenBottom } = plan.shape;
+      // The lines set the least distance between the rows (D130); the rows move as a whole (D144).
+      expect(lift + drop).toBeGreaterThanOrEqual(-play);
+      // The screen stands at half its full height at least, or not at all (D143), over every back-row lid.
+      const { screenTop, screenBottom } = plan.shape;
+      const high = screenBottom - screenTop;
       expect(screenBottom).toBeLessThanOrEqual(AT.screenMost * a.height + 1e-9);
+      if (plan.fits && high > 1e-6)
+        expect(high).toBeGreaterThanOrEqual(SCREEN_FLOOR * screenFull(a.height) - 1e-6);
       if (plan.fits && plan.screen === 'full')
         expect(screenBottom).toBeGreaterThanOrEqual(AT.screenLeast * a.height - 1e-9);
-      plan.idle.slice(0, plan.back).forEach((s) => {
-        if (Math.abs(s.x - a.width / 2) < screenHalf(a.width) + LID_HALF * plan.box.picture)
-          expect(footOf(s.y, plan.box) - plan.box.reach).toBeGreaterThanOrEqual(
-            screenBottom - 1e-6,
-          );
-      });
+      if (high > 1e-6)
+        plan.idle.slice(0, plan.back).forEach((s) => {
+          if (Math.abs(s.x - a.width / 2) < screenHalf(a.width) + LID_HALF * plan.box.picture)
+            expect(footOf(s.y, plan.box) - plan.box.reach).toBeGreaterThanOrEqual(
+              screenBottom - 1e-6,
+            );
+        });
       const middle = (spots: readonly Spot[]): Spot =>
         spots.reduce((m, s) => (Math.abs(s.x - a.width / 2) < Math.abs(m.x - a.width / 2) ? s : m));
       const back = middle(plan.idle.slice(0, plan.back));
@@ -233,17 +243,25 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
       expect(
         Math.abs(footOf(front.y, plan.box) - sag(front, halfF) - AT.frontFoot * a.height - drop),
       ).toBeLessThanOrEqual(2);
+      // Nothing is kept free under the lowest name line, idle or with the front row moved (D144).
+      const low = Math.max(
+        ...[plan.idle, plan.held].map((spots) =>
+          lowestOf(
+            undersOf(spots.slice(plan.back), plan.box, {
+              width: a.width,
+              widest: WIDEST,
+              levels: plan.levels.slice(plan.back),
+            }),
+          ),
+        ),
+      );
+      expect(low).toBeLessThanOrEqual(a.height + 0.5);
+      expect(low).toBeGreaterThanOrEqual(a.height - 2.5);
       expect(plan.front).toBeCloseTo(FRONT_TIMES * plan.box.picture, 5);
-      // The front case's label and meaning stand inside the arena where the plan fits (D133): its body on the
-      // free floor in front of the front row's feet line, or, where that floor is too low, up into the front row.
+      // The front case keeps its spot, its label and meaning inside the arena where the plan fits (D133).
       const { label, meaning } = DEFAULT_PARTS;
-      if (plan.fits) {
+      if (plan.fits)
         expect(plan.frontAt.foot + meaning + 1.5 * label + 8).toBeLessThanOrEqual(a.height + 1e-6);
-        const rowFoot = AT.frontFoot * a.height + drop;
-        const floorLeast = rowFoot + FRONT_FACE * plan.front;
-        const lowest = a.height - bottomLeast(a.height) - meaning - 1.5 * label - 8;
-        expect(plan.frontAt.foot).toBeGreaterThanOrEqual(Math.min(floorLeast, lowest) - 1e-6);
-      }
     }
   });
 
@@ -359,33 +377,5 @@ describe.each(ARENAS)('the stage of $width x $height', (a) => {
         expect(level).toBe(i % needs);
       });
     }
-  });
-
-  it('lets the screen yield before the cases shrink: as in the template, lower, left out, then plates (D135)', () => {
-    for (const n of [12, 24, 30]) {
-      const plan = planRows(input, n);
-      const rule = mostFor(input, n, WIDEST);
-      const screen = { rule: 'full', 'screen-lower': 'lower', 'screen-out': 'out', plates: 'out' };
-      expect(plan.screen).toBe(screen[plan.limit]);
-      // A screen that yielded leaves the cases at the rule; only after it left may they be smaller.
-      if (plan.limit !== 'plates') expect(plan.box.picture).toBeGreaterThanOrEqual(rule - 0.5);
-      if (plan.limit === 'screen-out')
-        expect(plan.shape.screenBottom).toBe(AT.screenTop * a.height);
-      if (plan.limit === 'screen-lower')
-        expect(plan.shape.screenBottom).toBeLessThan(AT.screenLeast * a.height);
-      // Where the screen as in the template lets the rule fit, nothing yields.
-      if (planRows(input, n).limit !== 'rule')
-        expect(
-          [0, 0.5, 1].some(
-            (l) => planWith(input, n, rule, { lift: l * LINE_PLAY * a.height, drop: 0 }).fits,
-          ),
-        ).toBe(false);
-    }
-  });
-
-  it('sizes 12 cases for 12, never smaller than 30 cases get (D134)', () => {
-    // Each count has its own rule (the rows' pitch), so 12 cases, standing far apart, are never smaller
-    // than 30. Between other counts the plates' room may order them either way, so nothing more is claimed.
-    expect(planRows(input, 12).size).toBeGreaterThanOrEqual(planRows(input, 30).size - 1e-6);
   });
 });
