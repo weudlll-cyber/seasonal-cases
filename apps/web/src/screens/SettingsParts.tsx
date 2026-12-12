@@ -5,14 +5,15 @@
  *
  * Responsibility: show a catalogue entry (@sc/contracts `SETTINGS_CATALOGUE`) as a field with
  *                 its words, and edit the prize artifacts in order, each with its season colour
- *                 (add one after the last, remove the last; one stays). ./SettingsAdmin.tsx holds
+ *                 and its image (add one after the last, remove the last; one stays). ./SettingsAdmin.tsx holds
  *                 the form.
- * Depends on:     react, @sc/contracts, ./fields.js
+ * Depends on:     react, @sc/contracts, ./fields.js, ./ImagePicker.js
  */
-import { SEASONS, SETTINGS_CATALOGUE, type PrizeArtifact } from '@sc/contracts';
+import { SEASONS, SETTINGS_CATALOGUE, type ArtifactImage, type PrizeArtifact } from '@sc/contracts';
 import type { ReactNode } from 'react';
 
 import { ChoiceField, NumberField, TextField } from './fields.js';
+import { ImagePicker } from './ImagePicker.js';
 
 export const entry = (key: string) => SETTINGS_CATALOGUE.find((e) => e.key === key);
 // Every season, 'all' (the main prize's four colours), 'none' (muted) and the show's own.
@@ -22,6 +23,12 @@ const SEASON_CHOICES: { value: PrizeArtifact['season']; text: string }[] = [
   { value: 'none', text: 'muted' },
   { value: 'current', text: 'the show’s season' },
 ];
+
+/** An artifact with the image set, or with none (the default of its slot). */
+function withImage(artifact: PrizeArtifact, image: ArtifactImage | undefined): PrizeArtifact {
+  const { image: _old, ...rest } = artifact;
+  return image === undefined ? rest : { ...rest, image };
+}
 
 /** One value with the catalogue's description and warning under it. */
 export function Setting({ name, children }: { name: string; children: ReactNode }) {
@@ -127,6 +134,16 @@ export function Artifacts({
               choices={SEASON_CHOICES}
               onChange={(season) => {
                 set(i, { season });
+              }}
+            />
+            <ImagePicker
+              name={`prize-image-${String(i + 1)}`}
+              label={`Image of prize ${String(i + 1)}`}
+              prizeSlot={i + 1}
+              season={a.season === 'current' ? 'autumn' : a.season}
+              value={a.image}
+              onChange={(image) => {
+                onChange(list.map((x, j) => (j === i ? withImage(x, image) : x)));
               }}
             />
           </span>

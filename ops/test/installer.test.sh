@@ -100,12 +100,12 @@ case $name in
       dest=${*: -1}
       mkdir -p "$dest/.git" "$dest/ops"
       cp -r "$REPO_OPS/." "$dest/ops/"
-      printf '{\n  "version": "1.1.0"\n}\n' >"$dest/package.json"
+      printf '{\n  "version": "1.2.0-rc.6"\n}\n' >"$dest/package.json"
     elif [[ $* == *"rev-parse --short HEAD"* ]]; then
       cat "$SC_ROOT/.commit" 2>/dev/null || printf 'abc1234\n'
     fi ;;
   curl) for ((i = 1; i <= $#; i++)); do [[ ${!i} == -o ]] && { j=$((i + 1)); : >"${!j}" 2>/dev/null; }; done
-        printf '{"status":"ready","version":"1.1.0"}' ;;
+        printf '{"status":"ready","version":"1.2.0-rc.6"}' ;;
   nginx) [[ -n ${NGINX_FAIL:-} ]] && exit 1 ;;
   docker)
     [[ ! -e $SC_ROOT/.nodocker ]] || exit 1
@@ -165,7 +165,7 @@ case_local() {
   check '[[ $OUT != *"$db"* && $OUT != *"$key"* && $OUT != *"$cookie"* && $OUT != *"$recovery"* && $OUT != *"$owner"* && $OUT != *"$app"* ]]' "a secret was printed"
   check '! grep -q "$owner\|$app\|$db" "$calls"' "a password on a command line"
   check '! grep -q "PASSWORD\|SC_DATA_KEY\|SC_COOKIE_SECRET\|SC_RECOVERY_KEY" "$state"' "a secret in the state file"
-  check 'grep -q "^docker build .*SC_MODE=local .*SC_VERSION=1.1.0 .*-t seasonal-cases:abc1234-local" "$calls"' "no image build"
+  check 'grep -q "^docker build .*SC_MODE=local .*SC_VERSION=1.2.0-rc.6 .*-t seasonal-cases:abc1234-local" "$calls"' "no image build"
   # The kit's ops/ whole out of the image, the stack's files and the command beside it.
   check 'grep -q "^docker run --rm --entrypoint tar seasonal-cases:abc1234-local -C /app/apps/server/node_modules/@seasonal/kit -cf - ops" "$calls"' "the kit's ops folder is not the image's"
   check '[[ -r "$ROOT/opt/seasonal-cases/kit/ops/lib/db-roles.sql" && -r "$stack/compose.yml" && -x "$stack/scases" && -r "$stack/lib/app.sh" ]]' "files not installed"
@@ -277,6 +277,36 @@ website_root() {
 
 WEBSITE=(--mode website --port 3970 --website-origin https://example.org --ref master --yes)
 
+# Every header the kit's identityFrom reads (kit v0.57.1, K154, DECISIONS D129), written out here on
+# purpose and not taken from the kit's route list, so a header the route leaves out turns this red.
+IDENTITY='X-Acting-User-Id X-Acting-User X-Acting-User-Roles X-Acting-User-Email-Verified
+X-Acting-User-Can-Host X-Acting-User-Can-Test X-Acting-User-Steps X-Acting-User-Figure
+X-Acting-Guest X-Game-Testers-Only'
+# A header as nginx names it in a variable: lower case, "-" as "_".
+nginx_name() { printf '%s' "$1" | tr 'A-Z-' 'a-z_'; }
+
+# identity_nginx <route>: each header a browser sends is cleared on every path (in the base path's
+# block, before the sign-in's) and each comes from the authorize answer on the sign-in route.
+identity_nginx() {
+  local h v open signin
+  open=$(sed -n '/^location \^~ \/games\/cases\/ {/,/^}/p' "$1")
+  signin=$(sed -n '/^location = \/games\/cases\/auth\/website {/,/^}/p' "$1")
+  for h in $IDENTITY; do
+    v="sk_cases_$(nginx_name "$h")"
+    check 'grep -qx "    proxy_set_header $h \"\";" <<<"$open"' "a forged $h is not cleared"
+    check 'grep -qx "    auth_request_set \\\$$v \\\$upstream_http_$(nginx_name "$h");" <<<"$signin" && grep -qx "    proxy_set_header $h \\\$$v;" <<<"$signin"' "$h is not copied from the authorize answer"
+  done
+}
+
+# identity_caddy <route>: the same in Caddy: cleared before forward_auth, copied from its answer.
+identity_caddy() {
+  local h file=$1
+  for h in $IDENTITY; do
+    check 'grep -qx "		request_header -$h" "$file"' "a forged $h is not cleared"
+    check 'grep -Eq "^			copy_headers (.* )?$h( |\$)" "$file"' "$h is not copied from the authorize answer"
+  done
+}
+
 case_nginx() {
   setup website-nginx
   website_root
@@ -286,7 +316,7 @@ case_nginx() {
   check '[[ $(mode_of "$route") == 600 ]]' "the route file is not 0600"
   secret=$(value "$env" SC_PROXY_SECRET)
   check 'grep -q "proxy_set_header X-Sc-Proxy-Secret \"$secret\";" "$route"' "the secret is not in the sign-in route"
-  check 'grep -q "proxy_set_header X-Acting-User-Id \"\";" "$route"' "forged identity headers are not cleared"
+  identity_nginx "$route"
   check '[[ $(grep -c "proxy_set_header Cookie \$sk_cases_cookie;" "$route") == 2 ]]' "the website cookie is not stripped on both routes"
   check 'grep -q "proxy_pass http://127.0.0.1:3800/api/games/cases/authorize;" "$route" && grep -q "proxy_pass http://127.0.0.1:3970;" "$route"' "route upstreams"
   check '[[ $(value "$env" SC_WEBSITE_NETWORK) == seasonal-site_default && $(value "$env" SC_WEBSITE_LOCAL_ORIGIN) == http://site:3800 ]]' "network or feed"
@@ -324,6 +354,7 @@ case_caddy() {
   check '[[ $(mode_of "$route") == 600 ]]' "the route file is not 0600"
   check 'grep -q "forward_auth @sk_cases_signin site:3800" "$route"' "Caddy route wrong"
   check 'grep -q "reverse_proxy sc-cases:3970" "$route"' "the game is not reached on the network"
+  identity_caddy "$route"
   check 'grep -q "^docker exec caddy123 caddy validate" "$ROOT/calls.log"' "no Caddy check"
   check '[[ $OUT == *"no account-changes feed"* ]]' "the missing feed was not said"
   # The trusted range: the website network's ranges, remembered (D37) …

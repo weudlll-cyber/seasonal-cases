@@ -4,41 +4,38 @@
  *         winners' ceremony, and the focus mode's panel.
  *
  * Responsibility: the opening over the half circle until "Begin"; the ceremony's winners one
- *                 after another; the game bar's panel as a sheet under the bar. Focus mode hides
- *                 the app header (`html[data-sk-focus]`, the kit's useFocusMode) and the stage
- *                 subtracts the bar's height instead. Reduced motion: the kit's motion.css stops
+ *                 after another; the show's row's panel as a sheet under the row (D110);
+ *                 the take-over line for an organiser who does not direct (D111). Reduced motion: the kit's motion.css stops
  *                 the rolling in and the ceremony's motion; the end states show.
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/bar.css, ./stage.css, ./front.css
  */
 
-/* Focus mode: the game bar (at most 44 px, 52 px on a phone) replaces the header. */
-html[data-sk-focus] {
-  --shell-height: 44px;
-}
-
-@media (max-width: 640px) {
-  html[data-sk-focus] {
-    --shell-height: 52px;
-  }
-}
-
-.focus-lead {
-  font-weight: var(--sk-font-weight-heading);
+/* The show's row above the stage (D110): the app header stays above it, so the row is part of the
+   stage's column and its panel a sheet under the row, over the stage. */
+.show-bar {
+  position: relative;
 }
 
 .focus-panel {
-  position: fixed;
-  top: var(--shell-height);
+  position: absolute;
+  top: 100%;
   right: var(--sk-gutter);
   z-index: 30;
-  width: min(92vw, 26rem);
-  max-height: calc(100dvh - var(--shell-height) - 16px);
+  /* The bar's width less the gutter on both sides (the panel hangs from the right gutter). */
+  width: min(calc(100% - 2 * var(--sk-gutter)), 26rem);
+  max-height: calc(var(--sk-visible-height, 100dvh) - var(--shell-height) - 7rem);
   overflow: auto;
   padding: var(--sk-space-1);
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface);
   box-shadow: var(--sk-shadow-raised);
+}
+
+.focus-players-empty {
+  margin: 0;
+  color: var(--sk-color-text-muted);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
 .focus-players {
@@ -48,7 +45,7 @@ html[data-sk-focus] {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: max(var(--sk-floor-text), 15px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
 /* The opening: title, facts and table over the stage; the cases roll in. */
@@ -62,7 +59,12 @@ html[data-sk-focus] {
   align-items: center;
   gap: var(--sk-space-1);
   max-width: min(92%, 40rem);
-  padding: var(--sk-space-2) var(--sk-space-3);
+  /* No height limit and no scroll of its own (SC-N50): the kit's fit measures a part that fills its box at its natural
+     height (v0.60.2), and a card limited by a share of that shorter stage scrolled inside itself, which the fit counts as
+     hidden content. The card is part of the fitted screen: where it does not fit, the fit shrinks it (SC-N33's
+     32 px root font included), and the kit's last resort is the screen's own scroll. */
+  /* A smaller top and bottom than the sides, so the card stays low (SC-N49). */
+  padding: var(--sk-space-1) var(--sk-space-3);
   border-radius: var(--sk-radius-card);
   background: var(--sk-color-card);
   box-shadow: var(--sk-shadow-raised);
@@ -72,12 +74,12 @@ html[data-sk-focus] {
 
 .opening-title {
   margin: 0;
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * 44px));
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
 }
 
 .opening-facts {
   margin: 0;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 18px));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }
 
 .opening-table {
@@ -142,6 +144,18 @@ html[data-sk-focus] {
   animation: sc-emerge 700ms var(--sk-ease-out);
 }
 
+/* A winner's chip is never wider than the stage, and its artifact's name drops under the image where both do not fit
+   (a large root font on a phone: 285 px of content in 254 px, SC-N54). */
+.ceremony-shown li {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ceremony-shown .artifact {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
 /* The current winner: its case opening, the artifact rising out of it (./CasePicture.tsx). */
 .ceremony-shown li.is-now {
   background: none;
@@ -160,10 +174,15 @@ html[data-sk-focus] {
 
 .ceremony-slot {
   font-weight: var(--sk-font-weight-strong);
-  font-size: max(var(--sk-floor-text), 15px);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
+/* "See the result" and, while the shared call is live, "Back to the call" (D101) side by side. */
 .ceremony-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sk-space-1);
   margin: 0;
 }
 
@@ -173,14 +192,29 @@ html[data-sk-focus] {
   text-decoration: none;
 }
 
-/* The game bar's lead on a narrow phone: the kit's bar (v0.11.0) shrinks its facts and wraps its
-   buttons instead, but then "23 cases left" is cut short and the second row of buttons lies under
-   the direction panel; the facts matter more than the game's name, so the lead still gives way
-   (SC-D5 piece 5, pictures proto-v5). */
-@media (max-width: 480px) {
-  .focus-lead {
-    display: none;
-  }
+/* The take-over line (D111): who directs, the button, and its question, in one wrapping row under
+   the stage; it takes the place of the holder's bar, which is no longer shown to this viewer. */
+.takeover-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sk-space-1);
+  padding: var(--sk-space-1);
+  border: 1px solid var(--sk-color-border);
+  border-radius: var(--sk-radius);
+  background: var(--sk-color-surface);
+}
+
+.takeover-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sk-space-1);
+}
+
+.takeover-lost {
+  font-weight: var(--sk-font-weight-strong);
 }
 
 /* The direction in the phone's panel: the case over the full width, the steps in pairs, the
@@ -222,28 +256,40 @@ html[data-sk-focus] {
   width: 100%;
 }
 
-/* The opening on a phone: in the stage's column under the cases, as the front case is there
-   (./stageParts.css), without the artifact table the scoreboard above already shows (SC-N2
-   piece 10: absolute in a stage as tall as its rows, the card was cut off). */
-@media (max-width: 699px) {
-  .opening {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    max-width: calc(100% - 2 * var(--sk-space-1));
-    margin: 0 auto;
-    padding: var(--sk-space-1) var(--sk-space-2);
-    translate: none;
-  }
+/* The opening on a phone: in the stage's column above the cases, so it is in sight while the rows
+   below scroll (./stageParts.css, D126), without the artifact table the plaques above already show
+   (SC-N2 piece 10: absolute in a stage as tall as its rows, the card was cut off). */
+:root[data-sk-view='phone'] .opening {
+  order: -1;
+  position: relative;
+  left: auto;
+  bottom: auto;
+  max-width: calc(100% - 2 * var(--sk-space-1));
+  margin: 0 auto;
+  padding: var(--sk-space-1) var(--sk-space-2);
+  translate: none;
+  max-height: none;
+  overflow-y: visible;
+}
 
-  .opening-table {
-    display: none;
-  }
+:root[data-sk-view='phone'] .opening-table {
+  display: none;
+}
 
-  /* The ceremony as well: in the column, not over a stage as tall as its rows (SC-N3 piece 8). */
-  .ceremony {
-    position: relative;
-    inset: auto;
-    padding: var(--sk-space-1);
-  }
+/* The ceremony as well: in the column above the rows, not over a stage as tall as its rows (SC-N3
+   piece 8). */
+:root[data-sk-view='phone'] .ceremony {
+  order: -1;
+  position: relative;
+  inset: auto;
+  padding: var(--sk-space-1);
+}
+
+/* The winners already shown stand as one line each (prize, artifact) on a phone, so the whole ceremony with its
+   "See the result" and "Back to the call" stays in sight at 320x568. With kit v0.60.4 no row lies under the strip, but
+   without this rule the stacked winners push "See the result" down past the box's foot at 320x568 (it shows only its
+   top edge at rest, SC-N53 look-through). The current winner keeps its case over its caption. */
+:root[data-sk-view='phone'] .ceremony-shown li:not(.is-now) {
+  flex-direction: row;
+  gap: var(--sk-space-2);
 }

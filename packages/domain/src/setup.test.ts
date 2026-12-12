@@ -4,18 +4,20 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { SHOW_NAME_MAX } from '@sc/contracts';
+
 import { DEFAULT_SETTINGS } from './settings.js';
 import { artifactTable, prizeSlots, setupProblem } from './setup.js';
 
 describe('setupProblem', () => {
   it('accepts the edges of the limits', () => {
     expect(setupProblem({ cases: 2, winners: 1 })).toBeNull();
-    expect(setupProblem({ cases: 99, winners: 99, labels: ['a'] })).toBeNull();
+    expect(setupProblem({ cases: 36, winners: 36, labels: ['a'] })).toBeNull();
   });
 
   it('refuses too few or too many cases and fractions', () => {
     expect(setupProblem({ cases: 1, winners: 1 })).toMatch(/cases/);
-    expect(setupProblem({ cases: 100, winners: 1 })).toMatch(/cases/);
+    expect(setupProblem({ cases: 37, winners: 1 })).toMatch(/cases/);
     expect(setupProblem({ cases: 2.5, winners: 1 })).toMatch(/cases/);
   });
 
@@ -24,6 +26,13 @@ describe('setupProblem', () => {
     expect(setupProblem({ cases: 5, winners: 6 })).toMatch(/winners/);
     expect(setupProblem({ cases: 5, winners: 1.5 })).toMatch(/winners/);
     expect(setupProblem({ cases: 5, winners: 1, labels: ['a', 'b'] })).toMatch(/labels/);
+  });
+
+  it('accepts a show name of the longest length and refuses a longer one (D137)', () => {
+    expect(setupProblem({ cases: 5, winners: 1, name: 'x'.repeat(SHOW_NAME_MAX) })).toBeNull();
+    expect(setupProblem({ cases: 5, winners: 1, name: 'x'.repeat(SHOW_NAME_MAX + 1) })).toMatch(
+      /name/,
+    );
   });
 });
 
@@ -76,5 +85,24 @@ describe('artifactTable', () => {
       ['Shard 2', 'spring'],
     ]);
     expect(blank.name).toBe('Dust');
+  });
+
+  it("carries an artifact's own image into the table, and none where the setting has none (D115)", () => {
+    const settings = {
+      prizeArtifacts: [
+        { name: 'Moon', season: 'current' as const, image: 'moon' as const },
+        { name: 'Shard', season: 'current' as const },
+      ],
+      relicName: 'Shard {n}',
+      blankName: 'Dust',
+      blankImage: 'bell' as const,
+    };
+    const { prizes, blank } = artifactTable(settings, 3, 'spring');
+    expect(prizes.map((p) => p.image)).toEqual(['moon', undefined, undefined]);
+    expect('image' in (prizes[1] ?? {})).toBe(false);
+    expect(blank.image).toBe('bell');
+    expect(
+      'image' in artifactTable({ ...settings, blankImage: undefined }, 1, 'spring').blank,
+    ).toBe(false);
   });
 });

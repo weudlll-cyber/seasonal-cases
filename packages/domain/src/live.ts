@@ -3,7 +3,8 @@
  * @brief  The live show's rules: the direction holder, the steps, hand-over and the end.
  *
  * Responsibility: decide the live commands (CONCEPT §3.4, §3.5). Only the direction holder
- *                 acts. Select (the click on a case) works before "Open" and may change to
+ *                 acts, and the direction moves by hand-over (the holder's) or take-over (an
+ *                 organiser's own, D111). Select (the click on a case) works before "Open" and may change to
  *                 another unopened case; open, owner and return follow each other in order; "return" puts the case back on
  *                 the stage as opened. End is allowed at any moment of the live show.
  * Depends on:     @sc/contracts (types), ./events.js, ./model.js
@@ -31,7 +32,7 @@ const AFTER: Record<DirectionStep, RevealStep> = {
 const BEFORE_OPEN: readonly RevealStep[] = ['idle', 'selected'];
 
 /** Null when `by` may direct the live show now, else the reason. */
-export function directionProblem(model: ShowModel, by: string): string | null {
+function directionProblem(model: ShowModel, by: string): string | null {
   if (model.state !== 'live') return 'the show is not live';
   if (model.holder?.id !== by) return 'only the direction holder can do this';
   return null;
@@ -71,6 +72,17 @@ export function decideHandOver(
   if (problem !== null) return refuse(problem);
   if (to.id === by) return refuse('you already hold the direction');
   return accept({ type: 'handedOver', at, by, to });
+}
+
+/**
+ * An organiser or admin takes the direction, whether or not the holder is connected (D111). Who
+ * may do it (the role) is the server's check, as for every direction message; the domain refuses
+ * only the holder, who has it already.
+ */
+export function decideTakeOver(model: ShowModel, { at, by }: { at: string; by: Actor }): Decision {
+  if (model.state !== 'live') return refuse('the show is not live');
+  if (model.holder?.id === by.id) return refuse('you already hold the direction');
+  return accept({ type: 'tookOver', at, by });
 }
 
 /** The end of the opening: from now on cases can be selected. */

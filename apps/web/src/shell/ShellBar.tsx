@@ -1,6 +1,6 @@
 /**
  * @file   apps/web/src/shell/ShellBar.tsx
- * @brief  The app header outside focus mode: the kit's `AppHeader` with this game's links,
+ * @brief  The app header, on every screen: the kit's `AppHeader` with this game's links,
  *         account and development tools (DECISIONS D56, D58).
  *
  * Responsibility: the kit's order, on screen and in the DOM: in website mode the way back to
@@ -18,8 +18,8 @@
  *                 the account into one "Menu" button. The kit renders plain anchors; a click on
  *                 one of this game's own pages moves without a reload (the delegated handler
  *                 below). The header's height is published for the screens that subtract it
- *                 (./useShellHeight.ts). Hidden while a live show is on the stage: the game bar
- *                 takes its place (./FocusBar.tsx).
+ *                 (./useShellHeight.ts). It stays during a live show (D110); the show's own
+ *                 buttons are the row above the stage (./FocusBar.tsx).
  * Depends on:     react, @seasonal/kit, @seasonal/kit/react, @sc/contracts,
  *                 assets/brand/emblem.webp, ../lib/base.js, ../lib/router.js,
  *                 ./DevBoundary.js, ./DevTools.js (lazy, development only), ./useShellHeight.js
@@ -74,10 +74,15 @@ export function linksOf(route: Route['name'], me: Me | null): readonly HeaderLin
   ];
 }
 
+/** The role as an account is described: "player · rank 2", "player" (no rank yet, D137), "organiser". */
+export function roleText(me: Me): string {
+  return me.role === 'player' && me.rank > 0 ? `player · rank ${String(me.rank)}` : me.role;
+}
+
 /** The signed-in account as the chip shows it: "Ana (player · rank 2)", "Olga (organiser)". */
 export function accountOf(me: Me | null, onSignOut: () => void): HeaderAccount | null {
   if (me === null) return null;
-  const role = me.role === 'player' ? `player · rank ${String(me.rank)}` : me.role;
+  const role = roleText(me);
   // A website member's steps go to the kit's chip exactly as the server received them (D65).
   return {
     name: me.name,

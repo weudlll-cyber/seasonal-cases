@@ -21,21 +21,33 @@ import '@seasonal/kit/bar.css';
 // (same specificity) would otherwise show.
 import '@seasonal/kit/header.css';
 import '@seasonal/kit/steps.css';
+import '@seasonal/kit/scroll-box.css';
 import '@seasonal/kit/dock.css';
 import '@seasonal/kit/call.css';
+// The season figures of the owner's badge (./stage/OwnerBadge.tsx, D125).
+import '@seasonal/kit/seasons.css';
 import './shell/fonts.css';
 import './shell/shell.css';
 import './stage/artifact.css';
 import './stage/stage.css';
+import './stage/openCase.css';
+import './stage/studio.css';
+import './stage/stageSet.css';
+import './stage/studioSet.css';
 import './stage/front.css';
 import './stage/case.css';
+import './stage/caseModels.css';
 import './stage/caseOpening.css';
+import './stage/glide.css';
 import './stage/stageParts.css';
-import './stage/scoreboard.css';
+import './stage/ownerBadge.css';
+import './stage/plaques.css';
 import './stage/moments.css';
 import './board/board.css';
 import './screens/screens.css';
+import './screens/imagePicker.css';
 import './screens/result.css';
+import './lib/playerFigure.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

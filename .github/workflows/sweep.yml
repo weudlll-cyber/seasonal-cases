@@ -1,14 +1,15 @@
 # @file   .github/workflows/sweep.yml
 # @brief  The sweep's own workflow: started by hand on a branch (gh workflow run sweep.yml --ref <branch>),
 #         at the end of a chain that changes screens (DECISIONS D123), in three parts that run side by
-#         side. Copied from the kit's docs/templates/sweep.yml (kit v0.54.0).
+#         side. Copied from the kit's docs/templates/sweep.yml (kit v0.56.0).
 #
 # Responsibility: check out the branch asked for (without one, the branch the run was started on),
 #                 install, walk one part of the game's sweep per job (`pnpm sweep`: the screens spec alone,
 #                 project `screens`, e2e/screens.spec.ts, on the same website-mode stack with the chat
 #                 dock and call place as the e2e job, which the spec's Playwright config starts, D121;
-#                 the kit's `sweep` walks only its part when SK_SWEEP_SHARD is `i/n`) and keep each
-#                 part's blob report and pictures. The job `summary` merges the blobs into one report
+#                 the kit's `sweep` walks only its part when SK_SWEEP_SHARD is `i/n`, counting the
+#                 screens over all the spec's calls) and keep each part's blob report, pictures and
+#                 `walked.txt`, the screens it walked. The job `summary` merges the blobs into one report
 #                 and one list of findings and is red where any part is. The sweep runs on GitHub, never
 #                 on the owner's PC (D123); the repository is public, so the standard runner costs
 #                 nothing. It has no `push`, `pull_request` or `schedule` trigger: the sweep is never
@@ -18,11 +19,10 @@
 # This game's changes to the template: Mailpit beside every part, which the registration's pending page of
 #                 the sweep reads its mail from, as in ./ci.yml and ./browsers.yml; the shared setup
 #                 (../actions/setup) instead of its own copy of the steps; the pictures of every part
-#                 kept; each part's blob named by its part (PLAYWRIGHT_BLOB_OUTPUT_NAME), which the
-#                 template lacks; no nightly run (D123).
+#                 kept; no nightly run (D123).
 # Depends on:     .github/actions/setup, e2e/playwright.config.ts, e2e/screens.spec.ts, package.json
 #                 script `sweep`
-# Source:         seasonal-kit docs/templates/sweep.yml (v0.54.0)
+# Source:         seasonal-kit docs/templates/sweep.yml (v0.56.0)
 name: Sweep
 
 on:
@@ -86,8 +86,7 @@ jobs:
         env:
           SK_SWEEP_CHECKS: ${{ inputs.checks }}
           SK_SWEEP_SHARD: ${{ matrix.shard }}
-          # Each part's blob its own name: without it all three are report.zip, the summary's download
-          # puts them on one path and the merge reads a broken archive ("invalid block type").
+          # One blob name per part: the summary downloads them all into one folder.
           PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip
         run: |
           if [[ -n $SK_SWEEP_CHECKS && ! $SK_SWEEP_CHECKS =~ ^(probe|floors|axe|contrast)(,(probe|floors|axe|contrast))*$ ]]; then
@@ -104,7 +103,8 @@ jobs:
           path: blob-report/
           retention-days: 1
           if-no-files-found: ignore
-      # The part's findings (findings.txt) and its pictures of every screen, size and theme.
+      # The part's findings (findings.txt), the screens it walked (walked.txt) and its pictures of
+      # every screen, size and theme.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

@@ -29,9 +29,9 @@ import { fileURLToPath } from 'node:url';
 import { EnvReader } from './configRead.js';
 import type { SmtpConfig } from './mail.js';
 
-export type Mode = 'local' | 'website';
+type Mode = 'local' | 'website';
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug'] as const;
-export type LogLevel = (typeof LOG_LEVELS)[number];
+type LogLevel = (typeof LOG_LEVELS)[number];
 
 export interface WebsiteConfig {
   readonly trustedProxies: readonly string[];
@@ -78,7 +78,7 @@ export interface ServerConfig {
 
 // apps/server/src → the repository root.
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-export const GAME_SLUG = 'cases';
+const GAME_SLUG = 'cases';
 export const PROXY_SECRET_HEADER = 'x-sc-proxy-secret';
 const DEV_CLIENT = 'http://localhost:5470';
 const COOKIE_SECRET_MIN = 32;

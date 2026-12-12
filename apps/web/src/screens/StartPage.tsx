@@ -76,17 +76,39 @@ export function takenText(show: PublicShowView): string {
   if (show.board !== null) {
     return `${String(show.board.filter((c) => c.holder !== null).length)} picked`;
   }
-  return counted(show.cases.filter((c) => c.ownerName !== null).length, 'owner');
+  // The roster lists every owner by name; the cases tell only the revealed ones (D103).
+  return counted(show.players.length, 'owner');
+}
+
+/** The card's title (D136, D137): the show's own name where it has one; else the next show while it is being
+ * prepared, open or sealed; the show itself, named by its season, while it is live (the badge says "Live now");
+ * the last show once it ended. */
+export function titleText(show: PublicShowView): string {
+  if (show.name !== '') return show.name;
+  if (show.state === 'ended') return 'The last show';
+  if (show.state !== 'live') return 'The next show';
+  return show.season === null
+    ? 'Live show'
+    : `${show.season[0]?.toUpperCase() ?? ''}${show.season.slice(1)} show`;
+}
+
+/** The card's facts in one line: the cases, the prizes and how many are taken. */
+export function factsLine(show: PublicShowView): string {
+  return [
+    counted(show.caseCount, 'case'),
+    counted(show.winnerCount, 'prize'),
+    takenText(show),
+  ].join(' · ');
 }
 
 function ShowCard({ show }: { show: PublicShowView }) {
   const onStage = show.state === 'sealed' || show.state === 'live';
   return (
     <StartCard
-      game="mini-games"
+      game="cases"
       season={show.season}
-      title="The next show"
-      icon={<BrandLogo />}
+      title={titleText(show)}
+      icon={<BrandLogo emblemOnly />}
       badge={<span className="start-badge">{stateText(show)}</span>}
       special={
         <p className="start-links">
@@ -102,8 +124,11 @@ function ShowCard({ show }: { show: PublicShowView }) {
           )}
         </p>
       }
-      facts={[counted(show.caseCount, 'case'), counted(show.winnerCount, 'prize'), takenText(show)]}
-      signature={`${show.id}:${show.state}`}
+      // One line, so the card needs no inner scroll on a low window (SC-N51): "12 cases · 3 prizes · 6 owners".
+      facts={[factsLine(show)]}
+      // The card fits again when what it says changes (the picks come in while it is open) and once the fonts are in.
+      signature={`${show.id}:${show.state}:${takenText(show)}:${titleText(show)}`}
+      fit={{ afterFonts: true }}
     />
   );
 }
@@ -133,21 +158,21 @@ export function StartPage({ me, mode, feed, showId, onSignIn, onEnter }: StartPa
       </header>
       {/* Website mode signs in through the website (the header's link); local mode has its own
           accounts, and the development sign-in too in development (DECISIONS D24). */}
-      {localGuest && <AccountEntry onEnter={onEnter} />}
-      {localGuest && mode.dev && onSignIn !== undefined && <DevSignInForm onSignIn={onSignIn} />}
-      {showId === null && <p className="sk-panel">There is no show yet.</p>}
-      {show !== null && (
-        <>
-          <ShowCard show={show} />
-          {show.state === 'registration' && (
-            <RegistrationBoard
-              show={show}
-              personal={feed.personal}
-              error={error}
-              {...(onClaim === undefined ? {} : { onClaim })}
-            />
-          )}
-        </>
+      {/* The top block: on a PC with a board it is the left column, the board stands beside it (./screens.css). */}
+      <div className="start-top">
+        {localGuest && <AccountEntry onEnter={onEnter} />}
+        {localGuest && mode.dev && onSignIn !== undefined && <DevSignInForm onSignIn={onSignIn} />}
+        {showId === null && <p className="sk-panel">There is no show yet.</p>}
+        {show !== null && <ShowCard show={show} />}
+      </div>
+      {show?.state === 'registration' && (
+        <RegistrationBoard
+          show={show}
+          me={me}
+          personal={feed.personal}
+          error={error}
+          {...(onClaim === undefined ? {} : { onClaim })}
+        />
       )}
       <Lobby signature={show === null ? '' : `${show.id}:${show.state}`} />
     </main>

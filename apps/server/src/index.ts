@@ -7,8 +7,8 @@
  *                 ./main.ts starts it.
  * Depends on:     ./app.js, ./auth/*, ./config.js
  */
-export { buildServer, type BuiltServer } from './app.js';
+export { buildServer } from './app.js';
 export { memoryAccounts } from './auth/accounts.js';
 export { memoryCredentials } from './auth/credentials.js';
 export { hashPassword } from './auth/passwords.js';
-export { configFrom, type ServerConfig } from './config.js';
+export { configFrom } from './config.js';

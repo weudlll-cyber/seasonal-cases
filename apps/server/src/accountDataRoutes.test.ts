@@ -7,6 +7,7 @@
  *         website member's account is left to the website.
  */
 import { memoryStore } from '@sc/application';
+import { figureCode, randomFigure } from '@seasonal/kit';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { memoryAccounts, type Account } from './auth/accounts.js';
@@ -107,10 +108,11 @@ describe('deleting the account (D61)', () => {
     expect(text).not.toContain(ANA.name);
     expect(text).not.toContain(ANA.email);
     // The shows show it, and the case, the sealing and the commitment are as they were.
+    // (The owners are secret until their Owner step, so the roster of names tells it, D103.)
     const view = (await call(h, 'GET', `/api/shows/${showId}`)).json<{
-      cases: { number: number; ownerName: string | null }[];
+      players: { name: string }[];
     }>();
-    expect(view.cases.find((c) => c.number === 3)?.ownerName).toBe(gone);
+    expect(view.players.map((p) => p.name)).toContain(gone);
     expect(h.server.shows.get(showId)?.sealing?.commitment).toBe(commitment);
     expect(
       (await call(h, 'POST', '/api/auth/sign-in', '', { login: ANA.name, password: PASSWORD }))
@@ -235,12 +237,11 @@ describe('what the security pass 6 found', () => {
     expect(JSON.stringify([...stores.events.loadAll()])).toContain(ANA.name);
     harness = await startHarness(false, {}, stores);
     expect(JSON.stringify([...stores.events.loadAll()])).not.toContain(ANA.name);
+    // The owners are secret until their Owner step, so the roster of names tells it (D103).
     const view = (await call(harness, 'GET', `/api/shows/${showId}`)).json<{
-      cases: { number: number; ownerName: string | null }[];
+      players: { name: string }[];
     }>();
-    expect(view.cases.find((c) => c.number === 3)?.ownerName).toBe(
-      `deleted player ${ana.id.slice(0, 6)}`,
-    );
+    expect(view.players.map((p) => p.name)).toContain(`deleted player ${ana.id.slice(0, 6)}`);
   });
 });
 
@@ -257,7 +258,14 @@ describe('downloading the data (D61)', () => {
       profile: Record<string, unknown>;
       matches: { showId: string; caseNumber: number; prize: string | null }[];
     }>();
-    expect(data.profile).toEqual({ name: ANA.name, email: ANA.email, role: 'player', rank: 0 });
+    // A standalone account's figure is the random figure of its id (D128).
+    expect(data.profile).toEqual({
+      name: ANA.name,
+      email: ANA.email,
+      role: 'player',
+      rank: 0,
+      figure: figureCode(randomFigure(ana.id)),
+    });
     expect(data.matches).toHaveLength(1);
     expect(data.matches[0]).toMatchObject({ showId, caseNumber: 3, prize: null });
     expect(Number.isNaN(Date.parse(data.exportedAt))).toBe(false);

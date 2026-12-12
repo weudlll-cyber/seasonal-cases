@@ -8,7 +8,8 @@
  *                 the show's own, copied from the settings catalogue when it was created (D25,
  *                 `motionOf`); the ease, the beat and the opening's phases stay fixed here. The
  *                 phases are shares of the opening's duration (`OPEN_PHASES`), given to
- *                 ./case.css as a delay and a length each. Under reduced motion the kit's
+ *                 ./case.css as a delay and a length each; the lid's angle open at the front and
+ *                 ajar back in a row (D130, ./stage.css). Under reduced motion the kit's
  *                 motion.css switches every transition and animation off, and `motionMs` answers
  *                 0, so the stage shows end states at once.
  * Depends on:     react (types), @sc/contracts
@@ -45,10 +46,11 @@ export const OPEN_PHASES = {
   meaning: { from: 0.85, to: 1 },
 } as const satisfies Record<string, OpenPhase>;
 
-export type OpenPhaseName = keyof typeof OPEN_PHASES;
-
 /** How far the lid stands open: a little past upright, its inner face to the viewer. */
 export const LID_OPEN_DEG = 105;
+/** An opened case standing back in its row: its lid only ajar, a narrow glowing gap (D130); its free edge
+ * rises at most 0.2 case widths (./caseReach.ts `lidRise`, which draws the plans' room from this angle). */
+export const ROW_LID_DEG = 18;
 
 export const STAGE_MOTION: StageMotion = {
   travelMs: DEFAULT_SETTINGS.presentation.travelMs,
@@ -82,14 +84,18 @@ export function motionVars(motion: StageMotion = STAGE_MOTION): CSSProperties {
     '--travel-ms': ms(motion.travelMs),
     '--travel-ease': motion.travelEase,
     '--lid-open-deg': `${String(LID_OPEN_DEG)}deg`,
+    '--row-lid-deg': `${String(ROW_LID_DEG)}deg`,
     ...phaseVars(motion.openMs),
   } as CSSProperties;
 }
 
+/** Whether the person asked for reduced motion. */
+export const reducedMotion = (): boolean =>
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** A duration as the page will play it: 0 under reduced motion. */
-export function motionMs(ms: number): number {
-  const reduce =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return reduce ? 0 : ms;
-}
+export const motionMs = (ms: number): number => (reducedMotion() ? 0 : ms);
+
+/** Under reduced motion a flight is a short straight move of this length (./flight.ts). */
+export const REDUCED_FLIGHT_MS = 200;

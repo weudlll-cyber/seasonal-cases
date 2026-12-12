@@ -2,8 +2,8 @@
  * @file   packages/contracts/src/artifact.ts
  * @brief  Artifacts and prize slots as they cross the wire (CONCEPT §3.1, §6).
  *
- * Responsibility: an artifact's identity, name, season colour and the prize slot it stands for
- *                 (null: no prize); a prize slot's number and its optional label; the words for
+ * Responsibility: an artifact's identity, name, season colour, image (one of a fixed set, D115) and
+ *                 the prize slot it stands for (null: no prize); a prize slot's number and its optional label; the words for
  *                 a prize, an owner, a winner and a number of things, so every screen and the
  *                 server say the same.
  * Depends on:     zod, ./show.js
@@ -16,13 +16,46 @@ import { SeasonSchema } from './show.js';
 export const ArtifactSeasonSchema = z.union([SeasonSchema, z.literal('all'), z.literal('none')]);
 export type ArtifactSeason = z.infer<typeof ArtifactSeasonSchema>;
 
+// The fixed set of artifact images (D115): silhouettes drawn by the web app in the artifact's season
+// colour (apps/web/src/stage/artifactImages.ts). A name here and a drawing there stay in step.
+export const ARTIFACT_IMAGES = [
+  'stone',
+  'key',
+  'crystal',
+  'acorn',
+  'blossom',
+  'sun',
+  'star',
+  'crown',
+  'leaf',
+  'snowflake',
+  'moon',
+  'bell',
+] as const;
+export const ArtifactImageSchema = z.enum(ARTIFACT_IMAGES);
+export type ArtifactImage = z.infer<typeof ArtifactImageSchema>;
+
+// The prize slots in order take these (then again from the first); an artifact without a prize takes
+// the leaf (D115). An artifact's own `image` replaces the default; a missing one is the default, so
+// no stored show or setting needs a migration.
+const PRIZE_IMAGES: readonly ArtifactImage[] = ARTIFACT_IMAGES.slice(0, 8);
+
+/** The default image for a prize slot (1, 2, …), or the leaf for no prize (null). */
+export const defaultImage = (prizeSlot: number | null): ArtifactImage =>
+  prizeSlot === null ? 'leaf' : (PRIZE_IMAGES[(prizeSlot - 1) % PRIZE_IMAGES.length] ?? 'leaf');
+
 export const ArtifactSchema = z.object({
   id: z.string(),
   name: z.string(),
   season: ArtifactSeasonSchema,
   prizeSlot: z.number().int().min(1).nullable(),
+  image: ArtifactImageSchema.optional(),
 });
 export type Artifact = z.infer<typeof ArtifactSchema>;
+
+/** The image an artifact is drawn with: its own, or the default of its slot. */
+export const imageOf = (artifact: Pick<Artifact, 'image' | 'prizeSlot'>): ArtifactImage =>
+  artifact.image ?? defaultImage(artifact.prizeSlot);
 
 // The label is shown as typed; an empty one is shown as "Prize <slot>" (CONCEPT §3.1).
 export const PrizeSlotSchema = z.object({

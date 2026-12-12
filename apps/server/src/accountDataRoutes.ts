@@ -4,7 +4,7 @@
  *
  * Responsibility:
  *   - `GET /api/me/export`: the account's own data as a JSON file: the profile (name, e-mail, role,
- *     rank) and the shows joined with their case and, once it is open, its prize. No password
+ *     rank, player figure) and the shows joined with their case and, once it is open, its prize. No password
  *     hash, no two-factor secret, no recovery code, no session.
  *   - `POST /api/me/delete`: the password, and a current code of the second factor for an account
  *     that has one, erase the account (./auth/erasure.ts): the personal data goes, "deleted
@@ -22,7 +22,7 @@ import { DeleteAccountRequestSchema, type AccountExport, type Match, type Me } f
 import { publicView } from '@sc/domain';
 
 import { matchOf } from './accountRoutes.js';
-import type { Account } from './auth/accounts.js';
+import { figureOf, type Account } from './auth/accounts.js';
 import { eraseAccount } from './auth/erasure.js';
 import { passwordMatches } from './auth/passwords.js';
 import { codeAccepted } from './auth/twoFactor.js';
@@ -40,7 +40,12 @@ async function ownAccount(ctx: Ctx, me: Me): Promise<Account> {
   if (account.kind === 'website') {
     throw new Refusal(403, 'Your account belongs to the website: delete or export it there.');
   }
-  if (account.kind !== 'local') throw new Refusal(403, 'Only a standalone account has data here.');
+  if (account.kind !== 'local') {
+    throw new Refusal(
+      403,
+      'A development sign-in keeps no data: only a standalone account has some.',
+    );
+  }
   return account;
 }
 
@@ -58,7 +63,13 @@ async function exportOf(ctx: Ctx, local: LocalAccounts, me: Me): Promise<Account
   const credential = await local.credentials.byAccount(account.id);
   const matches = shows
     .list()
-    .map((model) => matchOf(model, publicView(model, auth.directory.lookup), account.id))
+    .map((model) =>
+      matchOf(
+        model,
+        publicView(model, auth.directory.lookup, { id: account.id, direction: false }),
+        account.id,
+      ),
+    )
     .filter((m): m is Match => m !== null);
   return {
     exportedAt: new Date(auth.now()).toISOString(),
@@ -67,6 +78,8 @@ async function exportOf(ctx: Ctx, local: LocalAccounts, me: Me): Promise<Account
       email: credential?.email ?? '',
       role: account.role,
       rank: account.rank,
+      // The player figure's code the screens draw (D128).
+      figure: figureOf(account),
     },
     matches,
   };

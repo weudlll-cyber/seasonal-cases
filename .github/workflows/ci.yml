@@ -8,9 +8,17 @@
 #                 journeys, and the production image (built, searched for development tools,
 #                 scanned with Trivy) on every push to master and every pull request against it.
 #                 Any red job blocks a merge.
+#                 The check tiers (kit HANDBOOK "Check tiers", K150, since kit v0.56.0): the job
+#                 `changes` (the kit's changes.yml) sees what the change touches. A docs-only change
+#                 runs only `docs` (links and the changed files' format) and `security` (gitleaks
+#                 among it); `verify`, `deploy` and `e2e` report as skipped, which satisfies a
+#                 required check. `image` runs only when a Dockerfile, a compose file or the
+#                 lockfile changed; ./browsers.yml builds and scans it every night. Unclear means
+#                 every job.
 #                 After seasonal-mini-games .github/workflows/ci.yml; action SHAs and image
 #                 digests are its own.
-# Depends on:     .github/actions/setup, osv-scanner.toml, e2e/, ops/, Dockerfile
+# Depends on:     .github/actions/setup, .github/actions/image, seasonal-kit
+#                 .github/workflows/changes.yml, osv-scanner.toml, e2e/, ops/
 name: CI
 
 on:
@@ -35,10 +43,18 @@ env:
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
   SHELLCHECK_IMAGE: koalaman/shellcheck:v0.10.0@sha256:2097951f02e735b613f4a34de20c40f937a6c8f18ecb170612c88c34517221fb
   LYCHEE_IMAGE: lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
-  TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222
 
 jobs:
+  # What the change touches: docs only, and whether the image's files changed. No Markdown under
+  # docs/ is read by the app or a test, so `not-docs` stays empty.
+  changes:
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.57.1
+
   verify:
+    needs: changes
+    # A docs-only change skips it (reported as skipped, which satisfies the required check);
+    # !cancelled(): where the change detection itself fails, it still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     # The store tests run against a real PostgreSQL (apps/server/src/db/stores.test.ts), the same
     # image as ops/compose.dev.yml. CI-only credentials; nothing is kept after the job.
@@ -105,6 +121,8 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE" git /repo --redact --no-banner --exit-code 1
 
   docs:
+    needs: changes
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,8 +131,19 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src "$LYCHEE_IMAGE" --offline --no-progress \
             --exclude-path node_modules '**/*.md'
+      # A docs-only change skips `verify`, so its format check is here, on the changed files.
+      - if: ${{ needs.changes.outputs.docs_only == 'true' }}
+        uses: ./.github/actions/setup
+      - name: Format check of the changed docs
+        if: ${{ needs.changes.outputs.docs_only == 'true' }}
+        env:
+          FILES: ${{ needs.changes.outputs.files }}
+        run: |
+          printf '%s\n' "$FILES" | xargs -r -d '\n' pnpm exec prettier --check --ignore-unknown --no-error-on-unmatched-pattern
 
   deploy:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     # The installer and the game's command (ops/): shellcheck through their entry points (it
     # follows the libraries) and the dry-run harness, every question path, file and verb without
     # packages, Docker or a network. As root: the command refuses anyone else.
@@ -131,28 +160,18 @@ jobs:
         run: sudo bash ops/test/installer.test.sh
 
   image:
-    # The production image (Dockerfile), as the installer builds it for a standalone server; the
-    # website mode differs in the client's base path only.
+    needs: changes
+    # Only when a Dockerfile, a compose file or the lockfile changed (`!= 'false'`: where the
+    # detection fails, it runs); every night in ./browsers.yml.
+    if: ${{ !cancelled() && needs.changes.outputs.image != 'false' }}
     runs-on: ubuntu-latest
-    env:
-      IMAGE: seasonal-cases:ci
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: docker build --build-arg SC_MODE=local --build-arg SC_COMMIT="${GITHUB_SHA::7}" -t "$IMAGE" .
-      # Only what runs is shipped: these development tools must not be in the image.
-      - name: No development tools
-        run: |
-          docker run --rm --entrypoint ls "$IMAGE" /app/node_modules/.pnpm > packages.txt
-          if grep -E '^(@playwright\+|eslint@|jsdom@|lefthook|prettier@|typescript@|vite@|vitest@)' packages.txt; then
-            echo "::error::development tools are in the production image"
-            exit 1
-          fi
-      - name: Trivy (HIGH/CRITICAL with a fix available)
-        run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
-            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE"
+      - uses: ./.github/actions/image
 
   e2e:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     # The journeys in Chromium on every pull request and every push to master; Firefox and WebKit
     # run nightly in ./browsers.yml (CLAUDE.md "Tests and checks").
     runs-on: ubuntu-latest
@@ -172,6 +191,9 @@ jobs:
       # The run's own stack: server 127.0.0.1:3980 with data under .local/e2e (cleaned at
       # start), client 5480 (e2e/playwright.config.ts).
       - run: pnpm e2e --project=chromium
+      # The start screen with a full board fits its window (D137): after the journeys, so their show is not the
+      # current one. A new run, a new stack.
+      - run: pnpm e2e --project=screens e2e/startFits.spec.ts
       # On a failure: the traces of the failed tests, for a week.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

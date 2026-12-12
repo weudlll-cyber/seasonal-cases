@@ -29,6 +29,9 @@ The owner is addressed in German by the planning chat, never by files in this re
   `packages/ui/src/pending/` with a header line naming the kit backlog item it waits for, and
   listed in `docs/BACKLOG.md` as an adoption item.
 - The kit version changes only on the owner's word.
+- The kit's [Working principles](C:/Users/weudl/seasonal-kit/docs/HANDBOOK.md#working-principles-k169)
+  (K169) apply to every topic here: one solution for everyone, the goal in numbers first, compute
+  do not look, cause before fix, done means frozen.
 
 ## Architecture rules
 
@@ -95,30 +98,78 @@ The owner is addressed in German by the planning chat, never by files in this re
 - Only run checks that can answer something about the change: docs-only changes get the format
   check only; an identical tree is not measured again; no soak or hours-long comparison runs.
 - Browser tests: Chromium at merge and on master; Firefox and WebKit nightly.
+- The all-sizes test runs only as `SK_STAGE_SHOTS=<dir> pnpm e2e:sizes`; its pictures and `findings.json` go to `<dir>` (`SK_STAGE_ONLY`, `SK_STAGE_COUNTS`, `SK_STAGE_THEMES` narrow it).
 - Before the owner tests: play the show through yourself, on a server of its own (start, every
   step, end; light and dark; PC and phone sizes from `docs/CONCEPT.md` §7), look at every picture,
   fix known defects first.
-  In a big move the sweep is that look for what it covers ("How we check", 3).
+  In a big move the sweep is that look for what it covers ("How we check", 3); it runs on GitHub (D123).
 
 ## How we check
 
 The working rule of the kit HANDBOOK "How we check" (K82, K110). "Done" for a piece means built,
 pushed and quick-checked.
 
+The exact command for every check is in [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md) (D132). Read it
+before the first check of every task. Whenever a check had to be searched for, guessed or retried,
+write the working way into HOW-TO-CHECK.md in the same commit. A run that searches for something the
+sheet already answers is a defect of the sheet: fix the sheet.
+
+### Check tiers
+
+The kit HANDBOOK "Check tiers" (K150, kit v0.56.0), the single source of what runs where:
+
+1. **Every change, locally:** lint and format check of the touched files; typecheck; the fast tests
+   of the touched packages with a quiet reporter (dot); a browser spec only when the change touches
+   what that spec checks (a UI text, test id, route, event wording), that one spec in one browser.
+   The dependency audit (`pnpm audit --audit-level high`, K132) before a task's first push and after
+   a red security job. **Never a full local run** (`verify`, the whole browser suite, full
+   coverage), unless a GitHub run is red and its log cannot explain why.
+2. **On GitHub, per pull request:** the full `verify`; the browser journeys in Chromium (`e2e`); the
+   production image's build and scan only when a Dockerfile, a compose file or the lockfile
+   changed. A **docs-only change** (Markdown at the root, `docs/**`, `reports/**`,
+   `.github/**/*.md`) runs only the docs job, with the format check of the changed files, and the
+   security job with gitleaks; the other jobs report as skipped, which satisfies a required check.
+   The change detection fails closed: no base, a base it cannot fetch or a failed diff runs every
+   job. Both rules come from the kit's `.github/workflows/changes.yml` (`.github/workflows/ci.yml`,
+   job `changes`). CodeQL runs as before.
+3. **Nightly:** the whole browser suite (`.github/workflows/browsers.yml`), the image's build and
+   scan (the same workflow), knip (`.github/workflows/knip.yml`, report only, K151) and the tools
+   that come later (mutation testing).
+4. **Before any production release:** everything, including the sweep (in parts, K145), the
+   before/after images for the owner (`sk-compare`, K140) and ZAP.
+
+**Sabotage proofs** (break the behaviour once, see the test go red, restore) only for the tests that
+guard sign-in and sessions, 2FA and recovery, roles and rights, encryption, CSRF, Origin and proxy
+trust, deletion and personal data. Everywhere else a new test needs none.
+
+**Reports are short:** the commits, the CI run and its result, what was checked locally, the open
+questions. A per-file line table only for files that grew by more than 30 lines or crossed 300.
+
 A small task: before each push, the fast tests of the changed files
 (`pnpm exec vitest run <files> --reporter=dot`) and, when the change touches what a browser spec
 checks, that one spec in one browser. The full checks run on GitHub through the draft PR; look at
 CI once at the end and before every merge, not between pieces.
 
+Every task: a local audit before the task's first push and after every red security job
+(`pnpm audit --audit-level high`: high and critical advisories over all dependencies, development
+ones included, K132); what it reports is fixed in the same push, as the owner's word allows
+(DECISIONS D97 for a transitive override). It is no hook: the pre-commit hook stays fast and
+offline. Long logs: "Working cheaply" below.
+
 A big move (a kit adoption, a migration, many known changes):
 
 1. Build all changes first; between them only the typecheck, the lint of the touched files and the
    unit tests of the touched package. Then one round of the real checks, each once: the browser
-   specs that cover the changes, the sweep, a rehearsal where ops changed, the draft PR's CI. A
-   fault is fixed and only what the fix can have changed is checked again.
-2. The sweep runs once, at the end. What it finds is fixed together and only that is checked
-   again (a colour: the contrast of the screens concerned; a shared part's size or spacing: the
-   screens that show it; anything else: the one screen). No further full run.
+   specs that cover the changes, the sweep on GitHub, a rehearsal where ops changed, the draft PR's
+   CI. A fault is fixed and only what the fix can have changed is checked again.
+2. The full sweep runs on GitHub, never on the owner's PC (D123, owner rule of 2026-11-23: full checks
+   on GitHub only), once, at the end of a chain that changes screens: `gh workflow run sweep.yml
+   --ref <branch>`, then `gh run watch <id> --exit-status`. What it finds is fixed together and only
+   that is checked again (a colour: the contrast of the screens concerned; a shared part's size or
+   spacing: the screens that show it; anything else: the one screen). No further full run. A
+   narrowed re-check on GitHub is `gh workflow run sweep.yml -f checks=<kind>` (probe, floors, axe
+   or contrast); on the PC only a narrowed one: `SK_SWEEP_CHECKS=<kind> SK_SWEEP_ONLY=<screens>
+   pnpm sweep`.
 3. No walks or measurements between the pieces; a walk of its own only for what the sweep cannot
    check, named with its reason.
 4. The report says how many full runs there were and why. An exemption names its reason: a kit

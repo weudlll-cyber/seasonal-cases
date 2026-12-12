@@ -1,0 +1,63 @@
+/**
+ * @file   apps/web/src/stage/openCase.css
+ * @brief  An opened case in its row: the bright gap and the symbol of what was inside (D136).
+ *
+ * Responsibility: the light from the ajar lid's gap, reaching past the lid's edge, the open latches, and the
+ *                 artifact's small symbol on the front beside the number (./CasePicture.tsx `mark`). The lid's
+ *                 own position and the room over the case are in ./stage.css (./caseReach.ts reads them).
+ * Depends on:     ./stage.css (`.case-token`, `--cw`), ./case.css (`--below`, `--ch`, `--tint`)
+ */
+
+/* The gap visible at row size (SC-N44, D136): a clearly bright strip of the season's light along the body's top
+   edge, under the ajar lid, wider than the body so it reaches past the lid's edge, with a halo around it; it
+   rises no higher than the lid's rise (0.2 case widths, ./caseReach.ts), the halo is only light and takes no
+   room; the open latches in light metal with a glow of the tint, so they read as flipped up. */
+.case-token .case-picture.is-open::after {
+  content: '';
+  position: absolute;
+  bottom: calc(var(--below) + var(--ch) - var(--cw) * 0.04);
+  left: -8%;
+  right: -8%;
+  height: calc(var(--cw) * 0.16);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--cp-light) 85%, var(--tint)),
+    color-mix(in srgb, var(--tint) 95%, transparent) 60%,
+    transparent
+  );
+  box-shadow: 0 0 calc(var(--cw) * 0.22) calc(var(--cw) * 0.05)
+    color-mix(in srgb, var(--tint) 80%, transparent);
+  pointer-events: none;
+}
+
+/* What was inside, as a small symbol on the front beside the number (D136): the artifact's gem in its season
+   colour on a dark round chip, so it reads on every model's front; sized with the case. */
+.case-token .cp-mark {
+  position: relative;
+  margin-top: calc(var(--ct) * 0.8);
+  display: grid;
+  place-items: center;
+  padding: calc(var(--cw) * 0.03);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cp-black) 70%, transparent);
+  font-size: calc(var(--cw) * 0.15);
+  line-height: 0;
+}
+
+.case-token .cp-mark .artifact {
+  font-size: inherit;
+}
+
+.case-token .case-picture.is-open .cp-latch {
+  background: var(--cp-light);
+  box-shadow: 0 0 calc(var(--cw) * 0.08) var(--tint);
+}
+
+/* With the symbol on the front the number and the symbol stand side by side as one centred row, a clear gap
+   between the number plate and the symbol (D137); the symbol never covers the plate. */
+.case-token .cp-front:has(.cp-mark) {
+  grid-auto-flow: column;
+  justify-content: center;
+  column-gap: calc(var(--cw) * 0.1);
+}

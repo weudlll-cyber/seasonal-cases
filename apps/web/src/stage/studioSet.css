@@ -1,0 +1,192 @@
+/**
+ * @file   apps/web/src/stage/studioSet.css
+ * @brief  The colours of the studio set (./StudioSet.tsx) in both themes, and its place under the cases.
+ *
+ * Responsibility: the set's tones are arena tokens (the kit has none for a wall of light): each has a
+ *                 light and a dark value, calm enough that the cases, their numbers and the plates stay
+ *                 the clearest things (the sweep checks the text over it). The one studio screen glows in
+ *                 `--season-tint`, the show's season colour; the side walls are darker, the beams soft, the
+ *                 floor glossy. Nothing here moves.
+ * Depends on:     ./stage.css (`.stage`, `--season-tint`), @seasonal/kit/tokens.css
+ */
+
+.stage-screen {
+  --set-wall-top: #e6dcc8;
+  --set-wall-bottom: #f3ecdd;
+  --set-floor-top: #d9c9aa;
+  --set-floor-bottom: #bfae8f;
+  --set-truss: #8d8472;
+  --set-truss-line: #f7f1e4;
+  --set-lamp: #4d473d;
+  --set-lens: #fffaf0;
+  --set-beam: #fffaf0;
+  --set-edge: #7a6e58;
+  --set-gloss: #ffffff;
+  --set-side: #6f6450;
+  --set-screen-base: #fbf6ea;
+  --set-screen-glow: 30%;
+  --set-screen-halo: 38%;
+  --set-bezel: #8d8472;
+  /* The emblem on the screen is drawn at this opacity in both themes (D122, owner decision of 2026-12-06): a faint
+     watermark, so the cases, numbers and plates stay clearly in front. The only place the value lives. */
+  --set-emblem: 0.15;
+}
+
+:root[data-theme='dark'] .stage-screen {
+  --set-wall-top: #0b0f22;
+  --set-wall-bottom: #1a2142;
+  --set-floor-top: #121833;
+  --set-floor-bottom: #070a18;
+  --set-truss: #4a5272;
+  --set-truss-line: #8c97c4;
+  --set-lamp: #20263f;
+  --set-lens: #e9eeff;
+  --set-beam: #cfd8ff;
+  --set-edge: #050713;
+  --set-gloss: #aab6ff;
+  --set-side: #02030a;
+  --set-screen-base: #0d1330;
+  --set-screen-glow: 42%;
+  --set-screen-halo: 36%;
+  --set-bezel: #4a5272;
+}
+
+.studio-set {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ss-wall-top {
+  stop-color: var(--set-wall-top);
+}
+
+.ss-wall-bottom {
+  stop-color: var(--set-wall-bottom);
+}
+
+.ss-floor-top {
+  stop-color: var(--set-floor-top);
+}
+
+.ss-floor-bottom {
+  stop-color: var(--set-floor-bottom);
+}
+
+.ss-beam-top {
+  stop-color: var(--set-beam);
+  stop-opacity: 0.3;
+}
+
+.ss-beam-bottom {
+  stop-color: var(--set-beam);
+  stop-opacity: 0;
+}
+
+.ss-fall-edge {
+  stop-color: var(--set-edge);
+  stop-opacity: 0.42;
+}
+
+.ss-fall-clear {
+  stop-color: var(--set-edge);
+  stop-opacity: 0;
+}
+
+.ss-side-edge {
+  stop-color: var(--set-side);
+  stop-opacity: 0.62;
+}
+
+.ss-side-in {
+  stop-color: var(--set-side);
+  stop-opacity: 0;
+}
+
+/* The studio screen: a framed panel of soft light in the season colour, with the emblem calm on it. */
+.ss-screen {
+  position: absolute;
+  top: 9%;
+  right: 16%;
+  left: 16%;
+  z-index: 0;
+  display: grid;
+  height: 40%;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, var(--season-tint) var(--set-screen-glow), var(--set-screen-base)),
+    var(--set-screen-base) 88%
+  );
+  border-radius: 10px;
+  box-shadow:
+    0 0 56px 14px color-mix(in srgb, var(--season-tint) var(--set-screen-halo), transparent),
+    inset 0 0 0 3px var(--set-bezel);
+}
+
+.ss-emblem {
+  width: auto;
+  max-width: 50%;
+  height: 74%;
+  object-fit: contain;
+  opacity: var(--set-emblem);
+}
+
+.ss-beam {
+  fill: url('#ss-beam-grad');
+}
+
+.ss-truss {
+  fill: var(--set-truss);
+}
+
+.ss-truss-line {
+  fill: var(--set-truss-line);
+  fill-opacity: 0.6;
+}
+
+/* The lamps hang from the truss: a bracket, a trapezoid body and a bright lens, in CSS. */
+.ss-rig {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  display: block;
+  height: 16%;
+  pointer-events: none;
+}
+
+.ss-lamp-head {
+  position: absolute;
+  top: 32%;
+  width: 26px;
+  height: 22px;
+  translate: -50% 0;
+  background:
+    linear-gradient(var(--set-lens), var(--set-lens)) 50% 100% / 70% 3px no-repeat,
+    var(--set-lamp);
+  clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%);
+}
+
+.ss-floor {
+  fill: url('#ss-floor-grad');
+}
+
+.ss-horizon {
+  fill: var(--set-gloss);
+  fill-opacity: 0.35;
+}
+
+.ss-pool {
+  fill: var(--set-beam);
+  fill-opacity: 0.1;
+}
+
+.ss-streak {
+  fill: var(--set-gloss);
+  fill-opacity: 0.12;
+}

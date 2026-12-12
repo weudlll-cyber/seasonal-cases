@@ -7,20 +7,26 @@
  *                 change: the winners one after another, from the lowest prize (the highest slot)
  *                 up to the main prize, 2.5 s apart (the chain's decision rule), each with its
  *                 case opening and its artifact rising out of it (./CasePicture.tsx, D49) and
- *                 the lower third; the winners before it keep their small artifact; confetti on
- *                 the main prize; then the link to the result. Under reduced motion the steps
- *                 still follow each other, without motion.
- * Depends on:     react, @sc/contracts (types), ../lib/router.js, ./applause.js (types),
- *                 ./ArtifactEmblem.js, ./CasePicture.js, ./LowerThird.js
+ *                 the lower third with the winner's whole player figure, laughing (D128); the
+ *                 winners before it keep their small artifact; confetti on
+ *                 the main prize; then the link to the result and, while the website's shared
+ *                 call is live, the kit's "Back to the call" beside it (D101). Under reduced
+ *                 motion the steps still follow each other, without motion.
+ * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), ../lib/PlayerFigure.js,
+ *                 ../lib/router.js,
+ *                 ./applause.js (types),
+ *                 ./ArtifactEmblem.js, ./CasePicture.js, ./Confetti.js
  */
+import { BackToCall } from '@seasonal/kit/react';
 import { prizeName, winnerText, type FoundPrize, type ShowResult } from '@sc/contracts';
 import { useEffect, useState } from 'react';
 
+import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { Link } from '../lib/router.js';
 import type { ApplauseStep } from './applause.js';
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
-import { ConfettiPieces } from './LowerThird.js';
+import { ConfettiPieces } from './Confetti.js';
 
 export const CEREMONY_STEP_MS = 2500;
 const MAIN_PRIZE = 1;
@@ -52,9 +58,17 @@ export interface CeremonyProps {
   readonly confetti?: boolean;
   // The applause's step: more confetti on the main prize (D39).
   readonly applause?: ApplauseStep;
+  // The website's shared-call id while the call is live, else null (D101).
+  readonly call?: number | null | undefined;
 }
 
-export function Ceremony({ showId, result, confetti = true, applause = 1 }: CeremonyProps) {
+export function Ceremony({
+  showId,
+  result,
+  confetti = true,
+  applause = 1,
+  call = null,
+}: CeremonyProps) {
   const order = ceremonyOrder(result);
   const count = useCount(showId, order.length);
   const current = order[Math.min(count, order.length) - 1];
@@ -77,6 +91,15 @@ export function Ceremony({ showId, result, confetti = true, applause = 1 }: Cere
       </ol>
       {current !== undefined && !done && (
         <div className="lower-third" role="status">
+          {/* The winner's whole player figure, laughing (D128). */}
+          <PlayerFigure
+            key={current.slot}
+            code={current.ownerFigure}
+            name={winnerText(current.ownerName)}
+            view="full"
+            size="4.5rem"
+            expression="laugh"
+          />
           <span className="lower-third-case">
             {prizeName(current.slot, current.label)} · case {current.caseNumber}
           </span>
@@ -89,6 +112,8 @@ export function Ceremony({ showId, result, confetti = true, applause = 1 }: Cere
           <Link to={`/results/${showId}`} className="sk-btn sk-btn--primary">
             See the result
           </Link>
+          {/* The kit's link back to the website's shared call: nothing without a live call (D101). */}
+          <BackToCall callId={call} className="sk-btn" />
         </p>
       )}
     </section>

@@ -50,7 +50,7 @@ import { registerRoute } from './registerRoute.js';
 import { signIn } from './session.js';
 
 const MINUTE = 60_000;
-export const RESET_MS = 60 * MINUTE;
+const RESET_MS = 60 * MINUTE;
 const SIGN_IN_FAILED = 'Wrong name, e-mail or password.';
 
 export interface LocalAccounts {

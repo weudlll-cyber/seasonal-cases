@@ -1,0 +1,249 @@
+/**
+ * @file   apps/web/src/stage/stageSet.css
+ * @brief  The colours of the PC stage set (./StageSet.tsx) in both themes, and its place under the cases.
+ *
+ * Responsibility: the set's tones are arena tokens (the kit has none for a stage): each has a light and a
+ *                 dark value, calm enough that the cases, their numbers and the plates stay the clearest
+ *                 things (the sweep checks the text over it). The screen, the light strip and the pillars
+ *                 glow in `--season-tint`, the show's season colour; the emblem keeps `--set-emblem`
+ *                 (./studioSet.css, D122). Where the set is drawn, the old studio backdrop
+ *                 (./StudioSet.tsx, still the phone's) is not. A phone's shelves (./StageSet.tsx
+ *                 `PhoneShelves`) take the same tones. Nothing here moves.
+ * Depends on:     ./stage.css (`--season-tint`), ./studioSet.css (`--set-*` tokens), @seasonal/kit/tokens.css
+ */
+
+.stage-screen {
+  --sg-level-back: #e2d3b6;
+  --sg-level-front: #cdb893;
+  --sg-front: #8f7652;
+  --sg-front-line: #5f4c33;
+  --sg-bench-top: #efe3cb;
+  --sg-bench-face: #b08e62;
+  --sg-bench-end: #94744b;
+  --sg-panel: #7c5f3c;
+  --sg-shadow: #3c2c18;
+  --sg-skirting: #9c8a6b;
+  --sg-edge-light: #fffaf0;
+}
+
+:root[data-theme='dark'] .stage-screen {
+  --sg-level-back: #1b2247;
+  --sg-level-front: #121735;
+  --sg-front: #0a0d22;
+  --sg-front-line: #04060f;
+  --sg-bench-top: #2a3263;
+  --sg-bench-face: #161c3d;
+  --sg-bench-end: #10152f;
+  --sg-panel: #2f3870;
+  --sg-shadow: #000;
+  --sg-skirting: #39416d;
+  --sg-edge-light: #cfd8ff;
+}
+
+.stage-set {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.stage-set-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The set covers the old backdrop; it is not drawn at all. */
+.stage:has(.stage-set) :is(.studio-set, .ss-rig, .ss-screen) {
+  display: none;
+}
+
+.sg-wall {
+  fill: url('#sg-wall-grad');
+}
+
+.sg-wall-top {
+  stop-color: var(--set-wall-top);
+}
+
+.sg-wall-bottom {
+  stop-color: var(--set-wall-bottom);
+}
+
+.sg-side-l {
+  fill: url('#sg-side-l');
+}
+
+.sg-side-r {
+  fill: url('#sg-side-r');
+}
+
+.sg-side-edge {
+  stop-color: var(--set-side);
+  stop-opacity: 0.55;
+}
+
+.sg-side-in {
+  stop-color: var(--set-side);
+  stop-opacity: 0;
+}
+
+.sg-beam {
+  fill: url('#sg-beam-grad');
+}
+
+.sg-beam-top {
+  stop-color: var(--set-beam);
+  stop-opacity: 0.28;
+}
+
+.sg-beam-bottom {
+  stop-color: var(--set-beam);
+  stop-opacity: 0;
+}
+
+.sg-truss {
+  fill: var(--set-truss);
+}
+
+.sg-lamp {
+  fill: var(--set-lamp);
+}
+
+.sg-lens {
+  fill: var(--set-lens);
+}
+
+.sg-pillar {
+  fill: color-mix(in srgb, var(--season-tint) 70%, var(--set-lens));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--season-tint) 70%, transparent));
+}
+
+.sg-screen {
+  fill: color-mix(in srgb, var(--season-tint) var(--set-screen-glow), var(--set-screen-base));
+  stroke: var(--set-bezel);
+  stroke-width: 3;
+  filter: drop-shadow(
+    0 0 18px color-mix(in srgb, var(--season-tint) var(--set-screen-halo), transparent)
+  );
+}
+
+.sg-emblem {
+  opacity: var(--set-emblem);
+}
+
+.sg-skirting {
+  fill: var(--sg-skirting);
+}
+
+.sg-level {
+  fill: url('#sg-level-grad');
+}
+
+.sg-level-back {
+  stop-color: var(--sg-level-back);
+}
+
+.sg-level-front {
+  stop-color: var(--sg-level-front);
+}
+
+.sg-spot {
+  fill: url('#sg-spot-grad');
+}
+
+.sg-spot-in {
+  stop-color: var(--studio-spot);
+  stop-opacity: 0.75;
+}
+
+.sg-spot-out {
+  stop-color: var(--studio-spot);
+  stop-opacity: 0;
+}
+
+.sg-front {
+  fill: var(--sg-front);
+}
+
+.sg-front-line {
+  fill: none;
+  stroke: var(--sg-front-line);
+  stroke-width: 2;
+}
+
+/* The glowing light strip along the stage's front edge. */
+.sg-strip,
+.sg-strip-glow {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.sg-strip {
+  stroke: color-mix(in srgb, var(--season-tint) 55%, var(--sg-edge-light));
+  stroke-width: 3;
+}
+
+.sg-strip-glow {
+  stroke: color-mix(in srgb, var(--season-tint) 60%, transparent);
+  stroke-width: 10;
+  stroke-opacity: 0.45;
+}
+
+.sg-shadow {
+  fill: var(--sg-shadow);
+  fill-opacity: 0.22;
+}
+
+.sg-bench-top {
+  fill: var(--sg-bench-top);
+}
+
+.sg-bench-end {
+  fill: var(--sg-bench-end);
+}
+
+.sg-bench-face {
+  fill: var(--sg-bench-face);
+}
+
+.sg-panel {
+  stroke: var(--sg-panel);
+  stroke-width: 1.5;
+}
+
+.sg-bench-edge {
+  fill: none;
+  stroke: var(--sg-edge-light);
+  stroke-width: 2;
+  stroke-opacity: 0.85;
+}
+
+/* A phone's shelves (D126): a straight plank under each row of five, its lit top edge on the cases'
+   feet, its face and its shadow under it. The studio's screen and lamps stay off, so no row stands
+   before them. */
+.phone-shelves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.phone-shelf {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  height: 7px;
+  border-top: 2px solid var(--sg-edge-light);
+  border-radius: 2px;
+  background: linear-gradient(var(--sg-bench-top), var(--sg-bench-face));
+  box-shadow: 0 4px 6px color-mix(in srgb, var(--sg-shadow) 35%, transparent);
+}
+
+.stage:has(.phone-shelves) :is(.ss-rig, .ss-screen) {
+  display: none;
+}

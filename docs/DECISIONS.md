@@ -27,7 +27,7 @@ owner confirms them.
   organiser knows it. A commitment is published at sealing and the secret revealed after the show
   (CONCEPT §3.3, §8).
 - **D7 — The dock's height stays free.** At PC sizes the stage screens (registration board,
-  stage, result) keep the kit's dock height free at the bottom (190 px, 150 px under 760 px high;
+  stage, result) keep the kit's dock height free at the bottom (190 px, 100 px under 760 px high since kit v0.41.0, 150 px before;
   the kit's `CALL_SLOT` constants), so the chat dock fits later without a re-layout (night chain
   SC-N1, piece 3).
 - **D8 — The moderator ends the show.** "End show" is offered once the last prize has been
@@ -421,6 +421,47 @@ the owner confirmed them on 2026-11-23 (D46).
   a merge commit and tagged `v1.1.0`. The chain SC-N17 adopts kit v0.41.0 to v0.44.1 on a
   fresh branch, `kit/v0.44-adoption`, and is not merged until the owner has looked at it.
 
+## 2026-12-02, night chain SC-N17: advisories
+
+- **D97 — A high or critical advisory is fixed by a pnpm override (owner, 2026-12-02).** Every
+  high or critical finding that the `security` job reports (`pnpm audit --prod`, osv-scanner on
+  the lockfile) is fixed by a pnpm override to the first patched version in
+  `pnpm-workspace.yaml`, development dependencies included, one commit per finding. If no patched
+  version exists, or the override breaks the typecheck, the lint or the unit tests of the touched
+  package, the override is reverted, the finding goes to the owner and the work stops there. Done
+  on `kit/v0.17-adoption` before the merge: `ws` (GHSA-37g9-w4hg-h9qr) and `cross-spawn`
+  (GHSA-ghv9-86vm-4v8m).
+
+## 2026-12-02, night chain SC-N18: the stage and the text sizes
+
+- **D98 — At a large root font the desktop stage scrolls (owner, 2026-12-02).** Below the floors
+  the screen itself is the named scroll area ("Stage") at every width, not only on a phone
+  (`.stage-screen { overflow-y: auto }`, `apps/web/src/stage/stageParts.css`); the studio keeps
+  `22rem` (`stage.css`), so a large root font leaves it room and the screen scrolls; the case at
+  the front has a floor of `9.375rem` instead of `150px` (`front.css`). At a 16 px root font
+  nothing moves.
+- **D99 — The kit resolves fitted text sizes for all games (owner, 2026-12-02).** The game's own
+  text sizes (`OWN_SIZES`, `e2e/screens.spec.ts`, BACKLOG 88) stay as built and no
+  `intendedTextSizes` is declared; the list goes when the kit's rule for fitted text sizes
+  arrives.
+
+## 2026-12-03, night chain SC-N19: the scaled text tokens
+
+- **D100 — Fitted text uses the kit's scaled text tokens (owner, 2026-12-03).** Every font size of
+  the form `max(var(--sk-floor-*), calc(var(--fit, 1) * Npx))` in `apps/web/src` is the scaled
+  token nearest to N at a 16 px root font (`--sk-fit-font-size-small`, `-body`, `-lead`, `-title`;
+  a tie goes to the larger); the game keeps no scaled base of its own, and `OWN_SIZES` is gone from
+  `e2e/screens.spec.ts`. The case number (`.cp-number`, 22 % of the case's width) keeps its size and
+  is declared once as `intendedTextSizes` with this decision's number. Supersedes D99.
+
+## 2026-12-03, night chain SC-N21: the way back to the call
+
+- **D101 — "Back to the call" also ends the stage ceremony (owner, 2026-12-03; extends D91).** While
+  the website's shared call is live, the kit's `BackToCall` stands in the ceremony's end paragraph
+  beside "See the result" (second, `sk-btn`), as on the result page. The call id is the value the
+  result page gets (`App.tsx` passes it through `Routes` and `Stage` to `Ceremony`); without a live
+  call (normal mode, or website mode without one) nothing is drawn.
+
 ## 2026-12-03, task SC-G1: the command rules are enforced
 
 - **D102 — The command rules are enforced by a hook (owner, 2026-12-03, every project).** "One
@@ -431,3 +472,366 @@ the owner confirmed them on 2026-11-23 (D46).
 worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git replace` and an
   agent with `isolation: "worktree"`. The `deny` rules of the settings stay. The number follows
   D101, which stands on `kit/v0.44-adoption` (D97 to D101 reach master with that branch).
+
+## 2026-12-04, night chain SC-N25: the owners stay secret, the player's own case, the chat
+
+- **D103 — An owner stays secret until their case's Owner step (owner, 2026-12-04).** The public
+  view tells nothing about a case's owner (`ownerId`, `ownerName`, `ownerSteps`, `ownerRank` are
+  empty) until that case has reached its Owner step, the way `artifact` is held back until Open;
+  from the Owner step on the owner is public and stays public, the result included. The stage shows
+  the case number alone under a closed or unrevealed case and the owner's name under a revealed one.
+  The Players panel lists the players' names in alphabetical order without case numbers, a name
+  getting its number once its case is revealed (the view's `players` roster). The registration
+  board after the close shows no owner beside any case but the viewer's own. The direction holder's
+  view and the claimants list during registration stay as they were. The admin pages are not
+  touched.
+- **D104 — A player sees which case is theirs (owner, 2026-12-04).** A signed-in player who owns a
+  case sees "Yours" under it on the stage instead of a name, and one more fact "Your case N" in the
+  focus bar beside "23 cases left" and "3 prizes left". Only the owner sees it; no one else sees
+  "Yours". The viewer always receives their own case in full. From the case's Owner step on it shows
+  as for everyone.
+- **D105 — The development server runs as a standalone install (owner, 2026-12-04).**
+  `SC_CHAT_ORIGIN` is no longer set in `apps/server/dev.env`, so localhost:5470 shows no docked
+  chat (`DockedScreen withoutChat`). The website's dev server is the way to see the chat while developing
+  (README). The preview (127.0.0.1:4420) keeps its stand-in chat.
+- **D106 — The focus bar has no "Chat" button (owner, 2026-12-04).** The dock's own bar stays and
+  shows the unread count; the bar's "Chat" button, its hand-over and the dock bridge are gone.
+
+## 2026-12-04, task SC-N26: the arc back, the emblem in the focus bar
+
+- **D107 — The stage shows its cases on the half circle, as before SC-N25 (owner, 2026-12-04).**
+  The three straight rows with a hole in the middle are withdrawn. The cases stand on one to four
+  concentric half ellipses in two rows up to 32 cases (CONCEPT §7), laid out in pixels from the
+  measured boxes (`stage/arc.ts`, `stage/useArenaLayout.ts`) so that no two cases' boxes overlap
+  at any size; the arc fills the stage's width and height, the case at the front keeps the hollow at
+  its foot, and the arena grows and scrolls only where no ring count keeps the cases themselves
+  apart. Where the stage is too low for the hollow, the front case may lie over cases while it is
+  there (the rest is dimmed).
+- **D108 — The focus bar's lead shows the game's emblem before the name (owner, 2026-12-04).** As the
+  app header does, in the kit's `lead` part of the game bar; it hides with the lead on a phone.
+- **D109 — A failed read of the signed-in user is not "signed out" (SC-N26 piece 3, 2026-12-04).** The
+  measurement: on a PostgreSQL-backed server the session, the show and its direction holder survive
+  a restart (they are in the database), and an organiser who reloads gets the direction bar. A page
+  that loaded while the server was still starting read api/me, failed, took that for "nobody" and
+  never asked again, so the socket delivered the organiser view to a page that believed it was a
+  guest and the bar stayed away until the next reload. The page now stays loading and asks again
+  every 2 s until the server answers (`lib/session.ts`). A server without a database keeps shows
+  and sessions in memory only, so a restart there ends them: that is the development stand-in, not
+  a fault of the game.
+- **D110 — The app header stays during a live show (owner, 2026-12-05).** As in Seasonal Bingo
+  Royale: the header (icon, the way back in website mode, menu, account, theme) is on every screen,
+  and the focus mode that swapped it for the kit's game bar is gone (`useFocusMode` is no longer
+  called, D56 and D62 changed in this respect, D108 is replaced). The show's buttons (Sound,
+  Applaud, Players, Full screen, for the direction holder on a phone the direction panel) and the
+  facts "cases left", "prizes left" and "Your case N" are one row directly above the stage, the
+  kit's `GameBar` without `back` and `lead` (`shell/FocusBar.tsx`, drawn by the stage); its panel
+  is a sheet under that row. Full screen shows the stage with its row, never the header.
+- **D111 — An organiser or admin can take the direction over (owner, 2026-12-05).** One who does
+  not hold the direction of a live show sees "Take over the direction" in the stage's direction
+  line; a click asks "Take over the direction?" and on "Yes, take over" the server moves the
+  direction to them whether or not the holder is connected: the command `takeOver`, the event
+  `tookOver`, the message `direction:takeOver` (naming the show only; the server takes the id and
+  name from the session). The former holder's screen says "You no longer direct this show." and
+  shows the stage as a viewer's, with the same button to take it back. Players and guests never
+  see it. The kit has no confirm part, so the question is the game's own, as "End show" asks.
+- **D112 — The development sign-in returns the same account for the same name and role (owner,
+  2026-12-05).** It replaces D24's fresh account per sign-in: a second tab with the same name and
+  role is the same person, another name or role another one, and a player's rank follows the
+  latest sign-in. Only `POST /api/dev/sign-in` changes; the real sign-in is untouched, and the
+  duplicate "Ada" accounts already in the development database are left as they are.
+- **D113 — The stage follows the app's theme (owner, 2026-12-05).** The stage is drawn in the
+  app's light or dark theme, not in one fixed look: a warm studio with a wooden floor in light, the
+  website's night blue in dark, each with its spotlight. The studio's colours are tokens with a
+  value per theme (`apps/web/src/stage/studio.css`).
+- **D114 — The most cases is measured (owner, 2026-12-05).** The largest number of cases is as many
+  as every sweep size shows within the kit's floors (all cases inside the arena, none over another,
+  numbers at the text floor, targets at least 24 px), measured, and at most 99. Measured at the
+  five sweep sizes, the binding one is 1024x600: it fits up to 36 cases and not 37 to 40. The
+  maximum is 36, one source in the settings catalogue (`CASES_RANGE` in `packages/contracts`); the
+  setup's limit and the setup form follow it, and stored settings above it are clamped when read.
+  This lowers D3's 99. The default of 24 cases stays.
+- **D115 — Every artifact has an image (owner, 2026-12-05).** An image from a fixed set of twelve
+  (stone, key, crystal, acorn, blossom, sun, star, crown, leaf, snowflake, moon, bell). Defaults:
+  the prize slots take stone, key, crystal, acorn, blossom, sun, star, crown in turn; the blank
+  artifact takes the leaf. An admin may pick another per artifact, and one for the blank artifact,
+  in the settings; a show copies them when it is created (D25).
+- **D116 — Flights and openings vary per case (owner, 2026-12-05).** The settings' travel and
+  opening durations stay the averages. Each case varies around them (0.65 to 1.35 times), with one
+  of five flight paths and one of three ways of opening, all drawn from the show's id and the case
+  number, so every viewer sees the same. Under reduced motion a case moves straight in 200 ms.
+- **D117 — At least eight case models (owner, 2026-12-05).** The cases come in at least eight
+  models, varied from case to case and fixed for a show. Ten are built (`stage/caseModels.css`,
+  chosen by `stage/variety.ts` from the show's id and the case number).
+- **D118 — The stage matches design C (owner, 2026-12-05).** On a phone the cases fill the arena's height in several rows and the arena scrolls down, not sideways, when more cases exist than fit; on the PC the half circle with tables stays. The prize plaques show prizes only, and the owner dot keeps the case's glow colour. The blossom and snowflake drawings stay as they are for now. Built: the case size is the largest at which all cases with their tables and plates stand apart (a function of the arena's box, not of the count), the plate always shows the name (ellipsis; D60's no-cut rule is replaced for the plate), and the most cases, measured again, is 25 (binding size 1024x600, both themes), which lowers D114's 36.
+
+- **D119 — The PC stage does not scroll; more cases use the empty space (owner, 2026-12-05).** To fit more cases on a PC the empty space is used: the front case's hollow holds cases while no case is selected, tables get shorter legs where room is tight, and the prize row slims on low windows. On a phone the arena keeps scrolling down (D118). Owner names under opened cases show at least ten characters before an ellipsis. Built: two plans (idle over the whole arena, held clear of the front box, moved with an animation), the leg shortens from 0.62 to 0.25 case widths before a case shrinks, the prize row is one line per prize at 800 px height or less, plates are placed clear of case pictures and other plates (a later plate moves down, else all are cut a step), and the most cases, measured again, is 31 (binding size 1024x600, both themes; 1280x720 holds 50, 1920x950 99, the phones all). At 1024x600 the ten-character rule holds only where the count is modest; with the most cases plates are cut shorter (BACKLOG).
+
+- **D120 — 30 cases fit on the PC stage at every PC size; a studio look (owner, 2026-12-05).** 30 cases fit on the PC stage at every PC size as the owner sees it (1920x950, 1280x720 and 1024x600, with the chat dock and call place), with no arena or page scrolling; on phones the arena keeps scrolling down (D118). The case may be taller than wide. The cases need not stand on single tables: one shared table, a continuous plinth or steps are allowed; the look should be as real as possible, like a TV studio. The case size is planned as if at least 30 cases stood on the stage. The flights to the front stay as they are. Built: a studio set behind the stage, three looks chosen by the catalogued setting "Stage look" (`presentation.stageLook`): steps (default), desk, tables; steps and desk stand the cases in rows (`rowsPlan.ts`), tables keep the half circles; every size is planned for at least 30 cases; the PC arena has no scroll bar and the stage takes what the screen leaves it; the cases' glide is a FLIP of `transform`; the empty case's artifact is opaque; the most cases is 32, bound by 1024x600 (D119's 31 lowered nothing: it rises by one). Measured numbers: docs/NIGHT-2026-12-03-kit-0.49.2.md, SC-N31 pieces 7 and 10. The three looks and their setting were removed again by D122.
+- **D121 — The dev stack shows everything production shows (owner, 2026-12-05).** The dev stack shows the kit's chat dock and call place (with the same stand-ins the preview uses where no real service exists) and every other website-mode part. This replaces the earlier rule that dev runs without the chat strip, which is D105. Built: `pnpm dev` starts the kit's stand-in website on 5380 and proxies `/embed` to it (`apps/web/devSite.ts`).
+- **D122 — The circle of single tables is the only stage look; a studio screen; 30 cases at every PC size (owner, 2026-12-06).** The stage look is the circle of single tables (concept C of SC-N31); the steps and desk looks and the setting "Stage look" are removed. The back wall is one large, softly glowing studio screen in the centre showing the game's emblem, with darker studio side walls and the spotlights. To fit 30 cases the circle may use three rings and shorter table legs where room is tight; where single tables still cannot fit 30 cases at a window size, the cases there stand on curved podiums that follow the same rings instead of tables. 30 cases fit at every PC size as the owner sees it (D120 stays). Built: `presentation.stageLook` is gone from the contracts, the catalogue, the admin form and the server (a stored `stageLook` in old settings or shows is ignored when read); the planner places every case (a layout that fits no ring falls back to plain rows on a growing arena, never to the arena's centre); rings are superellipses that grow boxier on a low and wide stage, step in across and up apart, and an inner ring gives up only the slots that touch an outer one; up to three rings; the PC floor of a case is 40 px on tables and 36 px on podiums (`PODIUM_LEAST`); the top ring keeps headroom for an opened lid; podiums are drawn by `podium.ts` and `Podiums.tsx`; the most cases stays 32 (33 fails at 1024x600 beside the front case). Measured numbers: docs/NIGHT-2026-12-03-kit-0.49.2.md, SC-N32. 2026-12-06 (later, SC-N33): the emblem on the studio screen is drawn at an opacity of 0.15 in both themes, its size as built, so the cases, numbers and plates stay clearly in front (one value, `--set-emblem` in `studioSet.css`). Known faults are fixed before the owner's test.
+- **D123 — The full sweep runs on GitHub, not on the owner's PC (owner, 2026-12-06).** The full sweep runs on GitHub, never on the owner's PC (the owner rule of 2026-11-23: full checks on GitHub only). It runs only at the end of a chain that changes screens. On the PC only narrowed re-checks of what a fix can change run (`SK_SWEEP_CHECKS`, `SK_SWEEP_ONLY`). All five game repositories are public, so the standard GitHub-hosted runners cost nothing. The sweep runs in three parts side by side since 2026-12-06 (kit v0.54.0, K145: `SK_SWEEP_SHARD=i/n`, a summary job merges the parts; the parts make it faster, not cheaper). Built: `.github/workflows/sweep.yml` (on master since PR #12) is started by hand only (`gh workflow run sweep.yml --ref <branch>`), three jobs on `ubuntu-latest` with a timeout of 60 minutes each and a summary job, on the same website-mode stack with the chat dock as the e2e job; it uploads the report and the pictures and fails on findings; the nightly run on master is gone.
+- **D124 — Check tiers and knip (owner, 2026-12-06; adopted 2026-12-07).** What runs where follows the
+  kit HANDBOOK's four check tiers (K150): locally only the touched files' lint and format, the
+  typecheck and the touched packages' fast tests; per pull request the full checks on GitHub, a
+  docs-only change running only the docs and security jobs, the production image built and scanned
+  only when a Dockerfile, a compose file or the lockfile changed; nightly the whole browser suite, the
+  image and knip; before a production release everything, the sweep included. Sabotage proofs only
+  for the security tests the tiers name. knip (K151) reports unused files, exports and dependencies
+  nightly and is never a check of a change. Built: CLAUDE.md "Check tiers"; `.github/workflows/ci.yml`
+  job `changes` (the kit's changes.yml at v0.56.0); the image's steps in `.github/actions/image`, run by
+  `ci.yml` and nightly by `browsers.yml`; `knip.json` and `.github/workflows/knip.yml` (knip 6.49.0).
+
+## 2026-12-07, task SC-N38: the stage of design D5/D6
+
+- **D125 — The stage of design D5/D6 (owner, 2026-12-07).** The PC stage is the one of the design
+  pictures D5 and D6 (approved 2026-12-07): a back wall with a framed screen, a truss with lamps and
+  light cones and two glowing pillars; a raised lower level with a curved front edge, a glowing light
+  strip, a front face and a lit spot in the front's middle; a curved bench along the back holding the
+  back row, the front row on the lower level. On selection the back row never moves; only the front
+  row makes room. The label stands under the front case. The owner's badge shows the kit's season
+  figure of the found artifact (all four when the artifact has no single season) with the owner's
+  name. Built: `StageSet.tsx` and `stageSet.css` draw the set from the plan (the old `StudioSet` stays
+  the phone's backdrop); `rowsPlan.ts` and `rowsShape.ts` replace the rings and the podiums of D122:
+  round(N x 14/30) cases on the bench, the rest in front, evenly spaced on arcs and planned for
+  max(N, 30); legs shorten first, then the cases stand bare (36 px least), then they shrink; only where
+  even that does not fit does the set give way, first the screen, then the room over the back row for
+  the risen artifact, then the plates' ten characters (`level` 1 to 3). With a case at the front the
+  front row moves out in its own order, x' = sign(dx) (C + |dx| / L (L - C)). The risen gem is at
+  most 0.6 front-case widths; the label and the meaning stand under the case; `OwnerBadge.tsx`
+  replaces the lower third at the "Owner" step (the ceremony keeps its caption). The plates drop by
+  whole lines. 30 cases keep every rule but the screen at 1920x950 and 1280x720 (the most there: 62
+  and 34); at 1024x600 no count does, so the most cases stays 32 (needs the owner's word, the sheet's
+  SC-N38 section).
+
+## 2026-12-07, task SC-N39: the stage of design F
+
+- **D126 — The stage of design F (owner, 2026-12-07).** No tables on any size. One composition for
+  every PC size, scaled to the arena's box. The prize row is slim: one line of up to 10 prizes, never a
+  sideways scroll on a PC; on a phone it swipes sideways. While a case is open nothing moves but the
+  front row making room: the back row and the prize row stay. The front case is 1.7 times a row case;
+  its lid and artifact may reach into the dimmed back row, its body and label never cover a case. On a
+  phone the prize row stays above the stage while the cases scroll down; each plaque shows the dot, the
+  number and the state ("in play", "owner next", or the winner's name once revealed), more prizes
+  swipe sideways, a tap shows the full name. D125 stays otherwise. Built: `rowsShape.ts` holds the
+  composition in fractions of the arena's height H (the screen on the wall to 0.26 H, up to 0.30 H
+  where the back row leaves room, at most 0.42 W; the bench's back edge at 0.415 H; the back row's feet
+  at 0.44 H, the front row's at 0.64 H; the front case on the spot at 0.72 H; the lit edge at 0.90 H;
+  the rows 0.08 H lower at their ends; round(N x 14/30) cases on the bench across 0.84 W, the rest
+  across 0.90 W); `rowsPlan.ts` sizes a case as the least of 0.78 of the front pitch, 0.155 H of closed
+  height and the widths that keep the front case and the moved-out front row apart, planned for
+  max(N, 30); the back row's plates stand over their cases; `caseBox.ts` and `CaseToken.tsx` have no
+  tables (a case stands over its shadow). The prize row (`Plaques.tsx`, `usePlaqueFit.ts`) is a grid
+  of plaques with a dot in the season colour, the number, the name and the state, balanced lines where
+  more do not fit, at most two on a PC (one on a screen under 700 px high), the rest scrolling down in
+  the row; a plaque narrower than its text shows the short form; the commitment stays at its end. The
+  phone (`phonePlan.ts`) has rows of five on shelves, the screen scrolls, and the front case with the
+  owner's badge stands over the dimmed rows in sight (a sticky front layer). The owner's badge on a PC
+  follows the stage's height. The most cases is 36 (`CASES_RANGE.max`, measured at every PC sweep size
+  with the plan's geometry; 900x800 binds).
+
+## 2026-12-07, task SC-N40: five fixes on the stage of design F
+
+- **D127 — The pill, the spread, the plates (owner, 2026-12-07).** The meaning pill under the front case
+  is no larger than the artifact's name label. The case size stays planned for at least 30 cases (D120),
+  but the cases always spread over the rows' full spans. Each owner plate stands directly under its own
+  case. The name text is at least the kit's small text token, not the floor. Built: `front.css` gives
+  the label and the meaning one rule (the body text token, 16 px and 19 px high at 1920x950, 1280x720 and
+  1024x600; the meaning was 20 px and 40 px high); `rowsPlan.ts` gives each row the pitch of its own
+  count, so the outermost cases stand at the spans' ends (the bench 0.84 W, the front row 0.90 W); a
+  plate's top stands at most 0.15 closed-case heights under its case, centred, in both rows
+  (`plates.ts`); a plate that meets another case, plate, the front case or a wall grows narrower, never
+  moves aside; where a back-row plate would reach a front-row case the back row rises and then the front
+  row lowers, each by at most 0.03 H (`rowsShape.ts` `SHIFT_MOST`); the back row is drawn over the front
+  row; the name takes `--sk-fit-font-size-small` (14 px at a 16 px root; the kit has no `-sm` token).
+
+## 2026-12-08, task SC-N41: every size proved, lids clear, staggered plates, the player figure
+
+- **D128 — Lids, plates, kit v0.57.0, the player figure (owner, 2026-12-08).** The name text on the owner
+  plates stays at `--sk-fit-font-size-small`. Opened lids never cover another case: the rows may move
+  apart as far as the lids need (the 0.03 H limit of D127 is lifted for this). Where neighbouring plates
+  are too narrow for ten characters, they stand alternately higher and lower (staggered), so each shows at
+  least ten characters. Renovate #18 is not merged on master; the range `>=7.1.0 <9` for cross-spawn is
+  taken onto master instead. Kit v0.57.0 is adopted now. The player figure from the website (kit v0.57.0,
+  K153) is shown wherever Cases shows a player; on the opened case's owner tag the owner's player figure
+  replaces the season figure; the small owner plates under the cases on the stage show no figure (name
+  only, the ten-character rule stays). Built: `caseBox.ts` holds `LID_HALF` (0.56 picture widths, the
+  painted lid's half width) and the widest plate (8.2 em of the small text token); `rowsShift.ts`
+  (`heldClear`) lifts the back row, with no limit but the arena's top less the lid's rise and 3 px, and
+  lowers the front row until no lid reaches another case; `rowsPlan.ts` picks the first way of making
+  room (rise, smaller cases, plates) whose plan for max(N, 30) fits, so the case size stays one for
+  every count (D120); `plates.ts` (`platesFor`, `lowPlates`) drops every second plate of a row by a
+  line where neighbours leave fewer than ten characters, and `phonePlan.ts` does the same on the phone
+  (at most five to a shelf); the plan says `data-fits` on `.arena-scroll`. Master took the cross-spawn
+  range in PR #21. The route copies `X-Acting-User-Figure` from the authorize answer and clears a forged
+  one (`ops/lib/route.sh`, through the kit's `SK_ROUTE_IDENTITY_HEADERS`); the server keeps the figure the
+  kit read with each sign-in (`accounts.figure`, migration 0006), and else draws the member's random
+  figure (`randomFigure` of the website user id, of the account id for a standalone account); the views
+  carry it exactly where the name is shown (`projection.ts`), the data download holds it; the web draws
+  it only with the kit's `Figure` (`lib/PlayerFigure.tsx`): a bust beside the name in the prize row, the
+  players, the registration board, the chronicle and the result, the whole figure in the owner tag's medal
+  and, laughing, in the ceremony's lower third. `e2e/stageSizes.spec.ts` proves it at six sizes.
+
+## 2026-12-08, task SC-N42: kit v0.57.1, half-open lids, the template kept
+
+- **D129 — Kit v0.57.1, half-open lids, the template at every PC size (owner, 2026-12-08).** Kit v0.57.1
+  (the security fix of the route's identity headers, K154) is adopted before any other work. Opened cases
+  standing back in their row show their lid only half open, the artifact still visible; only the case at
+  the front opens fully. The composition of the approved template (D126) stays at every PC size and is
+  never given up to make room. The stage's old dev and preview processes on ports 3970, 5470, 3991, 5486
+  and 4420 may be stopped. Built: the route takes the kit's ten identity headers (`ops/lib/route.sh` has
+  no list of its own; `ops/test/installer.test.sh` checks the ten on nginx and Caddy); `caseReach.ts`
+  computes how far a lid, the lip, the handle and the gem reach above a case's foot from the drawing's
+  CSS (half open in the rows, `ROW_LID_DEG`); `rowsPlan.ts` keeps both rows within 0.015 H of their lines
+  and the screen's bottom between 0.26 and 0.30 H, and plans the front case at 1.7 row cases; a plate
+  stands at most 3 px under its case, a staggered low plate one plate line under its neighbours' plates
+  (`plates.ts`); the owner tag (name at the lead size, whole figure in its circle) stands at the lower
+  left, else centred below the front case, clear of every case and plate (`ownerTag.ts`, `rowsShift.ts`);
+  `e2e/stageSizes.spec.ts` holds all 72 views to every assertion with no exemption.
+- **D130 — Ajar lids in the rows, the rows part by what they need, one style for every PC size (owner,
+  2026-12-08).** A case that was opened and stands back in its row shows its lid only slightly ajar, with a
+  narrow glowing gap, so it is clear at once that it was opened; only the case at the front opens fully.
+  This replaces the half-open lid of D129. It holds for every size, with no size-specific rule. On a PC
+  there is one style for every size, only scaled; the phone keeps its own layout. Variant b for 1024x600
+  (D126) is dropped: at every PC size, opening a case keeps the back row in place and the front row makes
+  room (x' = sign(dx)(C + |dx|/L(L-C))), the front case 1.7 times a row case. The template's row lines
+  (feet at 0.44 H and 0.64 H) are the least distance between the rows: where the back row's plates and the
+  ajar lids need more, the rows part by exactly what they need, by the same rule at every size, the
+  screen's bottom staying at least 0.26 H. The all-sizes test allows no overlap at any size. Background
+  (fact of 2026-12-08): the template for the smaller PC sizes had been drawn without owner plates and
+  opened cases; with half-open lids the band between the rows could not hold the back row's plates at
+  1280x720 (24, 30 cases), 1024x600 and 900x800 (SC-N42). Built: a row case's lid stands at 18 degrees
+  (`ROW_LID_DEG`, its free edge at most 0.2 case widths up, `caseReach.ts` `lidRise`), the glow in the
+  gap, the artifact's gem out of sight; `rowsPlan.ts` `partOf` parts the rows beyond their play by
+  exactly the back row's reach into the front row's lids, the back row up as far as the screen keeps
+  0.26 H and the front row down by the rest; variant b, the dev ways of SC-N43's first build and the
+  low-window gem rules on the PC are gone; `e2e/stageSizes.spec.ts` adds the pill's text size, the kit's
+  least text size and the screen's 0.26 H, and allows nothing over anything else.
+- **D131 — The owner tag scales with the screen, the front case on the free floor (owner, 2026-12-08).**
+  The owner tag scales with the screen like everything else: one size rule for every PC size. It fits on
+  the floor beside the front case and never covers a case or plate. When a case is opened, the front case
+  (1.7 times a row case) stands centred on the free floor in front of the front row; the rows stay dimmed.
+  The front row makes room only where the front case would otherwise cover a front-row case or plate, and
+  only as far as needed: x' = sign(dx)(C + |dx|/L(L-C)), with C as small as suffices; where the floor is
+  enough, nothing moves. The front case's lid and artifact may lie over the dimmed rows, never over the
+  owner tag. Its labels stay on the floor and inside the arena. The phone keeps its own layout.
+  Owner decision of 2026-12-08: while a case stands open at the front, the front case (with its lid,
+  artifact and labels) and the owner tag may lie over the dimmed rows' cases and plates behind them; nothing
+  else may cover anything, and when the case goes back, every plate is free again. One rule for every PC
+  size; the plates keep at least ten characters wherever they are not covered by the front case or the
+  owner tag.
+  Kit rule K155 (owner, 2026-12-08, every game): no game-own rule for a particular window size or text
+  size. A game scales with the window and the root font through the kit's fit, tokens and frames; it
+  writes no media query, container query, window measure, breakpoint or fixed px of its own for a width,
+  height or text size. Allowed are the kit's shared switch points (the phone layout under 900 px or
+  portrait and its steps; the low strip under 760 px high; "Signed in as" from 1600 px; the result's two
+  columns from 900 px) and the kit's two choices, `foldBelow` and `--sk-dock-low-height` (100 to 190 px);
+  a new shared switch point is asked of the kit, never built in a game. Built: the row cases at the
+  template's rule (`rowsPlan.ts` `mostFor`) at every PC size, also where no plan fits (`rowsSearch.ts`);
+  the front case's body on the floor (`frontBox.ts` `FRONT_FACE`, `rowsShift.ts` `frontOf`), the front row
+  moved by the least C (`rowsShift.ts` `roomFor`); the tag beside the front case's labels
+  (`ownerTag.ts` `tagBeside`, `rowsShift.ts` `tagOf`), its medal a share of the arena's height
+  (`tagMedal`), its texts in the kit's fit sizes, the name on one line with an ellipsis (in place of D60's
+  wrap); the stage's container query (the medal's `22cqh`) is gone. The game-own size rules that were
+  already there stay until the owner decides (SC-N44 report, "K155 findings").
+- **D132 — Every repository keeps docs/HOW-TO-CHECK.md (owner, 2026-12-09, every game).** Every
+  repository keeps `docs/HOW-TO-CHECK.md` with the exact, copyable way to run each check. Claude Code
+  reads it before the first check of a task and writes into it, in the same commit, every check it had
+  to search for, guess or retry.
+- **D133 — The front case stands up into the front row; plates keep ten characters on up to three levels (owner, 2026-12-09).**
+  Following the owner's yes of 2026-12-08 (the front case and the owner tag may lie over the dimmed rows while
+  a case is open): the front case's body no longer has to stand in front of the front row's feet line. It may
+  stand up into the dimmed front row, as far as needed so that the front case at 1.7 times a row case and
+  its labels ("Fallen Leaf", "No prize") fit inside the arena. This replaces that part of D131. Every owner
+  plate in the rows shows at least ten characters, always; plates are never shortened below that. Plates
+  stagger on up to three levels (alternating) to make room; where three levels are still not enough, the row
+  cases shrink below the template's rule, only by what the plates need. One rule for every PC size; the
+  plate stays directly under its own case (D127), each level at most one plate line lower than the one above.
+- **D134 — More height for the stage; row cases sized for the show's own number of cases (owner, 2026-12-09).**
+  The stage screen sets the kit's docked chat strip lower (`--sk-dock-strip-height`, about 120 px; the chat
+  stays visible and scrolls), so the stage gains height at every size; the other screens keep the kit's
+  default. Row cases are sized for the show's real number of cases (fewer cases, larger cases; 30 cases
+  unchanged), by the same rule at every size. This replaces the cap at 30 cases of D120. Ten characters per
+  plate stay (D133).
+- **D135 — The studio screen yields before the row cases shrink (owner, 2026-12-09).** Where the arena is too
+  low for the row cases at the template's rule with their ten-character plates (D133), the studio screen yields
+  first: it gets lower, and where that is not enough it is left out (the back wall, its lights and side walls
+  stay); only then do the row cases shrink below the rule. The rows' lines move up into the room the screen
+  frees; the back row never stands where the screen still is. Where there is room, the screen stays as in the
+  template (bottom at 0.26 H, at most 0.30 H). One rule for every PC size; the phone keeps its own layout.
+- **D136 — The owner's findings of 2026-12-09 and kit v0.60.0 (owner, 2026-12-09).**
+  1. The light cones always stand in front of the studio screen.
+  2. An opened case shows a brighter glow past its lid and a small artifact symbol on the case front beside
+     the number.
+  3. The prize row always shows each prize's name; on phones it may be swiped.
+  4. Plates show as many characters as fit, at least ten.
+  5. The owner tag shows no "Rank 0".
+  6. 1920x950 with 24 cases: the empty floor stays.
+  7. The cause of the scrollbar at about 1920x990 with the preview bar is to be found.
+  8. An empty players panel says "No players have joined yet".
+  9. The start screen fits a PC window without scroll or oversized text; while the show is live it shows the
+     show's name with "Live now", not "The next show".
+  10. Kit v0.60.0: every screen meant to fit shows everything in one view, without a scrollbar, at every
+      desktop window from 1024x600 up, at any browser zoom and display scale; text never below 14 px; the
+      docked strip stays 100 to 190 px; a screen scrolls only in the phone layout or below 1024x600
+      (`data-sk-fit="scroll"`). After v0.60.0 the kit's sizes and layout are frozen until production: new size
+      or layout wishes are collected, not built; a real defect is still fixed. Until v0.60.0 is released the
+      game builds no size fix of its own (point 7 and the fit part of point 9 wait for it).
+- **D137 — The show's name, no rank 0, the artifact sign and the front's labels (owner, 2026-12-10); the kit's
+  answers of 2026-12-10.**
+  1. Every show gets an optional name in the admin form (at most 40 characters); where it is empty the screens
+     keep the season name ("Winter show"). The name stands on the start card, the stage's top line, the
+     opening's title, the admin's list, the chronicle and the result.
+  2. No "rank 0" anywhere for a player without a rank, the header's signed-in line included.
+  3. The artifact sign on an opened case stands clear of the case number.
+  4. The phone's front labels show each fact once.
+  5. Kit answer: the start screen with the registration board (1386 px of content in 664 px) does not fit with
+     v0.60.0 either (832 px even at the 0.6 floor); it is Cases' layout: the list that grows with the number of
+     players goes into its own box that scrolls inside, the kit's ScrollBox, so the screen itself fits. This is
+     no game-own size rule (K155): the box takes the space left, no breakpoint.
+  6. Kit answer: the start card cut by the docked strip at 1280x720 is covered by v0.60.0's guarantee; checked
+     again after the adoption.
+  7. Kit answer: the sk-preview's 56 px bar stays a kit finding for the kit's tools; until it is fixed "fits" is
+     judged at the window size the game gets inside the preview (934 px high at a 990 px browser window).
+  8. Kit v0.60.0 is released (tag `v0.60.0`, seasonal-kit master `4b6eadf`; its proof passes all 23 cases,
+     1280x630 and 1279x663 at Windows 150 % included). v0.60.1 follows (the app header grows on large windows
+     too); games adopt v0.60.1, not v0.60.0. After v0.60.1 the kit's sizes and layout are frozen until a game is
+     in production; new size or layout wishes go out as "Kit finding (after the freeze)", a real defect is still
+     fixed. A screen the probe reports as `fitScrolls` is a finding for the game's own screen design.
+  9. Every game (owner, 2026-12-10): the two 150 % windows (1280x630 and 1279x663 at devicePixelRatio 1.5) run only
+     in the nightly sweep and in the one full sweep at the end of a large rebuild or an adoption, never on every
+     push or pull request; every other run keeps to the few standard check sizes. The kit's fit proof covers the
+     windows in between once for every game; no game scans more sizes. In Cases they are in `e2e/windows.ts` only
+     with `SK_WINDOWS_150=1`, and the nightly job `windows-150` (`.github/workflows/browsers.yml`) sets it.
+     This task stays on kit v0.60.1; v0.60.2 follows in the next task.
+- **D138 — The "All shows" panel and the contact sheets (owner, 2026-12-10).** The "All shows" panel on the start
+  screen may show only part of its list, with the kit's "More below" fade, and scroll inside its box, so that the
+  start screen fits its window. The look-through is reviewed through contact sheets (`pnpm sheets`, HOW-TO-CHECK),
+  so that every picture is seen.
+- **D139 — The 600 px window, the phone prize row, the kit's next release (owner, 2026-12-11).** The 3.6 px of
+  the invisible box above the top row at 1024x600 with 30 cases stays; nothing visible is cut (BACKLOG 113
+  closed). The docked strip on the stage stays at 120 px and the screen yields on low windows (BACKLOG 108
+  closed). On phones the prize row is swiped sideways (D136 point 3) and shows a visible cue that there is
+  more. Kit v0.60.3 is being built (kit note of 2026-12-11): the kit tests it against all three games' sweeps,
+  fixes every finding whose cause is in the kit and then sends each game one complete list of the findings whose
+  cause is in the game. Until v0.60.3 is released no game sends single kit findings about the fit, the probe, the
+  scroll box or the preview; v0.60.3 is adopted in the task after SC-N51, with the kit's list.
+- **D140 — Kit v0.60.3 adopted, the phone plaques (2026-12-11).** Kit v0.60.3 (`5b31c3e`) is adopted. The kit's
+  trace of a collapsed `.plaque-body` (14 x 747 px at a 32 px root font on 320x568 and 390x844) does not occur on
+  this tree: at both phone windows, both root fonts, with 12 and 30 cases, on the idle, selected, open and owner
+  screens the least plaque is 119.7 px, none is wider than 85 % of its row, none has text cut, and the narrowed
+  probe sweep of those screens passes. The plaque rules (`plaques.css`) are unchanged; `e2e/phonePlaques.spec.ts`
+  holds the numbers (at least 40 px, at most 85 % of the row, text whole, no word broken mid-letters at the
+  default font). The kit's strip has a line of its own at the end of a scroll box only; at rest it still lies over what stands at the
+  box's foot, so the two phone layout rules of SC-N51 (the ceremony's one-line rows, the front layer's side-by-side
+  caption) stay: without them "See the result" lay wholly under the strip at 320x568 and the owner's badge left the
+  stage (all-sizes finding "front badge").
+- **D141 — "All shows" keeps room for two rows (2026-12-11).** On the start page of a desktop window the lobby's
+  panel is never lower than its heading, its padding and the room for two list rows, and, where three or more
+  shows are listed, the kit's "More below" line; a list of two rows asks for two rows, of one for one. The room is
+  counted in rem from the row's own height (two lines of its text, the gap and the rule under it: 55 px at a 16 px
+  root font), never from the window. The show card gives way first through the kit's fit (smaller title, never under
+  the kit's floors); where the card is at its floor and still over its box (the kit's fit mark `scroll`), it is as
+  high as its words and the page scrolls as a whole (the kit's last resort, K168), on the board's screen as well as
+  without it. The windows where the page scrolls are listed in the SC-N53 report. `e2e/lobbyRoom.spec.ts` holds the
+  room (two whole rows at rest, or all of a shorter list) at every window, root font and start state; the
+  `startFits` spec allows the page to scroll only where the card is at its floor.

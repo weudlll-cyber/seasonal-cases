@@ -6,7 +6,8 @@
  *                 glows (`--sk-page-background`, night blue in dark, warm white in light, never flat
  *                 black or white), Luxora Grotesk, 44 px targets, 14 px text at least.
  *                 The header is the kit's (@seasonal/kit/header.css, ./ShellBar.tsx);
- *                 `--shell-height` is its height, which the stage screens subtract.
+ *                 `--shell-height` is its height, which the stage screens subtract; the header
+ *                 stays during a live show, with the show's row under it (D110).
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/fonts.css, @seasonal/kit/shell.css,
  *                 @seasonal/kit/dock.css
  */
@@ -32,7 +33,7 @@ body {
   background-attachment: fixed;
   color: var(--sk-color-text);
   font-family: var(--sk-font-family);
-  font-size: var(--sk-font-size-body);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   font-weight: var(--sk-font-weight-body);
 }
 
@@ -43,11 +44,11 @@ h2 {
 }
 
 h1 {
-  font-size: var(--sk-font-size-title);
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
 }
 
 h2 {
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 22px));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }
 
 a {
@@ -78,7 +79,10 @@ a {
 }
 
 /* Nothing makes a page wider than the window, whatever the text size (D60, BACKLOG 66): a field, a
-   label and a fieldset may shrink below their content's width, and a long word breaks. */
+   label and a fieldset may shrink below their content's width. A word stays whole; only one wider
+   than its whole box breaks (`break-word`, not `anywhere`: `anywhere` lowers the box's least width
+   to one letter, so a flex or grid neighbour takes the room and the word breaks although it fits;
+   SC-N54). */
 fieldset,
 label,
 input,
@@ -96,7 +100,7 @@ textarea {
 h1,
 h2,
 label {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* The normal pages (lobby, admin) scroll; the stage screens fit (CONCEPT §7). */
@@ -109,7 +113,15 @@ label {
   padding: var(--sk-space-2) var(--sk-gutter);
 }
 
+/* The short hash stays one piece inside its line; where the box is narrower than it, the end is an ellipsis (the whole
+   value is in the title of the line that holds it, SC-N54). */
 .commitment {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 
@@ -123,6 +135,13 @@ label {
   height: var(--sk-visible-height, 100dvh);
 }
 
+/* The stage screen sets the kit's docked chat strip lower (D134): the chat stays visible and scrolls,
+   and the stage gains height at every size. Set on the shell, a parent of the DockedScreen, so no other
+   screen changes (the kit's property, K159: 100 to 190 px). */
+.shell[data-screen='stage'] {
+  --sk-dock-strip-height: 120px;
+}
+
 .shell > .sk-docked {
   flex: 1;
   min-height: 0;
@@ -132,8 +151,138 @@ label {
   overflow-y: auto;
 }
 
-.shell .stage-screen,
-.shell .board-screen {
-  --dock-reserve: 0px !important;
+/* The start page fits its window (D137): its fixed parts keep their height and the board takes what is left;
+   the cases scroll inside it (the kit's ScrollBox), not the page. */
+/* On a phone the page scrolls as a whole (the kit marks the layout on <html>, K164). */
+:root[data-sk-view='desktop'] .shell .start-page {
   height: 100%;
+}
+
+/* The lobby's list scrolls inside its own box (the kit's ScrollBox); beside the board it has at most a third.
+   The panel is never lower than its heading, its padding and the room for two list rows and, where more follow, the
+   kit's "More below" line (SC-N53, D141). The room is counted from the row's own height (two lines of the text, the gap
+   and the rule under it) and never from the window; the card gives way to it. Below the card the lobby gives way
+   down to that room only (its shrink factor is 8): a live show with three shows listed cut the card's last lines at
+   1280x720 while the list kept its height. */
+:root[data-sk-view='desktop'] .shell .start-page {
+  --lobby-strip: calc(var(--sk-space-3) * 1.5);
+  /* A row at its tallest: two lines of its text, the gap and the rule under it (55 px at 16 px, 111 px at 32 px). */
+  --lobby-row: 3.5rem;
+  --lobby-rows: 1;
+  --lobby-more: 0;
+  --lobby-room: calc(
+    var(--lobby-rows) * var(--lobby-row) + (var(--lobby-rows) - 1) * var(--sk-space-1) +
+      var(--lobby-more) * var(--lobby-strip)
+  );
+  /* The panel's padding and border, and its heading (one line at 1.25, the gap under it). */
+  --lobby-need: calc(
+    2 * var(--sk-space-3) + 2px + 1.25 * var(--sk-fit-font-size-lead, var(--sk-font-size-lead)) +
+      var(--sk-space-1) + var(--lobby-room)
+  );
+}
+
+/* Two rows: room for two; three or more: room for two and the line that says more follows. */
+:root[data-sk-view='desktop'] .shell .start-page:has(.lobby-list li:nth-child(2)) {
+  --lobby-rows: 2;
+}
+
+:root[data-sk-view='desktop'] .shell .start-page:has(.lobby-list li:nth-child(3)) {
+  --lobby-more: 1;
+}
+
+:root[data-sk-view='desktop'] .shell .start-page > .lobby {
+  display: flex;
+  flex: 0 8 auto;
+  flex-direction: column;
+  min-height: var(--lobby-need);
+}
+
+:root[data-sk-view='desktop'] .shell .start-page > .lobby > h2 {
+  line-height: 1.25;
+}
+
+/* The card takes what the page leaves it, as the kit's own rule has it inside the docked screen (frames.css): it is
+   fitted to a box of a definite height, not to its own content's, so a fractional height is never "over" (SC-N49).
+   It must be able to shrink: a card that never does pushes the page past its box, the page's scrollbar comes
+   and goes with the form above it and the form moves on every frame (journey 5 after other specs). */
+:root[data-sk-view='desktop'] .shell .start-page .start-top > .sk-start-card {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Where even the kit's floors leave the card over its box, the card is as high as its words and the page scrolls
+   as a whole (the kit's fit: a screen at its floor scrolls, K168), instead of the card scrolling in a few lines. */
+:root[data-sk-view='desktop'] .shell .start-page .start-top > .sk-start-card[data-sk-fit='scroll'] {
+  flex-shrink: 0;
+  min-height: min-content;
+}
+
+/* With a board the page is two columns: the card above the lobby on the left, the board the page's whole height
+   on the right (its cases scroll in their box). */
+:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) {
+  display: grid;
+  grid-template:
+    'top board' minmax(min-content, 2fr)
+    'lobby board' minmax(var(--lobby-need), 1fr) / minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--sk-space-2);
+}
+
+:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .start-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-2);
+  grid-area: top;
+}
+
+/* The card's content (fitted by the kit to the box it gets) never sets the row's least height: with 30 players the
+   row grew to the card's natural height and the page scrolled (SC-N49). */
+:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .start-top > .sk-start-card {
+  contain: size;
+}
+
+/* Beside the board the card at its floor sets the row's least height too, so the page scrolls as a whole there. */
+:root[data-sk-view='desktop']
+  .shell
+  .start-page:has(.board-screen)
+  > .start-top
+  > .sk-start-card[data-sk-fit='scroll'] {
+  contain: none;
+}
+
+:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .lobby {
+  grid-area: lobby;
+  align-self: start;
+  max-height: 100%;
+}
+
+:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .board-screen {
+  grid-area: board;
+  /* It spans both rows: its content (up to 30 cases) must not size them either. */
+  contain: size;
+}
+
+:root[data-sk-view='desktop'] .shell .start-page .lobby-scroll {
+  /* The kit's strip (the box's own bottom border while it scrolls, v0.60.4) is the one the room was counted with. */
+  --sk-scroll-fade-height: var(--lobby-strip);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+:root[data-sk-view='desktop'] .shell .start-page > .board-screen {
+  min-height: 0;
+}
+
+/* The stage's column: the show's row (while the show is live) above the stage, which takes what the
+   row leaves (D110). */
+.shell .stage-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Full screen shows the column alone on the browser's black: it brings the page's own background,
+   or the row's facts would be dark text on black. */
+.shell .stage-column:fullscreen {
+  background: var(--sk-page-background);
 }

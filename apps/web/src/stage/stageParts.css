@@ -5,22 +5,28 @@
  *
  * Responsibility: the parts around the half circle (./stage.css). Colours only from the kit's
  *                 tokens; text never under the cases' 14 px floor; buttons at least the 44 px
- *                 target. Under 700 px of width the cases form two rows in their named scroll
- *                 area and the centre stage follows below them.
+ *                 target. Under 700 px of width the cases stand in rows of five on shelves, the
+ *                 screen scrolls down, and the front case with the owner's badge stands over the
+ *                 dimmed rows in sight (D126).
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/fit.css (the cases floors), ./stage.css
  */
 
 .stage-commitment {
+  /* It may shrink and wrap ("commitment" over its value) where the row is narrow; at a 32 px root font it was 377 px on a
+     326 px row (SC-N54). */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
   margin-left: auto;
   color: var(--sk-color-text-muted);
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: max(var(--sk-floor-text), 14px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
 .stage-note {
   margin: 0;
   text-align: center;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 17px));
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 /* The applause count (./Stage.tsx, D39): a small pill at the right, once someone claps. */
@@ -30,11 +36,12 @@
   padding: 2px 12px;
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-glass);
-  font-size: max(var(--sk-floor-text), 14px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
   font-variant-numeric: tabular-nums;
 }
 
-/* The lower third: the owner's name and rank badge at the "Owner" step. */
+/* The lower third: the ceremony's caption of the winner (./Ceremony.tsx); the "Owner" step has the owner's
+   badge (./ownerBadge.css, D125). */
 .lower-third {
   position: absolute;
   left: 4%;
@@ -63,15 +70,16 @@
 
 .lower-third-case {
   grid-column: 1 / -1;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 14px));
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
   opacity: 0.85;
 }
 
 .lower-third-name {
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * 32px));
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   font-weight: var(--sk-font-weight-heading);
-  /* A long name wraps to a second line; it is never cut with an ellipsis (D60). */
-  overflow-wrap: anywhere;
+  /* A long name wraps to a second line; it is never cut with an ellipsis (D60), and a word breaks only where it is
+     wider than its whole box (SC-N54). */
+  overflow-wrap: break-word;
 }
 
 .rank-badge {
@@ -79,7 +87,7 @@
   border-radius: var(--sk-radius-pill);
   background: var(--sk-color-autumn);
   color: var(--sk-color-on-season);
-  font-size: max(var(--sk-floor-text), 14px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
   font-weight: var(--sk-font-weight-strong);
   white-space: nowrap;
 }
@@ -89,7 +97,9 @@
   position: absolute;
   inset: 0;
   z-index: 5;
-  overflow: hidden;
+  /* Clipped by paint containment, not `overflow: hidden`: the falling pieces are no hidden content for the
+     kit's fit, which counted them (354 px) and marked the ceremony's stage `scroll` (SC-N49). */
+  contain: paint;
   pointer-events: none;
 }
 
@@ -115,8 +125,10 @@
 }
 
 @keyframes sc-fall {
+  /* To the confetti box's own bottom edge (its paint containment clips the rest), not a window's height. */
   to {
-    transform: translateY(110vh) rotate(540deg);
+    top: 100%;
+    transform: rotate(540deg);
   }
 }
 
@@ -136,12 +148,19 @@
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface);
-  font-size: max(var(--sk-floor-text), 14px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
+/* The hint takes what the buttons leave (its basis is 0, so it never makes the row wrap) and wraps its own
+   words; the controls keep their words on one line, so the row stays one line wherever they fit (D134). */
 .direction-hint {
-  min-width: 9rem;
+  flex: 1 1 0;
+  min-width: 4rem;
   color: var(--sk-color-text-muted);
+}
+
+.direction-bar .sk-btn {
+  white-space: nowrap;
 }
 
 .direction-handover {
@@ -168,79 +187,104 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* While the question is open it is the whole bar: the other controls step aside, so the bar keeps its one line
+   (a second row was 40 px over the stage at 1024x600 and the kit's fit marked the stage `scroll`, SC-N49). */
+.direction-bar:has(.direction-confirm) > :not(.direction-confirm, .direction-error) {
+  display: none;
+}
+
+.direction-bar:has(.direction-confirm) > .direction-confirm {
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.direction-bar:has(.direction-confirm) .direction-confirm-text {
+  margin-right: auto;
+}
+
 .direction-error {
   color: var(--sk-color-danger);
 }
 
-/* Phone widths: two rows of cases in their scroll area, the centre stage below them. */
-@media (max-width: 699px) {
-  .stage {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sk-space-1);
-    padding: var(--sk-space-1) 0;
-  }
+/* Below the floors the screen itself is the named scroll area ("Stage"), at every width: at a
+   large root font the desktop stage scrolls as the phone one does (DECISIONS D98). */
+.stage-screen {
+  overflow-y: auto;
+}
 
-  .arena-scroll {
-    position: relative;
-    inset: auto;
-    flex: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
+/* The front case with the owner's badge (./Stage.tsx `Middle`): on a PC the layer adds no box, its parts
+   stand where ./front.css and ./ownerBadge.css put them. */
+.front-layer {
+  display: contents;
+}
 
-  /* 88 px columns: "Unclaimed" stays whole at the 14 px text floor (66 px inside a 78 px
-     column cut it); three columns fit a 360 px phone, more scroll sideways as before. */
-  .arena {
-    display: grid;
-    grid-auto-columns: 88px;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, auto);
-    gap: 8px;
-    width: max-content;
-    height: auto;
-    min-height: 0;
-    padding: 4px var(--sk-space-1);
-  }
+/* Phone widths (D126): rows of five on their shelves (./phonePlan.ts `planPhone`), as high as they
+   need; the screen scrolls down, never sideways, the prize row stays above (./plaques.css). The front
+   layer stands first in the stage's column and sticky, as high as what it holds: with a case at the front
+   the rows stand under it, so nothing of it lies over a case or a plate (D128), and scrolled down it stays
+   in sight under the prize row. The stage clips rather than hides its overflow, so it is no scroll box and
+   the layer sticks to the screen. */
+:root[data-sk-view='phone'] .stage {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--sk-space-1);
+  padding: var(--sk-space-1) 0;
+  overflow: clip;
+}
 
-  .case-token {
-    position: static;
-    width: auto;
-    translate: none;
-  }
+:root[data-sk-view='phone'] .arena-scroll {
+  position: relative;
+  inset: auto;
+  flex: none;
+  overflow: visible;
+}
 
-  .case-token .case-picture {
-    --cw: 80px;
-  }
+/* A phone's arena is as high as the plan's rows (./arenaStyle.ts); the screen scrolls. */
+:root[data-sk-view='phone'] .arena {
+  min-height: var(--arena-min, 260px);
+}
 
-  .centre,
-  .lower-third {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    margin: 0 auto;
-    translate: none;
-  }
+:root[data-sk-view='phone'] .front-layer {
+  position: sticky;
+  top: calc(var(--plaques-h, 4rem) + var(--sk-space-2));
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sk-space-1);
+  order: -1;
+}
 
-  /* The owner's caption above the centre case, so it is in sight without scrolling. */
-  .lower-third {
-    order: 1;
-  }
+/* The owner's badge has its own phone rules after its base rule (./ownerBadge.css). */
+:root[data-sk-view='phone'] .centre,
+:root[data-sk-view='phone'] .lower-third {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  flex: none;
+  max-width: 100%;
+  margin: 0 auto;
+  translate: none;
+}
 
-  .centre {
-    order: 2;
-  }
+:root[data-sk-view='phone'] .lower-third {
+  order: 1;
+}
 
-  .spotlight {
-    inset: 0 5%;
-  }
+/* The artifact's name and the prize stand side by side under the front case where they fit (they wrap under one
+   another where they do not): a line lower, so at 320x568 the owner's badge stays inside the stage and is not cut
+   at its foot. It is a layout of the content, not of the kit's "More below" strip: with kit v0.60.4, where no row lies
+   under the strip, the all-sizes test still found "front badge" outside the stage at 320x568 without it (SC-N53). */
+:root[data-sk-view='phone'] .centre {
+  flex-flow: row wrap;
+  justify-content: center;
+}
 
-  /* Below the floors the screen itself is the named scroll area ("Stage"). */
-  .stage-screen {
-    overflow-y: auto;
-  }
+:root[data-sk-view='phone'] .centre > .centre-case {
+  flex: 1 0 100%;
+}
 
-  .stage {
-    flex: none;
-  }
+:root[data-sk-view='phone'] .spotlight {
+  inset: 0 5%;
 }

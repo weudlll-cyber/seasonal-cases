@@ -60,6 +60,26 @@ describe('the show use cases', () => {
     expect(shows.list().map((m) => m.id)).toEqual([id]);
   });
 
+  it("keep the show's own name, trimmed, and leave it empty where none is given (D137)", () => {
+    const shows = service();
+    const named = shows.createShow(MOD, { ...setup, name: '  Easter special ' });
+    const plain = shows.createShow(MOD, setup);
+    if (!named.ok || !plain.ok) throw new Error('both shows are created');
+    expect(named.model.name).toBe('Easter special');
+    expect(publicView(named.model).name).toBe('Easter special');
+    expect(plain.model.name).toBe('');
+    // A replayed log folds to the same name.
+    expect(shows.get(named.model.id)?.name).toBe('Easter special');
+  });
+
+  it('refuse a name that is too long', () => {
+    const shows = service();
+    expect(shows.createShow(MOD, { ...setup, name: 'x'.repeat(41) })).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/name/) as unknown,
+    });
+  });
+
   it('answer an unknown show as not found and a refused command with its reason', () => {
     const shows = service();
     expect(shows.openRegistration('nope', MOD.id)).toMatchObject({ ok: false, notFound: true });
@@ -94,6 +114,21 @@ describe('quickTest', () => {
     expect(model.state).toBe('live');
     expect(model.holder).toEqual(MOD);
     expect(model.owners?.every((o) => o?.player.id.startsWith('bot-'))).toBe(true);
+  });
+
+  it('builds the 30-case show of the seed sc-n32-30 (3 prizes, a bot in every case)', () => {
+    const outcome = service().quickTest(
+      { cases: 30, winners: 3, labels: [], seed: 'sc-n32-30' },
+      MOD,
+    );
+    if (!outcome.ok) throw new Error(outcome.error);
+    const { model } = outcome;
+    expect(model.state).toBe('live');
+    expect(model.owners).toHaveLength(30);
+    expect(model.owners?.every((o) => o?.player.id.startsWith('bot-'))).toBe(true);
+    expect(model.sealing?.assignment.filter((a) => a.artifactId.startsWith('prize-'))).toHaveLength(
+      3,
+    );
   });
 
   it('gives the same show for the same seed', () => {

@@ -91,6 +91,12 @@ describe('the account', () => {
     expect(onSignOut).toHaveBeenCalledTimes(1);
   });
 
+  it('shows a player without a rank (rank 0) as just "player" (D137)', () => {
+    render(bar({ me: { ...ANA, rank: 0 } }));
+    expect(screen.getByTestId('signed-in-as').textContent).toContain('Ana (player)');
+    expect(screen.getByTestId('signed-in-as').textContent).not.toContain('rank');
+  });
+
   it('shows an organiser without a rank', () => {
     render(bar({ me: { ...ANA, name: 'Olga', role: 'organiser' } }));
     expect(screen.getByTestId('signed-in-as').textContent).toContain('Olga (organiser)');
@@ -108,8 +114,11 @@ describe('the dev tools', () => {
   it('shows the Quick Test link and the Dev sign-in menu where development is on', async () => {
     const onDevSignIn = vi.fn(() => Promise.resolve());
     render(bar({ dev: true, onDevSignIn }));
-    expect(await screen.findByRole('link', { name: 'Quick Test' })).toBeDefined();
-    fireEvent.click(await screen.findByRole('button', { name: /Dev sign-in/ }));
+    // The dev tools load as a lazy part: under a full parallel run the default 1 s was not
+    // always enough (red once, 2026-12-03, green alone).
+    const slow = { timeout: 5000 };
+    expect(await screen.findByRole('link', { name: 'Quick Test' }, slow)).toBeDefined();
+    fireEvent.click(await screen.findByRole('button', { name: /Dev sign-in/ }, slow));
     fireEvent.click(screen.getByRole('button', { name: 'Sign in as organiser' }));
     expect(onDevSignIn).toHaveBeenCalledWith({ name: 'Olga', role: 'organiser', rank: 0 });
   });

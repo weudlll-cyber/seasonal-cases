@@ -1,0 +1,119 @@
+/**
+ * @file   apps/web/src/stage/studio.css
+ * @brief  The studio's own tones in both themes, the case's stand and shadow, the owner's name plate and
+ *         the flight's golden trail (D113, D118, D126).
+ *
+ * Responsibility: the stage follows the app's theme: a dark studio in dark mode, a light one in light
+ *                 mode (`:root[data-theme='dark']`, as the kit sets it). The kit has no tokens for wall,
+ *                 floor or velvet, so they are arena tokens here, each with a light and a dark value. A
+ *                 case stands on the stage without a table (D126): its stand is the picture's room (the
+ *                 ratio less 0.12 widths, the closed case at its bottom, an opened lid's room over it) and
+ *                 a soft shadow under it (./caseBox.ts `boxOf`).
+ * Depends on:     @seasonal/kit/tokens.css, ./stage.css (`.stage`, `.case-token`), ./case.css (`--cw`)
+ */
+
+.stage-screen {
+  --studio-wall: #efe6d4;
+  --studio-floor: #d8c7a8;
+  --studio-spot: #fffaf0;
+  --velvet: #8c2748;
+  --golden: #f2b630;
+}
+
+:root[data-theme='dark'] .stage-screen {
+  --studio-wall: #161b33;
+  --studio-floor: #0c0f20;
+  --studio-spot: #cfd8ff;
+  --velvet: #6b1d38;
+  --golden: #ffd466;
+}
+
+/* The case's stand: the picture's room, the closed case at its bottom, and the shadow's 0.06 widths
+   under it. */
+.case-stand {
+  --cw: calc(var(--stand-w) - 8px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  height: calc(var(--cw, 80px) * (var(--ratio, 1.15) - 0.12));
+  padding-bottom: calc(var(--cw, 80px) * 0.06);
+  box-sizing: content-box;
+}
+
+.case-stand .case-picture {
+  z-index: 1;
+  margin-inline: auto;
+}
+
+.case-shadow {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--cw, 80px) * 0.95);
+  height: calc(var(--cw, 80px) * 0.1);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, #000 40%, transparent), transparent);
+}
+
+/* The owner's name plate right under an opened case (./plates.ts, D127): a small card with the owner's
+   colour dot. */
+.case-owner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  padding: 0 0.25em;
+  border: 1px solid var(--sk-color-border);
+  border-radius: var(--sk-radius);
+  background: var(--sk-color-card);
+  color: var(--sk-color-text);
+}
+
+.owner-dot {
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--glow);
+}
+
+/* The name takes the room the plate has and ends in an ellipsis where it does not fit; the full name
+   stays in the text (a screen reader reads it all) and in the plate's title (D118). The step icons are
+   read out but not drawn: the name has the room. */
+.owner-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-badges {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The golden dots that follow a flying case (./travel.ts `emitTrail`): soft, small, gone at the end. */
+.flight-trail {
+  position: absolute;
+  z-index: 3;
+  width: calc(var(--dot, 1) * 14px + 4px);
+  height: calc(var(--dot, 1) * 14px + 4px);
+  margin: calc(var(--dot, 1) * -7px - 2px) 0 0 calc(var(--dot, 1) * -7px - 2px);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--golden) 95%, transparent),
+    color-mix(in srgb, var(--golden) 35%, transparent) 65%,
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+}

@@ -26,7 +26,10 @@ describe('the step states', () => {
   it('idle: every case on the stage with its number and owner, nothing dimmed', () => {
     const { container } = renderStage('idle');
     expect(container.querySelectorAll('.case-token')).toHaveLength(12);
-    expect(screen.getByLabelText('Case 7, Ana')).toBeDefined();
+    // Ana owns case 7 and sees "Yours"; every other case shows its number alone (D103, D104).
+    expect(screen.getByLabelText('Case 7, Yours')).toBeDefined();
+    expect(screen.getByLabelText('Case 3')).toBeDefined();
+    expect(container.textContent).not.toContain('bot-');
     expect(container.querySelector('.stage-screen')?.getAttribute('data-dimmed')).toBe('false');
     expect(container.querySelector('.centre')).toBeNull();
   });
@@ -38,7 +41,14 @@ describe('the step states', () => {
     expect(centre?.querySelector('.cp-number')?.textContent).toBe('7');
     expect(centre?.querySelector('.case-picture')?.getAttribute('data-state')).toBe('closed');
     expect(centre?.querySelector('.artifact')).toBeNull();
-    expect(centre?.querySelector('.centre-meaning')).toBeNull();
+    // No meaning yet: only its room, held empty and hidden, so the case stands where it will open (SC-N42).
+    expect(centre?.querySelector('.centre-meaning:not(.is-held)')).toBeNull();
+    const held = centre?.querySelectorAll('.is-held') ?? [];
+    expect(held).toHaveLength(2);
+    for (const p of held) {
+      expect(p.textContent.trim()).toBe('');
+      expect(p.getAttribute('aria-hidden')).toBe('true');
+    }
   });
 
   it('open: the artifact appears with its meaning, "Prize 1 · Gold"', () => {
@@ -47,7 +57,7 @@ describe('the step states', () => {
       'Halving Stone',
     );
     expect(container.querySelector('.centre-meaning')?.textContent).toBe('Prize 1 · Gold');
-    expect(container.querySelector('.lower-third')).toBeNull();
+    expect(container.querySelector('.owner-badge')).toBeNull();
   });
 
   it('open on a prize without a label: "Prize 2"; on a blank: "No prize"', () => {
@@ -87,7 +97,7 @@ describe('the direction bar', () => {
   it('lets the holder select a case by clicking it', () => {
     const show = liveView('idle');
     render(<Stage show={show} organiser={organiserOf(show, MIA)} me={MIA} direct={direct} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Select Case 3, bot-3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Select Case 3' }));
     expect(direct).toHaveBeenCalledWith('direction:select', { showId: 'show-1', caseNumber: 3 });
   });
 

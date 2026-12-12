@@ -17,7 +17,7 @@
 }
 
 .showcase-stage {
-  height: auto;
+  flex: none;
   min-height: 420px;
   padding: var(--sk-space-3);
   border-radius: var(--sk-radius-card);

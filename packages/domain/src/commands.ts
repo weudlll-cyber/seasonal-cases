@@ -16,6 +16,7 @@ import {
   decideBegin,
   decideEnd,
   decideHandOver,
+  decideTakeOver,
   decideSelect,
   decideStep,
   refuse,
@@ -37,6 +38,7 @@ export interface CreateCommand {
   readonly winners: number;
   readonly labels: readonly string[];
   readonly listed?: boolean;
+  readonly name?: string;
   readonly season: Season;
   readonly settings: ShowSettings;
 }
@@ -68,12 +70,14 @@ export type ShowCommand =
       readonly step: DirectionStep;
     }
   | { readonly type: 'handOver'; readonly at: string; readonly by: string; readonly to: Actor }
+  | { readonly type: 'takeOver'; readonly at: string; readonly by: Actor }
   | { readonly type: 'end'; readonly at: string; readonly by: string };
 
 /** The first event of a show, or the reason the setup is refused. */
 export function decideCreate(command: CreateCommand): Decision {
   const { at, showId, by, cases, winners, labels } = command;
-  const problem = setupProblem({ cases, winners, labels });
+  const name = (command.name ?? '').trim();
+  const problem = setupProblem({ cases, winners, labels, name });
   if (problem !== null) return refuse(problem);
   const { prizes, blank } = artifactTable(command.settings, winners, command.season);
   return accept({
@@ -87,6 +91,7 @@ export function decideCreate(command: CreateCommand): Decision {
     blank,
     presentation: command.settings.presentation,
     listed: command.listed === true,
+    ...(name === '' ? {} : { name }),
   });
 }
 
@@ -128,6 +133,7 @@ const HANDLERS: Handlers = {
   select: decideSelect,
   step: decideStep,
   handOver: decideHandOver,
+  takeOver: decideTakeOver,
   end: decideEnd,
 };
 

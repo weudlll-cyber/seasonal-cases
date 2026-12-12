@@ -2,7 +2,7 @@
  * @file   e2e/screens.spec.ts
  * @brief  The pictures for the owner and the planning chat, and every screen's sweep: ten and
  *         more screens at 1536 × 768, 1280 × 720, 390 × 844, 375 × 667 and 360 × 780, light and
- *         dark, into .local/screens/sc-n16/ (never into git).
+ *         dark, into .local/screens/sc-n17/ (never into git).
  *
  * Responsibility: delete the topic's previous pictures, then shoot the sign-in (the start page
  *                 for a guest), the registration's pending page (its mail is deleted from
@@ -11,15 +11,22 @@
  *                 the main prize (and the phone's direction panel), the early-end question, the
  *                 result, the ceremony of a show nobody claimed a case in (every prize "not
  *                 won"), the admin's settings and each role's header. Each screen is also walked
- *                 by the kit's `sweep`: seven sizes, 100 % and 200 % root font, both themes, the
- *                 kit's probe (sideways scroll, boxes past the window, cut text, controls under
- *                 44 px, a cut fitted screen) and axe, with the game's own checks beside them
- *                 (./measure.ts). All findings are written to `findings.txt` and fail the run.
+ *                 by the kit's `sweep`: its default walk of five sizes (K128) plus `EDGES`, one
+ *                 size just below each width or height where a layout of this game switches
+ *                 (K129), at 100 % and 200 % root font, light and (at two sizes) dark, the kit's
+ *                 probe (sideways scroll, boxes past the window, cut text, controls under 44 px,
+ *                 text outside the size tokens, a cut fitted screen) and axe, with the game's own
+ *                 checks beside them (./measure.ts). `pnpm sweep` runs this spec alone, and
+ *                 .github/workflows/sweep.yml runs that, by hand on GitHub only (D123), never for a push
+ *                 (`SK_SWEEP_CHECKS` narrows what a by-hand run checks, `SK_SWEEP_ONLY` which
+ *                 screens it walks, `SK_SWEEP_SHARD` the part of three, which the kit applies). All findings are written to `findings.txt` and fail the run.
  *                 No screen has a `setup`: the game limits no page read per session, so no walk
- *                 needs a fresh sign-in; and no `floors`: no owner decision names a least number
- *                 of visible items. Runs only as the project `screens`.
+ *                 needs a fresh sign-in. The result has one floor: its first three placings
+ *                 wholly in view at every size, at 16 px and 32 px, with and without the docked
+ *                 chat (K138 for every game, 2026-12-03; no owner decision of the game's own).
+ *                 Runs only as the project `screens`.
  * Depends on:     @playwright/test, @axe-core/playwright, @seasonal/kit/testing, node:fs,
- *                 ./helpers.ts, ./measure.ts
+ *                 ./helpers.ts, ./measure.ts, ./sweepSettings.ts
  */
 import { appendFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -37,8 +44,9 @@ import {
   OWN_PAGE,
 } from './helpers.js';
 import { ownFindings } from './measure.js';
+import { CHECKS, EDGES, ONLY, RESULT_FLOORS } from './sweepSettings.js';
 
-const DIR = fileURLToPath(new URL('../.local/screens/sc-n16/', import.meta.url));
+const DIR = fileURLToPath(new URL('../.local/screens/sc-n17/', import.meta.url));
 // The sizes of CONCEPT §7: two PCs and two phones, the smaller one the tightest for labels.
 const SIZES = [
   [1536, 768],
@@ -61,17 +69,60 @@ const onStage =
     await expect(shown).toBeVisible();
   };
 
+// The case number's size follows its case (22 % of the case's width, `case.css`): an owner decision
+// (DECISIONS D100), declared once for the whole sweep as the kit's `intendedTextSizes` provides.
+const INTENDED_TEXT_SIZES = [{ selector: '.cp-number', decision: 'D100' }];
+
+// A case's button on a PC may be as small as the least bare case (36 px): the most cases is the largest
+// N whose targets are at least 24 px at every sweep size (D114, D118). A phone's is 44 px by the
+// plan (`phonePlan.ts` PHONE_LEAST).
+const INTENDED_TARGETS = [{ selector: '.case-body', decision: 'D114' }];
+
 // What the sweep may report and the game accepts, by part of the finding's text:
 const KNOWN = [
+  // The owner's plate cuts a long name with an ellipsis; the full name stays its accessible name
+  // and its title (D118).
+  'cut text: [docked-screen] span.owner-name',
+  // The owner tag may end in an ellipsis where its name is long for its box; the full name stays its
+  // accessible name (D131, BACKLOG 107). The kit should let a game declare intended ellipses.
+  'cut text: [docked-screen] span.badge-name',
   // Confetti falls past the stage's edge, the motion as built (D30); it is decoration.
   'span.confetti-piece',
 ];
 
-/** One screen through the kit's sweep; what it finds is kept, so the run goes on. */
-async function walk(page: Page, name: string, open: SweepScreen['open'] = async () => {}) {
+// The kit counts the screens of a sweep in parts over all `sweep` calls in call order, so every
+// call stays in the one test below, on one worker (the config's `workers: 1`), never retried: a
+// retry or a second worker would shift the count (kit v0.56.0).
+test.describe.configure({ retries: 0 });
+
+/**
+ * One screen through the kit's sweep; what it finds is kept, so the run goes on. In a sweep in parts
+ * the kit walks only the screens of this part (SK_SWEEP_SHARD, counted over all calls since kit
+ * v0.56.0); the first look at a screen notes it in `walked.txt`, which is how the parts together are
+ * shown to be the whole walk.
+ */
+async function walk(
+  page: Page,
+  name: string,
+  open: SweepScreen['open'] = async () => {},
+  floors: SweepScreen['floors'] = [],
+) {
+  if (ONLY.length > 0 && !ONLY.includes(name)) return;
+  let noted = false;
+  const noting: SweepScreen['open'] = async (at) => {
+    if (!noted) appendFileSync(`${DIR}walked.txt`, `${name}\n`);
+    noted = true;
+    await open(at);
+  };
   const finder = async (at: Page) => [...(await axe(at)), ...(await ownFindings(at))];
   try {
-    await sweep(page, [{ name, open, allow: KNOWN }], { axe: finder });
+    await sweep(page, [{ name, open: noting, allow: KNOWN, floors }], {
+      axe: finder,
+      edges: EDGES,
+      intendedTextSizes: INTENDED_TEXT_SIZES,
+      intendedTargets: INTENDED_TARGETS,
+      ...CHECKS,
+    });
   } catch (error) {
     const found = error instanceof Error ? error.message : String(error);
     findings.push(found);
@@ -249,9 +300,9 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
   await shoot(page, 'open');
   await walk(page, 'open', onStage(page.locator('.stage-screen[data-step="open"]')));
   await bar.getByRole('button', { name: 'Owner' }).click();
-  await expect(page.locator('.lower-third')).toBeVisible();
+  await expect(page.locator('.owner-badge')).toBeVisible();
   await shoot(page, 'owner');
-  await walk(page, 'owner', onStage(page.locator('.lower-third')));
+  await walk(page, 'owner', onStage(page.locator('.owner-badge')));
 
   // The direction on a phone: the game bar's Direction panel, open (one size, both themes).
   for (const theme of THEMES) {
@@ -276,10 +327,15 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
   await page.goto(`/results/${id}`);
   await expect(page.locator('.result-seal')).toContainText('verified');
   await shoot(page, 'result');
-  await walk(page, 'result', async (at) => {
-    await at.goto(`/results/${id}`);
-    await expect(at.locator('.result-seal')).toContainText('verified');
-  });
+  await walk(
+    page,
+    'result',
+    async (at) => {
+      await at.goto(`/results/${id}`);
+      await expect(at.locator('.result-seal')).toContainText('verified');
+    },
+    RESULT_FLOORS,
+  );
 
   // The ceremony of a real show nobody claimed a case in: every prize "not won" (D34).
   const empty = await openShow(page.request, 6, 3);
@@ -296,9 +352,9 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
   const ceremony = page.getByRole('region', { name: 'The winners' });
   await expect(ceremony.getByRole('status')).toContainText('not won');
   // Paused just after the page's own now: no timer is due yet (the next prize comes after 2.5 s),
-  // so nothing moves on. 250 ms, not 10: on a loaded machine more passes between the read and the
-  // pause, and a pause in the past is refused.
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 250);
+  // so nothing moves on. 1500 ms, not 10 or 250: on a loaded machine (a second job running beside the
+  // sweep) more passes between the read and the pause, and a pause in the past is refused (SC-N32).
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1500);
   await shoot(page, 'ceremony');
   // The stage fits itself to a new size in an animation frame (the kit's `watchFit`,
   // src/fit.ts), which a held clock never gives, so a walk would judge a stale scale: the

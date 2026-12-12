@@ -3,7 +3,8 @@
  * @brief  Vite config for the client: one address for the game and /admin (CONCEPT §11), under
  *         the base path of its mode.
  *
- * Responsibility: run the React dev server on 0.0.0.0:5470, so the owner's phone reaches it over
+ * Responsibility: run the React dev server on 0.0.0.0:5470 (with the kit's stand-in website beside it
+ *                 on 5380 for the chat dock and call place, ./devSite.ts, D121), so the owner's phone reaches it over
  *                 the LAN, and proxy `<base>api`, `<base>socket.io` and `<base>auth` to the
  *                 server on 127.0.0.1:3970. The base path is `/` locally and `/games/cases/` in
  *                 website mode (SC_MODE, GAME-INTEGRATION §1). A browser-test run passes its own
@@ -21,15 +22,20 @@ import { themeInit } from '@seasonal/kit/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
+import { devSite, SITE_PORT } from './devSite.js';
+
 const PORT = Number(process.env['SC_WEB_PORT'] ?? 5470);
 const SERVER = process.env['SC_SERVER'] ?? 'http://127.0.0.1:3970';
 const WEBSITE = process.env['SC_MODE'] === 'website';
 const BASE = WEBSITE ? '/games/cases/' : '/';
 const CHAT_ORIGIN = WEBSITE ? '' : (process.env['SC_CHAT_ORIGIN'] ?? 'http://localhost:5380');
+// Every local-mode client (`pnpm dev`, the browser tests') runs the kit's stand-in website beside it, so
+// the dock and the call place show as in production (D121); website mode has the real frames.
+const DEV_SITE = !WEBSITE;
 
 export default defineConfig({
   base: BASE,
-  plugins: [react(), themeInit()],
+  plugins: [react(), themeInit(), ...(DEV_SITE ? [devSite(PORT)] : [])],
   // The browser tests run a dev server per mode at once, and two servers on one dependency cache
   // overwrite each other's optimisation: each mode has a cache folder of its own.
   cacheDir: WEBSITE ? 'node_modules/.vite-website' : 'node_modules/.vite',
@@ -50,6 +56,8 @@ export default defineConfig({
       [`${BASE}api`]: { target: SERVER, changeOrigin: false },
       [`${BASE}socket.io`]: { target: SERVER, ws: true, changeOrigin: false },
       [`${BASE}auth`]: { target: SERVER, changeOrigin: false },
+      // The website's call views, which the dock frames on this origin (the chat is framed by its own).
+      ...(DEV_SITE ? { '/embed': { target: `http://127.0.0.1:${String(SITE_PORT)}` } } : {}),
     },
   },
   test: {

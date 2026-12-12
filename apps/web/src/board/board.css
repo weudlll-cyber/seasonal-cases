@@ -3,7 +3,7 @@
  * @brief  The registration board and the artifact table.
  *
  * Responsibility: a stage screen (CONCEPT §7): it scales down evenly with `--fit`, keeps the
- *                 dock's height free (`--dock-reserve`, DECISIONS D7), and its cases sit in a
+ *                 takes the box the docked screen leaves it (DECISIONS D7), and its cases sit in a
  *                 named scroll area that takes what does not fit. Colours only from the kit's
  *                 tokens; the standing hints are told by text and colour together.
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/fit.css (the cases floors), ../shell/shell.css
@@ -13,9 +13,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--sk-space-1);
-  height: calc(100dvh - var(--shell-height) - 3.5rem - var(--dock-reserve, 0px));
-  min-height: 320px;
-  overflow: hidden;
 }
 
 .board-head {
@@ -28,7 +25,7 @@
 .board-pick,
 .board-error {
   margin: 0;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 16px));
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 .board-pick.is-holding {
@@ -52,7 +49,7 @@
 
 .board-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(150px, calc(var(--fit, 1) * 180px)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(9.5rem, calc(var(--fit, 1) * 11rem)), 1fr));
   gap: var(--sk-space-1);
   margin: 0;
   padding: 2px;
@@ -73,7 +70,7 @@
   background: var(--sk-color-surface);
   color: var(--sk-color-text);
   font: inherit;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   text-align: start;
 }
 
@@ -90,7 +87,7 @@ button.board-case-body:hover {
 }
 
 .board-number {
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * 28px));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
   line-height: 1;
 }
 
@@ -129,7 +126,7 @@ button.board-case-body:hover {
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);
   background: var(--sk-color-card);
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 .artifact-table ul {
@@ -158,18 +155,11 @@ button.board-case-body:hover {
 
 .lobby-state {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 /* A phone: the lobby is a normal page that scrolls (CONCEPT §7), the board in its flow. */
-@media (max-width: 699px) {
-  .board-screen {
-    height: auto;
-    overflow: visible;
-  }
-
-  .board-scroll {
-    flex: none;
-    overflow: visible;
-  }
+:root[data-sk-view='phone'] .board-scroll {
+  flex: none;
+  overflow: visible;
 }

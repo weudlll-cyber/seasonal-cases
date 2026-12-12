@@ -19,7 +19,7 @@ import { ShowRequestSchema, type Ack, type Applause } from '@sc/contracts';
 
 import { addressKey } from './addressKey.js';
 
-export const APPLAUSE_PER_SECOND = 5;
+const APPLAUSE_PER_SECOND = 5;
 export const APPLAUSE_EVERY_MS = 500;
 export const APPLAUSE_RECENT_MS = 10_000;
 

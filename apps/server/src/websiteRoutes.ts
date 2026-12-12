@@ -8,7 +8,7 @@
  *                 or a wrong proxy secret (`X-Sc-Proxy-Secret`) 403; a guest goes to the
  *                 website's login and back (`websiteLoginLocation`); an invalid identity 403
  *                 NO_WEBSITE_USER; a member gets the account keyed by (website origin, website
- *                 user id), its name, role, rank and steps brought up to date, a rotated
+ *                 user id), its name, role, rank, steps and player figure brought up to date, a rotated
  *                 7-day session, and a redirect to `next` when it is a path under the base path
  *                 (`safeNext`). Both routes are rate-limited per address (Mini Games' rule:
  *                 30 a minute). Website mode only (./app.ts).
@@ -39,19 +39,19 @@ type NextQuery = { Querystring: { next?: string } };
 const RATE = { limit: 30, windowMs: 60_000 };
 
 /** The game role of a website identity: admin → admin, may host → organiser, else player. */
-export function roleOf(who: Pick<WebsiteIdentity, 'roles' | 'canHost'>): AccountRole {
+function roleOf(who: Pick<WebsiteIdentity, 'roles' | 'canHost'>): AccountRole {
   const mapped = mappedRoles(who);
   if (mapped.includes('game_admin')) return 'admin';
   return mapped.includes('organizer') ? 'organiser' : 'player';
 }
 
 /** The rank in website mode: the number of valid Discord steps, at most RANK_MAX. */
-export function rankOf(who: Pick<WebsiteIdentity, 'steps'>): number {
+function rankOf(who: Pick<WebsiteIdentity, 'steps'>): number {
   return Math.min(RANK_MAX, who.steps.length);
 }
 
 /** The member's account, created on the first sign-in and brought up to date on each. */
-export async function websiteAccount(
+async function websiteAccount(
   accounts: AccountStore,
   origin: string,
   who: WebsiteIdentity,
@@ -70,6 +70,9 @@ export async function websiteAccount(
     websiteOrigin: origin,
     websiteUserId: who.subject,
     deleted: false,
+    // The player figure as the kit read it (`identityFrom`, K153): replaced at every sign-in, none where
+    // the website sent none or the kit refused it (then the member's random figure, ./auth/accounts.ts).
+    ...(who.figure === undefined ? {} : { figure: who.figure }),
   };
   await accounts.save(account);
   return account;

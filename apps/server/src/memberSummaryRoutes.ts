@@ -22,7 +22,7 @@ import type { Ctx } from './http.js';
 
 const MAIN_PRIZE = 1;
 
-export interface MemberSummary {
+interface MemberSummary {
   readonly values: readonly { readonly label: string; readonly value: number }[];
   readonly lastPlayedAt: string | null;
 }
@@ -37,7 +37,7 @@ function ownedSlots(model: ShowModel, accountId: string): (number | null)[] {
 }
 
 /** The member's card, or null when they own no case in an ended show. */
-export function memberSummary(shows: ShowService, accountId: string): MemberSummary | null {
+function memberSummary(shows: ShowService, accountId: string): MemberSummary | null {
   let played = 0;
   let prizes = 0;
   let main = 0;

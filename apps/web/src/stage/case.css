@@ -3,8 +3,9 @@
  * @brief  The case's picture (./CasePicture.tsx) in CSS 3D: walls, floor, front, a lid hinged at
  *         the back edge, the latches; closed (DECISIONS D49).
  *
- * Responsibility: geometry from one width, `--cw`, set by the place that shows the case: the
- *                 front is half as high as wide, the case half as deep, the lid's lip a tenth.
+ * Responsibility: geometry from one width, `--cw`, set by the place that shows the case, and the
+ *                 picture's height-to-width ratio `--ratio`: the front is `--ratio` less 0.65 high
+ *                 (0.5 at 1.15), the case half as deep, the lid's lip a tenth.
  *                 `--above` keeps room over the body for the lid and the risen artifact. The
  *                 viewer looks a little from above (`perspective-origin`, the scene's tilt). The
  *                 trim and the lining take `--season-tint` (./stage.css); the lining is dark in
@@ -14,7 +15,9 @@
 
 .case-picture {
   --cw: 120px;
-  --ch: calc(var(--cw) * 0.5);
+  /* The body's height: the picture's height-to-width ratio (`--ratio`, 1.15 unless the stage sets it)
+     less 0.65 for the lid, the risen artifact and the table's top over it. */
+  --ch: calc(var(--cw) * (var(--ratio, 1.15) - 0.65));
   --cd: calc(var(--cw) * 0.5);
   --ct: calc(var(--cw) * 0.1);
   --above: calc(var(--cw) * 0.16);
@@ -129,12 +132,15 @@
   transform-origin: 50% 100%;
 }
 
-/* Risen: room above for the large emblem (its size as in ./artifact.css, `.artifact-large`:
-   a 2.2em gem and its name, about 3.9em in all). */
+/* Risen: room above for the large emblem (./front.css `.rise`: a gem of 3em, 2.2em on a low window, at
+   most 0.6 case widths, and 0.6em of its own gap; the label stands under the case since D125). */
 .case-picture.is-risen {
   --above: max(
     calc(var(--cw) * 0.56),
-    calc(max(var(--sk-floor-display), calc(var(--fit, 1) * 34px)) * 3.9)
+    calc(
+      min(var(--sk-fit-font-size-title, var(--sk-font-size-title)) * 3, var(--cw) * 0.6) +
+        var(--sk-fit-font-size-title, var(--sk-font-size-title)) * 0.6
+    )
   );
 }
 
@@ -185,7 +191,13 @@
   position: relative;
   margin-top: calc(var(--ct) * 0.8);
   color: var(--sk-color-text);
-  font-size: max(var(--sk-floor-display), calc(var(--cw) * 0.22));
+  /* The number follows the kit's text tokens: at least the text floor, at most the display size (the title
+     token), and in between a share of the case's width (SC-N31 piece 6). */
+  font-size: clamp(
+    var(--sk-floor-text),
+    calc(var(--cw) * 0.3),
+    var(--sk-fit-font-size-title, var(--sk-font-size-title))
+  );
   line-height: 1;
 }
 
@@ -239,9 +251,11 @@
 
 .cp-lid-inner {
   border: calc(var(--cw) * 0.02) solid color-mix(in srgb, var(--tint) 60%, var(--cp-dark));
-  background: linear-gradient(
-    var(--cp-lining),
-    color-mix(in srgb, var(--tint) 35%, var(--cp-dark))
+  /* Velvet: the lid's lining, a plush red (./studio.css `--velvet`), shaded towards its hinge. */
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    var(--velvet, var(--cp-lining)),
+    color-mix(in srgb, var(--velvet, var(--cp-lining)) 55%, var(--cp-black))
   );
   transform: rotateX(180deg);
 }

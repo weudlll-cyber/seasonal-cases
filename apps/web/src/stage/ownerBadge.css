@@ -1,0 +1,200 @@
+/**
+ * @file   apps/web/src/stage/ownerBadge.css
+ * @brief  The owner's badge (./OwnerBadge.tsx): a round medal with the season figure, its short soft
+ *         trail, and the orange plate beside it.
+ *
+ * Responsibility: CSS only. On a PC the plan places the badge (D131, ./ownerTag.ts, the stage's
+ *                 `--tag-end`, `--tag-width` and `--tag-bottom`) on the floor beside the front case, ending a
+ *                 gap before its label and meaning, never over a case or plate; its medal is a share of the
+ *                 arena's height (`--tag-medal`, one rule for every PC size). The name is in the kit's fit
+ *                 lead size, never the title size, on one line with an ellipsis where it is too long; the
+ *                 owner's whole figure fills the medal. It flies in from the left; the trail, as long as a
+ *                 few medals, fades to a faint rest. Colours are the
+ *                 kit's tokens: the medal's ring in the artifact's season colour (autumn for all four), the
+ *                 plate in autumn with the kit's text on it. Reduced motion: the kit's motion.css stops the
+ *                 flight, the badge stands at its place.
+ * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/seasons.css, ./stageParts.css (`.rank-badge`)
+ */
+
+.owner-badge {
+  --badge-ring: var(--sk-color-autumn);
+  /* The medal's size: one rule for every PC size, a share of the arena's height set by the plan
+     (`--tag-medal`, ./ownerTag.ts, D131, K155). The figure's cell inside its 3 px ring: 92 % of what the
+     ring leaves, so the figure fills the circle, a phone's medal too, its head and feet within it (D129). */
+  --medal: var(--tag-medal, 4.5rem);
+  --medal-cell: calc((var(--medal) - 6px) * 0.92);
+  position: absolute;
+  right: calc(100% - var(--tag-end, 40%));
+  bottom: var(--tag-bottom, 4%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-2);
+  max-width: var(--tag-width, 37%);
+  animation: sc-badge-in var(--sk-duration-slow) var(--sk-ease-out);
+}
+
+/* Phone widths (the media query of ./stageParts.css): the badge stands under the front case in the front
+   layer, in sight (D126, D128), the medal at its least size and the plate beside it, its name in the lead
+   size, so the layer keeps to the screen in sight on a small phone (320x568). Here, after the base rule,
+   so it wins over it. Where the medal and the plate do not fit side by side (a large root font), the
+   plate drops under the medal rather than shrinking below its words. */
+:root[data-sk-view='phone'] .owner-badge {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  order: 1;
+  flex-wrap: wrap;
+  justify-content: center;
+  /* The layer's whole width: a badge that shrinks to its words (short name, no rank chip, D136) is
+     narrower than the medal and the plate's basis together and would wrap the plate under the medal. */
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  /* The medal at its least size; its figure's cell follows it. */
+  --medal: 2.75rem;
+}
+
+:root[data-sk-view='phone'] .owner-badge .badge-plate {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.owner-badge[data-season='winter'] {
+  --badge-ring: var(--sk-color-winter);
+}
+
+.owner-badge[data-season='spring'] {
+  --badge-ring: var(--sk-color-spring);
+}
+
+.owner-badge[data-season='summer'] {
+  --badge-ring: var(--sk-color-summer);
+}
+
+@keyframes sc-badge-in {
+  from {
+    opacity: 0;
+    transform: translateX(-140%);
+  }
+}
+
+.badge-medal {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--medal);
+  height: var(--medal);
+  border: 3px solid var(--badge-ring);
+  border-radius: 50%;
+  background: var(--sk-color-card);
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--badge-ring) 60%, transparent),
+    var(--sk-shadow-raised);
+}
+
+/* The trail: a soft streak behind the medal, bright in the flight and faint at rest. */
+.badge-trail {
+  position: absolute;
+  top: 50%;
+  right: 50%;
+  z-index: -1;
+  width: calc(var(--medal) * 1.8);
+  height: 62%;
+  translate: 0 -50%;
+  border-radius: var(--sk-radius-pill);
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--badge-ring) 55%, transparent),
+    transparent
+  );
+  opacity: 0.45;
+  animation: sc-trail calc(var(--sk-duration-slow) * 2.5) var(--sk-ease-out);
+}
+
+@keyframes sc-trail {
+  from {
+    opacity: 1;
+    width: calc(var(--medal) * 3.1);
+  }
+}
+
+.badge-figure {
+  display: grid;
+  /* One track of the cell's own size, so the owner's figure (the kit's `Figure` at height 100 %, D128)
+     takes the medal's room and not its picture's own height; the whole figure fills the circle (D129), its
+     head and feet within the ring. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: var(--medal-cell);
+  height: var(--medal-cell);
+}
+
+/* The kit's `Figure` is an image of height 100 % and its own aspect ratio; a percentage of the cell did not
+   hold it (it took the medal's whole inside and reached past the tag), so it is held to the cell's length. */
+.badge-figure > .player-figure {
+  max-width: var(--medal-cell);
+  max-height: var(--medal-cell);
+}
+
+/* No single season ("all", "none"): the four figures in a 2x2. */
+.badge-four {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+}
+
+/* Two lines: "Case N belongs to", then the name with its step badges and the rank chip. */
+.badge-plate {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 2px var(--sk-space-2);
+  border-radius: var(--sk-radius);
+  background: var(--sk-color-autumn);
+  color: var(--sk-color-on-season);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+/* "Case N belongs to" wraps where the tag is narrow (a large root font), never cut. */
+.badge-case {
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+  line-height: 1.2;
+}
+
+/* The name, its step badges and the rank chip on one line where they fit; else the badges and the chip drop
+   under the name, which then takes the whole line and is never squeezed to nothing. */
+.badge-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.4em;
+  min-width: 0;
+}
+
+/* The name in the kit's fit lead size, never the title size (D129, K155). It stays on one line: a name
+   longer than the tag's room ends in an ellipsis and is never broken inside a word (D131, in place of
+   D60's wrap). */
+.badge-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+  /* The line is as high as the show font's letters, so the clip of `overflow: hidden` takes nothing off a
+     short name at a large root font (the sweep's `cut text` on "bot-9" at 32 px, SC-N44). */
+  line-height: 1.3;
+  font-weight: var(--sk-font-weight-heading);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* On the orange plate the rank chip takes the solid colour. */
+.badge-plate .rank-badge {
+  flex: none;
+  background: var(--sk-color-solid);
+  color: var(--sk-color-on-solid);
+}

@@ -40,11 +40,11 @@ import { needsTwoFactor, RECOVERY_STYLE } from './auth/twoFactor.js';
 import { parseBody, Refusal, signedIn, type Ctx } from './http.js';
 import { sessionOf } from './session.js';
 
-export const ISSUER = 'Seasonal Cases';
+const ISSUER = 'Seasonal Cases';
 const MINUTE = 60_000;
 
 /** The signed-in account behind the session, or a 401 refusal. */
-export async function signedInAccount(ctx: Ctx, request: FastifyRequest): Promise<Account> {
+async function signedInAccount(ctx: Ctx, request: FastifyRequest): Promise<Account> {
   const me = await signedIn(ctx, request);
   const account = await ctx.auth.accounts.byId(me.id);
   if (account === undefined) throw new Refusal(401, 'sign in first');

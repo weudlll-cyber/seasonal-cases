@@ -2,7 +2,7 @@
  * @file   apps/web/src/stage/showRules.test.tsx
  * @brief  Tests the show rules of SC-N4 piece 2 on the client: "End show" asks before an early
  *         end, naming the hidden prizes, and ends at once with none (D33); a case nobody claimed
- *         says "Unclaimed" and its prize "not won" on the stage, the scoreboard, the lower third
+ *         says "Unclaimed" and its prize "not won" on the stage, the plaques, the owner's badge
  *         and the ceremony (D34).
  */
 import type { PublicShowView, ShowResult } from '@sc/contracts';
@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ANA, KEY, liveView, MIA, organiserOf, resultOf, STONE } from '../testing/views.js';
 import { Ceremony } from './Ceremony.js';
 import { DirectionBar } from './DirectionBar.js';
-import { LowerThird } from './LowerThird.js';
+import { OwnerBadge } from './OwnerBadge.js';
 import { Stage } from './Stage.js';
 
 afterEach(cleanup);
@@ -65,22 +65,23 @@ describe('"End show"', () => {
 
 describe('an unclaimed case', () => {
   it('says "Unclaimed" on the stage and at the owner step', () => {
-    const show = unclaimed(liveView('owner'), [2]);
+    const show = unclaimed(liveView('owner', STONE, { 2: KEY }), [2, 3]);
     const direct = vi.fn(() => Promise.resolve({ ok: true as const }));
     render(<Stage show={show} organiser={null} me={ANA} direct={direct} />);
-    expect(screen.getByLabelText('Case 2, Unclaimed')).toBeDefined();
+    expect(screen.getByLabelText('Case 2, Unclaimed, opened')).toBeDefined();
+    // Not opened yet: nothing says it is unclaimed (D103).
+    expect(screen.getByLabelText('Case 3')).toBeDefined();
     cleanup();
-    render(<LowerThird show={show} />);
-    const third = screen.getByRole('status');
-    expect(third.textContent).toBe('Case 7Unclaimed');
+    render(<OwnerBadge show={show} />);
+    const badge = screen.getByRole('status');
+    expect(badge.textContent).toBe('Case 7Unclaimed');
   });
 
-  it('marks its prize "not won" on the scoreboard once taken, and in the ceremony', () => {
+  it('marks its prize "not won" on its plaque once found, and in the ceremony', () => {
     const show = unclaimed(liveView('idle', STONE, { 7: STONE }));
     const direct = vi.fn(() => Promise.resolve({ ok: true as const }));
     render(<Stage show={show} organiser={null} me={ANA} direct={direct} />);
-    const taken = screen.getByRole('listitem', { name: /Halving Stone.*taken/ });
-    expect(taken.textContent).toContain('not won');
+    expect(screen.getByText('case 7 · not won')).toBeDefined();
     cleanup();
     const base = resultOf(true);
     const result: ShowResult = {

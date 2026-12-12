@@ -5,12 +5,14 @@
  *         with its lid open, and no artifact while the view has none.
  */
 import { act, cleanup, render, renderHook } from '@testing-library/react';
+import { useLayoutEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ANA, liveView } from '../testing/views.js';
 import { LID_OPEN_DEG, motionVars, OPEN_PHASES, phaseVars, STAGE_MOTION } from './motion.js';
 import { Stage } from './Stage.js';
-import { inverse, useReturn } from './travel.js';
+import { RETURN_MARGIN_MS, useReturn, wayOf } from './travel.js';
+import { FLIGHT_FACTOR_MAX } from './variety.js';
 
 afterEach(() => {
   cleanup();
@@ -79,11 +81,23 @@ describe('the opening’s phases (D49)', () => {
   });
 });
 
-describe('inverse', () => {
-  it('moves and scales the front box onto the case’s place, centre on centre', () => {
+describe('the way', () => {
+  it('runs from the front picture to the case’s place: centre to centre, one size ratio', () => {
     const place = { left: 100, top: 300, width: 80, height: 60 };
     const front = { left: 500, top: 200, width: 240, height: 180 };
-    expect(inverse(place, front)).toBe('translate(-480.0px, 40.0px) scale(0.333, 0.333)');
+    expect(wayOf(place, front)).toEqual({ dx: -480, dy: 40, sx: 1 / 3, sy: 1 / 3 });
+  });
+
+  it('never squeezes the case, and puts the picture’s centre on the place’s when the element is larger', () => {
+    const place = { left: 100, top: 300, width: 80, height: 70 };
+    const picture = { left: 500, top: 200, width: 240, height: 180 };
+    // The element scaled about its own centre (620, 340) carries the picture's centre (620, 290).
+    const frame = { left: 500, top: 200, width: 240, height: 280 };
+    const way = wayOf(place, picture, frame);
+    expect(way.sx).toBe(way.sy);
+    const s = way.sx;
+    expect(620 + s * (620 - 620) + way.dx).toBeCloseTo(140);
+    expect(340 + s * (290 - 340) + way.dy).toBeCloseTo(335);
   });
 });
 
@@ -98,7 +112,12 @@ describe('the way home', () => {
     rerender({ selected: null });
     expect(result.current).toBe(7);
     act(() => {
-      vi.advanceTimersByTime(STAGE_MOTION.closeMs + STAGE_MOTION.travelMs);
+      vi.advanceTimersByTime(STAGE_MOTION.closeMs + STAGE_MOTION.travelMs * FLIGHT_FACTOR_MAX);
+    });
+    // Home, it rests on its place a moment longer: a flight may start late.
+    expect(result.current).toBe(7);
+    act(() => {
+      vi.advanceTimersByTime(RETURN_MARGIN_MS);
     });
     expect(result.current).toBeNull();
     rerender({ selected: 3 });
@@ -106,6 +125,23 @@ describe('the way home', () => {
     expect(result.current).toBe(3);
     rerender({ selected: 5 });
     expect(result.current).toBeNull();
+  });
+
+  it('carries the case home from the very render that deselects it: no frame without it (SC-N40)', () => {
+    const committed: (number | null)[] = [];
+    const { rerender } = renderHook<number | null, { selected: number | null }>(
+      ({ selected }) => {
+        const returning = useReturn(selected);
+        // What the screen is drawn with: each committed render, before the browser paints.
+        useLayoutEffect(() => {
+          committed.push(returning);
+        });
+        return returning;
+      },
+      { initialProps: { selected: 7 } },
+    );
+    rerender({ selected: null });
+    expect(committed).toEqual([null, 7]);
   });
 });
 
