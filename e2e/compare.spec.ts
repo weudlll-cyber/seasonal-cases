@@ -9,17 +9,28 @@
  *                 opened twice. It does nothing unless `SK_COMPARE_OUT` names the folder, which
  *                 `sk-compare` sets; every normal run skips it. The data is fixed (names, the Quick
  *                 Test seed `sc-n1-01`); what no data pins, a show's id and the times the server
- *                 writes, carries `data-sk-volatile` in the app (HANDBOOK K140). The ceremony is not taken: the kit's
- *                 capture fixes the page's clock (`compareCapture.ts:117`) and the ceremony's steps run on clock
- *                 differences, so it never reaches "See the result" (SC-N53; the look-through takes it, see
- *                 docs/HOW-TO-CHECK.md 11); the registration's mail page is not taken, it needs the mail server.
- * Depends on:     @playwright/test, @seasonal/kit/testing, ./helpers.ts. Runs only as the project
- *                 `screens`.
+ *                 writes, carries `data-sk-volatile` in the app (HANDBOOK K140). The ceremony is taken at its
+ *                 end with "Back to the call" beside "See the result", in website mode behind the kit's
+ *                 stand-in website, whose shared call says it is live; the kit moves the fixed clock past
+ *                 the ceremony's steps (`advanceClockMs`, kit v0.60.6). Its show is driven through the API
+ *                 without a seed, so its artifacts may differ from run to run. The registration's mail page
+ *                 is not taken, it needs the mail server.
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ./helpers.ts, ./standIn.ts. Runs only as the
+ *                 project `screens`.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { captureScreens, type SweepScreen } from '@seasonal/kit/testing';
 
-import { boardCase, openShow, quickTestSealing, signInApi, OWN_PAGE } from './helpers.js';
+import {
+  boardCase,
+  endEarly,
+  openMenu,
+  openShow,
+  quickTestSealing,
+  signInApi,
+  OWN_PAGE,
+} from './helpers.js';
+import { gameAt, sayOnSharedCall, startSite, type WebsiteStandIn } from './standIn.js';
 
 const OUT = process.env['SK_COMPARE_OUT'] ?? '';
 const SEED = 'sc-n1-01';
@@ -76,6 +87,41 @@ async function endedShow(page: Page): Promise<string> {
   await expect(page.getByRole('region', { name: 'The winners' })).toBeVisible({ timeout: 30_000 });
   return id;
 }
+
+/**
+ * The ceremony of a show ended early, with a shared call live. The organiser drives it from nothing
+ * each time: a freshly loaded stage does not show an ended show.
+ */
+const ceremony = (site: WebsiteStandIn): SweepScreen => ({
+  name: 'ceremony',
+  // Past the ceremony's steps (three winners, 2.5 s each).
+  advanceClockMs: 15_000,
+  open: async (page) => {
+    const game = gameAt(site);
+    await page.context().clearCookies();
+    site.signInAs(8);
+    await page.goto(game);
+    await openMenu(page);
+    await page.getByRole('link', { name: 'Sign in' }).click();
+    await expect(page.getByTestId('signed-in-as')).toBeAttached();
+    const api = `${game}api/shows`;
+    const data = { cases: 24, winners: 3, labels: [] };
+    const created = await page.request.post(api, { data, ...OWN_PAGE });
+    expect(created.ok()).toBe(true);
+    const { id } = (await created.json()) as { id: string };
+    for (const step of ['open', 'close', 'seal', 'start']) {
+      expect((await page.request.post(`${api}/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
+    }
+    await page.goto(`${game}show`);
+    await page.getByRole('button', { name: 'Begin' }).click();
+    await endEarly(page, 3);
+    await expect(page.getByRole('region', { name: 'The winners' })).toBeVisible({
+      timeout: 30_000,
+    });
+    await sayOnSharedCall(page, 'ready', { call: 7, status: 'live', signedIn: true });
+    await expect(page.getByTestId('back-to-call')).toBeAttached({ timeout: 30_000 });
+  },
+});
 
 const stage = (name: string, step: Parameters<typeof stageAt>[0], shown: string): SweepScreen => ({
   name,
@@ -138,5 +184,10 @@ test('capture for sk-compare', async ({ page }) => {
       open: at('/admin', (p) => p.getByRole('form', { name: 'Settings' })),
     },
   ];
-  await captureScreens(page, screens, { out: OUT });
+  const site = await startSite();
+  try {
+    await captureScreens(page, [...screens, ceremony(site)], { out: OUT });
+  } finally {
+    await site.close();
+  }
 });

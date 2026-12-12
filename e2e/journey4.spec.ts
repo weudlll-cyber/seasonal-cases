@@ -15,7 +15,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { figureSvg, parseFigure } from '@seasonal/kit';
 
 import { endEarly, openMenu, OWN_PAGE } from './helpers.js';
-import { gameAt, startSite, type WebsiteStandIn } from './standIn.js';
+import { gameAt, sayOnSharedCall, startSite, type WebsiteStandIn } from './standIn.js';
 import { ANA_FIGURE, STEP_ICON } from './stubShared.js';
 
 let site: WebsiteStandIn;
@@ -50,17 +50,10 @@ async function sharedCallOnTheResult(page: Page, result: string): Promise<void> 
   await expect(view.getByText('call (stand-in)')).toBeAttached();
   await expect(slot).toBeHidden();
   await expect(back).toHaveCount(0);
-  const say = (type: string, fields: object) =>
-    view.locator('body').evaluate(
-      (_body, [kind, more]) => {
-        (window as unknown as { say: (k: unknown, m: unknown) => void }).say(kind, more);
-      },
-      [type, fields] as const,
-    );
-  await say('ready', { call: 7, status: 'live', signedIn: true });
+  await sayOnSharedCall(page, 'ready', { call: 7, status: 'live', signedIn: true });
   await expect(slot).toBeVisible();
   await expect(back).toHaveAttribute('href', '/calls/7');
-  await say('ended', { reason: 'unshared' });
+  await sayOnSharedCall(page, 'ended', { reason: 'unshared' });
   await expect(slot).toBeHidden();
   await expect(back).toHaveCount(0);
 }
