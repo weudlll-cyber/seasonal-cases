@@ -9,21 +9,21 @@
  *                 `--front-cw` on the stage (on a PC also its column's place, `--front-bottom`, and the
  *                 owner tag's medal and box, `--tag-medal`, `--tag-bottom`, `--tag-end`, `--tag-width`,
  *                 D131), set the chat strip as much lower as the plan needs (D143, ./chatRoom.ts), and plan
- *                 again whenever any of it changes (a resize, the fit scale, the root font). The plan needs no measuring of the cases themselves: a case's box
- *                 follows from its size. A PC plan has two sets of spots, idle and held (the back row
- *                 stays, the front row makes room for the case at the front only where the floor in front
- *                 of it is not enough, D131), and the hook returns the one
- *                 the stage's step asks for (D119), with the plates for it. Returns the spots in px, the
- *                 arena's height, the size to set as `--token`, and on a phone the rows' shelves;
- *                 null where nothing can be measured (a test's DOM has no size), so the cases then stand
- *                 in the middle.
- * Depends on:     react, ./chatRoom.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
+ *                 again whenever any of it changes (a resize, the fit scale, the root font). The plan needs no measuring of
+ *                 the cases themselves: a case's box follows from its size. A PC plan has two sets of spots, idle and
+ *                 held (the back row stays, the front row makes room for the case at the front only where the floor in
+ *                 front of it is not enough, D131), and the hook returns the one the stage's step asks for (D119), with
+ *                 the plates for it. Returns the spots in px, the arena's height, the size to set as `--token`, and on
+ *                 a phone the rows' shelves; null where nothing can be measured (a test's DOM has no size), so the
+ *                 cases then stand in the middle.
+ * Depends on:     react, ../lib/nextFrame.js, ./chatRoom.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
  *                 ./frontBox.js, ./frontGhost.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js, ./stageMarks.js
  */
 import { useDockView } from '@seasonal/kit/react';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 
+import { onNextFrame } from '../lib/nextFrame.js';
 import type { Layout, Spot } from './spots.js';
 import { DEFAULT_PARTS, FRONT_LEAST, preferredFront, type FrontParts } from './frontBox.js';
 import { measureFrontParts } from './frontGhost.js';
@@ -132,8 +132,7 @@ interface Plans {
   readonly held: Unmarked;
   readonly front: number;
   readonly frontBottom: number | null;
-  // On a PC: the owner tag's box beside the front case (./ownerTag.ts), px from the arena's top left; else
-  // null.
+  // On a PC: the owner tag's box beside the front case (./ownerTag.ts), px from the arena's top left; else null.
   readonly tag: TagBox | null;
   // The arena's height the plans are made for, and what the chat strip gives of it (D143); a phone gives 0.
   readonly height: number;
@@ -236,10 +235,8 @@ const shifted = (l: Unmarked): Unmarked => ({
   spots: l.spots.map((s) => ({ x: s.x + l.reserve / 2, y: s.y })),
 });
 
-/**
- * The layout for `count` cases: the idle plan, or while a case is at the front or on its way back
- * (`held`) the plan that clears the front case's box.
- */
+/** The layout for `count` cases: the idle plan, or while a case is at the front or on its way back (`held`) the
+ * plan that clears the front case's box. */
 export function useArenaLayout(
   count: number,
   held: boolean,
@@ -274,12 +271,13 @@ export function useArenaLayout(
     lay();
     // A test's DOM has neither a size nor a ResizeObserver.
     if (typeof ResizeObserver === 'undefined') return undefined;
-    // A new plan is committed at once, not at React's next turn: the kit's fit measures in the next frame, and a
-    // stage still at the old plan's places would be measured as over its box, marked `scroll` and stay so (SC-N49).
+    // Committed at once, not at React's next turn, so the kit's fit keeps no stale plan (SC-N49); after a resize on the
+    // next frame: inside the observer's callback the commit takes the kit header's pending fold with it, an RO loop (D145).
     const replan = (): void => {
       flushSync(lay);
     };
-    const observer = new ResizeObserver(replan);
+    const later = onNextFrame(replan);
+    const observer = new ResizeObserver(later.ask);
     observer.observe(el);
     // The screen's own height changes the room a phone's arena and front case have.
     const screen = el.closest('.stage-screen');
@@ -290,6 +288,7 @@ export function useArenaLayout(
     if (screen !== null) styled?.observe(screen, { attributes: true, attributeFilter: ['style'] });
     return () => {
       observer.disconnect();
+      later.cancel();
       styled?.disconnect();
       // Another screen keeps the kit's strip (D134); the stage that is left takes back what it gave.
       giveChat(el.closest('.stage'), 0);
