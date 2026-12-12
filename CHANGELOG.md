@@ -9,6 +9,12 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.52 (kit v0.60.4, D142)
+
+- **Words stay whole at a large root font** (D142): `overflow-wrap: anywhere` is gone from the game's titles, labels, tile and chip names and plaque text (`break-word` instead); the result tiles and list, the ceremony chips, the image picker, the admin buttons and the start page's brand got rem least widths or wrapping rows; a phone plaque with its owner's figure wraps its text under the dot.
+- **The stage at 320x568 and a 32 px root font:** a pinned plaque row that covers half of the scroll area or more is released (`usePlaqueFit.ts`, `data-plaques="free"`), so the board can be scrolled into view; the commitment string wraps or is cut with an ellipsis (full value in the title).
+- **Tests:** `SK_WINDOWS_COMPARE=1` adds 1280x630 and 1279x663 to the all-windows list; `SK_PROBE_ONLY` and `SK_PROBE_SCREENS` narrow the sign probe.
+
 ## 1.2.0-rc.51 (kit v0.60.4, D141)
 
 - **Kit v0.60.4 adopted** (`ec3fdd6`): the "More below" strip is the scroll box's own border; the game's

@@ -400,7 +400,15 @@ gh workflow run sweep.yml --ref kit/v0.44-adoption -f checks=probe
   `SK_PROBE_OUT=C:/Users/weudl/SeasonalCompare/cases/<task>-probe.md pnpm e2e --project=screens e2e/signProbe.spec.ts --reporter=dot > .local/logs/<task>-probe-run.txt 2>&1`
   (about 25 minutes; the file is the table `screen | window | font | signOverlaps | signJumps | signWords | loop
 notices | page scroll px`). SC-N53 result: every sign number 0; one loop notice at stage idle, 1280x720, 16 px
-  (the kit's, BACKLOG 116).
+  (the kit's, BACKLOG 116). SC-N54 narrows it: `SK_PROBE_ONLY="1920x950,1280x630,1279x663,390x844,320x568"` (window
+  names, quoted when it holds a space), `SK_PROBE_SCREENS="stage idle,ceremony"` (screen names from the table) and
+  `SK_WINDOWS_COMPARE=1` (adds 1280x630 and 1279x663 at scale 1 to every window list). The loop notice depends on the
+  order of the window changes (one at "start player registration" 390x844 16 px right after 1920x950 at 32 px, none
+  after 1024x600): a narrowed run in another order can show or hide it.
+- A word broken inside a letter is found in the page, not on the picture: take each text node's per-word Range
+  rectangles and compare a word's rectangle height with its line height (two lines for one word are a break); the
+  boxes' own width against the word's least width (`min-content`) says whether the word fits. SC-N54 did this with a
+  throw-away spec (not kept); the sheets are then looked at for what it cannot say.
 - The look-through and the all-sizes test each need the machine to themselves: a typecheck or unit
   run at the same time closed the browser once ("Target page, context or browser has been closed").
 
