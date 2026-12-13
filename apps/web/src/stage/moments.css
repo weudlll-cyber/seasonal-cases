@@ -234,18 +234,19 @@
   grid-column: 1 / -1;
 }
 
-/* The early-end question in the panel: the sentence over the full width, its answers in a pair. */
+/* The early-end question in the panel: the sentence over the full width, its answers side by side, or one
+   under the other where a large root font leaves no room for the pair (a grid pair spilled out to the left). */
 .focus-panel .direction-confirm {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
 }
 
 .focus-panel .direction-confirm-text {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
 }
 
-.focus-panel .direction-confirm .button-end {
-  grid-column: auto;
+.focus-panel .direction-confirm .sk-btn {
+  flex: 1;
 }
 
 .focus-panel .direction-handover {
