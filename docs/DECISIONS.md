@@ -859,3 +859,7 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   shrinks or grows (HOW-TO-CHECK 24), and the nightly played match.
 - **D147 — A list box shows whole rows only (kit K173, adopted 2026-12-13).** Kit v0.62.0 is adopted:
   `wholeRows` on the registration board's and the lobby's scroll boxes. No rule of its own here.
+- **D148 — The winners stand whole on the result page's first part (2026-12-13).** One layout for every
+  window, no size rule: in the grid of cases the number stands beside the gem and a prize's name under
+  both; a prize row has its case in the first line and the owner on a line of their own. The kit's fit is
+  not switched on for this frame: with "All cases" below the first part it goes to its floor at every size.

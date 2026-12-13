@@ -255,6 +255,7 @@ pnpm play
 | Owner tag's medal             | with the arena         | none (BACKLOG 124)                                          |
 | Prize plaques on a PC         | share the row          | none (BACKLOG 124)                                          |
 | Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                |
+| Result page's first part      | not at all (D148)      | as tall as its content; taller than the screen, it scrolls  |
 
 ## The servers on this PC
 

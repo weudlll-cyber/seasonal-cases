@@ -49,6 +49,13 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* The owner on a line of their own, after the case, so a row is two lines however long the name (D148);
+   the page still reads owner, then case. */
+.result-owner {
+  order: 1;
+  flex-basis: 100%;
+}
+
 .result-case,
 .result-case-owner {
   color: var(--sk-color-text-muted);
@@ -70,7 +77,7 @@
   /* A cell is at least as wide as its name's longest word at the root font ("Halving": 5.25 rem = 84 px at 16 px, 168 px at
      32 px), so a name wraps at its spaces and no word breaks (SC-N54). */
   grid-template-columns: repeat(auto-fill, minmax(min(5.25rem, 100%), 1fr));
-  gap: 6px;
+  gap: var(--sk-space-1);
   margin: 0;
   /* Room for a prize's 2 px ring: the kit's reveal box scrolls, and so clips what lies outside
      (its .sk-result-reveal). */
@@ -78,12 +85,16 @@
   list-style: none;
 }
 
+/* The number beside the gem, a prize's name under both: the grid stays low enough to stand whole in the
+   first part at the owner's windows (D148). */
 .result-reveal li {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
-  padding: 6px;
+  align-content: center;
+  justify-content: center;
+  gap: 2px var(--sk-space-1);
+  padding: 4px 2px;
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface-2);
 }
@@ -93,18 +104,16 @@
   box-shadow: 0 0 0 2px var(--sk-color-autumn);
 }
 
-.result-reveal .artifact-name {
-  max-width: 100%;
-}
-
-/* In the reveal's narrow cells the gem stands over the name, which wraps instead of being cut
-   ("Halving Ston…" on a phone, SC-N2 piece 10). */
+/* The gem and the name are the cell's own items, so the gem stands beside the number. */
 .result-reveal .artifact {
-  flex-direction: column;
-  text-align: center;
+  display: contents;
 }
 
-.result-reveal .artifact-name {
+/* A prize's name takes its own line and wraps instead of being cut ("Halving Ston…" on a phone,
+   SC-N2 piece 10). A name only read out keeps the kit's hidden box. */
+.result-reveal .artifact-name:not(.sk-visually-hidden) {
+  flex-basis: 100%;
+  text-align: center;
   white-space: normal;
   overflow-wrap: break-word;
 }
