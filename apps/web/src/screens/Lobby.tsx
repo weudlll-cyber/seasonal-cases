@@ -6,13 +6,13 @@
  *                 stage follows the current show, so a sealed or live show links to the stage and
  *                 an ended one to its result. Read again whenever the current show changes. The list grows
  *                 with the shows, so it scrolls inside its own box, the kit's ScrollBox (D137), and the
- *                 start page keeps to its window.
+ *                 start page keeps to its window; its panel is never lower than two of its rows (D141).
  * Depends on:     react, @sc/contracts, @sc/ui, ../lib/*
  */
 import { counted, type ShowSummary } from '@sc/contracts';
 import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
-import { formatTime } from '@sc/ui';
-import { useEffect, useState } from 'react';
+import { formatTime, useLeastRows } from '@sc/ui';
+import { useEffect, useRef, useState } from 'react';
 
 import { api } from '../lib/base.js';
 import { Link } from '../lib/router.js';
@@ -46,6 +46,8 @@ function Way({ show }: { show: ShowSummary }) {
 export function Lobby({ signature }: { signature: string }) {
   const [shows, setShows] = useState<ShowSummary[]>([]);
   const listBox = useScrollTabStop(undefined, 'All shows');
+  const panel = useRef<HTMLElement>(null);
+  useLeastRows(panel, shows.length);
   useEffect(() => {
     api<ShowSummary[]>('/shows')
       .then(setShows)
@@ -53,7 +55,7 @@ export function Lobby({ signature }: { signature: string }) {
   }, [signature]);
   if (shows.length === 0) return null;
   return (
-    <section className="sk-panel lobby" aria-label="All shows">
+    <section className="sk-panel lobby" aria-label="All shows" ref={panel}>
       <h2>All shows</h2>
       <ScrollBox className="lobby-scroll" boxRef={listBox} wholeRows>
         <ul className="lobby-list">

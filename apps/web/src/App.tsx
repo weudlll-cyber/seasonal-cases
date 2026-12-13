@@ -23,7 +23,7 @@
  *                 The development server has no chat origin (D105), so it runs as a standalone
  *                 install. The kit's theme hook sets <html data-theme> and follows the system while nothing is stored.
  * Depends on:     react, @seasonal/kit/react, ./account/*, ./lib/*, ./screens/*, ./shell/*,
- *                 ./stage/Stage.js
+ *                 ./stage/Stage.js, ./stage/chatRoom.js
  */
 import {
   DockedScreen,
@@ -32,7 +32,7 @@ import {
   useTheme,
   WebsiteChatFrame,
 } from '@seasonal/kit/react';
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { AccountPage } from './account/AccountPage.js';
 import { ConfirmPage } from './account/ConfirmPage.js';
@@ -50,10 +50,13 @@ import { Result } from './screens/Result.js';
 import { StartPage } from './screens/StartPage.js';
 import { DevBoundary } from './shell/DevBoundary.js';
 import { ShellBar } from './shell/ShellBar.js';
+import { CHAT_FULL } from './stage/chatRoom.js';
 import { useSound } from './stage/sound.js';
 import { Stage } from './stage/Stage.js';
 
 const ROOM = 'cases';
+// The stage's strip height, said once (./stage/chatRoom.ts); ./shell/shell.css sets it on the stage screen.
+const CHAT_STRIP = { '--sc-chat-full': `${String(CHAT_FULL)}px` } as CSSProperties;
 
 function chatOf(mode: ServerMode): ReactNode {
   if (mode.mode === 'website') return <WebsiteChatFrame room={ROOM} />;
@@ -109,7 +112,7 @@ export function App() {
     />
   );
   return (
-    <div className="shell" data-screen={route.name}>
+    <div className="shell" data-screen={route.name} style={CHAT_STRIP}>
       <ShellBar
         route={route.name}
         me={me}

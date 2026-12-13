@@ -12,8 +12,9 @@
  *                 A phone's row that is half the scroll area or more is not pinned (`data-plaques="free"` on the
  *                 screen, ./plaques.css), so the cases can be seen under it.
  *                 Measures again when the row's or the screen's size or the plaques' texts (`key`) change.
- * Depends on:     react
+ * Depends on:     react, @sc/ui
  */
+import { onNextFrame } from '@sc/ui';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 // The gap between the number and the name (./plaques.css `.plaque-head`).
@@ -110,12 +111,15 @@ export function usePlaqueFit(key: string): RefObject<HTMLOListElement | null> {
     fit();
     // A test's DOM has no ResizeObserver.
     if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(fit);
+    // On the next frame: the fit writes sizes that the screen's observers read.
+    const later = onNextFrame(fit);
+    const observer = new ResizeObserver(later.ask);
     observer.observe(list);
     const area = list.closest<HTMLElement>('.stage-screen');
     if (area !== null) observer.observe(area);
     return () => {
       observer.disconnect();
+      later.cancel();
     };
   }, [key]);
   return ref;

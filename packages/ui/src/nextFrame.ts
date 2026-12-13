@@ -1,9 +1,9 @@
 /**
- * @file   apps/web/src/lib/nextFrame.ts
+ * @file   packages/ui/src/nextFrame.ts
  * @brief  Runs a piece of work on the next frame, once however often it is asked before then.
  *
  * Responsibility: what a ResizeObserver's callback asks for when the work itself changes sizes others observe:
- *                 done inside the callback the browser reports a "ResizeObserver loop" (../stage/useArenaLayout.ts).
+ *                 done inside the callback the browser reports a "ResizeObserver loop" (the app's stage/useArenaLayout.ts).
  * Depends on:     the browser's `requestAnimationFrame`.
  */
 export interface NextFrame {

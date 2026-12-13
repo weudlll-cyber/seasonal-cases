@@ -137,7 +137,7 @@ textarea {
    screen changes (the kit's property, K159: 100 to 190 px). Where the stage lacks height, the stage sets it
    lower still, down to the kit's least (D143, ../stage/chatRoom.ts). */
 .shell[data-screen='stage'] {
-  --sk-dock-strip-height: 120px;
+  --sk-dock-strip-height: var(--sc-chat-full);
 }
 
 /* On a PC the stage screen's gap to the dock is the kit's small spacing token (D144). */
@@ -162,41 +162,15 @@ textarea {
 }
 
 /* The lobby's list scrolls inside its own box (the kit's ScrollBox); beside the board it has at most a third.
-   The panel is never lower than its heading, its padding and the room for two list rows and, where more follow, the
-   kit's "More below" line (SC-N53, D141; its height is the kit's `--sk-scroll-fade-height`, on `:root`). The room is counted from the row's own height (two lines of the text, the gap
-   and the rule under it) and never from the window; the card gives way to it. Below the card the lobby gives way
-   down to that room only (its shrink factor is 8): a live show with three shows listed cut the card's last lines at
-   1280x720 while the list kept its height. */
-:root[data-sk-view='desktop'] .shell .start-page {
-  /* A row at its tallest: two lines of its text, the gap and the rule under it (55 px at 16 px, 111 px at 32 px). */
-  --lobby-row: 3.5rem;
-  --lobby-rows: 1;
-  --lobby-more: 0;
-  --lobby-room: calc(
-    var(--lobby-rows) * var(--lobby-row) + (var(--lobby-rows) - 1) * var(--sk-space-1) +
-      var(--lobby-more) * var(--sk-scroll-fade-height)
-  );
-  /* The panel's padding and border, and its heading (one line at 1.25, the gap under it). */
-  --lobby-need: calc(
-    2 * var(--sk-space-3) + 2px + 1.25 * var(--sk-fit-font-size-lead, var(--sk-font-size-lead)) +
-      var(--sk-space-1) + var(--lobby-room)
-  );
-}
-
-/* Two rows: room for two; three or more: room for two and the line that says more follows. */
-:root[data-sk-view='desktop'] .shell .start-page:has(.lobby-list li:nth-child(2)) {
-  --lobby-rows: 2;
-}
-
-:root[data-sk-view='desktop'] .shell .start-page:has(.lobby-list li:nth-child(3)) {
-  --lobby-more: 1;
-}
-
+   The panel is never lower than its heading, its padding and two of its rows and, where more follow, the kit's "More
+   below" line (SC-N53, D141): `--least-rows`, measured from the rows (@sc/ui useLeastRows), never from the window.
+   The card gives way to it. Below the card the lobby gives way down to that only (its shrink factor is 8): a live show
+   with three shows listed cut the card's last lines at 1280x720 while the list kept its height. */
 :root[data-sk-view='desktop'] .shell .start-page > .lobby {
   display: flex;
   flex: 0 8 auto;
   flex-direction: column;
-  min-height: var(--lobby-need);
+  min-height: var(--least-rows, 0px);
 }
 
 :root[data-sk-view='desktop'] .shell .start-page > .lobby > h2 {
@@ -207,7 +181,11 @@ textarea {
    fitted to a box of a definite height, not to its own content's, so a fractional height is never "over" (SC-N49).
    It must be able to shrink: a card that never does pushes the page past its box, the page's scrollbar comes
    and goes with the form above it and the form moves on every frame (journey 5 after other specs). */
-:root[data-sk-view='desktop'] .shell .start-page .start-top > .sk-start-card {
+:root[data-sk-view='desktop']
+  .shell
+  .start-page
+  .start-top
+  > .sk-start-card:not([data-sk-fit='scroll']) {
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -215,7 +193,7 @@ textarea {
 /* Where even the kit's floors leave the card over its box, the card is as high as its words and the page scrolls
    as a whole (the kit's fit: a screen at its floor scrolls, K168), instead of the card scrolling in a few lines. */
 :root[data-sk-view='desktop'] .shell .start-page .start-top > .sk-start-card[data-sk-fit='scroll'] {
-  flex-shrink: 0;
+  flex: 1 0 auto;
   min-height: min-content;
 }
 
@@ -225,7 +203,7 @@ textarea {
   display: grid;
   grid-template:
     'top board' minmax(min-content, 2fr)
-    'lobby board' minmax(var(--lobby-need), 1fr) / minmax(0, 2fr) minmax(0, 3fr);
+    'lobby board' 1fr / minmax(0, 2fr) minmax(0, 3fr);
   gap: var(--sk-space-2);
 }
 
@@ -237,18 +215,14 @@ textarea {
 }
 
 /* The card's content (fitted by the kit to the box it gets) never sets the row's least height: with 30 players the
-   row grew to the card's natural height and the page scrolled (SC-N49). */
-:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .start-top > .sk-start-card {
-  contain: size;
-}
-
-/* Beside the board the card at its floor sets the row's least height too, so the page scrolls as a whole there. */
+   row grew to the card's natural height and the page scrolled (SC-N49). At its floor the card does set it, so the
+   page scrolls as a whole there. */
 :root[data-sk-view='desktop']
   .shell
   .start-page:has(.board-screen)
   > .start-top
-  > .sk-start-card[data-sk-fit='scroll'] {
-  contain: none;
+  > .sk-start-card:not([data-sk-fit='scroll']) {
+  contain: size;
 }
 
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .lobby {

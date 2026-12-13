@@ -16,14 +16,14 @@
  *                 the plates for it. Returns the spots in px, the arena's height, the size to set as `--token`, and on
  *                 a phone the rows' shelves; null where nothing can be measured (a test's DOM has no size), so the
  *                 cases then stand in the middle.
- * Depends on:     react, ../lib/nextFrame.js, ./chatRoom.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
+ * Depends on:     react, @sc/ui, ./chatRoom.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
  *                 ./frontBox.js, ./frontGhost.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js, ./stageMarks.js
  */
 import { useDockView } from '@seasonal/kit/react';
+import { onNextFrame } from '@sc/ui';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 
-import { onNextFrame } from '../lib/nextFrame.js';
 import type { Layout, Spot } from './spots.js';
 import { DEFAULT_PARTS, FRONT_LEAST, preferredFront, type FrontParts } from './frontBox.js';
 import { measureFrontParts } from './frontGhost.js';
