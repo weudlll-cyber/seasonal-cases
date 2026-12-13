@@ -866,3 +866,7 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
 - **D149 — The demo show waits for the played match (2026-12-13).** Before its registration closes, before
   its first opening and before the show ends, the demo stays until its state has been asked for twice
   during that part. Only the played match asks; for a person who pressed the button nothing waits.
+- **D150 — The prize plaques follow the ceremony (2026-12-13).** During the ceremony a prize's plaque shows
+  its case and owner (or "not won") from the step that reveals the prize, and "in play" until then, for
+  every role and window. A prize found during the show keeps its plaque; where the show ended on an open
+  case before its "Owner" step, that plaque says "owner next" until the ceremony shows the prize.

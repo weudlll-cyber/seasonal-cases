@@ -33,6 +33,7 @@
 | 1.28 | 2026-12-07 | Task SC-N38, from the owner's decisions of 2026-12-07 (D125): the stage of design D5/D6, a raised stage with a curved bench for the back row and the screen on the wall above; on selection only the front row makes room; the label under the front case; the owner's badge with the artifact's season figure (§7). |
 | 1.29 | 2026-12-07 | Task SC-N39, from the owner's decisions of 2026-12-07 (D126): the stage of design F: no tables, one composition scaled to every PC arena, the slim prize row, the front case 1.7 times a row case, nothing but the front row moves while a case is open; the phone's rows of five on shelves under a sticky prize row, the opened case over the dimmed rows; the most cases is 36 (§3.1, §7). |
 | 1.30 | 2026-12-08 | Task SC-N40, from the owner's decisions of 2026-12-07 (D127): the meaning no larger than the label, the cases spread over the rows' full spans whatever their number, each owner plate directly under its own case at the kit's small text token or larger, the rows shifting by at most 0.03 H to make room (§7). |
+| 1.31 | 2026-12-13 | Task SC-N59, from the owner's decision of 2026-12-13: in the ceremony each prize plaque shows its winner as that prize is revealed (§3.5). |
 
 This document is the single valid concept. Every revision replaces it whole and adds a row above.
 Decisions in it are facts with a date; proposals are marked as proposals until the owner confirms them.
@@ -153,6 +154,9 @@ and guests are never offered it.
   the lower third ("not won" for a prize in an unclaimed case), confetti on the main prize; then
   "See the result". The pace (2.5 s per winner) and the motion stay as built and are admin
   settings (decided 2026-11-22).
+  The prize plaques above the stage follow it: each shows its case and owner from the moment the
+  ceremony reveals its prize, and reads "in play" until then (decided 2026-12-13). A prize found
+  during the show keeps what its plaque already says.
 - The result page, on the kit's result frame, lists the winners (prize slot, label, artifact,
   owner or "not won") as its placings, every case as its reveal, and all cases with their owners
   ("Unclaimed" where nobody claimed) below. The chronicle and the website's member summary never

@@ -9,6 +9,11 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.56 (D150)
+
+- **The prize plaques follow the ceremony:** each shows its case and winner the moment the ceremony reveals
+  that prize; before, every prize not found during the show read "in play" to the end.
+
 ## 1.2.0-rc.55 (kit v0.62.0, D146 to D149)
 
 - **The result page fits the owner's windows** (D148): at 1280x630 at 150 % the grid of 30 cases, the three
