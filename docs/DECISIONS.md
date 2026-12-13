@@ -870,3 +870,13 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   its case and owner (or "not won") from the step that reveals the prize, and "in play" until then, for
   every role and window. A prize found during the show keeps its plaque; where the show ended on an open
   case before its "Owner" step, that plaque says "owner next" until the ceremony shows the prize.
+- **D151 — Each size and behaviour is set in one place (2026-12-13).** The repair audit's places are
+  rebuilt at their cause, with the look unchanged: the PC placement of the front case, the opening, the
+  ceremony, the lower third and the arena is marked for the desktop view; a phone's plaques are short by
+  the script's mark; the result's reveal lays out its own cells; one rule breaks over-long words; the show
+  row's panel lies in the stage's grid row and is at most as high as the stage, and no header height is
+  measured; the stage's strip height stands once (`CHAT_FULL`).
+- **D152 — "All shows" counts its two rows from the rows (2026-12-13; changes the counting of D141).**
+  The panel's least height is its chrome, its first two rows as they are drawn and, where more follow, the
+  kit's "More below" line; before, a row was counted as 3.5 rem. The kit has no least rows for a list box,
+  so the measure is the game's, under `packages/ui/src/pending/` (BACKLOG 126).

@@ -9,6 +9,14 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.57 (D151, D152)
+
+- **A clean-up, the look unchanged:** each size and behaviour is set in one place (the repair audit's places:
+  prize plaques, phone layout, result page, over-long words, the show row's panel, the stage's strip height,
+  the size observers).
+- **"All shows"** counts its least height of two rows from the rows themselves, no longer from a guess (D152).
+- `master` merged into the branch (its cross-spawn range was on the branch already).
+
 ## 1.2.0-rc.56 (D150)
 
 - **The prize plaques follow the ceremony:** each shows its case and winner the moment the ceremony reveals

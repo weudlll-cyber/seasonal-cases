@@ -471,7 +471,12 @@ pnpm exec sk-compare --game cases --base <base-ref> --root C:/Users/weudl/season
   writes under `.local/compare-root/cases/<kit version>/` and a run deletes only folders that carry
   its `.sk-compare` marker; the redirected `USERPROFILE` is no longer needed. The `--run` must name
   the spec file (or pass `--capture <files>`), else the run is refused before anything is cloned.
-- Touches: a temporary clone of the base, ports 3980–5485 of the browser tests. Time: about 5 min.
+- Touches: a temporary clone of the base, ports 3980–5485 of the browser tests. Time: about 5 min on an
+  idle PC; over 20 min when other programs run.
+- On a loaded PC a run can end in `Timed out waiting 60000ms from config.webServer` or a capture step's
+  30 s wait (BACKLOG 127): look at the load first, then run again. A failed run keeps no pictures.
+- Telling a moved layout from text smoothing: decode both pictures with the kit's
+  `dist/testing/png.js` (`decodePng`) from a short `.mjs` script; Python here has no imaging library.
 - Output: the log's last lines list the changed screens; look at each `changed/*.png` (old left, new
   right).
 - After the merge only: the same `USERPROFILE=… pnpm exec sk-compare --clean cases` (not yet
