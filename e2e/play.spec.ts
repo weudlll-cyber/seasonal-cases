@@ -8,9 +8,12 @@
  *                 show" (apps/server/src/demoShow.ts plays it); the player takes the case left free,
  *                 every page goes to the stage when the show starts and to the result after the
  *                 ceremony. sk-play probes and pictures; a finding does not fail the test.
- * Depends on:     @playwright/test, @seasonal/kit/testing, ../apps/server/src/demoShow.js, ./helpers.js
+ *                 The run first reads the test server's build badge: game cases, this checkout's commit.
+ * Depends on:     node:child_process, @playwright/test, @seasonal/kit/testing, ../apps/server/src/demoShow.js, ./helpers.js
  */
-import { test, type Page } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+
+import { expect, test, type Page } from '@playwright/test';
 import { playMatch, type PlayScript } from '@seasonal/kit/testing';
 
 import { DEMO_PLAYER_CASE, DEMO_PLAYER_NAME, type DemoPhase } from '../apps/server/src/demoShow.js';
@@ -108,8 +111,12 @@ async function readDemo(page: Page): Promise<{ phase: DemoPhase; showId: string 
   return (await answer.json()) as { phase: DemoPhase; showId: string };
 }
 
-test('the demo show, played and watched', async ({ browser, baseURL }) => {
+test('the demo show, played and watched', async ({ browser, baseURL, request }) => {
   // Twelve windows watch: a run takes ten to thirteen minutes on the owner's PC.
   test.setTimeout(1_200_000);
+  // Nothing is measured on a server that is not Cases at this checkout: its build badge first.
+  const badge: unknown = await (await request.get('http://127.0.0.1:3980/healthz')).json();
+  const commit = execFileSync('git', ['rev-parse', 'HEAD']).toString().trim();
+  expect(badge).toMatchObject({ game: 'cases', commit });
   await playMatch(browser, script(), { context: { baseURL: baseURL ?? '' } });
 });

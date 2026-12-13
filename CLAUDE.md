@@ -219,6 +219,18 @@ The four rules of the kit HANDBOOK of that name (K125):
 - A website-mode part is looked at in the local preview before a merge (README "The local
   website-mode preview"); the real shared call only on the website.
 
+## Sessions on the owner's machine
+
+Owner rule of 2026-12-14: several games run sessions on one machine, and a session uses only its own.
+
+- Cases's ports: development client 5470 with server 3970; website-mode preview 4420 with server 3991
+  (its client 5486). The browser tests' own servers: 3980, 5480, 3990, 5485. Never another game's port.
+- Cases's folders outside the repository: `C:\Users\weudl\SeasonalPlay\cases\` (played matches) and
+  `C:\Users\weudl\SeasonalCompare\cases\` (comparisons). Never another game's folder.
+- Before every measurement or played run, read the server's build badge (`/healthz`): `game` is `cases`
+  and `commit` is the head under test (HOW-TO-CHECK 0). If not, nothing is measured, and the report says
+  so. `pnpm play` checks it itself.
+
 ## Working cheaply
 
 Fewer tokens, without testing or checking less (DECISIONS D54). Which checks to run, never again

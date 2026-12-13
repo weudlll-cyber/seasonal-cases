@@ -13,6 +13,28 @@ means it is taken from earlier sheets, the README or the code, and was not run f
 Long output goes to a file under the git-ignored `.local/logs/`; read only the failing part (search
 or tail), never a passing run's whole output.
 
+## Before any measurement
+
+### 0. Own ports, own folders, the build badge
+
+```sh
+curl -s http://127.0.0.1:3970/healthz
+```
+
+```sh
+git rev-parse HEAD
+```
+
+- When: before every measurement or played run (CLAUDE.md "Sessions on the owner's machine"). The
+  preview's server: `http://127.0.0.1:3991/games/cases/healthz`.
+- The first answers `{"status":"ok","game":"cases","version":"<version>","commit":"<sha>"}`; `game` must
+  be `cases` and `commit` the second command's line. The commit is the one the server was started at:
+  restart a server after a commit. If they differ, do not measure and say so in the report.
+- Cases's ports: 5470/3970 (development), 4420/3991/5486 (preview), 3980/5480/3990/5485 (browser
+  tests). Its folders: `SeasonalPlay\cases\` and `SeasonalCompare\cases\` in the home folder.
+- `pnpm play` reads the badge of its own server and fails on any other.
+- Verified 2026-12-14 (the server test of the answer).
+
 ## Fast checks of a change (tier 1)
 
 ### 1. Unit tests of one package
@@ -274,8 +296,8 @@ pnpm dev > .local/logs/<task>-dev.txt 2>&1
 curl -s http://127.0.0.1:3970/healthz
 ```
 
-- Start the first in the background; the second answers `{"status":"ok","version":"<version>"}`,
-  the version the server runs (the build badge's number). Stop: stop the background task.
+- Start the first in the background; the second answers the build badge (entry 0). Stop: stop the
+  background task.
 - Ports: server 127.0.0.1:3970, client 5470 (the game at http://localhost:5470, `/admin`), the
   stand-in website 5380 (D121). Database: the owner's development PostgreSQL (`sc-dev-postgres-1`,
   127.0.0.1:5570, `apps/server/dev.env`). Mails: Mailpit, UI on 8570.
