@@ -55,7 +55,7 @@ export function Lobby({ signature }: { signature: string }) {
   return (
     <section className="sk-panel lobby" aria-label="All shows">
       <h2>All shows</h2>
-      <ScrollBox className="lobby-scroll" boxRef={listBox}>
+      <ScrollBox className="lobby-scroll" boxRef={listBox} wholeRows>
         <ul className="lobby-list">
           {shows.map((s) => (
             <li key={s.id}>

@@ -181,7 +181,7 @@ export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardP
       </header>
       {/* Not a fixed part of the fit: the cases scroll in their own box, which takes what the head and the
           table leave, and what it holds beyond its box is no overflow of the screen. */}
-      <ScrollBox className="board-scroll" boxRef={casesBox}>
+      <ScrollBox className="board-scroll" boxRef={casesBox} wholeRows>
         <ol className="board-grid">
           {entries.map((entry) => (
             <BoardCaseCard

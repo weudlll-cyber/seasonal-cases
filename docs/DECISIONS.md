@@ -857,3 +857,5 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
 - **D146 — A played match proves a change of a screen (kit K171, adopted 2026-12-13).** Kit v0.61.0 is
   adopted: the played demo show (`pnpm play`) with its hard cases, the stop-point rule for every part that
   shrinks or grows (HOW-TO-CHECK 24), and the nightly played match.
+- **D147 — A list box shows whole rows only (kit K173, adopted 2026-12-13).** Kit v0.62.0 is adopted:
+  `wholeRows` on the registration board's and the lobby's scroll boxes. No rule of its own here.

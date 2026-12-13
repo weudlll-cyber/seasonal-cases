@@ -254,6 +254,7 @@ pnpm play
 | "All shows" on the start page | gives way to the card  | two rows and the "More below" line (D141)                   |
 | Owner tag's medal             | with the arena         | none (BACKLOG 124)                                          |
 | Prize plaques on a PC         | share the row          | none (BACKLOG 124)                                          |
+| Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                |
 
 ## The servers on this PC
 
