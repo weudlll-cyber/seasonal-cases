@@ -148,6 +148,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Journey 1 read the front's meaning while it was still held empty and took a blank for a prize (red in
   CI 48157964670, journey 2 red after it); it now waits for the revealed meaning. CI on the final head:
   e2e red only for `stageSizes.spec.ts` (BACKLOG 106), everything else green.
+- **SC-N58 (2026-12-12):** the stage's fit does not grow (`grow: false`, D145, BACKLOG 122 closed); the arena plans on the next frame after a resize; the early-end question in the phone panel is whole at a 32 px root font; 1.2.0-rc.54. BACKLOG 123 open. The earlier picture runs on the owner's disk were deleted; the played-through show is in `SeasonalCompare\cases\SC-N58-show`.
 - **SC-N57 (2026-12-12):** `1.2.0-rc.53`, kit v0.60.6 (D143, D144, BACKLOG 121). Where the PC stage lacks height the chat strip gets lower (never under 100 px), then the screen (half its full height at least, else gone), then the cases; the front edge is gone, the rows stand on the stage's bottom, the gap to the chat is `--sk-space-1`. `e2e/stageSizes.spec.ts` holds the numbers, `e2e/stageFill.spec.ts` measures them. Pictures before and after: `C:\Users\weudl\SeasonalCompare\cases\SC-N57-before\` and `SC-N57-after\`.
 - **SC-N54 (2026-12-12):** `1.2.0-rc.52`, kit v0.60.5 (adopted in the addendum: the strip is 1.375rem, "All shows" counts its room with the kit tokens and sets no strip of its own, D141 note) (D142). Words stay whole at a 16 px and a 32 px root font: `overflow-wrap: anywhere` is replaced by `break-word` in the game's rules and boxes got rem least widths or wrapping rows (BACKLOG 120). A phone plaque row that covers half of the stage area or more is not pinned (`data-plaques="free"`); at 320x568 and 32 px the stage area is 93 to 125 px (the kit's header and docked chat), the board is reached by scrolling. The kit probe (`e2e/signProbe.spec.ts`, now narrowed by `SK_PROBE_ONLY` and `SK_PROBE_SCREENS`, `SK_WINDOWS_COMPARE=1` adds 1280x630 and 1279x663): all sign numbers 0 at 1920x950, 1280x630, 1279x663, 390x844 and 320x568, 16 px and 32 px; one loop notice that depends on the order of window changes is the kit's, BACKLOG 116. Sheets: `C:\Users\weudl\SeasonalCompare\cases\SC-N54-sheets\`.
 - **SC-N53 (2026-12-12):** `1.2.0-rc.51`, kit v0.60.4 (D141). `--sk-scroll-fade` is gone (the strip is the box's
@@ -405,7 +406,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.60.6, newest v0.60.6, current` (`pnpm kit:check`, 2026-12-12, end of task SC-N57; v0.60.6 is adopted (SC-N57);
+- **Kit:** `kit: pinned v0.60.6, newest v0.61.0, 1 release behind` (`pnpm kit:check`, 2026-12-13, end of task SC-N58; v0.60.6 is adopted (SC-N57);
   v0.60.5 is adopted (SC-N54 entry); v0.60.4 is adopted (SC-N53 entry, D141); v0.60.3 is adopted (SC-N52 entry, D140); v0.60.2 is adopted (SC-N50 entry); v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is
   adopted, D129); the pin changes only on the owner's word,
@@ -497,7 +498,7 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 
 ## Needs the owner's word
 
-- **The stage text of a player (BACKLOG 122, SC-N57):** may the stage's fit switch the kit's growth off again (`grow: false`)? Proposal: yes; players then see the same case sizes as the organiser.
+- **The organiser's stage at the fit's floor (BACKLOG 123, SC-N58):** on a PC it is drawn at 0.6, a player's at 1, so SC-N58's number "player's fit not above the organiser's" is not met. Proposal: the game puts stage and host bar in one fit part (the organiser then gets 1 as well, its texts and front case larger), or the kit fixes its measure first.
 
 - The stage of design F (SC-N39, D126), forks taken where the decision is silent, each to be confirmed
   or changed: the commitment stays at the prize row's end (the show's row exists only while live and

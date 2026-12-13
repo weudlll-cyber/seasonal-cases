@@ -850,3 +850,7 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   lowest name line: the rows stand on the stage's bottom. The gap between the host bar (for a player, the stage)
   and the chat strip is the kit's smallest spacing token (`--sk-space-1`). The front case keeps its spot and may
   lie over the dimmed rows and plates.
+- **D145 — The stage's fit does not grow (owner, 2026-12-12).** The stage screen's fit passes the kit's
+  `grow: false`, for every role: a player's stage, which has no host bar, is not drawn larger than at scale 1.
+  Only the stage; every other screen keeps the kit's default. Shrinking, the floors, the reader's root font and
+  the 44 px targets are unchanged, and D143 and D144 stand.

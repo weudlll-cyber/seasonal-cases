@@ -9,6 +9,13 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.54 (kit v0.60.6, D145)
+
+- **The stage does not grow** (D145): a player's stage is drawn at most at scale 1, so its cases and screen are no
+  smaller than the organiser's. After a resize the cases are placed on the next frame.
+- **The early-end question on a phone with large text** is whole again: its answers stand one under the other where
+  the pair does not fit (at 390 px and a 32 px root font it was cut off on the left).
+
 ## 1.2.0-rc.53 (kit v0.60.6, D143, D144)
 
 - **The stage screen is half its height or gone** (D143): where the stage lacks height, the docked chat strip gets lower first (never under the kit's 100 px), then the screen keeps its proportions down to half its full height, then it is left out, and only then the cases get smaller.

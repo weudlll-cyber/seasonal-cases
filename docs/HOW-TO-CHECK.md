@@ -27,7 +27,9 @@ pnpm exec vitest run packages/domain --reporter=dot
 - Time: about 10 s for `packages/domain`; `apps/web` about 2 min.
 - Output: dots; failures with file and line.
 - A failure: the `FAIL` block names the test and the assertion; fix the cause, do not re-run.
-- Verified 2026-12-09.
+- `Failed to start forks worker` or 5 s timeouts across unrelated files mean a loaded PC (Windows Defender
+  scanning), not the change: start it alone (no typecheck or lint beside it) with `--maxWorkers=4`.
+- Verified 2026-12-13.
 
 ### 2. Unit tests of a few files in the web app
 
