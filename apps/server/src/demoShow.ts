@@ -43,7 +43,14 @@ export const DEMO_TIMES = {
   open: 4500,
   owner: 4500,
   back: 3500,
+  // How often a part held for a watcher looks again.
+  hold: 1000,
 } as const;
+
+// A watcher (the played match asks for the state) has the demo stay in a part until it has asked twice
+// during it: its round of pictures over twelve windows can take over a minute, longer than a part. Who
+// only looks on never asks, so nothing waits.
+const READS_PER_PART = 2;
 
 // The cases the director opens, the player's among them (its owner step shows their badge).
 const OPENED = [3, 8, DEMO_PLAYER_CASE, 14, 19, 22] as const;
@@ -52,6 +59,8 @@ interface Cue {
   readonly after: number;
   readonly run: () => Outcome | null;
   readonly phase?: DemoPhase;
+  // The last step of what is seen now: a watcher is waited for before it (the board, the stage, the play).
+  readonly ends?: true;
 }
 
 const actorOf = (name: string): Actor => ({ id: `demo-${name}`, name });
@@ -64,6 +73,7 @@ function registrationCues(shows: ShowService, id: string, by: Actor): Cue[] {
   const owners = DEMO_OWNERS.map((name, i) => claim(name, i + 1, DEMO_TIMES.claim));
   const lastOne: Cue = {
     after: DEMO_TIMES.registration,
+    ends: true,
     run: () => {
       // A player holds one claim, the latest: who moved on to another case left this one free.
       const held = new Map(shows.get(id)?.claims.map((c) => [c.player.id, c.caseNumber]));
@@ -88,14 +98,19 @@ function directionCues(shows: ShowService, id: string, by: Actor): Cue[] {
       after: i === 0 ? DEMO_TIMES.begin : DEMO_TIMES.back,
       run: () => shows.select(id, by.id, n),
     },
-    { after: DEMO_TIMES.select, run: () => shows.step(id, by.id, 'open'), phase: 'play' },
+    {
+      after: DEMO_TIMES.select,
+      run: () => shows.step(id, by.id, 'open'),
+      phase: 'play',
+      ...(i === 0 && { ends: true }),
+    },
     { after: DEMO_TIMES.open, run: () => shows.step(id, by.id, 'owner') },
     { after: DEMO_TIMES.owner, run: () => shows.step(id, by.id, 'return') },
   ]);
   return [
     { after: DEMO_TIMES.stage, run: () => shows.begin(id, by.id) },
     ...opened,
-    { after: DEMO_TIMES.back, run: () => shows.endShow(id, by.id), phase: 'ceremony' },
+    { after: DEMO_TIMES.back, run: () => shows.endShow(id, by.id), phase: 'ceremony', ends: true },
   ];
 }
 
@@ -111,22 +126,31 @@ export function demoShow(shows: ShowService, log: (message: string) => void): De
   let showId: string | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
+  // How often the state was asked for during this part, and whether anybody asked at all.
+  let reads = 0;
+  let watched = false;
+
   const stop = (): void => {
     clearTimeout(timer);
   };
   // One cue after the other; a refused step ends the demo where it is.
-  const play = (cues: readonly Cue[], at: number): void => {
+  const play = (cues: readonly Cue[], at: number, after = cues[at]?.after): void => {
     const cue = cues[at];
     if (cue === undefined) return;
     timer = setTimeout(() => {
+      if (cue.ends === true && watched && reads < READS_PER_PART) {
+        play(cues, at, DEMO_TIMES.hold);
+        return;
+      }
       const outcome = cue.run();
       if (outcome !== null && !outcome.ok) {
         log(`demo show stopped: ${outcome.error}`);
         return;
       }
+      if (cue.phase !== undefined && cue.phase !== phase) reads = 0;
       phase = cue.phase ?? phase;
       play(cues, at + 1);
-    }, cue.after);
+    }, after);
   };
 
   return {
@@ -139,10 +163,16 @@ export function demoShow(shows: ShowService, log: (message: string) => void): De
       if (!opened.ok) return opened;
       showId = id;
       phase = 'registration';
+      reads = 0;
+      watched = false;
       play([...registrationCues(shows, id, by), ...directionCues(shows, id, by)], 0);
       return opened;
     },
-    state: () => ({ phase, showId }),
+    state: () => {
+      reads += 1;
+      watched = true;
+      return { phase, showId };
+    },
     stop,
   };
 }

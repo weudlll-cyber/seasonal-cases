@@ -28,7 +28,7 @@ pnpm exec vitest run packages/domain --reporter=dot
 - Output: dots; failures with file and line.
 - A failure: the `FAIL` block names the test and the assertion; fix the cause, do not re-run.
 - `Failed to start forks worker` or 5 s timeouts across unrelated files mean a loaded PC (Windows Defender
-  scanning), not the change: start it alone (no typecheck or lint beside it) with `--maxWorkers=4`.
+  scanning, or another project's run), not the change: start it alone (no typecheck or lint beside it) with `--maxWorkers=4`.
 - Verified 2026-12-13.
 
 ### 2. Unit tests of a few files in the web app
@@ -234,9 +234,11 @@ pnpm play
   there in `pnpm dev` for the owner to watch) and follows it from registration to the result.
 - Touches: nothing outside the process; the pictures and `index.html`, `summary.md`, `findings.json` go to
   `SeasonalPlay/cases` in the home folder (`SK_PLAY_OUT` else). A new run deletes the previous one.
-- Time: about 3 min for the day's windows. Alone on the PC (twelve browser windows).
+- Time: 10 to 13 min for the day's windows. Alone on the PC (twelve browser windows); stop a dev server on
+  port 5380 first. The demo waits in a part until the run has looked at it (D149).
 - Nightly on GitHub: `.github/workflows/play.yml` (`SK_PLAY_SET=night`, the pictures kept one day).
-- Not yet verified.
+- Verified 2026-12-13 on the PC: all five parts pictured (registration, stage, play, ceremony, result). Short
+  moments are missed, and a part's last picture can show the next one. The nightly run has not run yet.
 
 #### Where a part stops shrinking or growing (Cases)
 

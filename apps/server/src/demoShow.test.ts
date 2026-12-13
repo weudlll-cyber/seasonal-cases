@@ -53,6 +53,17 @@ describe('the demo show', () => {
     expect(model?.owners?.every((o) => o !== null)).toBe(true);
   });
 
+  it('stays in a part until a watcher has asked twice during it', () => {
+    const demo = demoShow(service(), () => undefined);
+    demo.start(OLGA);
+    expect(demo.state().phase).toBe('registration');
+    vi.advanceTimersByTime(600_000);
+    // The second question, and only then the show goes on.
+    expect(demo.state().phase).toBe('registration');
+    vi.advanceTimersByTime(2000);
+    expect(demo.state().phase).toBe('stage');
+  });
+
   it('stops where a step is refused', () => {
     const shows = service();
     const log: string[] = [];

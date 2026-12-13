@@ -863,3 +863,6 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   window, no size rule: in the grid of cases the number stands beside the gem and a prize's name under
   both; a prize row has its case in the first line and the owner on a line of their own. The kit's fit is
   not switched on for this frame: with "All cases" below the first part it goes to its floor at every size.
+- **D149 — The demo show waits for the played match (2026-12-13).** Before its registration closes, before
+  its first opening and before the show ends, the demo stays until its state has been asked for twice
+  during that part. Only the played match asks; for a person who pressed the button nothing waits.

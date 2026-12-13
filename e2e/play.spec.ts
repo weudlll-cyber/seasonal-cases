@@ -47,6 +47,8 @@ function script(): PlayScript {
   let onStage = false;
   let endedAt = 0;
   let last: DemoPhase = 'registration';
+  let demo: { phase: DemoPhase; showId: string } = { phase: 'idle', showId: '' };
+  let asks = 0;
   return {
     game: 'cases',
     roles: [
@@ -61,17 +63,21 @@ function script(): PlayScript {
       await host.goto('/admin');
       await host.getByRole('button', { name: 'Start demo show' }).click();
       await host.waitForURL((url) => url.pathname === '/');
-      // The other roles' pages showed no show yet: they load the registration board.
-      for (const { role, page } of opened) if (role !== 'host') await page.reload();
+      // Asking has the demo wait in its part until it has been watched (demoShow.ts), so it is asked
+      // before anything slow.
+      demo = await readDemo(host);
+      // Every other page (the organiser's other windows too) showed no show yet: it loads the board.
+      // All at once: one after the other they take longer than a part of the show.
+      await Promise.all(opened.filter((o) => o.page !== host).map((o) => o.page.reload()));
     },
     phase: async (pages) => {
-      const state = (await (
-        await (pages['host'] as Page).request.get('/api/dev/demo-show')
-      ).json()) as {
-        phase: DemoPhase;
-        showId: string;
-      };
-      if (state.phase !== 'idle') last = state.phase;
+      asks += 1;
+      // The second look is the first after the button: it does not ask, so that its pictures are of
+      // the registration board the demo still shows.
+      if (asks !== 2) demo = await readDemo(pages['host'] as Page);
+      // The first look is before the button: not yet the registration, whose pictures are of the board.
+      if (asks === 1) return 'before';
+      if (demo.phase !== 'idle') last = demo.phase;
       const player = pages['player'] as Page;
       if (last === 'registration' && !claimed) {
         const free = player.getByTitle(`Pick case ${String(DEMO_PLAYER_CASE)}`);
@@ -83,20 +89,27 @@ function script(): PlayScript {
       }
       if (last !== 'registration' && !onStage) {
         onStage = true;
-        for (const { page } of opened) await page.goto('/show');
+        await Promise.all(opened.map((o) => o.page.goto('/show')));
       }
       if (last !== 'ceremony') return last;
       endedAt ||= Date.now();
       if (Date.now() - endedAt < CEREMONY_MS) return 'ceremony';
-      for (const { page } of opened) await showResult(page, state.showId);
+      await Promise.all(opened.map((o) => showResult(o.page, demo.showId)));
       opened.length = 0;
       return 'result';
     },
-    declared: {},
+    // The case's number has its own size on purpose (DECISIONS D100), as the sweep declares it.
+    declared: { intendedTextSizes: [{ selector: '.cp-number', decision: 'D100' }] },
   };
 }
 
+async function readDemo(page: Page): Promise<{ phase: DemoPhase; showId: string }> {
+  const answer = await page.request.get('/api/dev/demo-show');
+  return (await answer.json()) as { phase: DemoPhase; showId: string };
+}
+
 test('the demo show, played and watched', async ({ browser, baseURL }) => {
-  test.setTimeout(900_000);
+  // Twelve windows watch: a run takes ten to thirteen minutes on the owner's PC.
+  test.setTimeout(1_200_000);
   await playMatch(browser, script(), { context: { baseURL: baseURL ?? '' } });
 });

@@ -9,14 +9,14 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
-## 1.2.0-rc.55 (kit v0.62.0, D146 to D148)
+## 1.2.0-rc.55 (kit v0.62.0, D146 to D149)
 
 - **The result page fits the owner's windows** (D148): at 1280x630 at 150 % the grid of 30 cases, the three
   prizes and the button stand whole; before, grid and prizes ran under the bottom of the screen.
 - **Whole rows** (D147): the registration board and "All shows", where they scroll, show no row cut in half
   above "More below".
 - **Demo show** (development only): the admin page's "Start demo show" plays a whole show by itself, 30 cases
-  with long made-up names and one case left for a player.
+  with long made-up names and one case left for a player. It waits while the played match is looking (D149).
 - **Played match**: `pnpm play` watches the demo show in every role and window; it runs nightly on GitHub.
   The moving parts are marked for it.
 
