@@ -3,8 +3,7 @@
  * @brief  Measures the stage's arena and returns the plan: where each case sits, how wide a case is, how
  *         wide the case at the front is, and on a PC the stage set the rows stand on.
  *
- * Responsibility: read the arena's box (on a phone its width and the screen's height in sight), the root
- *                 font and the screen's fit scale, hand them to the plan (./rowsPlan.ts on a PC, D126;
+ * Responsibility: hand what the screen is now (./arenaReading.ts) to the plan (./rowsPlan.ts on a PC, D126;
  *                 ./phonePlan.ts on a phone, D118), give the front case's width to ./front.css as
  *                 `--front-cw` on the stage (on a PC also its column's place, `--front-bottom`, and the
  *                 owner tag's medal and box, `--tag-medal`, `--tag-bottom`, `--tag-end`, `--tag-width`,
@@ -17,7 +16,7 @@
  *                 a phone the rows' shelves; null where nothing can be measured (a test's DOM has no size), so the
  *                 cases then stand in the middle.
  * Depends on:     react, @sc/ui, ./chatRoom.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
- *                 ./frontBox.js, ./frontGhost.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js, ./stageMarks.js
+ *                 ./arenaReading.js, ./frontBox.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js, ./stageMarks.js
  */
 import { useDockView } from '@seasonal/kit/react';
 import { onNextFrame } from '@sc/ui';
@@ -25,37 +24,21 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 
 import type { Layout, Spot } from './spots.js';
-import { DEFAULT_PARTS, FRONT_LEAST, preferredFront, type FrontParts } from './frontBox.js';
-import { measureFrontParts } from './frontGhost.js';
+import { read, type Reading } from './arenaReading.js';
+import { FRONT_LEAST, preferredFront } from './frontBox.js';
 import { planPhone } from './phonePlan.js';
 import { PHONE_LEVELS, plateLevels, platesFor, type PlateSlot } from './plates.js';
 import { boxOf, CASE_RATIO, widestPlate, type Box } from './caseBox.js';
 import { planWithChat } from './chatRoom.js';
 import type { RowsPlan } from './rowsPlan.js';
-import { chatGiven, giveChat, placeTag } from './stageMarks.js';
+import { giveChat, placeTag } from './stageMarks.js';
 import type { StageShape } from './rowsShape.js';
-import { tagMedal, type TagBox } from './ownerTag.js';
+import type { TagBox } from './ownerTag.js';
 
-// The scrollbar's width is always kept free, so the layout does not flip when one appears.
-const SCROLLBAR = 17;
 // A phone (the kit's view, `useDockView`): the rows scroll down with the screen; the front case stands over them in
 // the part of the screen in sight under the prize row (./stageParts.css), with its label and meaning
 // (about 150 px) and the owner's badge under it (about 96 px).
 const PHONE_EXTRAS = 150 + 96;
-
-interface Reading {
-  readonly width: number;
-  readonly height: number;
-  // The scrollbar's width kept free: a phone's, else 0.
-  readonly reserve: number;
-  readonly fontPx: number;
-  readonly fit: number;
-  // On a phone: the screen's height in sight under the prize row, for the front case; else null.
-  readonly free: number | null;
-  // The text parts of the front case, as the page's CSS sizes them.
-  readonly parts: FrontParts;
-  readonly key: string;
-}
 
 export type ArenaLayout = Layout & {
   // The value of `--token`: the case's stand width before the fit scale.
@@ -85,44 +68,6 @@ export type ArenaLayout = Layout & {
   // null on a phone, whose size the shelves' pitch gives.
   limit: RowsPlan['limit'] | null;
 };
-
-/** What the screen is now, or null where there is nothing to measure. */
-function read(scroller: HTMLElement, count: number, phone: boolean): Reading | null {
-  // Only a phone's arena scrolls (down); the PC arena never does, so its whole box is planned (D120).
-  const reserve = phone ? SCROLLBAR : 0;
-  const width = scroller.offsetWidth - reserve;
-  const screen = scroller.closest<HTMLElement>('.stage-screen');
-  const stage = scroller.closest<HTMLElement>('.stage');
-  if (width <= 0 || screen === null || stage === null) return null;
-  const left = Math.round(screen.clientHeight - stage.offsetTop);
-  // A phone's rows take the height they need: the screen scrolls (./phonePlan.ts). A PC's arena is read
-  // with the chat strip at its full height: what the strip gives now is taken off (D143, ./chatRoom.ts).
-  const height = phone ? left : scroller.offsetHeight - chatGiven(stage);
-  if (height <= 0) return null;
-  const fontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
-  const free = phone ? left : null;
-  // The owner tag's medal on a PC (D131, ./ownerTag.ts), set before the tag is measured at it.
-  if (phone) stage.style.removeProperty('--tag-medal');
-  else stage.style.setProperty('--tag-medal', `${String(tagMedal(height))}px`);
-  const parts = measureFrontParts(stage) ?? DEFAULT_PARTS;
-  const { gem, label, meaning, badge, badgeW } = parts;
-  const key = [
-    count,
-    phone,
-    width,
-    height,
-    fontPx,
-    fit,
-    free,
-    gem,
-    label,
-    meaning,
-    badge,
-    badgeW,
-  ].join(':');
-  return { width, height, reserve, fontPx, fit, free, parts, key };
-}
 
 /** The two plans (idle: nothing at the front; held: a case at the front, D119), the front's width and,
  * on a PC, its column's bottom (px above the arena's bottom). */

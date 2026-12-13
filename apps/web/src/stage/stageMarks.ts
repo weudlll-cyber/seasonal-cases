@@ -5,7 +5,7 @@
  *
  * Responsibility: DOM writes only. `placeTag` sets the owner tag's box (./ownerBadge.css); `giveChat` sets
  *                 the kit's docked strip lower than the stage's own where the stage lacks height (D143,
- *                 ./chatRoom.ts) and takes it back; `chatGiven` reads what is given now.
+ *                 ./chatRoom.ts) and takes it back.
  * Depends on:     ./chatRoom.js, ./ownerTag.js (type)
  */
 import { CHAT_FULL } from './chatRoom.js';
@@ -26,19 +26,10 @@ export function placeTag(stage: HTMLElement, tag: TagBox | null, height: number)
   stage.style.setProperty('--tag-width', px(tag.x1 - tag.x0));
 }
 
-/** How many px the chat strip gives the stage now, kept on the shell beside the kit's property. */
-export const chatGiven = (stage: Element): number =>
-  Number(stage.closest<HTMLElement>('.shell')?.dataset['chatGive'] ?? 0);
-
 /** Sets the kit's docked strip `give` px lower than the stage's own (D134, D143); 0 takes it back. */
 export function giveChat(stage: Element | null, give: number): void {
   const shell = stage?.closest<HTMLElement>('.shell');
   if (shell === null || shell === undefined) return;
-  if (give === 0) {
-    delete shell.dataset['chatGive'];
-    shell.style.removeProperty('--sk-dock-strip-height');
-    return;
-  }
-  shell.dataset['chatGive'] = String(give);
-  shell.style.setProperty('--sk-dock-strip-height', `${String(CHAT_FULL - give)}px`);
+  if (give === 0) shell.style.removeProperty('--sk-dock-strip-height');
+  else shell.style.setProperty('--sk-dock-strip-height', `${String(CHAT_FULL - give)}px`);
 }
