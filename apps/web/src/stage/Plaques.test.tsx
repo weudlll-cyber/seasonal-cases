@@ -2,12 +2,14 @@
  * @file   apps/web/src/stage/Plaques.test.tsx
  * @brief  Tests the prize plaques from a given view: in play, found with the owner still to come,
  *         found with the owner named, the plaque lit at the front, the short state, a tap showing the
- *         full name (D126), the commitment.
+ *         full name (D126), the commitment; after the end, each winner only once the ceremony has
+ *         shown its prize (D150).
  */
+import type { PublicShowView } from '@sc/contracts';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { KEY, LEAF, liveView, STONE } from '../testing/views.js';
+import { figureFor, KEY, LEAF, liveView, resultOf, STONE } from '../testing/views.js';
 import { Plaques, plaques } from './Plaques.js';
 
 afterEach(cleanup);
@@ -43,6 +45,48 @@ describe('plaques', () => {
 
   it('has no plaque for the artifact without a prize, however often it is found', () => {
     expect(rows(liveView('open', LEAF))).toHaveLength(2);
+  });
+});
+
+// Three prizes, all still in closed cases when the show ends.
+const CROWN = { id: 'prize-3', name: 'Frost Crown', season: 'winter', prizeSlot: 3 } as const;
+const ended = (): PublicShowView => {
+  const base = liveView('idle');
+  const result = resultOf(true);
+  const third = {
+    slot: 3,
+    label: '',
+    artifact: CROWN,
+    caseNumber: 11,
+    ownerName: null,
+    ownerFigure: figureFor('nobody'),
+  };
+  return {
+    ...base,
+    state: 'ended',
+    artifactTable: [STONE, KEY, CROWN, LEAF],
+    result: { ...result, winners: [...result.winners, third] },
+  };
+};
+
+describe('the plaques in the ceremony', () => {
+  const statuses = (shown: number) => plaques(ended(), shown).map((p) => p.status);
+
+  it('are all in play before the ceremony has shown a prize', () => {
+    expect(statuses(0)).toEqual(['in play', 'in play', 'in play']);
+  });
+
+  it('show prize 3 alone once it is revealed, then prize 2, then all', () => {
+    expect(statuses(1)).toEqual(['in play', 'in play', 'case 11 · not won']);
+    expect(statuses(2)).toEqual(['in play', 'case 9 · bot-9', 'case 11 · not won']);
+    expect(statuses(3)).toEqual(['case 4 · Ana', 'case 9 · bot-9', 'case 11 · not won']);
+  });
+
+  it('keep an owner not yet shown in play for the ceremony', () => {
+    const atOpen: PublicShowView = { ...liveView('open'), state: 'ended' };
+    expect(plaques(atOpen)[0]?.status).toBe('case 7 · owner next');
+    const atOwner: PublicShowView = { ...liveView('owner'), state: 'ended' };
+    expect(plaques(atOwner)[0]?.status).toBe('case 7 · Ana');
   });
 });
 

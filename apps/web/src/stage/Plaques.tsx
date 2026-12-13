@@ -8,7 +8,9 @@
  *                 is still in a closed case), "case 12 · owner next" (its case has been opened, its
  *                 owner is not public yet) and "case 9 · Ana" (its owner is public: the name is
  *                 written only where ./ownerRule.ts says so, D103, with the winner's player figure,
- *                 D128; "not won" for a case nobody claimed, D34). The plaque of the case open at the front glows. Where a plaque is
+ *                 D128; "not won" for a case nobody claimed, D34). After the end each plaque takes its
+ *                 winner from the result only once the ceremony (./Ceremony.tsx) has shown that prize
+ *                 (D150). The plaque of the case open at the front glows. Where a plaque is
  *                 narrower than its full text (./usePlaqueFit.ts) it shows the dot, the number and the
  *                 short state ("in play", "owner next" or the winner), with the full name and state as
  *                 its text and title; on a phone every plaque is short and the row swipes sideways
@@ -16,7 +18,7 @@
  *                 plaque for the artifact without a prize: it has no prize to find. The commitment
  *                 stays at the row's end.
  * Depends on:     react, @sc/contracts, @sc/ui, @seasonal/kit/react, ../lib/PlayerFigure.js,
- *                 ./ownerRule.js, ./usePlaqueFit.js
+ *                 ./Ceremony.js (its order), ./ownerRule.js, ./usePlaqueFit.js
  */
 import { prizeTitle, winnerText, type Artifact, type PublicShowView } from '@sc/contracts';
 import { shortCommitment } from '@sc/ui';
@@ -24,6 +26,7 @@ import { useScrollTabStop } from '@seasonal/kit/react';
 import { useState } from 'react';
 
 import { PlayerFigure } from '../lib/PlayerFigure.js';
+import { ceremonyOrder } from './Ceremony.js';
 import { ownerRevealed } from './ownerRule.js';
 import { usePlaqueFit } from './usePlaqueFit.js';
 
@@ -45,24 +48,55 @@ export interface Plaque {
 
 const OPEN_AT_FRONT = new Set(['open', 'owner']);
 
-/** The plaques, computed from the view alone: the prize artifacts in slot order. */
-export function plaques(show: PublicShowView): Plaque[] {
+/** Where a prize is, as far as the plaque may say it. */
+interface Found {
+  readonly caseNumber: number;
+  readonly ownerName: string | null;
+  readonly ownerFigure: string | null;
+  // Whether the owner is public here.
+  readonly named: boolean;
+}
+
+/**
+ * A prize's case: as the ceremony has shown it, else as play found it. The ended view still hides an
+ * unopened case's content, so that prize stays in play until its turn; and a case the show ended on
+ * before its Owner step keeps its owner for the ceremony too.
+ */
+function foundAt(show: PublicShowView, artifact: Artifact, shown: number): Found | null {
+  const { result } = show;
+  if (result !== null) {
+    const won = ceremonyOrder(result)
+      .slice(0, shown)
+      .find((w) => w.artifact.id === artifact.id);
+    if (won !== undefined) return { ...won, named: true };
+  }
+  const holder = show.cases.find((c) => c.artifact?.id === artifact.id);
+  if (holder === undefined) return null;
+  const inPlay = show.state === 'ended' ? { ...show, state: 'live' as const } : show;
+  const named = ownerRevealed(inPlay, holder);
+  return { ...holder, caseNumber: holder.number, named };
+}
+
+/**
+ * The plaques, computed from the view and `shown`, the number of winners the ceremony has shown so
+ * far: the prize artifacts in slot order.
+ */
+export function plaques(show: PublicShowView, shown = 0): Plaque[] {
   const front = show.cases.find((c) => c.number === show.live.selected);
-  const frontOpen = front !== undefined && OPEN_AT_FRONT.has(show.live.step);
+  const frontOpen = show.state !== 'ended' && OPEN_AT_FRONT.has(show.live.step);
   return show.artifactTable.flatMap((artifact): Plaque[] => {
     if (artifact.prizeSlot === null) return [];
     const number = artifact.prizeSlot;
     const slot = show.prizeSlots.find((s) => s.slot === number);
     const title = slot === undefined ? artifact.name : prizeTitle(slot);
-    const holder = show.cases.find((c) => c.artifact?.id === artifact.id);
-    if (holder === undefined) {
+    const found = foundAt(show, artifact, shown);
+    if (found === null) {
       const play = 'in play';
       return [{ artifact, number, title, state: 'play', status: play, short: play, figure: null }];
     }
-    const where = `case ${String(holder.number)}`;
-    const revealed = ownerRevealed(show, holder);
-    const short = revealed ? winnerText(holder.ownerName) : 'owner next';
-    const lit = frontOpen && holder.number === front.number;
+    const where = `case ${String(found.caseNumber)}`;
+    const short = found.named ? winnerText(found.ownerName) : 'owner next';
+    const lit = frontOpen && found.caseNumber === front?.number;
     return [
       {
         artifact,
@@ -71,7 +105,7 @@ export function plaques(show: PublicShowView): Plaque[] {
         state: lit ? 'lit' : 'found',
         status: `${where} · ${short}`,
         short,
-        figure: revealed ? holder.ownerFigure : null,
+        figure: found.named ? found.ownerFigure : null,
       },
     ];
   });
@@ -113,11 +147,11 @@ function PlaqueItem({ p }: { p: Plaque }) {
   );
 }
 
-export function Plaques({ show }: { show: PublicShowView }) {
+export function Plaques({ show, shown = 0 }: { show: PublicShowView; shown?: number }) {
   // A phone's row swipes sideways and is a Tab stop while it scrolls (WCAG 2.1.1, axe
   // `scrollable-region-focusable`); it names itself then.
   const row = useScrollTabStop(undefined, 'Prizes');
-  const list = show.commitment === null ? [] : plaques(show);
+  const list = show.commitment === null ? [] : plaques(show, shown);
   const fit = usePlaqueFit(
     list.map((p) => `${p.artifact.name}|${p.status}|${p.figure ?? ''}`).join('/'),
   );

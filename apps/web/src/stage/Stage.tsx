@@ -25,7 +25,7 @@
  */
 import { useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 import { useApplauseStep, type ApplauseStep } from './applause.js';
 import { FocusBar } from '../shell/FocusBar.js';
@@ -109,8 +109,9 @@ function Middle(props: {
   step: ApplauseStep;
   call: number | null | undefined;
   begin?: () => Promise<Ack>;
+  onShown: (shown: number) => void;
 }) {
-  const { show, returning, step, call, begin } = props;
+  const { show, returning, step, call, begin, onShown } = props;
   if (show.state === 'ended' && show.result !== null) {
     return (
       <Ceremony
@@ -119,6 +120,7 @@ function Middle(props: {
         confetti={show.presentation.confetti}
         applause={step}
         call={call}
+        onShown={onShown}
       />
     );
   }
@@ -205,6 +207,22 @@ function Arena(props: {
   );
 }
 
+/** The stage set: the screen, the spotlight, the cases and what stands in the middle. */
+function Floor(
+  props: Parameters<typeof Arena>[0] &
+    Omit<Parameters<typeof Middle>[0], 'show' | 'returning'> & { dimmed: boolean },
+) {
+  const { show, me, returning, motion, onSelect, dimmed, ...middle } = props;
+  return (
+    <div className="stage" data-sk-fit-fixed>
+      <StudioSet />
+      <Spotlight on={dimmed} />
+      <Arena show={show} me={me} returning={returning} motion={motion} onSelect={onSelect} />
+      <Middle show={show} returning={returning} {...middle} />
+    </div>
+  );
+}
+
 /** What stands under the stage: the holder's bar, or the take-over line for another organiser. */
 function DirectionLine(props: StageProps & { lost: boolean }) {
   const { show, organiser, me, direct, barInline = true, lost } = props;
@@ -228,6 +246,8 @@ export function Stage(props: StageProps) {
   const holding = holderView(show, organiser, me) !== null;
   const lost = useLostDirection(holding);
   const column = useRef<HTMLDivElement>(null);
+  // How many winners the ceremony has shown: the plaques follow it (D150).
+  const [shown, setShown] = useState(0);
   const { onSelect, begin } = holderActions(show, holding, direct);
   const motion = motionOf(show.presentation);
   const returning = useReturn(selected, motion.travelMs);
@@ -258,21 +278,16 @@ export function Stage(props: StageProps) {
         aria-label="Stage"
       >
         <h1 className="sk-visually-hidden">Seasonal Cases: the stage</h1>
-        <Plaques show={show} />
+        <Plaques show={show} shown={shown} />
         <StateNote show={show} />
         <ApplauseCount applause={applause} />
-        <div className="stage" data-sk-fit-fixed>
-          <StudioSet />
-          <Spotlight on={dimmed} />
-          <Arena show={show} me={me} returning={returning} motion={motion} onSelect={onSelect} />
-          <Middle
-            show={show}
-            returning={returning}
-            step={cheer}
-            call={props.call}
-            {...(begin === undefined ? {} : { begin })}
-          />
-        </div>
+        <Floor
+          {...{ show, me, returning, motion, onSelect, dimmed }}
+          step={cheer}
+          call={props.call}
+          onShown={setShown}
+          {...(begin === undefined ? {} : { begin })}
+        />
         <Confetti show={show} step={cheer} />
         <DirectionLine {...props} lost={lost} />
       </main>

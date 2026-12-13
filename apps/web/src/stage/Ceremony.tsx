@@ -11,7 +11,8 @@
  *                 winners before it keep their small artifact; confetti on
  *                 the main prize; then the link to the result and, while the website's shared
  *                 call is live, the kit's "Back to the call" beside it (D101). Under reduced
- *                 motion the steps still follow each other, without motion.
+ *                 motion the steps still follow each other, without motion. `onShown` tells the stage
+ *                 how many winners are shown, for the prize plaques (D150).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), ../lib/PlayerFigure.js,
  *                 ../lib/router.js,
  *                 ./applause.js (types),
@@ -19,7 +20,7 @@
  */
 import { BackToCall } from '@seasonal/kit/react';
 import { prizeName, winnerText, type FoundPrize, type ShowResult } from '@sc/contracts';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 
 import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { Link } from '../lib/router.js';
@@ -36,8 +37,11 @@ export function ceremonyOrder(result: ShowResult): FoundPrize[] {
   return [...result.winners].sort((a, b) => b.slot - a.slot);
 }
 
-/** How many winners are shown: one more every step, then the end. */
-function useCount(showId: string, total: number): number {
+/**
+ * How many winners are shown: one more every step, then the end. `onShown` hears each step before the
+ * browser paints, so a winner and its plaque change in the same frame.
+ */
+function useCount(showId: string, total: number, onShown?: (shown: number) => void) {
   const [count, setCount] = useState(1);
   useEffect(() => {
     setCount(1);
@@ -48,7 +52,11 @@ function useCount(showId: string, total: number): number {
       window.clearInterval(timer);
     };
   }, [showId, total]);
-  return count;
+  const shown = Math.min(count, total);
+  useLayoutEffect(() => {
+    onShown?.(shown);
+  }, [shown, onShown]);
+  return { shown, done: count > total };
 }
 
 export interface CeremonyProps {
@@ -60,6 +68,8 @@ export interface CeremonyProps {
   readonly applause?: ApplauseStep;
   // The website's shared-call id while the call is live, else null (D101).
   readonly call?: number | null | undefined;
+  // Told at each step how many winners are shown.
+  readonly onShown?: (shown: number) => void;
 }
 
 export function Ceremony({
@@ -68,15 +78,15 @@ export function Ceremony({
   confetti = true,
   applause = 1,
   call = null,
+  onShown,
 }: CeremonyProps) {
   const order = ceremonyOrder(result);
-  const count = useCount(showId, order.length);
-  const current = order[Math.min(count, order.length) - 1];
-  const done = count > order.length;
+  const { shown, done } = useCount(showId, order.length, onShown);
+  const current = order[shown - 1];
   return (
     <section className="ceremony" aria-label="The winners" aria-live="polite">
       <ol className="ceremony-shown">
-        {order.slice(0, Math.min(count, order.length)).map((w) => (
+        {order.slice(0, shown).map((w) => (
           <li key={w.slot} className={w === current && !done ? 'is-now' : ''}>
             <span className="ceremony-slot">Prize {w.slot}</span>
             {w === current && !done ? (
