@@ -73,9 +73,11 @@ function useLighter(): (root: HTMLElement, travelMs: number) => void {
   );
   return (root, travelMs) => {
     root.classList.add('is-gliding');
+    root.setAttribute('data-sk-motion', 'glide');
     window.clearTimeout(settle.current);
     settle.current = window.setTimeout(() => {
       root.classList.remove('is-gliding');
+      root.removeAttribute('data-sk-motion');
     }, travelMs * FLIGHT_FACTOR_MAX);
   };
 }

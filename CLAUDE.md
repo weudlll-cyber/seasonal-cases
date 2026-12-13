@@ -114,6 +114,25 @@ before the first check of every task. Whenever a check had to be searched for, g
 write the working way into HOW-TO-CHECK.md in the same commit. A run that searches for something the
 sheet already answers is a defect of the sheet: fix the sheet.
 
+### A played match proves it
+
+The kit HANDBOOK "A played match proves it" (K171), since kit v0.61.0. A change that can alter a screen
+is proven by one played demo match (`pnpm play`, HOW-TO-CHECK 24) that is watched all the way through and
+looked at: animations on, every role (organiser, player with and without a case, viewer), 1280x630 and
+1279x663 at 150 % and 390x844, the hard cases forced by the demo show (30 cases, all owned, the longest
+names, the viewer's own entry last). Numbers say whether a rule holds, a person looking at the full-size
+picture says whether it makes sense: every picture is looked at, by the author and then the planner, before
+the owner tests. Only the last run's pictures are kept. A docs-only change, or one that cannot alter a
+screen, needs no match; the report says why. A part that moves carries `data-sk-motion` while it moves
+(`apps/web/src/stage/motionMark.ts`).
+
+### Where a part stops shrinking or growing
+
+The kit HANDBOOK of that name (K171): every rule that lets a part shrink or grow states where it stops,
+big enough to read as itself, or not shown. A rule without a stop point is a defect of the rule. Cases's
+rules and their stops are listed in HOW-TO-CHECK 24; a new rule joins the list in the same commit, a rule
+without a stop goes to `docs/BACKLOG.md` (no stop point is invented).
+
 ### Check tiers
 
 The kit HANDBOOK "Check tiers" (K150, kit v0.56.0), the single source of what runs where:

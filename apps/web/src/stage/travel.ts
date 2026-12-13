@@ -11,12 +11,13 @@
  *                 and reappears. `useReturn` keeps a case that went back to the stage on screen while
  *                 it closes and flies home, from the same render on. A new view replaces the picture at
  *                 once: a new selection ends any flight in progress, and an undone effect stops its flight.
- * Depends on:     react, ./flight.js, ./motion.js, ./variety.js
+ * Depends on:     react, ./flight.js, ./motion.js, ./motionMark.js, ./variety.js
  */
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 
 import { flightFrames, reversed, trailFrames, type Way } from './flight.js';
 import { motionMs, reducedMotion, REDUCED_FLIGHT_MS, STAGE_MOTION } from './motion.js';
+import { markMoving } from './motionMark.js';
 import { FLIGHT_FACTOR_MAX, type Flight } from './variety.js';
 
 export interface Box {
@@ -116,7 +117,9 @@ function fly(el: HTMLElement, start: Box, plan: FlightPlan, toRest: boolean): ()
   });
   const trail = trailFrames(plan.flight, way);
   const dots = reduced ? [] : emitTrail(el, toRest ? trail : reversed(trail), ms);
+  const unmark = markMoving(el, 'flight', ms);
   return () => {
+    unmark();
     run.cancel();
     for (const dot of dots) dot.remove();
   };

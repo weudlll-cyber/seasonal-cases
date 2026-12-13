@@ -223,6 +223,38 @@ pnpm e2e --project=screens e2e/startFits.spec.ts --reporter=dot
   in the nightly `windows-150` job. About 30 s.
 - Verified 2026-12-10.
 
+### 24. The played match
+
+```sh
+pnpm play
+```
+
+- When: after a change that can alter a screen (CLAUDE.md "A played match proves it"). The test starts the
+  e2e servers (3980/5480, the stand-in on 5380), signs in the roles, presses "Start demo show" (Admin, also
+  there in `pnpm dev` for the owner to watch) and follows it from registration to the result.
+- Touches: nothing outside the process; the pictures and `index.html`, `summary.md`, `findings.json` go to
+  `SeasonalPlay/cases` in the home folder (`SK_PLAY_OUT` else). A new run deletes the previous one.
+- Time: about 3 min for the day's windows. Alone on the PC (twelve browser windows).
+- Nightly on GitHub: `.github/workflows/play.yml` (`SK_PLAY_SET=night`, the pictures kept one day).
+- Not yet verified.
+
+#### Where a part stops shrinking or growing (Cases)
+
+| Part                          | Shrinks or grows       | Stops at                                                    |
+| ----------------------------- | ---------------------- | ----------------------------------------------------------- |
+| Stage's fit (`Stage.tsx`)     | down only (D145)       | 0.6; still over, the stage scrolls                          |
+| Every other screen's fit      | down and up (kit)      | 0.6 and 1.5                                                 |
+| Docked chat strip on stage    | down (D143)            | 100 px, the kit's least (`chatRoom.ts`); 120 px where room  |
+| Studio screen                 | down, then gone (D143) | half its full height, or not shown                          |
+| Row cases on a PC             | down, after the screen | 20 px wide (`caseBox.ts` `TOKEN_LEAST`)                     |
+| Cases on a phone              | with the shelves       | a 44 px button (`phonePlan.ts`)                             |
+| Front case on a phone         | with the window        | 96 px wide (`frontBox.ts` `FRONT_LEAST`)                    |
+| Owner plates                  | width, up to 3 levels  | ten characters (D133)                                       |
+| Case number                   | with the case          | the kit's text floor, at most the display size (`case.css`) |
+| "All shows" on the start page | gives way to the card  | two rows and the "More below" line (D141)                   |
+| Owner tag's medal             | with the arena         | none (BACKLOG 124)                                          |
+| Prize plaques on a PC         | share the row          | none (BACKLOG 124)                                          |
+
 ## The servers on this PC
 
 The owner's development servers and the preview run hidden in the background (a tool's background

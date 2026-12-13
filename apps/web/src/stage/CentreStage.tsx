@@ -15,7 +15,7 @@
  *                 artifact is drawn only once the view carries it (CONCEPT §8). Everything comes
  *                 from the view.
  * Depends on:     react, @sc/contracts (types), ./ArtifactEmblem.js, ./CasePicture.js,
- *                 ./travel.js
+ *                 ./motion.js, ./motionMark.js, ./travel.js, ./variety.js
  */
 import { prizeTitle, type CaseView, type PublicShowView } from '@sc/contracts';
 import { useRef, type CSSProperties } from 'react';
@@ -23,6 +23,7 @@ import { useRef, type CSSProperties } from 'react';
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
 import { motionOf, phaseVars } from './motion.js';
+import { useMotionMark } from './motionMark.js';
 import { useArrival, useHomeward, type FlightPlan } from './travel.js';
 import { factorOf, flightOf, modelOf, openingOf } from './variety.js';
 
@@ -57,20 +58,24 @@ function varietyOf(show: PublicShowView, number: number, phase: FrontCaseProps['
     ms: motion.travelMs * factorOf(show.id, number, `travel-${leg}`),
   };
   const opening = openingOf(show.id, number);
-  const style = phaseVars(motion.openMs * factorOf(show.id, number, 'open')) as CSSProperties;
-  return { plan, opening, style };
+  const openMs = motion.openMs * factorOf(show.id, number, 'open');
+  const style = phaseVars(openMs) as CSSProperties;
+  return { plan, opening, style, openMs };
 }
 
 function FrontCase({ show, view, phase }: FrontCaseProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const { plan, opening, style } = varietyOf(show, view.number, phase);
+  const { plan, opening, style, openMs } = varietyOf(show, view.number, phase);
   useArrival(ref, view.number, phase === 'front', plan);
   useHomeward(ref, view.number, phase === 'home', plan);
   const { artifact } = view;
   // At the front the opening plays once the view carries the artifact; home, it stays open.
   const state = artifact === null ? 'closed' : phase === 'front' ? 'opening' : 'open';
+  // The lid and the artifact's rise, on a mark of their own: the flight marks the case (./travel.ts).
+  const whole = useRef<HTMLDivElement>(null);
+  useMotionMark(whole, state === 'opening' ? 'opening' : null, openMs);
   return (
-    <div className={`centre open-${opening}`} data-phase={phase} style={style}>
+    <div className={`centre open-${opening}`} data-phase={phase} style={style} ref={whole}>
       {/* Heard at once at "Open", whatever the picture's timing (D52). Mounted with the case
           at "selected", empty until the view carries the artifact, so the change is announced;
           a live region without the role "status", which stays the lower third's. */}

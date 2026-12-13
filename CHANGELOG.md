@@ -9,6 +9,13 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.55 (kit v0.61.0, D146)
+
+- **Demo show** (development only): the admin page's "Start demo show" plays a whole show by itself, 30 cases
+  with long made-up names and one case left for a player.
+- **Played match**: `pnpm play` watches the demo show in every role and window; it runs nightly on GitHub.
+  The moving parts are marked for it.
+
 ## 1.2.0-rc.54 (kit v0.60.6, D145)
 
 - **The stage does not grow** (D145): a player's stage is drawn at most at scale 1, so its cases and screen are no

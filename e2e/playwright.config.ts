@@ -19,7 +19,9 @@
  *                 `lobbyRoom.spec.ts`, which holds the start page's "All shows" box to two whole rows (SC-N53).
  *                 `signProbe.spec.ts`, which holds every scrolling screen to the kit's "More below" gate and to no
  *                 ResizeObserver loop notice (SC-N53), and `stageFill.spec.ts`, which measures how a full stage uses
- *                 its height (SC-N57).
+ *                 its height (SC-N57). The project `play` is the played match (`play.spec.ts`, `pnpm play`, K171):
+ *                 sk-play's windows and report, locally after a change that alters a screen and nightly on
+ *                 GitHub (.github/workflows/play.yml).
  * Depends on:     @playwright/test, ./server.ts, ./websiteServer.ts, apps/web
  */
 import { defineConfig, devices } from '@playwright/test';
@@ -106,6 +108,11 @@ export default defineConfig({
       // journey through four cases needs more than the 90 s Chromium does (measured 2026-11-22).
       timeout: 240_000,
       use: { ...devices['iPhone 13'] },
+    },
+    {
+      name: 'play',
+      testMatch: /play\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'screens',

@@ -854,3 +854,6 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   `grow: false`, for every role: a player's stage, which has no host bar, is not drawn larger than at scale 1.
   Only the stage; every other screen keeps the kit's default. Shrinking, the floors, the reader's root font and
   the 44 px targets are unchanged, and D143 and D144 stand.
+- **D146 — A played match proves a change of a screen (kit K171, adopted 2026-12-13).** Kit v0.61.0 is
+  adopted: the played demo show (`pnpm play`) with its hard cases, the stop-point rule for every part that
+  shrinks or grows (HOW-TO-CHECK 24), and the nightly played match.

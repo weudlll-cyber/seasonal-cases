@@ -16,9 +16,10 @@
  *                 (`barInline`, ../shell/FocusBar.tsx, D110). An organiser or admin who does not
  *                 hold the direction gets the take-over line instead (./TakeOver.tsx, D111).
  *                 The applause count shows once someone claps, and the confetti grows with it.
- *                 The website's shared-call id (`call`) goes on to the ceremony (D101).
+ *                 The website's shared-call id (`call`) goes on to the ceremony (D101). The spotlight's
+ *                 fade is marked as motion (./motionMark.ts).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
- *                 ./Confetti.js, ./OwnerBadge.js, ./motion.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
+ *                 ./Confetti.js, ./OwnerBadge.js, ./motion.js, ./motionMark.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
  *                 ./flip.js, ./StageSet.js, ./StudioSet.js, ./travel.js, ./arenaStyle.js,
  *                 ./useArenaLayout.js
  */
@@ -37,6 +38,7 @@ import { Confetti } from './Confetti.js';
 import { OwnerBadge } from './OwnerBadge.js';
 import { useFlip } from './flip.js';
 import { motionOf, motionVars } from './motion.js';
+import { useMotionMark } from './motionMark.js';
 import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
 import { Plaques } from './Plaques.js';
@@ -61,6 +63,16 @@ export interface StageProps {
   readonly call?: number | null;
   // The stage's sound; with it a live show gets its row of buttons above the stage (D110).
   readonly sound?: { readonly on: boolean; readonly toggle: () => void };
+}
+
+// The spotlight's fade (./stage.css, the kit's slow duration), for its motion mark.
+const SPOTLIGHT_FADE_MS = 500;
+
+/** The spotlight on the front case; the lights go down with it, its fade marked for the played match. */
+function Spotlight({ on }: { on: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useMotionMark(ref, on ? 'spotlight' : null, SPOTLIGHT_FADE_MS);
+  return <div className="spotlight" aria-hidden="true" ref={ref} />;
 }
 
 function ApplauseCount({ applause }: { applause: Applause | null }) {
@@ -221,6 +233,7 @@ export function Stage(props: StageProps) {
   const returning = useReturn(selected, motion.travelMs);
   const style = motionVars(motion);
   const opening = show.state === 'live' && !begun;
+  const dimmed = selected !== null || opening || show.state === 'ended';
   return (
     <div className="stage-column" ref={column}>
       {show.state === 'live' && sound !== undefined && (
@@ -238,7 +251,7 @@ export function Stage(props: StageProps) {
         data-sk-game="cases"
         data-step={step}
         data-season={show.season ?? undefined}
-        data-dimmed={selected !== null || opening || show.state === 'ended'}
+        data-dimmed={dimmed}
         data-opening={opening}
         ref={fitRef}
         style={style}
@@ -250,7 +263,7 @@ export function Stage(props: StageProps) {
         <ApplauseCount applause={applause} />
         <div className="stage" data-sk-fit-fixed>
           <StudioSet />
-          <div className="spotlight" aria-hidden="true" />
+          <Spotlight on={dimmed} />
           <Arena show={show} me={me} returning={returning} motion={motion} onSelect={onSelect} />
           <Middle
             show={show}
