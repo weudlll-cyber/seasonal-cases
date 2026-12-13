@@ -13,16 +13,19 @@
  */
 
 .centre {
-  position: absolute;
-  left: 50%;
-  /* The plan's place (./rowsPlan.ts): the case stands on the spot just below the back row's feet, its
-     label and meaning under it (D126); 6 % before the first plan. */
-  bottom: var(--front-bottom, 6%);
   z-index: 3;
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: var(--sk-space-1);
+}
+
+/* A PC's place in the stage (a phone's: ./stageParts.css). The plan's place (./rowsPlan.ts): the case stands on the
+   spot just below the back row's feet, its label and meaning under it (D126); 6 % before the first plan. */
+:root[data-sk-view='desktop'] .stage .centre {
+  position: absolute;
+  left: 50%;
+  bottom: var(--front-bottom, 6%);
+  flex-direction: column;
   translate: -50% 0;
 }
 

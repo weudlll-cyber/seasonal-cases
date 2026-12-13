@@ -238,7 +238,6 @@
 .recovery-codes code {
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   letter-spacing: 0.05em;
-  overflow-wrap: anywhere;
 }
 
 .recovery-codes {

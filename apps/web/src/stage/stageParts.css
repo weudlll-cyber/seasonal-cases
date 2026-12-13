@@ -16,7 +16,6 @@
      326 px row (SC-N54). */
   flex: 0 1 auto;
   min-width: 0;
-  overflow-wrap: break-word;
   margin-left: auto;
   color: var(--sk-color-text-muted);
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
@@ -43,15 +42,11 @@
 /* The lower third: the ceremony's caption of the winner (./Ceremony.tsx); the "Owner" step has the owner's
    badge (./ownerBadge.css, D125). */
 .lower-third {
-  position: absolute;
-  left: 4%;
-  bottom: 6%;
   z-index: 4;
   display: grid;
   grid-template-columns: auto auto;
   align-items: center;
   gap: 2px var(--sk-space-2);
-  max-width: min(92%, 34rem);
   padding: var(--sk-space-1) var(--sk-space-3);
   border-left: 6px solid var(--sk-color-autumn);
   border-radius: var(--sk-radius);
@@ -59,6 +54,13 @@
   color: var(--sk-color-on-solid);
   box-shadow: var(--sk-shadow-raised);
   animation: sc-slide var(--sk-duration-base) var(--sk-ease-out);
+}
+
+:root[data-sk-view='desktop'] .lower-third {
+  position: absolute;
+  left: 4%;
+  bottom: 6%;
+  max-width: min(92%, 34rem);
 }
 
 @keyframes sc-slide {
@@ -77,9 +79,7 @@
 .lower-third-name {
   font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   font-weight: var(--sk-font-weight-heading);
-  /* A long name wraps to a second line; it is never cut with an ellipsis (D60), and a word breaks only where it is
-     wider than its whole box (SC-N54). */
-  overflow-wrap: break-word;
+  /* A long name wraps to a second line; it is never cut with an ellipsis (D60). */
 }
 
 .rank-badge {
@@ -235,9 +235,7 @@
 
 :root[data-sk-view='phone'] .arena-scroll {
   position: relative;
-  inset: auto;
   flex: none;
-  overflow: visible;
 }
 
 /* A phone's arena is as high as the plan's rows (./arenaStyle.ts); the screen scrolls. */
@@ -260,12 +258,9 @@
 :root[data-sk-view='phone'] .centre,
 :root[data-sk-view='phone'] .lower-third {
   position: relative;
-  left: auto;
-  bottom: auto;
   flex: none;
   max-width: 100%;
   margin: 0 auto;
-  translate: none;
 }
 
 :root[data-sk-view='phone'] .lower-third {

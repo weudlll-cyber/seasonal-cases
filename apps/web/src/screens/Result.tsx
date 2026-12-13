@@ -25,7 +25,12 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/base.js';
 import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { sentenceOf } from '../lib/useAction.js';
-import { ArtifactEmblem } from '../stage/ArtifactEmblem.js';
+import {
+  ArtifactEmblem,
+  ArtifactGem,
+  artifactMarks,
+  ArtifactName,
+} from '../stage/ArtifactEmblem.js';
 
 function Placings({ result }: { result: ShowResult }) {
   return (
@@ -62,11 +67,17 @@ function Reveal({ result }: { result: ShowResult }) {
   return (
     <ol className="result-reveal" aria-label="Every case">
       {result.cases.map((c) => (
-        <li key={c.number} className={c.artifact.prizeSlot === null ? '' : 'is-prize'}>
+        <li
+          key={c.number}
+          className={`${artifactMarks(c.artifact)}${c.artifact.prizeSlot === null ? '' : ' is-prize'}`}
+          data-artifact={c.artifact.name}
+          title={c.artifact.name}
+        >
           <span className="result-number show-font">{c.number}</span>
+          <ArtifactGem artifact={c.artifact} />
           {/* A blank's name ("Fallen Leaf") is read out and shown in the list below; only a prize's name
               stands in its cell, so the reveal is lean enough to show every case at 1024x600 (SC-N51). */}
-          <ArtifactEmblem artifact={c.artifact} nameHidden={c.artifact.prizeSlot === null} />
+          <ArtifactName artifact={c.artifact} hidden={c.artifact.prizeSlot === null} />
         </li>
       ))}
     </ol>

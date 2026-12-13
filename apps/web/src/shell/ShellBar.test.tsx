@@ -27,7 +27,6 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  document.documentElement.style.removeProperty('--shell-height');
 });
 
 const bar = (more: Partial<ShellBarProps> = {}) => (
@@ -188,26 +187,5 @@ describe('moving between pages', () => {
     });
     fireEvent.click(signIn);
     expect(push).not.toHaveBeenCalled();
-  });
-});
-
-describe('the published height', () => {
-  it('measures the kit header, not the wrapper, and removes the property with the header', () => {
-    const observed: Element[] = [];
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe(el: Element): void {
-          observed.push(el);
-        }
-        disconnect(): void {}
-      },
-    );
-    const { unmount } = render(bar());
-    // The kit's fold observes too: the header must be among them, the box-less wrapper not.
-    expect(observed.some((el) => el.className === 'sk-header')).toBe(true);
-    expect(observed.some((el) => el.className === 'shell-header')).toBe(false);
-    unmount();
-    expect(document.documentElement.style.getPropertyValue('--shell-height')).toBe('');
   });
 });

@@ -29,22 +29,38 @@ export function ArtifactEmblem({
   // out once.
   imageOnly?: boolean;
 }) {
-  const blank = artifact.prizeSlot === null;
-  const image = imageOf(artifact);
   return (
     <span
-      className={`artifact artifact-${size} season-${artifact.season}${blank ? ' artifact-blank' : ''}`}
+      className={`artifact artifact-${size} ${artifactMarks(artifact)}`}
       data-artifact={artifact.name}
       title={artifact.name}
     >
-      <span className="artifact-gem" aria-hidden="true">
-        <span className="artifact-shape" data-image={image} style={maskStyle(image)} />
-      </span>
-      {!imageOnly && (
-        <span className={`artifact-name show-font${nameHidden ? ' sk-visually-hidden' : ''}`}>
-          {artifact.name}
-        </span>
-      )}
+      <ArtifactGem artifact={artifact} />
+      {!imageOnly && <ArtifactName artifact={artifact} hidden={nameHidden} />}
+    </span>
+  );
+}
+
+/** The classes that colour an artifact's gem: its season, and muted for a blank (./artifact.css). */
+export function artifactMarks(artifact: Artifact): string {
+  return `season-${artifact.season}${artifact.prizeSlot === null ? ' artifact-blank' : ''}`;
+}
+
+/** The image alone, for a place that lays out its own parts (inside an element with `artifactMarks`). */
+export function ArtifactGem({ artifact }: { artifact: Artifact }) {
+  const image = imageOf(artifact);
+  return (
+    <span className="artifact-gem" aria-hidden="true">
+      <span className="artifact-shape" data-image={image} style={maskStyle(image)} />
+    </span>
+  );
+}
+
+/** The name alone; `hidden` reads it out without showing it. */
+export function ArtifactName({ artifact, hidden }: { artifact: Artifact; hidden: boolean }) {
+  return (
+    <span className={`artifact-name show-font${hidden ? ' sk-visually-hidden' : ''}`}>
+      {artifact.name}
     </span>
   );
 }

@@ -97,6 +97,7 @@
   padding: 4px 2px;
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface-2);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 .result-reveal li.is-prize {
@@ -104,18 +105,11 @@
   box-shadow: 0 0 0 2px var(--sk-color-autumn);
 }
 
-/* The gem and the name are the cell's own items, so the gem stands beside the number. */
-.result-reveal .artifact {
-  display: contents;
-}
-
 /* A prize's name takes its own line and wraps instead of being cut ("Halving Ston…" on a phone,
    SC-N2 piece 10). A name only read out keeps the kit's hidden box. */
 .result-reveal .artifact-name:not(.sk-visually-hidden) {
   flex-basis: 100%;
   text-align: center;
-  white-space: normal;
-  overflow-wrap: break-word;
 }
 
 .result-cases {

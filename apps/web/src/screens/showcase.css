@@ -17,16 +17,10 @@
 }
 
 .showcase-stage {
-  flex: none;
   min-height: 420px;
   padding: var(--sk-space-3);
   border-radius: var(--sk-radius-card);
   background: color-mix(in srgb, var(--season-tint) 18%, var(--sk-color-surface-2));
-}
-
-.showcase-stage .centre {
-  position: static;
-  translate: none;
 }
 
 .showcase-states {

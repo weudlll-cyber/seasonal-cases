@@ -8,7 +8,7 @@
  *                 kit's mark), the rest scrolling down in the row (`capLines`). Where that share is narrower
  *                 than the plaque's full state, the plaque shows the dot, the number, the name and the
  *                 short state (./plaques.css). The full state stays in the plaque's text, visually hidden,
- *                 so its width is measured in both forms. Gives the screen the row's height (`--plaques-h`) for a phone's front layer.
+ *                 so its width is measured in both forms. On a phone every plaque is short. Gives the screen the row's height (`--plaques-h`) for a phone's front layer.
  *                 A phone's row that is half the scroll area or more is not pinned (`data-plaques="free"` on the
  *                 screen, ./plaques.css), so the cases can be seen under it.
  *                 Measures again when the row's or the screen's size or the plaques' texts (`key`) change.
@@ -87,8 +87,9 @@ export function usePlaqueFit(key: string): RefObject<HTMLOListElement | null> {
     if (list === null) return undefined;
     const fit = (): void => {
       list.style.setProperty('--cols', String(columns(list)));
+      const phone = root().dataset['skView'] === 'phone';
       list.querySelectorAll<HTMLElement>('.plaque').forEach((li) => {
-        li.dataset['short'] = String(tooNarrow(li));
+        li.dataset['short'] = String(phone || tooNarrow(li));
       });
       capLines(list);
       // The row's height for a phone's front layer, which stands in sight under it (./stageParts.css).

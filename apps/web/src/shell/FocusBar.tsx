@@ -115,7 +115,7 @@ export function FocusBar({ show, organiser, me, direct, target, sound }: FocusBa
   // Only the owner sees which case is theirs (D104); it stays in the bar after its Owner step.
   const own = ownCaseOf(show, me);
   return (
-    <div className="show-bar">
+    <>
       <GameBar
         facts={[
           // The show's own name leads the line where it has one (D137); a phone's bar keeps to the counts.
@@ -152,6 +152,6 @@ export function FocusBar({ show, organiser, me, direct, target, sound }: FocusBa
           )}
         </aside>
       )}
-    </div>
+    </>
   );
 }

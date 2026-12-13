@@ -17,24 +17,22 @@
  *                 at the far right. When the items do not fit one row, the kit folds the pages and
  *                 the account into one "Menu" button. The kit renders plain anchors; a click on
  *                 one of this game's own pages moves without a reload (the delegated handler
- *                 below). The header's height is published for the screens that subtract it
- *                 (./useShellHeight.ts). It stays during a live show (D110); the show's own
+ *                 below). It stays during a live show (D110); the show's own
  *                 buttons are the row above the stage (./FocusBar.tsx).
  * Depends on:     react, @seasonal/kit, @seasonal/kit/react, @sc/contracts,
  *                 assets/brand/emblem.webp, ../lib/base.js, ../lib/router.js,
- *                 ./DevBoundary.js, ./DevTools.js (lazy, development only), ./useShellHeight.js
+ *                 ./DevBoundary.js, ./DevTools.js (lazy, development only)
  */
 import { websiteLoginHref } from '@seasonal/kit';
 import { AppHeader, type HeaderAccount, type HeaderLink } from '@seasonal/kit/react';
 import { canDirect, type Me } from '@sc/contracts';
-import { lazy, Suspense, useRef, type MouseEvent, type ReactElement } from 'react';
+import { lazy, Suspense, type MouseEvent, type ReactElement } from 'react';
 
 import emblem from '../../../../assets/brand/emblem.webp';
 import { appPathOf, BASE, pagePath } from '../lib/base.js';
 import type { DevSignInFn } from '../lib/devSignIn.js';
 import { navigate, type Route } from '../lib/router.js';
 import { DevBoundary } from './DevBoundary.js';
-import { useShellHeight } from './useShellHeight.js';
 
 // Development tools load on demand. A production build replaces import.meta.env.DEV with false,
 // so these imports and everything behind them stay out of the bundle (kit HANDBOOK, security).
@@ -113,14 +111,12 @@ function inAppClick(paths: ReadonlySet<string>): (event: MouseEvent) => void {
 }
 
 export function ShellBar({ route, me, website, dev, onSignOut, onDevSignIn }: ShellBarProps) {
-  const wrapper = useRef<HTMLDivElement>(null);
-  useShellHeight(wrapper);
   const links = linksOf(route, me);
   const own = new Set([pagePath('/'), pagePath('/account'), ...links.map((l) => l.href)]);
   const quick = dev && QuickTestLink !== null;
   return (
     // The wrapper has no box (display: contents): the header stays a child of the page, sticky.
-    <div className="shell-header" ref={wrapper} onClick={inAppClick(own)}>
+    <div className="shell-header" onClick={inAppClick(own)}>
       <AppHeader
         websiteMode={website}
         brand={{

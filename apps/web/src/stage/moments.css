@@ -11,19 +11,17 @@
  */
 
 /* The show's row above the stage (D110): the app header stays above it, so the row is part of the
-   stage's column and its panel a sheet under the row, over the stage. */
-.show-bar {
-  position: relative;
-}
-
+   stage's column and its panel a sheet under the row, over the stage. The panel lies in the stage's grid row
+   (../shell/shell.css), which is its containing block: at most as high as the stage, scrolling inside. */
 .focus-panel {
   position: absolute;
-  top: 100%;
+  grid-row: 2;
+  top: 0;
   right: var(--sk-gutter);
   z-index: 30;
-  /* The bar's width less the gutter on both sides (the panel hangs from the right gutter). */
+  /* The column's width less the gutter on both sides (the panel hangs from the right gutter). */
   width: min(calc(100% - 2 * var(--sk-gutter)), 26rem);
-  max-height: calc(var(--sk-visible-height, 100dvh) - var(--shell-height) - 7rem);
+  max-height: 100%;
   overflow: auto;
   padding: var(--sk-space-1);
   border: 1px solid var(--sk-color-border);
@@ -46,31 +44,34 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow-wrap: break-word;
   font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
 /* The opening: title, facts and table over the stage; the cases roll in. */
 .opening {
-  position: absolute;
-  left: 50%;
-  bottom: 6%;
   z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--sk-space-1);
-  max-width: min(92%, 40rem);
   /* No height limit and no scroll of its own (SC-N50): the kit's fit measures a part that fills its box at its natural
      height (v0.60.2), and a card limited by a share of that shorter stage scrolled inside itself, which the fit counts as
      hidden content. The card is part of the fitted screen: where it does not fit, the fit shrinks it (SC-N33's
      32 px root font included), and the kit's last resort is the screen's own scroll. */
-  /* A smaller top and bottom than the sides, so the card stays low (SC-N49). */
-  padding: var(--sk-space-1) var(--sk-space-3);
   border-radius: var(--sk-radius-card);
   background: var(--sk-color-card);
   box-shadow: var(--sk-shadow-raised);
   text-align: center;
+}
+
+/* A PC: over the half circle. */
+:root[data-sk-view='desktop'] .opening {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  max-width: min(92%, 40rem);
+  /* A smaller top and bottom than the sides, so the card stays low (SC-N49). */
+  padding: var(--sk-space-1) var(--sk-space-3);
   translate: -50% 0;
 }
 
@@ -114,14 +115,17 @@
 
 /* The ceremony: the winners so far, the current one large, its lower third. */
 .ceremony {
-  position: absolute;
-  inset: 0;
   z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--sk-space-2);
+}
+
+:root[data-sk-view='desktop'] .ceremony {
+  position: absolute;
+  inset: 0;
 }
 
 .ceremony-shown {
@@ -265,14 +269,9 @@
 :root[data-sk-view='phone'] .opening {
   order: -1;
   position: relative;
-  left: auto;
-  bottom: auto;
   max-width: calc(100% - 2 * var(--sk-space-1));
   margin: 0 auto;
   padding: var(--sk-space-1) var(--sk-space-2);
-  translate: none;
-  max-height: none;
-  overflow-y: visible;
 }
 
 :root[data-sk-view='phone'] .opening-table {
@@ -284,7 +283,6 @@
 :root[data-sk-view='phone'] .ceremony {
   order: -1;
   position: relative;
-  inset: auto;
   padding: var(--sk-space-1);
 }
 

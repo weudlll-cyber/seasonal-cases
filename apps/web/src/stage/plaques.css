@@ -139,7 +139,6 @@
 .plaque-short {
   display: none;
   white-space: normal;
-  overflow-wrap: break-word;
 }
 
 /* The commitment at the row's end (../stageParts.css), its word over its value: as high as a
@@ -183,7 +182,7 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* A phone: the row stays above the stage while the cases scroll down, every plaque is short and the
+/* A phone: the row stays above the stage while the cases scroll down, every plaque is short (./usePlaqueFit.ts) and the
    row swipes sideways (the kit's tab stop while it scrolls); a tap shows the full state. */
 :root[data-sk-view='phone'] .plaques {
   position: sticky;
@@ -252,16 +251,4 @@
 :root[data-sk-view='phone'] .plaque :is(.plaque-head, .plaque-name, .plaque-short) {
   flex-wrap: wrap;
   white-space: normal;
-  overflow-wrap: break-word;
-}
-
-:root[data-sk-view='phone'] .plaque:not([data-open='true']) .plaque-status {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-}
-
-:root[data-sk-view='phone'] .plaque:not([data-open='true']) .plaque-short {
-  display: block;
 }

@@ -11,9 +11,6 @@
 
 .artifact {
   --season: var(--sk-color-border-strong);
-  /* The gem's own tones (arena tokens, the kit has none): its gloss and its shade. */
-  --gem-gloss: color-mix(in srgb, #fff 85%, transparent);
-  --gem-shade: #000;
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
@@ -40,6 +37,9 @@
 /* The image: a wrapper that glows (a drop shadow outside the mask) around the shape, which is the
    season gradient cut into the artifact's silhouette (the mask is set by ./ArtifactEmblem.tsx). */
 .artifact-gem {
+  /* The gem's own tones (arena tokens, the kit has none): its gloss and its shade. */
+  --gem-gloss: color-mix(in srgb, #fff 85%, transparent);
+  --gem-shade: #000;
   flex: none;
   width: 1.7em;
   height: 1.7em;
@@ -106,10 +106,8 @@
 }
 
 .artifact-name {
+  /* A long name wraps at its spaces; it is never cut with an ellipsis (D60). */
   min-width: 0;
-  /* A long name wraps at its spaces; it is never cut with an ellipsis (D60), and a word breaks only where it is
-     wider than its whole box (SC-N54). */
-  overflow-wrap: break-word;
 }
 
 /* A name that is only read out (`nameHidden`) is the kit's 1 px box (css/shell.css:127). The rising

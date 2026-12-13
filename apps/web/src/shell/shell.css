@@ -5,16 +5,11 @@
  * Responsibility: the frame around every screen, from the kit's tokens only: the page's season
  *                 glows (`--sk-page-background`, night blue in dark, warm white in light, never flat
  *                 black or white), Luxora Grotesk, 44 px targets, 14 px text at least.
- *                 The header is the kit's (@seasonal/kit/header.css, ./ShellBar.tsx);
- *                 `--shell-height` is its height, which the stage screens subtract; the header
- *                 stays during a live show, with the show's row under it (D110).
+ *                 The header is the kit's (@seasonal/kit/header.css, ./ShellBar.tsx); it stays
+ *                 during a live show, with the show's row under it (D110).
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/fonts.css, @seasonal/kit/shell.css,
  *                 @seasonal/kit/dock.css
  */
-
-:root {
-  --shell-height: 64px;
-}
 
 *,
 *::before,
@@ -78,11 +73,19 @@ a {
   outline-offset: 2px;
 }
 
+/* A word stays whole; only one wider than its whole box breaks, everywhere (`break-word`, not `anywhere`:
+   `anywhere` lowers the box's least width to one letter, so a flex or grid neighbour takes the room and the word
+   breaks although it fits; SC-N54). Headings and the reveal's names are named too: the kit's result frame sets
+   `anywhere` on all it holds (frames.css `.sk-result`). */
+body,
+h1,
+h2,
+.result-reveal .artifact-name {
+  overflow-wrap: break-word;
+}
+
 /* Nothing makes a page wider than the window, whatever the text size (D60, BACKLOG 66): a field, a
-   label and a fieldset may shrink below their content's width. A word stays whole; only one wider
-   than its whole box breaks (`break-word`, not `anywhere`: `anywhere` lowers the box's least width
-   to one letter, so a flex or grid neighbour takes the room and the word breaks although it fits;
-   SC-N54). */
+   label and a fieldset may shrink below their content's width. */
 fieldset,
 label,
 input,
@@ -95,12 +98,6 @@ input,
 select,
 textarea {
   max-width: 100%;
-}
-
-h1,
-h2,
-label {
-  overflow-wrap: break-word;
 }
 
 /* The normal pages (lobby, admin) scroll; the stage screens fit (CONCEPT §7). */
@@ -276,12 +273,17 @@ label {
 }
 
 /* The stage's column: the show's row (while the show is live) above the stage, which takes what the
-   row leaves (D110). */
+   row leaves (D110). The row's panel lies in the stage's own grid row (../stage/moments.css). */
 .shell .stage-column {
-  display: flex;
+  position: relative;
+  display: grid;
   flex: 1;
-  flex-direction: column;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   min-height: 0;
+}
+
+.shell .stage-column > .stage-screen {
+  grid-row: 2;
 }
 
 /* Full screen shows the column alone on the browser's black: it brings the page's own background,
