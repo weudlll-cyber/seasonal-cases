@@ -19,7 +19,8 @@
  *                 `lobbyRoom.spec.ts`, which holds the start page's "All shows" box to two whole rows (SC-N53).
  *                 `signProbe.spec.ts`, which holds every scrolling screen to the kit's "More below" gate and to no
  *                 ResizeObserver loop notice (SC-N53), and `stageFill.spec.ts`, which measures how a full stage uses
- *                 its height (SC-N57). The project `play` is the played match (`play.spec.ts`, `pnpm play`, K171):
+ *                 its height (SC-N57). `ownerScreens.spec.ts` pictures named screens at the owner's three
+ *                 windows (D160). The project `play` is the played match (`play.spec.ts`, `pnpm play`, K171):
  *                 sk-play's windows and report, locally after a change that alters a screen and nightly on
  *                 GitHub (.github/workflows/play.yml).
  * Depends on:     @playwright/test, ./server.ts, ./websiteServer.ts, apps/web
@@ -117,7 +118,7 @@ export default defineConfig({
     {
       name: 'screens',
       testMatch:
-        /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startFits|phonePlaques|lobbyRoom|signProbe|stageFill)\.spec\.ts/,
+        /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startFits|phonePlaques|lobbyRoom|signProbe|stageFill|ownerScreens)\.spec\.ts/,
       // The sweep walks ten screens at many sizes and takes about half an hour: the hour its spec
       // means. Without it the report said "Test timeout of 90000ms exceeded" (the file's 90 s
       // default) after the findings, although the spec sets one hour for the test itself.

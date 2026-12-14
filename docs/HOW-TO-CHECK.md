@@ -289,6 +289,23 @@ pnpm play
 | Result page's first part      | not at all (D148)      | as tall as its content; taller than the screen, it scrolls             |
 | A player's name, anywhere     | to its holder's room   | its first ten characters, whole if up to eleven (D155, `PlayerName`)   |
 
+## The working routine (D160)
+
+### 25. One screen at the owner's three windows
+
+```sh
+env SK_SHOTS=C:/Users/weudl/seasonal-cases/.local/screens/<topic> SK_SCREENS=result,stage-player pnpm e2e --project=screens e2e/ownerScreens.spec.ts --reporter=dot
+```
+
+- The small test of a change of a screen, beside the unit tests of the touched files (2): a show of 30
+  cases, all owned by the longest names, pictured at 1280x630 and 1279x663 at 150 % and at 390x844.
+- Screens: `registration-guest`, `registration-organiser`, `registration-player`, `start-loading`,
+  `start-live`, `stage-player`, `stage-organiser`, `opened-player`, `owner-player`, `owner-organiser`,
+  `ceremony-end`, `result`, `start-ended`. Without `SK_SCREENS`: all (the larger test at the end).
+- `SK_SHOTS` is an absolute path; the run does not empty it. About 2 min; the dev server is stopped first
+  (11), the badge of the run's own server is the head's as it starts it.
+- One game's test at a time on this PC. No played match and no full sweep for a change.
+
 ## The servers on this PC
 
 The owner's development servers and the preview run hidden in the background (a tool's background
@@ -309,10 +326,10 @@ curl -s http://127.0.0.1:3970/healthz
 - Ports: server 127.0.0.1:3970, client 5470 (the game at http://localhost:5470, `/admin`), the
   stand-in website 5380 (D121). Database: the owner's development PostgreSQL (`sc-dev-postgres-1`,
   127.0.0.1:5570, `apps/server/dev.env`). Mails: Mailpit, UI on 8570.
-- Stop it before a browser test, `pnpm play` or `sk-compare`: since Vite 8.4 a second dev client of the
-  same mode refuses to start ("Found another Vite dev process"). The preview's client (website mode, a
-  cache folder of its own) runs beside it. A stopped task can leave its Node processes running: check the
-  ports and end those by process id.
+- Stop it, and the preview's client (14), before a browser test, `pnpm play` or `sk-compare`: since Vite
+  8.4 a second dev client of the same mode refuses to start ("Found another Vite dev process"), and the
+  browser tests start both a local and a website-mode client (seen 2026-12-14). A stopped task can leave
+  its Node processes running: check the ports and end those by process id.
 - Never write test data into it from a check (CLAUDE.md "Where a check may look and write").
   `pnpm dev:reset-db` empties it: only on the owner's word.
 - Verified 2026-12-09.

@@ -919,3 +919,13 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   together, for every role and window, by hand or with "Auto". The moment is the end of the artifact's own
   rise (`apps/web/src/stage/reveal.ts`); with motion off it is at once. The opening's meaning phase (0.85
   to 1 of the duration) ends with it. The screen reader still hears the artifact at "Open" (D52).
+- **D160 — The working routine (owner, 2026-12-14).** A fault found during the work is fixed right away, not
+  reported; a report is made only when no known fault is left. Cosmetic faults are faults and are fixed too.
+  A new fault is first checked against the last change; if that caused it, the change is reworked so that the
+  old fault stays fixed and the new one is gone, never patched over. Before a spot is repaired its git history
+  is read: repaired more than once, it is reworked at its cause (known: the registration page, the ceremony
+  name plates). After each change the small test is what changed: the unit tests of the touched files and that
+  screen at the three windows (1280x630 and 1279x663 at 150 %, 390x844). One larger test comes at the end, with
+  every listed screen opened directly. No played matches and no long runs; one game's test at a time on the
+  owner's PC, cores left free. What needs the owner (whether something is meant, or a change of how a screen
+  looks by design) does not stop the work: it is left and listed at the end with picture and proposal.

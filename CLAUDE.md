@@ -99,10 +99,7 @@ The owner is addressed in German by the planning chat, never by files in this re
   check only; an identical tree is not measured again; no soak or hours-long comparison runs.
 - Browser tests: Chromium at merge and on master; Firefox and WebKit nightly.
 - The all-sizes test runs only as `SK_STAGE_SHOTS=<dir> pnpm e2e:sizes`; its pictures and `findings.json` go to `<dir>` (`SK_STAGE_ONLY`, `SK_STAGE_COUNTS`, `SK_STAGE_THEMES` narrow it).
-- Before the owner tests: play the show through yourself, on a server of its own (start, every
-  step, end; light and dark; PC and phone sizes from `docs/CONCEPT.md` §7), look at every picture,
-  fix known defects first.
-  In a big move the sweep is that look for what it covers ("How we check", 3); it runs on GitHub (D123).
+- Before the owner tests: the one larger test of the working routine (below); no known fault is left.
 
 ## How we check
 
@@ -114,7 +111,24 @@ before the first check of every task. Whenever a check had to be searched for, g
 write the working way into HOW-TO-CHECK.md in the same commit. A run that searches for something the
 sheet already answers is a defect of the sheet: fix the sheet.
 
+### The working routine (owner, 2026-12-14, D160)
+
+- A fault found during the work is fixed right away, not reported. Report only when no known fault is
+  left. Cosmetic faults are faults and are fixed too.
+- When a fault appears, first check whether the last change caused it. If so, rework that change so the
+  old fault stays fixed and the new one is gone; never a patch on top.
+- Before repairing a spot, look in the git history whether it was repaired before. More than once: rework
+  it at its cause instead of repairing it again (known: the registration page, the ceremony name plates).
+- After each change, a small test of exactly what changed: the unit tests of the touched files, and that
+  screen at the three windows (HOW-TO-CHECK 25). One larger test at the end. No played matches, no long
+  runs; one game's test at a time on the machine, cores left free.
+- What needs the owner (whether something is meant, or a change of how a screen looks by design) does not
+  stop the work: leave that item, finish everything else, list it at the end with picture and proposal.
+- The owner's windows: 1280x630 and 1279x663 at 150 %, and 390x844.
+
 ### A played match proves it
+
+D160 (2026-12-14) suspends this per-change match; the working routine above says what a change runs.
 
 The kit HANDBOOK "A played match proves it" (K171), since kit v0.61.0. A change that can alter a screen
 is proven by one played demo match (`pnpm play`, HOW-TO-CHECK 24) that is watched all the way through and

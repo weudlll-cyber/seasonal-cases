@@ -36,6 +36,9 @@ const named = (width: number, height: number, scale: number): GameWindow => ({
 // an adoption, never on a push or a pull request. The kit's fit proof covers the sizes between them.
 const WINDOWS_150: readonly GameWindow[] = [named(1280, 630, 1.5), named(1279, 663, 1.5)];
 
+/** The owner's three windows (D160): the small and the larger test of the working routine. */
+export const OWNER_WINDOWS: readonly GameWindow[] = [...WINDOWS_150, named(390, 844, 1)];
+
 /** The windows of a run: the kit's check sizes and 1920x1200; `SK_WINDOWS_150=1` adds the two 150 % windows,
  * `SK_WINDOWS_COMPARE=1` the same two sizes at a ratio of 1. */
 export const WINDOWS: readonly GameWindow[] = [
