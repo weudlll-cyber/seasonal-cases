@@ -158,7 +158,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   further open, with a larger symbol (D157). `/healthz` says `game` and `commit`; the game has its own ports and
   folders on the owner's PC (CLAUDE.md). The nightly's red journeys were a test's doing (BACKLOG 115 closed).
   The played match against the SC-N61 run: 0 new, 0 gone, 33 stayed. The one sweep has one finding, the start
-  card at 1024x600 (BACKLOG 128, needs the owner's word: what gives way). Also open: BACKLOG 129.
+  card at 1024x600 (BACKLOG 129, needs the owner's word: what gives way). Also open: BACKLOG 130.
 - **SC-N61 (2026-12-13):** clean-up from the repair audit (`docs/notes/repair-audit-2026-12-13.md` on `notes/repair-audit`), 1.2.0-rc.57, D151, D152: each size and behaviour set in one place (short plaques, the PC placement, word breaking, the result reveal, the start page's rows, the focus panel without the header height). "All shows" takes its two rows from the rows (`packages/ui/src/pending/useLeastRows.ts`, BACKLOG 126). The played match against the SC-N59 run: 0 new, 0 gone, 33 stayed. Kept: the owner figure's second size rule, the two phone layout rules.
 - **SC-N57 (2026-12-12):** `1.2.0-rc.53`, kit v0.60.6 (D143, D144, BACKLOG 121). Where the PC stage lacks height the chat strip gets lower (never under 100 px), then the screen (half its full height at least, else gone), then the cases; the front edge is gone, the rows stand on the stage's bottom, the gap to the chat is `--sk-space-1`. `e2e/stageSizes.spec.ts` holds the numbers, `e2e/stageFill.spec.ts` measures them. Pictures before and after: `C:\Users\weudl\SeasonalCompare\cases\SC-N57-before\` and `SC-N57-after\`.
 - **SC-N54 (2026-12-12):** `1.2.0-rc.52`, kit v0.60.5 (adopted in the addendum: the strip is 1.375rem, "All shows" counts its room with the kit tokens and sets no strip of its own, D141 note) (D142). Words stay whole at a 16 px and a 32 px root font: `overflow-wrap: anywhere` is replaced by `break-word` in the game's rules and boxes got rem least widths or wrapping rows (BACKLOG 120). A phone plaque row that covers half of the stage area or more is not pinned (`data-plaques="free"`); at 320x568 and 32 px the stage area is 93 to 125 px (the kit's header and docked chat), the board is reached by scrolling. The kit probe (`e2e/signProbe.spec.ts`, now narrowed by `SK_PROBE_ONLY` and `SK_PROBE_SCREENS`, `SK_WINDOWS_COMPARE=1` adds 1280x630 and 1279x663): all sign numbers 0 at 1920x950, 1280x630, 1279x663, 390x844 and 320x568, 16 px and 32 px; one loop notice that depends on the order of window changes is the kit's, BACKLOG 116. Sheets: `C:\Users\weudl\SeasonalCompare\cases\SC-N54-sheets\`.
@@ -515,7 +515,7 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   most two case places of width, so that owners revealed later still find a level, and a longer name is cut after
   that; a prize plaque's name stands on one line with an ellipsis, where it wrapped before.
 
-- **The start card at 1024x600 (BACKLOG 128, SC-N62's sweep):** with registration open and two ended shows,
+- **The start card at 1024x600 (BACKLOG 129, SC-N62's sweep):** with registration open and two ended shows,
   the card (at its smallest) and the two rows of "All shows" do not both fit, and the page scrolls. Proposal:
   accept the page scroll at this one window and name it in the sweep's floors.
 
