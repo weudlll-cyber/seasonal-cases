@@ -10,11 +10,13 @@
  *                 registration is open, the owners after the close; a way to the stage once the
  *                 show is sealed, to the result once it has ended. A player's pick goes to the
  *                 server's claim. The card has no countdown: shows have no start time yet, so no
- *                 `opensIn` is passed (kit v0.22.0). Everything shown comes from the feed.
+ *                 `opensIn` is passed (kit v0.22.0). Everything shown comes from the feed; the lobby waits
+ *                 for the current show. The top block is the kit's ScrollBox: on a PC with a board a
+ *                 guest's sign-in forms scroll in it (../shell/shell.css).
  * Depends on:     @seasonal/kit/react, @sc/contracts, ../account/AccountEntry.js, ../lib/*,
  *                 ../board/*, ./BrandLogo.js, ./Lobby.js, ./SignIn.js
  */
-import { StartCard } from '@seasonal/kit/react';
+import { ScrollBox, StartCard, useScrollTabStop } from '@seasonal/kit/react';
 import { counted, type Me, type PublicShowView } from '@sc/contracts';
 import { lazy, Suspense } from 'react';
 
@@ -133,25 +135,39 @@ function useClaim(me: Me | null, show: PublicShowView | null) {
   return { onClaim, error: action.error };
 }
 
+/**
+ * The sign-ins and the current show's card; on a PC with a board the left column (../shell/shell.css). Website mode
+ * signs in through the website (the header's link); local mode has its own accounts, and the development sign-in too
+ * in development (DECISIONS D24).
+ */
+function TopBlock(
+  props: Pick<StartPageProps, 'me' | 'mode' | 'showId' | 'onSignIn' | 'onEnter'> & {
+    readonly show: PublicShowView | null;
+  },
+) {
+  const { me, mode, show, showId, onSignIn, onEnter } = props;
+  const localGuest = me === null && mode.mode === 'local';
+  const box = useScrollTabStop(undefined, 'Sign in and the show');
+  return (
+    <ScrollBox className={localGuest ? 'start-top has-forms' : 'start-top'} boxRef={box}>
+      {localGuest && <AccountEntry onEnter={onEnter} />}
+      {localGuest && mode.dev && onSignIn !== undefined && <DevSignInForm onSignIn={onSignIn} />}
+      {showId === null && <p className="sk-panel">There is no show yet.</p>}
+      {show !== null && <ShowCard show={show} />}
+    </ScrollBox>
+  );
+}
+
 export function StartPage({ me, mode, feed, showId, onSignIn, onEnter }: StartPageProps) {
   const { show } = feed;
   const { onClaim, error } = useClaim(me, show);
-  const localGuest = me === null && mode.mode === 'local';
   return (
     <main className="page start-page" data-sk-game="cases">
       <header className="start-brand">
         <BrandLogo className="start-logo" />
         <h1>Seasonal Cases</h1>
       </header>
-      {/* Website mode signs in through the website (the header's link); local mode has its own
-          accounts, and the development sign-in too in development (DECISIONS D24). */}
-      {/* The top block: on a PC with a board it is the left column, the board stands beside it (./screens.css). */}
-      <div className="start-top">
-        {localGuest && <AccountEntry onEnter={onEnter} />}
-        {localGuest && mode.dev && onSignIn !== undefined && <DevSignInForm onSignIn={onSignIn} />}
-        {showId === null && <p className="sk-panel">There is no show yet.</p>}
-        {show !== null && <ShowCard show={show} />}
-      </div>
+      <TopBlock {...{ me, mode, show, showId, onEnter, onSignIn }} />
       {show?.state === 'registration' && (
         <RegistrationBoard
           show={show}
@@ -161,7 +177,8 @@ export function StartPage({ me, mode, feed, showId, onSignIn, onEnter }: StartPa
           {...(onClaim === undefined ? {} : { onClaim })}
         />
       )}
-      <Lobby current={show} />
+      {/* Only once the current show is known: the list alone first would stand where the card comes. */}
+      {(showId === null || show !== null) && <Lobby current={show} />}
     </main>
   );
 }

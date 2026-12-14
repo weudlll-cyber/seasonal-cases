@@ -184,7 +184,7 @@ textarea {
 :root[data-sk-view='desktop']
   .shell
   .start-page
-  .start-top
+  .start-top:not(.has-forms)
   > .sk-start-card:not([data-sk-fit='scroll']) {
   flex: 1 1 auto;
   min-height: 0;
@@ -220,8 +220,17 @@ textarea {
 :root[data-sk-view='desktop']
   .shell
   .start-page:has(.board-screen)
-  > .start-top
+  > .start-top:not(.has-forms)
   > .sk-start-card:not([data-sk-fit='scroll']) {
+  contain: size;
+}
+
+/* A guest of local mode has the sign-in forms above the card: that column takes its share of the page and scrolls
+   on its own, with the kit's "More below", so the forms never set the page's height and the board ends at the
+   window with whole rows. */
+:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .start-top.has-forms {
+  min-height: 0;
+  overflow-y: auto;
   contain: size;
 }
 

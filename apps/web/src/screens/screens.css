@@ -49,9 +49,10 @@
   height: auto;
 }
 
-/* The card keeps its content's height: the page scrolls (CONCEPT §7), so a long board or lobby
-   below it never squeezes the card until it cuts its own icon and facts. */
-:root[data-sk-view='phone'] .start-page .start-top > .sk-start-card {
+/* The card keeps its content's height where what stands around it scrolls (the page on a phone, CONCEPT §7; a
+   guest's column, ../shell/shell.css), so it is never squeezed until it cuts its own icon and facts. */
+:root[data-sk-view='phone'] .start-page .start-top > .sk-start-card,
+.start-page .start-top.has-forms > .sk-start-card {
   flex-shrink: 0;
 }
 
