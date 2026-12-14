@@ -256,6 +256,9 @@ pnpm play
   there in `pnpm dev` for the owner to watch) and follows it from registration to the result.
 - Touches: nothing outside the process; the pictures and `index.html`, `summary.md`, `findings.json` go to
   `SeasonalPlay/cases` in the home folder (`SK_PLAY_OUT` else). A new run deletes the previous one.
+- The port (5480) and the folder are the `"seasonalKit"` entry of the root `package.json` (kit K178); before
+  measuring, sk-play and sk-compare read the client's build badge (`buildStamp('cases')`) and stop where it
+  is not `cases` at the head under test. `sk-preview` keeps its own `--port 4420`.
 - One window only, into a folder of its own (the previous run's pictures stay):
   `env SK_PLAY_PART=1/3 SK_PLAY_OUT=<scratch folder> pnpm play > .local/logs/<task>-play-one.txt 2>&1`
   (`1/3` is 1280x630 at 150 %; 10 min). A fault that only the played run shows (SC-N63: a lid painted over the

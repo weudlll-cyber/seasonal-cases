@@ -9,8 +9,11 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
-## 1.2.0-rc.59 (kit v0.63.0, D158)
+## 1.2.0-rc.59 (kit v0.63.2, D158)
 
+- **Kit v0.63.2:** the closed chat bar and a plain list's row keep a long name's first ten characters; the
+  played match and the comparison take the game's port and folder from `package.json` and check the server's
+  build badge.
 - **The front case's artifact** stands clear of its lid: it is drawn after its case (it was cut by the lid in
   some states).
 - **The owner badge's medal** is as high as the name plate beside it, no longer a share of the screen (D158).

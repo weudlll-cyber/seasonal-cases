@@ -11,14 +11,15 @@
  *                 port and server in SC_WEB_PORT and SC_SERVER. Pages may frame only this site
  *                 and, in local development, the website's chat origin (`frame-src`,
  *                 GAME-INTEGRATION §5; SC_CHAT_ORIGIN, default http://localhost:5380). The kit's
- *                 `themeInit()` serves the early theme script. Each mode has a dependency cache of its
- *                 own, and the kit's lazily loaded development menu is named in `optimizeDeps`
+ *                 `themeInit()` serves the early theme script and `buildStamp()` writes the build badge
+ *                 (game and commit) sk-play and sk-compare read before they measure. Each mode has a
+ *                 dependency cache of its own, and the kit's lazily loaded development menu is named in `optimizeDeps`
  *                 (both below). As the Vitest project config it runs the component tests in
  *                 jsdom.
  * Depends on:     vite, @vitejs/plugin-react, @seasonal/kit/vite
  */
 /// <reference types="vitest/config" />
-import { themeInit } from '@seasonal/kit/vite';
+import { buildStamp, themeInit } from '@seasonal/kit/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -35,7 +36,7 @@ const DEV_SITE = !WEBSITE;
 
 export default defineConfig({
   base: BASE,
-  plugins: [react(), themeInit(), ...(DEV_SITE ? [devSite(PORT)] : [])],
+  plugins: [react(), themeInit(), buildStamp('cases'), ...(DEV_SITE ? [devSite(PORT)] : [])],
   // The browser tests run a dev server per mode at once, and two servers on one dependency cache
   // overwrite each other's optimisation: each mode has a cache folder of its own.
   cacheDir: WEBSITE ? 'node_modules/.vite-website' : 'node_modules/.vite',
