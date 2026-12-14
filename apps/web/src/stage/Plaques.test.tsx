@@ -111,6 +111,20 @@ describe('Plaques', () => {
     expect(first?.closest('li')?.getAttribute('data-open')).toBe('true');
   });
 
+  it('marks the edge of the row that has plaques beyond it, and takes the mark off at the end', () => {
+    const { container } = render(<Plaques show={liveView('selected')} />);
+    const row = container.querySelector<HTMLElement>('.plaque-row');
+    if (row === null) throw new Error('no plaque row');
+    expect(row.dataset['moreRight']).toBe('false');
+    Object.defineProperty(row, 'scrollWidth', { value: 500 });
+    Object.defineProperty(row, 'clientWidth', { value: 300 });
+    fireEvent.scroll(row);
+    expect([row.dataset['moreLeft'], row.dataset['moreRight']]).toEqual(['false', 'true']);
+    row.scrollLeft = 200;
+    fireEvent.scroll(row);
+    expect([row.dataset['moreLeft'], row.dataset['moreRight']]).toEqual(['true', 'false']);
+  });
+
   it('is not there before sealing', () => {
     const { container } = render(<Plaques show={{ ...liveView('idle'), commitment: null }} />);
     expect(container.innerHTML).toBe('');

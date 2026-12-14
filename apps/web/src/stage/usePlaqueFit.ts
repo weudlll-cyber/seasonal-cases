@@ -10,6 +10,8 @@
  *                 than the plaque's full state, the plaque shows the dot, the number, the name and the
  *                 short state (./plaques.css). The full state stays in the plaque's text, visually hidden,
  *                 so its width is measured in both forms. On a phone every plaque is short. Gives the screen the row's height (`--plaques-h`) for a phone's front layer.
+ *                 Marks the row's scroll box while plaques lie beyond an edge (`data-more-left`,
+ *                 `data-more-right`).
  *                 A phone's row that is half the scroll area or more is not pinned (`data-plaques="free"` on the
  *                 screen, ./plaques.css), so the cases can be seen under it.
  *                 Measures again when the row's or the screen's size or the plaques' texts (`key`) change.
@@ -93,12 +95,23 @@ function capLines(list: HTMLElement): void {
   list.style.maxHeight = phone || next === undefined ? '' : `${String(next - first - gap)}px`;
 }
 
+/** Says on the row's scroll box whether plaques lie beyond its left or its right edge: a phone fades that edge
+ * (./plaques.css). Less than a pixel of rounding is nothing. */
+function markMore(box: HTMLElement): void {
+  box.dataset['moreLeft'] = String(box.scrollLeft > 1);
+  box.dataset['moreRight'] = String(box.scrollWidth - box.clientWidth - box.scrollLeft > 1);
+}
+
 /** A ref for the plaques' list: it gets `--cols` and its line cap, each plaque `data-short`. */
 export function usePlaqueFit(key: string): RefObject<HTMLOListElement | null> {
   const ref = useRef<HTMLOListElement>(null);
   useLayoutEffect(() => {
     const list = ref.current;
     if (list === null) return undefined;
+    const box = list.parentElement;
+    const swiped = (): void => {
+      if (box !== null) markMore(box);
+    };
     const fit = (): void => {
       list.style.setProperty('--cols', String(columns(list)));
       const phone = root().dataset['skView'] === 'phone';
@@ -106,6 +119,7 @@ export function usePlaqueFit(key: string): RefObject<HTMLOListElement | null> {
         li.dataset['short'] = String(phone || tooNarrow(li));
       });
       capLines(list);
+      swiped();
       // The row's height for a phone's front layer, which stands in sight under it (./stageParts.css).
       const row = list.closest<HTMLElement>('.plaques');
       const screen = list.closest<HTMLElement>('.stage-screen');
@@ -122,8 +136,10 @@ export function usePlaqueFit(key: string): RefObject<HTMLOListElement | null> {
       }
     };
     fit();
+    box?.addEventListener('scroll', swiped, { passive: true });
+    const unswiped = (): void => box?.removeEventListener('scroll', swiped);
     // A test's DOM has no ResizeObserver.
-    if (typeof ResizeObserver === 'undefined') return undefined;
+    if (typeof ResizeObserver === 'undefined') return unswiped;
     // On the next frame: the fit writes sizes that the screen's observers read.
     const later = onNextFrame(fit);
     const observer = new ResizeObserver(later.ask);
@@ -131,6 +147,7 @@ export function usePlaqueFit(key: string): RefObject<HTMLOListElement | null> {
     const area = list.closest<HTMLElement>('.stage-screen');
     if (area !== null) observer.observe(area);
     return () => {
+      unswiped();
       observer.disconnect();
       later.cancel();
     };
