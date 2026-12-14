@@ -151,6 +151,12 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 - **SC-N58 addendum (2026-12-13):** kit v0.61.0 (D146) and v0.62.0 (D147, whole rows on the board and "All shows"), the result page's first part whole at 1280x630 at 150 % (D148), `1.2.0-rc.55`: the demo show (admin "Start demo show", `pnpm dev`), the played match `pnpm play` (`e2e/play.spec.ts`, nightly `play.yml`), the stop points in HOW-TO-CHECK 24 (two rules without one: BACKLOG 124). The played match was run and every picture looked at: the winners stand whole at both owner PC windows and at 1920x1200; left are BACKLOG 125 and the phone result's half row (the kit's box). The demo waits for a watcher (D149). Pictures, `summary.md` and the line per picture (`looked.md`): `C:\Users\weudl\SeasonalPlay\cases\`.
 - **SC-N58 (2026-12-12):** the stage's fit does not grow (`grow: false`, D145, BACKLOG 122 closed); the arena plans on the next frame after a resize; the early-end question in the phone panel is whole at a 32 px root font; 1.2.0-rc.54. BACKLOG 123 open. The earlier picture runs on the owner's disk were deleted (the played-through show of this chain too, in the addendum).
 - **SC-N59 (2026-12-13):** in the ceremony each prize plaque shows its winner as that prize is revealed (D150, CONCEPT 1.31); 1.2.0-rc.56.
+- **SC-N62 (2026-12-14):** `1.2.0-rc.58`, kit v0.63.0 on `kit/v0.44-adoption`, not merged. Owner plates are
+  placed as their owners are revealed, by the real names (D153); "Auto" in the host bar (D154, its pause in the
+  admin screen); a shortened name keeps its first ten characters everywhere (D155, `apps/web/src/lib/PlayerName.tsx`);
+  stop points for the prize plaques and the owner medal (D156, BACKLOG 124 closed); an opened case is grey,
+  further open, with a larger symbol (D157). `/healthz` says `game` and `commit`; the game has its own ports and
+  folders on the owner's PC (CLAUDE.md). The nightly's red journeys were a test's doing (BACKLOG 115 closed).
 - **SC-N61 (2026-12-13):** clean-up from the repair audit (`docs/notes/repair-audit-2026-12-13.md` on `notes/repair-audit`), 1.2.0-rc.57, D151, D152: each size and behaviour set in one place (short plaques, the PC placement, word breaking, the result reveal, the start page's rows, the focus panel without the header height). "All shows" takes its two rows from the rows (`packages/ui/src/pending/useLeastRows.ts`, BACKLOG 126). The played match against the SC-N59 run: 0 new, 0 gone, 33 stayed. Kept: the owner figure's second size rule, the two phone layout rules.
 - **SC-N57 (2026-12-12):** `1.2.0-rc.53`, kit v0.60.6 (D143, D144, BACKLOG 121). Where the PC stage lacks height the chat strip gets lower (never under 100 px), then the screen (half its full height at least, else gone), then the cases; the front edge is gone, the rows stand on the stage's bottom, the gap to the chat is `--sk-space-1`. `e2e/stageSizes.spec.ts` holds the numbers, `e2e/stageFill.spec.ts` measures them. Pictures before and after: `C:\Users\weudl\SeasonalCompare\cases\SC-N57-before\` and `SC-N57-after\`.
 - **SC-N54 (2026-12-12):** `1.2.0-rc.52`, kit v0.60.5 (adopted in the addendum: the strip is 1.375rem, "All shows" counts its room with the kit tokens and sets no strip of its own, D141 note) (D142). Words stay whole at a 16 px and a 32 px root font: `overflow-wrap: anywhere` is replaced by `break-word` in the game's rules and boxes got rem least widths or wrapping rows (BACKLOG 120). A phone plaque row that covers half of the stage area or more is not pinned (`data-plaques="free"`); at 320x568 and 32 px the stage area is 93 to 125 px (the kit's header and docked chat), the board is reached by scrolling. The kit probe (`e2e/signProbe.spec.ts`, now narrowed by `SK_PROBE_ONLY` and `SK_PROBE_SCREENS`, `SK_WINDOWS_COMPARE=1` adds 1280x630 and 1279x663): all sign numbers 0 at 1920x950, 1280x630, 1279x663, 390x844 and 320x568, 16 px and 32 px; one loop notice that depends on the order of window changes is the kit's, BACKLOG 116. Sheets: `C:\Users\weudl\SeasonalCompare\cases\SC-N54-sheets\`.
@@ -409,7 +415,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.62.0, newest v0.62.1, 1 release behind` (`pnpm kit:check`, 2026-12-13, end of SC-N61; v0.62.1 fixes the played-match tool only and is not adopted, the pin moves on the owner's word; v0.62.0 and v0.61.0 are adopted; v0.60.6 is adopted (SC-N57);
+- **Kit:** `kit: pinned v0.63.0, newest v0.63.0, current` (`pnpm kit:check`, 2026-12-14, SC-N62; v0.63.0 is
+  adopted; v0.62.0 and v0.61.0 are adopted; v0.60.6 is adopted (SC-N57);
   v0.60.5 is adopted (SC-N54 entry); v0.60.4 is adopted (SC-N53 entry, D141); v0.60.3 is adopted (SC-N52 entry, D140); v0.60.2 is adopted (SC-N50 entry); v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is
   adopted, D129); the pin changes only on the owner's word,
@@ -500,6 +507,11 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 [BACKLOG.md](BACKLOG.md) part one; summary in [OPEN.md](OPEN.md).
 
 ## Needs the owner's word
+
+- **SC-N62, forks taken, each to be confirmed or changed:** unticking "Auto" drops the waiting step at once
+  (the step on screen stays); an opened case's symbol turns grey with its case; a revealed owner's plate takes at
+  most two case places of width, so that owners revealed later still find a level, and a longer name is cut after
+  that; a prize plaque's name stands on one line with an ellipsis, where it wrapped before.
 
 - **The organiser's stage at the fit's floor (BACKLOG 123, SC-N58):** on a PC it is drawn at 0.6, a player's at 1, so SC-N58's number "player's fit not above the organiser's" is not met. Proposal: the game puts stage and host bar in one fit part (the organiser then gets 1 as well, its texts and front case larger), or the kit fixes its measure first.
 
