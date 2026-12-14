@@ -159,6 +159,14 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   folders on the owner's PC (CLAUDE.md). The nightly's red journeys were a test's doing (BACKLOG 115 closed).
   The played match against the SC-N61 run: 0 new, 0 gone, 33 stayed. The one sweep has one finding, the start
   card at 1024x600 (BACKLOG 129, needs the owner's word: what gives way). Also open: BACKLOG 130.
+- **SC-N63 (2026-12-14):** `1.2.0-rc.59`, kit v0.63.0 on `kit/v0.44-adoption`, not merged. The front case's
+  artifact is drawn after its case, clear of the lid (BACKLOG 130 closed); the owner badge's medal is as high
+  as its name plate (D158); the badge's second figure size rule is deleted, the two phone layout rules are
+  proven needed (repair audit on `notes/repair-audit`). The start card at 1024x600 stays open: its cause is
+  D141 itself (BACKLOG 129). Kit v0.63.1 was taken and reverted (it removed `sk-preview --port`); v0.63.2 was
+  not released when the checks started, so it is the next adoption. The played match against the SC-N62 run:
+  0 new, 0 gone, 33 stayed; the comparison against 746cce5 shows only the smaller medal. The nightly
+  `firefox-webkit` job does not finish on this branch (BACKLOG 131).
 - **SC-N61 (2026-12-13):** clean-up from the repair audit (`docs/notes/repair-audit-2026-12-13.md` on `notes/repair-audit`), 1.2.0-rc.57, D151, D152: each size and behaviour set in one place (short plaques, the PC placement, word breaking, the result reveal, the start page's rows, the focus panel without the header height). "All shows" takes its two rows from the rows (`packages/ui/src/pending/useLeastRows.ts`, BACKLOG 126). The played match against the SC-N59 run: 0 new, 0 gone, 33 stayed. Kept: the owner figure's second size rule, the two phone layout rules.
 - **SC-N57 (2026-12-12):** `1.2.0-rc.53`, kit v0.60.6 (D143, D144, BACKLOG 121). Where the PC stage lacks height the chat strip gets lower (never under 100 px), then the screen (half its full height at least, else gone), then the cases; the front edge is gone, the rows stand on the stage's bottom, the gap to the chat is `--sk-space-1`. `e2e/stageSizes.spec.ts` holds the numbers, `e2e/stageFill.spec.ts` measures them. Pictures before and after: `C:\Users\weudl\SeasonalCompare\cases\SC-N57-before\` and `SC-N57-after\`.
 - **SC-N54 (2026-12-12):** `1.2.0-rc.52`, kit v0.60.5 (adopted in the addendum: the strip is 1.375rem, "All shows" counts its room with the kit tokens and sets no strip of its own, D141 note) (D142). Words stay whole at a 16 px and a 32 px root font: `overflow-wrap: anywhere` is replaced by `break-word` in the game's rules and boxes got rem least widths or wrapping rows (BACKLOG 120). A phone plaque row that covers half of the stage area or more is not pinned (`data-plaques="free"`); at 320x568 and 32 px the stage area is 93 to 125 px (the kit's header and docked chat), the board is reached by scrolling. The kit probe (`e2e/signProbe.spec.ts`, now narrowed by `SK_PROBE_ONLY` and `SK_PROBE_SCREENS`, `SK_WINDOWS_COMPARE=1` adds 1280x630 and 1279x663): all sign numbers 0 at 1920x950, 1280x630, 1279x663, 390x844 and 320x568, 16 px and 32 px; one loop notice that depends on the order of window changes is the kit's, BACKLOG 116. Sheets: `C:\Users\weudl\SeasonalCompare\cases\SC-N54-sheets\`.
@@ -417,7 +425,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.63.0, newest v0.63.0, current` (`pnpm kit:check`, 2026-12-14, SC-N62; v0.63.0 is
+- **Kit:** `kit: pinned v0.63.0, newest v0.63.2, 2 releases behind` (`pnpm kit:check`, 2026-12-14, SC-N63;
+  v0.63.2 is the next adoption, on the owner's word; v0.63.1 is not to be adopted; v0.63.0 is
   adopted; v0.62.0 and v0.61.0 are adopted; v0.60.6 is adopted (SC-N57);
   v0.60.5 is adopted (SC-N54 entry); v0.60.4 is adopted (SC-N53 entry, D141); v0.60.3 is adopted (SC-N52 entry, D140); v0.60.2 is adopted (SC-N50 entry); v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is
@@ -515,9 +524,12 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
   most two case places of width, so that owners revealed later still find a level, and a longer name is cut after
   that; a prize plaque's name stands on one line with an ellipsis, where it wrapped before.
 
-- **The start card at 1024x600 (BACKLOG 129, SC-N62's sweep):** with registration open and two ended shows,
-  the card (at its smallest) and the two rows of "All shows" do not both fit, and the page scrolls. Proposal:
-  accept the page scroll at this one window and name it in the sweep's floors.
+- **The start card at 1024x600 (BACKLOG 129, SC-N62's sweep, cause found in SC-N63):** with registration open
+  and two ended shows, the card (at its smallest) and the two whole rows of "All shows" (D141) need 485 px of
+  420, so the page scrolls, which D141 allows and D136 does not. Proposal: accept the page scroll at this one
+  window and name it in the sweep's floors.
+- **SC-N63, a reading to confirm (D158):** "never larger than the name line" is read as the badge's name plate.
+  Read as the single line of the name, both stops would leave one size (26 px), too small for the figure.
 
 - **The organiser's stage at the fit's floor (BACKLOG 123, SC-N58):** on a PC it is drawn at 0.6, a player's at 1, so SC-N58's number "player's fit not above the organiser's" is not met. Proposal: the game puts stage and host bar in one fit part (the organiser then gets 1 as well, its texts and front case larger), or the kit fixes its measure first.
 

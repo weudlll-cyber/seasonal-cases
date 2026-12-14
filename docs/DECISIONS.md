@@ -907,3 +907,7 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   lid stands further open (24 degrees, before 18), never reaching the plate line or the row above, and the
   artifact's symbol on its front is larger, inside the front. The case at the front, the ceremony and the
   result keep their look.
+- **D158 — The owner badge's medal follows the badge (owner, 2026-12-14; replaces D131's share of the arena
+  for the medal).** The medal's size comes from the badge's own text, between two stops: never smaller than
+  the largest text of a case's number, never larger than the name line. Built as the height of the name
+  plate (its two lines, gap and padding) at every window and on a phone; the name line is read as that plate.

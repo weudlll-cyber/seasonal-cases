@@ -9,6 +9,12 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.59 (kit v0.63.0, D158)
+
+- **The front case's artifact** stands clear of its lid: it is drawn after its case (it was cut by the lid in
+  some states).
+- **The owner badge's medal** is as high as the name plate beside it, no longer a share of the screen (D158).
+
 ## 1.2.0-rc.58 (kit v0.63.0, D153 to D157)
 
 - **Owner plates** are placed as their owners are revealed, by the real names; short names stand on one line

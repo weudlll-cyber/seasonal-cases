@@ -116,10 +116,8 @@
   pointer-events: none;
 }
 
-/* The artifact is drawn flat over the case, never inside its 3D scene: the browser's depth sorting cut a plane
-   standing in the scene against the case's parts and painted pieces of the lid over it. Its box reaches from the
-   picture's top down to the mouth, the front's top edge as the tilt and the perspective show it (`--mouth` under
-   the scene's top), and ends there, so the artifact rises out of the case. */
+/* The artifact is drawn flat over the case: inside the 3D scene, depth sorting painted pieces of the lid over it.
+   Its box ends at the mouth, the front's top edge as seen (`--mouth` under the scene's top). */
 .cp-riser {
   --mouth: calc(var(--above) * 0.103 + var(--cw) * 0.075);
   position: absolute;
@@ -128,10 +126,9 @@
   clip-path: inset(-100% -100% 0);
 }
 
-/* The artifact: inside the case, or risen above the rim, facing the viewer, as wide as itself.
-   Its centring is the `translate` property, which the browser applies outside `scale`, so the
-   rise's scale never shrinks it and the artifact stays on the case's centre (D50); the rise
-   animates only translate's y. `bottom` is measured from the mouth. */
+/* The artifact: inside the case, or risen above the rim, facing the viewer, as wide as itself. Its centring is the
+   `translate` property, applied outside `scale`, so the rise's scale never shrinks it and it stays on the case's
+   centre (D50); the rise animates only translate's y. `bottom` is measured from the mouth. */
 .cp-content {
   position: absolute;
   bottom: calc(var(--mouth) - var(--ch) * 0.59);
