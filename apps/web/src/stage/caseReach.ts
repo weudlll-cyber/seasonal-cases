@@ -9,8 +9,8 @@
  *                 from its free edge; the scene tilted by 14 degrees in a perspective of 3.2 widths seen from
  *                 the picture's top, 0.44 widths of room over the body in a row (./stage.css) and 0.09 under
  *                 it. A row case stands with its lid only ajar (`ROW_LID_DEG`, ./motion.ts): `lidRise` is how
- *                 far its free edge stands over the closed lid, at most 0.2 widths (D130); the artifact's gem
- *                 stays out of sight in the case, only the glow shows in the gap (./stage.css). `rowReach`
+ *                 far its free edge stands over the closed lid, at most 0.25 widths (D130, D157); the artifact's gem
+ *                 stays out of sight in the case, only the lining shows in the gap (./stage.css). `rowReach`
  *                 projects the lid's free edge, the lip and the handle as the browser does and gives the
  *                 highest above the picture's bottom (the case's foot), px. `DRAWING` holds the drawing's
  *                 numbers; a test reads them back out of the style sheets, so the plan and the drawing

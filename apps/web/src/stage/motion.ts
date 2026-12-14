@@ -48,9 +48,9 @@ export const OPEN_PHASES = {
 
 /** How far the lid stands open: a little past upright, its inner face to the viewer. */
 export const LID_OPEN_DEG = 105;
-/** An opened case standing back in its row: its lid only ajar, a narrow glowing gap (D130); its free edge
- * rises at most 0.2 case widths (./caseReach.ts `lidRise`, which draws the plans' room from this angle). */
-export const ROW_LID_DEG = 18;
+/** An opened case standing back in its row: its lid only ajar, a narrow gap (D130, wider since D157); its free
+ * edge rises at most 0.25 case widths (./caseReach.ts `lidRise`, which draws the plans' room from this angle). */
+export const ROW_LID_DEG = 24;
 
 export const STAGE_MOTION: StageMotion = {
   travelMs: DEFAULT_SETTINGS.presentation.travelMs,

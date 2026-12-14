@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/stage/caseReach.test.ts
  * @brief  Tests the row case's reach (D129, D130): the drawing's numbers are the style sheets' own, the
- *         ajar lid rises at most 0.2 case widths and reaches less high than the open one, and the reach
+ *         ajar lid rises at most 0.25 case widths and reaches less high than the open one, and the reach
  *         grows with the case.
  */
 import { readFileSync } from 'node:fs';
@@ -44,12 +44,12 @@ describe('the drawing the reach is drawn from', () => {
   });
 });
 
-describe('the ajar lid (D130)', () => {
-  it("rises at most 0.2 case widths at every case size from 36 px (smaller ones only where the plates need it, D133, the drawing's fixed play then shows), and still opens a gap", () => {
+describe('the ajar lid (D130, D157)', () => {
+  it("rises at most 0.25 case widths at every case size from 36 px (smaller ones only where the plates need it, D133, the drawing's fixed play then shows), and still opens a gap", () => {
     for (let size = 36; size <= TOKEN_MOST; size += 4) {
       const cw = size - PICTURE_INSET;
-      expect(lidRise(cw)).toBeLessThanOrEqual(0.2 * cw);
-      expect(lidRise(cw)).toBeGreaterThan(0.1 * cw);
+      expect(lidRise(cw)).toBeLessThanOrEqual(0.25 * cw);
+      expect(lidRise(cw)).toBeGreaterThan(0.19 * cw);
     }
     expect(ROW_LID_DEG).toBeLessThan(LID_OPEN_DEG / 2);
   });

@@ -236,14 +236,14 @@ button.case-body:focus-visible {
   z-index: 1;
 }
 
-/* The case's picture (./case.css) fills the token; its glow is the token's season colour: a soft round halo
-   painted behind it, not a filter (thirty filters made every frame of a glide cost the rasteriser a re-draw
+/* The case's picture (./case.css) fills the token; a closed case's glow is the token's season colour (an opened
+   one has none, ./openCase.css): a soft round halo painted behind it, not a filter (thirty filters made every frame of a glide cost the rasteriser a re-draw
    of every case, SC-N32). */
 .case-token .case-picture {
   --cw: calc(var(--stand-w) - 8px);
 }
 
-.case-token .case-picture::before {
+.case-token .case-picture.is-closed::before {
   content: '';
   position: absolute;
   inset: calc(var(--cw) * -0.12);
@@ -263,8 +263,8 @@ button.case-body:focus-visible {
   --above: calc(var(--cw) * 0.44);
 }
 
-/* An opened case back in its row: the lid only ajar (D130, `--row-lid-deg` from ./motion.ts), the season
-   glow of the lining in the narrow gap; the artifact's gem, sized with the case, stays out of sight in it,
+/* An opened case back in its row: the lid only ajar (D130, D157, `--row-lid-deg` from ./motion.ts), the lining
+   in the narrow gap; the artifact's gem, sized with the case, stays out of sight in it,
    its name is read out (./ArtifactEmblem.tsx). ./caseReach.ts draws the plans' room over the case from these numbers; its
    test reads them here. */
 .case-token .case-picture.is-open .cp-lid {
