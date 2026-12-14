@@ -64,7 +64,9 @@ describe('the owner’s badge', () => {
     expect(name).toMatch(/font-size: var\(--sk-fit-font-size-lead, var\(--sk-font-size-lead\)\);/);
     expect(name).not.toMatch(/font-size-title/);
     // The medal as high as the plate beside it, from the plate's own lines; one size for every window (K155).
-    expect(CSS).toMatch(/--medal: calc\(var\(--case-line\) \+ var\(--name-line\) \+ 6px\);/);
+    expect(CSS).toMatch(
+      /--medal: calc\(var\(--case-line\) \+ var\(--name-line\) \+ 3 \* var\(--plate-space\)\);/,
+    );
     expect(CSS.match(/--medal:/g)).toHaveLength(1);
     expect(CSS).not.toMatch(/--tag-medal|--tag-s|cqh|container-type/);
     expect(CSS).toMatch(/right: calc\(100% - var\(--tag-end, 40%\)\);/);

@@ -19,15 +19,16 @@
 .owner-badge {
   --badge-ring: var(--sk-color-autumn);
   /* The medal is as high as the name plate beside it, from the plate's own two lines, its gap and its padding
-     (6 px together), at every window and on a phone. So it follows the badge, never outgrows the plate and stays
+     (`--plate-space` each), at every window and on a phone. So it follows the badge, never outgrows the plate and stays
      above a case number's largest text, the title size (./case.css `.cp-number`, D156). The figure's cell inside
      its 3 px ring: 92 % of what the ring leaves, so the figure fills the circle, its head and feet within it
      (D129). */
+  --plate-space: 2px;
   --case-line: calc(var(--sk-fit-font-size-body, var(--sk-font-size-body)) * 1.2);
   /* As high as the show font's letters, so the clip of the name's rest takes nothing off at a large root font
      (the sweep's `cut text` on "bot-9" at 32 px, SC-N44). */
   --name-line: calc(var(--sk-fit-font-size-lead, var(--sk-font-size-lead)) * 1.3);
-  --medal: calc(var(--case-line) + var(--name-line) + 6px);
+  --medal: calc(var(--case-line) + var(--name-line) + 3 * var(--plate-space));
   --medal-cell: calc((var(--medal) - 6px) * 0.92);
   position: absolute;
   right: calc(100% - var(--tag-end, 40%));
@@ -148,10 +149,10 @@
 .badge-plate {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--plate-space);
   min-width: 0;
   margin: 0;
-  padding: 2px var(--sk-space-2);
+  padding: var(--plate-space) var(--sk-space-2);
   border-radius: var(--sk-radius);
   background: var(--sk-color-autumn);
   color: var(--sk-color-on-season);
