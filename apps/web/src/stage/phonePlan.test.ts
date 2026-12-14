@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import { boxOf, footOf, widestPlate } from './caseBox.js';
 import { PHONE_LEAST, planPhone } from './phonePlan.js';
-import { PLATE_APART } from './plates.js';
+import { PLATE_APART } from './plateLevels.js';
 
 // The phone sweep sizes' arena widths (measured on rc.36) and a wide phone's.
 const WIDTHS = [357, 287, 660] as const;

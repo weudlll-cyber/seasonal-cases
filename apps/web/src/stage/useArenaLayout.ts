@@ -8,11 +8,12 @@
  *                 `--front-cw` on the stage (on a PC also its column's place, `--front-bottom`, and the
  *                 owner tag's medal and box, `--tag-medal`, `--tag-bottom`, `--tag-end`, `--tag-width`,
  *                 D131), set the chat strip as much lower as the plan needs (D143, ./chatRoom.ts), and plan
- *                 again whenever any of it changes (a resize, the fit scale, the root font). The plan needs no measuring of
+ *                 again whenever any of it changes (a resize, the fit scale, the root font, `extra` plate levels for
+ *                 ./useStandingPlates.ts). The plan needs no measuring of
  *                 the cases themselves: a case's box follows from its size. A PC plan has two sets of spots, idle and
  *                 held (the back row stays, the front row makes room for the case at the front only where the floor in
  *                 front of it is not enough, D131), and the hook returns the one the stage's step asks for (D119), with
- *                 the plates for it. Returns the spots in px, the arena's height, the size to set as `--token`, and on
+ *                 both for the plates. Returns the spots in px, the arena's height, the size to set as `--token`, and on
  *                 a phone the rows' shelves; null where nothing can be measured (a test's DOM has no size), so the
  *                 cases then stand in the middle.
  * Depends on:     react, @sc/ui, ./chatRoom.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
@@ -27,11 +28,12 @@ import type { Layout, Spot } from './spots.js';
 import { read, type Reading } from './arenaReading.js';
 import { FRONT_LEAST, preferredFront } from './frontBox.js';
 import { planPhone } from './phonePlan.js';
-import { PHONE_LEVELS, plateLevels, platesFor, type PlateSlot } from './plates.js';
+import { PHONE_LEVELS, plateLevels } from './plateLevels.js';
+import type { PlateGround } from './useStandingPlates.js';
 import { boxOf, CASE_RATIO, widestPlate, type Box } from './caseBox.js';
 import { planWithChat } from './chatRoom.js';
 import type { RowsPlan } from './rowsPlan.js';
-import { giveChat, placeTag } from './stageMarks.js';
+import { giveChat, placeFront, placeTag } from './stageMarks.js';
 import type { StageShape } from './rowsShape.js';
 import type { TagBox } from './ownerTag.js';
 
@@ -45,8 +47,8 @@ export type ArenaLayout = Layout & {
   token: number;
   // On a phone: each row's shelf, the y of the cases' feet (./phonePlan.ts); else null.
   shelves: readonly number[] | null;
-  // Each case's owner plate: its widest width and its lift (./plates.ts), in the cases' order.
-  plates: PlateSlot[];
+  // What the owner plates are placed in (./useStandingPlates.ts).
+  ground: PlateGround;
   // How many of the cases (the first ones) stand in the PC's back row; 0 on a phone.
   back: number;
   // The value of `--plate-h`: one plate line's height in px.
@@ -84,9 +86,9 @@ interface Plans {
   readonly give: number;
 }
 
-/** A plan's layout with its plates, each right under its case (D127), the low ones of a staggered row a line
- * lower (`levels`, D128, D133): clear of the other cases, each other and the walls; `back` the cases of the PC's back
- * row (their plates are drawn over the front row). */
+/** A plan's layout and the ground its owner plates stand in (./plateStand.ts): the spots and walls before the
+ * scrollbar's shift, the box, the planned levels; `back` the cases of the PC's back row (their plates are drawn over
+ * the front row). */
 function laid(
   plan: {
     spots: readonly Spot[];
@@ -96,13 +98,13 @@ function laid(
     levels: readonly number[];
   },
   r: Reading,
-): Pick<ArenaLayout, 'spots' | 'height' | 'plates' | 'plateH' | 'shelves' | 'reserve' | 'back'> {
+): Pick<ArenaLayout, 'spots' | 'height' | 'ground' | 'plateH' | 'shelves' | 'reserve' | 'back'> {
   const { spots, height, box, back, levels } = plan;
   const room = { width: r.width, height, blocks: [] };
   return {
     spots,
     height,
-    plates: platesFor(spots, box, room, { widest: widestPlate(r.fontPx, r.fit), levels }),
+    ground: { spots, box, room, levels, widest: widestPlate(r.fontPx, r.fit) },
     plateH: box.plate,
     shelves: null,
     reserve: r.reserve,
@@ -111,11 +113,13 @@ function laid(
 }
 
 /** The phone's rows: one plan serves both, as the front case stands over the dimmed rows (D126). */
-function phonePlans(count: number, r: Reading, preferred: number, free: number): Plans {
-  const phone = planPhone({ width: r.width, fontPx: r.fontPx, fit: r.fit }, count);
+function phonePlans(count: number, r: Reading, free: number, extra: number): Plans {
+  const preferred = preferredFront(r.fontPx, r.fit);
+  const phone = planPhone({ width: r.width, fontPx: r.fontPx, fit: r.fit, extra }, count);
   const front = Math.min(preferred, Math.max(FRONT_LEAST, (free - PHONE_EXTRAS) / 1.25));
   const box = boxOf(phone.size, r.fontPx, r.fit);
-  const levels = plateLevels([phone.layout.spots], widestPlate(r.fontPx, r.fit), PHONE_LEVELS);
+  const widest = widestPlate(r.fontPx, r.fit);
+  const levels = plateLevels([phone.layout.spots], widest, PHONE_LEVELS + extra, extra);
   const layout: Unmarked = {
     ...laid({ ...phone.layout, box, back: 0, levels }, r),
     shelves: phone.shelves,
@@ -137,11 +141,8 @@ function phonePlans(count: number, r: Reading, preferred: number, free: number):
 }
 
 /** The plans for `count` cases: each layout, the stand width as `--token`, the front case's width. */
-function planFor(count: number, reading: Reading): Plans {
-  if (reading.free !== null) {
-    const preferred = preferredFront(reading.fontPx, reading.fit);
-    return phonePlans(count, reading, preferred, reading.free);
-  }
+function planFor(count: number, reading: Reading, extra: number): Plans {
+  if (reading.free !== null) return phonePlans(count, reading, reading.free, extra);
   const { plan, give } = planWithChat(
     {
       width: reading.width,
@@ -150,6 +151,7 @@ function planFor(count: number, reading: Reading): Plans {
       fit: reading.fit,
       ratio: CASE_RATIO,
       parts: reading.parts,
+      extra,
     },
     count,
   );
@@ -185,9 +187,11 @@ const shifted = (l: Unmarked): Unmarked => ({
 export function useArenaLayout(
   count: number,
   held: boolean,
+  extra: number,
 ): {
   scroller: RefObject<HTMLDivElement | null>;
   layout: ArenaLayout | null;
+  plans: { readonly idle: ArenaLayout; readonly held: ArenaLayout } | null;
 } {
   const scroller = useRef<HTMLDivElement>(null);
   const phone = useDockView() === 'phone';
@@ -198,16 +202,14 @@ export function useArenaLayout(
     if (el === null) return undefined;
     const lay = (): void => {
       const reading = read(el, count, phone);
-      if (reading === null || reading.key === seen.current) return;
-      seen.current = reading.key;
-      const made = planFor(count, reading);
+      const key = `${reading?.key ?? ''}:${String(extra)}`;
+      if (reading === null || key === seen.current) return;
+      seen.current = key;
+      const made = planFor(count, reading, extra);
       const { idle, held: heldPlan, front, frontBottom, tag, height, give } = made;
       const stage = el.closest<HTMLElement>('.stage');
       giveChat(stage, give);
-      stage?.style.setProperty('--front-cw', `${String(Math.round(front))}px`);
-      // The front case's column on a PC (./front.css); a phone's stands in the page's flow.
-      if (frontBottom === null) stage?.style.removeProperty('--front-bottom');
-      else stage?.style.setProperty('--front-bottom', `${String(Math.round(frontBottom))}px`);
+      placeFront(stage, front, frontBottom);
       // The owner tag's place on a PC (./ownerBadge.css); a phone's stands under the front case.
       if (stage !== null) placeTag(stage, tag, height);
       const planned = `${String(reading.width)}:${String(height)}:${String(reading.fit)}`;
@@ -238,6 +240,6 @@ export function useArenaLayout(
       giveChat(el.closest('.stage'), 0);
       seen.current = '';
     };
-  }, [count, phone]);
-  return { scroller, layout: plans === null ? null : held ? plans.held : plans.idle };
+  }, [count, phone, extra]);
+  return { scroller, layout: plans === null ? null : held ? plans.held : plans.idle, plans };
 }

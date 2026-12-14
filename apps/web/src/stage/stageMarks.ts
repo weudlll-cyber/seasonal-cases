@@ -1,9 +1,10 @@
 /**
  * @file   apps/web/src/stage/stageMarks.ts
- * @brief  What the plan writes outside the cases: the owner tag's box on the stage and the chat strip's
- *         height on the shell.
+ * @brief  What the plan writes outside the cases: the front case's and the owner tag's places on the stage
+ *         and the chat strip's height on the shell.
  *
- * Responsibility: DOM writes only. `placeTag` sets the owner tag's box (./ownerBadge.css); `giveChat` sets
+ * Responsibility: DOM writes only. `placeFront` sets the front case's width and column (./front.css),
+ *                 `placeTag` the owner tag's box (./ownerBadge.css); `giveChat` sets
  *                 the kit's docked strip lower than the stage's own where the stage lacks height (D143,
  *                 ./chatRoom.ts) and takes it back.
  * Depends on:     ./chatRoom.js, ./ownerTag.js (type)
@@ -24,6 +25,17 @@ export function placeTag(stage: HTMLElement, tag: TagBox | null, height: number)
   stage.style.setProperty('--tag-bottom', px(height - tag.y1));
   stage.style.setProperty('--tag-end', px(tag.x1));
   stage.style.setProperty('--tag-width', px(tag.x1 - tag.x0));
+}
+
+/** The front case's width and, on a PC, its column's place (./front.css; a phone's stands in the page's flow). */
+export function placeFront(
+  stage: HTMLElement | null,
+  front: number,
+  frontBottom: number | null,
+): void {
+  stage?.style.setProperty('--front-cw', `${String(Math.round(front))}px`);
+  if (frontBottom === null) stage?.style.removeProperty('--front-bottom');
+  else stage?.style.setProperty('--front-bottom', `${String(Math.round(frontBottom))}px`);
 }
 
 /** Sets the kit's docked strip `give` px lower than the stage's own (D134, D143); 0 takes it back. */

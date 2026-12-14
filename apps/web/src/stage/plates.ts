@@ -15,12 +15,14 @@
  *                 each keeps its ten characters. Where a plate
  *                 would still meet another case's closed body, another plate, the front case's parts or the
  *                 arena's walls, it is narrower, a step at a time, down to its dot; the plans keep that from
- *                 happening (./rowsPlan.ts, ./phonePlan.ts). The answer is for every plate shown at once, so
- *                 it never changes while the show goes on.
- * Depends on:     ./spots.js (types), ./caseBox.js
+ *                 happening (./rowsPlan.ts, ./phonePlan.ts). The plans prove it for every plate at once; on the
+ *                 stage only the revealed owners' plates stand, at their real widths, each placed once and left
+ *                 where it is (`Names`, ./plateStand.ts, D153).
+ * Depends on:     ./spots.js (types), ./caseBox.js, ./plateLevels.js
  */
 import type { Block, Spot } from './spots.js';
 import { CLOSED_HIGH, footOf, LID_HALF, type Box } from './caseBox.js';
+import { PLATE_APART, rowsOf } from './plateLevels.js';
 
 /** One plate: its widest width in px, how far it stands from its place under the stand (px: lifted where
  * that place would be more than `PLATE_TOP` px down, lowered by its level's plate lines in a staggered row),
@@ -35,18 +37,13 @@ export interface PlateSlot {
 const SHRINK_STEP = 4;
 // Where nothing else is free: a dot and its padding.
 const MIN_WIDTH = 16;
-// Two plates of one row stay this far apart, px.
-export const PLATE_APART = 2;
 // A staggered row's low plate stands one plate line and this many px lower (D128).
 export const LOW_GAP = 2;
 // D129: a plate's top stands at most this many px under its case's foot (the all-sizes test allows 6).
 export const PLATE_TOP = 3;
-// How many levels a row's plates stagger on at most: a PC's rows three (D133), a phone's shelves two (D128).
 // A plate never grows beyond this many times its ten characters: the longest name has 32 (D136).
 const NAME_TIMES = 3.2;
 const GROW_PLAY = 4;
-export const PC_LEVELS = 3;
-export const PHONE_LEVELS = 2;
 
 interface Rect {
   readonly x0: number;
@@ -78,55 +75,6 @@ export function plateDrop(box: Box): { top: number; dy: number } {
 /** How much lower a staggered row's low plate stands, px. */
 export const lowDrop = (box: Box): number => box.plate + LOW_GAP;
 
-/** The rows of a plan's spots: both plans give them row by row, left to right, so a row is a run of growing
- * x. Returns each spot's row and its place in it. */
-function rowsOf(spots: readonly Spot[]): { row: number; at: number }[] {
-  let row = 0;
-  let at = 0;
-  return spots.map((s, i) => {
-    const before = spots[i - 1];
-    if (before !== undefined && s.x <= before.x) {
-      row += 1;
-      at = 0;
-    } else if (before !== undefined) at += 1;
-    return { row, at };
-  });
-}
-
-/**
- * The level each plate stands on (D128, D133): in a row where two neighbours, in any of the plans given (the
- * idle and the held one, so a plate never changes its height between them), stand closer than a whole plate
- * and its gap, the plates alternate on as many levels (at most `most`) as it takes for two plates of one
- * level to be a whole plate and its gap apart, level 0 the highest; a row with room has them all on level 0.
- * The plans give the same cases in the same rows.
- */
-export function plateLevels(
-  plans: readonly (readonly Spot[])[],
-  widest: number,
-  most: number = PHONE_LEVELS,
-): number[] {
-  const first = plans[0] ?? [];
-  const places = rowsOf(first);
-  // The least distance between two neighbours of each row, over the plans.
-  const closest = new Map<number, number>();
-  for (const spots of plans) {
-    spots.forEach((s, i) => {
-      const next = spots[i + 1];
-      const place = places[i];
-      if (next === undefined || place === undefined || places[i + 1]?.row !== place.row) return;
-      closest.set(
-        place.row,
-        Math.min(closest.get(place.row) ?? Number.POSITIVE_INFINITY, next.x - s.x),
-      );
-    });
-  }
-  return places.map((p) => {
-    const apart = closest.get(p.row) ?? Number.POSITIVE_INFINITY;
-    const need = Math.ceil((widest + PLATE_APART) / apart - 1e-9);
-    return p.at % Math.min(most, Math.max(1, need));
-  });
-}
-
 /** How far each case stands from the nearest one of its row whose plate stands on the same level. */
 function pitches(spots: readonly Spot[], levels: readonly number[]): number[] {
   const places = rowsOf(spots);
@@ -142,72 +90,145 @@ function pitches(spots: readonly Spot[], levels: readonly number[]): number[] {
   });
 }
 
-/** The closed bodies of the cases at `spots`, their handles included, as wide as an opened one's front:
+/** The bodies of the cases at `spots`, `high` px over their feet, as wide as an opened one's front:
  * what another case's plate keeps clear of. */
-const bodiesOf = (spots: readonly Spot[], box: Box): Rect[] =>
+const bodiesOf = (spots: readonly Spot[], box: Box, high: number): Rect[] =>
   spots.map((s) => {
     const foot = footOf(s.y, box);
     const half = LID_HALF * box.picture;
-    return { x0: s.x - half, x1: s.x + half, y0: foot - CLOSED_HIGH * box.picture, y1: foot };
+    return { x0: s.x - half, x1: s.x + half, y0: foot - high, y1: foot };
   });
 
 /**
  * How much lower than its place each plate stands, px: a plate of level k in a staggered row k plate lines
  * and `LOW_GAP`s under its place, at least one line and `LOW_GAP` under every plate of a higher level that
- * it stands over, and, on a PC's arc, under the foot of a neighbour that hangs lower than its place and whose
- * closed body reaches into the plate's width (D133: a plate keeps its ten characters instead of the case
- * shrinking); plate by plate from the highest level down, so the levels follow each other by one plate line.
- * A plate with nothing in its way: none.
+ * stands there already and that it stands over, and, on a PC's arc, under the foot of a neighbour that hangs
+ * lower than its place and whose closed body reaches into the plate's width (D133: a plate keeps its ten
+ * characters instead of the case shrinking). Plate by plate in `order`, so a plate already standing keeps its
+ * drop. A plate with nothing in its way: none.
  */
 function dropsOf(
   spots: readonly Spot[],
   box: Box,
-  plate: { widest: number; levels: readonly number[] },
+  plate: { need: readonly number[]; levels: readonly number[]; order: readonly number[] },
 ): number[] {
-  const { widest, levels } = plate;
+  const { need, levels, order } = plate;
   const places = rowsOf(spots);
   const feet = spots.map((s) => footOf(s.y, box));
-  const reach = widest / 2 + LID_HALF * box.picture;
   const { top } = plateDrop(box);
   const downs = spots.map(() => 0);
-  /** What the plate at `j` asks of the drop of the plate at `i`: its closed body in the plate's way where it
-   * hangs lower, its own plate where that stands higher (a lower level) and overlaps. */
   const xs = spots.map((s) => s.x);
   const at = (list: readonly number[], i: number): number => list[i] ?? 0;
+  const standing = new Set<number>();
+  /** What the case and plate at `j` ask of the drop of the plate at `i`: its closed body in the plate's way
+   * where it hangs lower, its plate where that stands higher (a lower level) and overlaps. */
   const asked = (i: number, j: number): number => {
     const gap = Math.abs(at(xs, j) - at(xs, i));
     const fall = at(feet, j) - at(feet, i);
     // A `LOW_GAP` of play: the body's painted edge (its shadow and handle) is not its box (D134, measured at
     // 900x800 with 24 cases: a plate lay 1.1 px into its neighbour's body).
-    const body = gap < reach ? fall - top + LOW_GAP : 0;
-    const above = at(levels, j) < at(levels, i) && gap < widest + PLATE_APART;
+    const body = gap < at(need, i) / 2 + LID_HALF * box.picture ? fall - top + LOW_GAP : 0;
+    const above =
+      standing.has(j) &&
+      at(levels, j) < at(levels, i) &&
+      gap < (at(need, i) + at(need, j)) / 2 + PLATE_APART;
     return Math.max(body, above ? fall + at(downs, j) + lowDrop(box) : 0);
   };
-  const most = Math.max(0, ...levels);
-  for (let level = 0; level <= most; level += 1)
-    spots.forEach((_, i) => {
-      if (levels[i] !== level) return;
-      const others = spots
-        .map((__, j) => j)
-        .filter((j) => j !== i && places[j]?.row === places[i]?.row);
-      downs[i] = Math.max(level * lowDrop(box), ...others.map((j) => asked(i, j)));
-    });
+  for (const i of order) {
+    const others = spots
+      .map((_, j) => j)
+      .filter((j) => j !== i && places[j]?.row === places[i]?.row);
+    downs[i] = Math.max(at(levels, i) * lowDrop(box), ...others.map((j) => asked(i, j)));
+    standing.add(i);
+  }
   return downs;
 }
 
-/** The plates for the cases at `spots` (row by row, left to right), each right under its case, at least
- * `widest` (ten characters) wide where nothing is in its way and wider where there is room (D136); `levels`
- * from `plateLevels` (none: every plate at the same height). */
-export function platesFor(
-  spots: readonly Spot[],
-  box: Box,
-  room: Room,
-  plate: { widest: number; levels?: readonly number[] },
-): PlateSlot[] {
-  const { widest, levels = [] } = plate;
-  const { top, dy } = plateDrop(box);
-  const bodies = bodiesOf(spots, box);
-  const front: Rect[] = room.blocks
+/** The plates that stand: their places in the spots in the order they were placed, and each one's width as its
+ * name asks, px, by place (./plateStand.ts). */
+export interface Names {
+  readonly order: readonly number[];
+  readonly widths: readonly number[];
+}
+
+export interface PlateAsk {
+  readonly widest: number;
+  readonly levels?: readonly number[];
+  readonly names?: Names | undefined;
+}
+
+/** The closed bodies, or for standing plates the opened ones (the lid's reach), as `bodiesOf` keeps them clear. */
+const heightOf = (box: Box, names: Names | undefined): number =>
+  names === undefined ? CLOSED_HIGH * box.picture : box.reach;
+
+/** Each plate's least and most width, px. Unnamed (the planner's proof): ten characters where the row is tight
+ * and as many as fit where there is room (D136), up to the distance to the nearest plate of its level, less the
+ * gap, and to the arena's walls. A standing plate: what its name asks, at least its ten characters. */
+function widthsOf(spots: readonly Spot[], width: number, plate: PlateAsk) {
+  const { widest, levels = [], names } = plate;
+  const pitch = pitches(spots, levels);
+  const need = spots.map((_, i) => Math.min(widest, names?.widths[i] ?? widest));
+  const base = need.map((n, i) =>
+    names === undefined ? Math.max(MIN_WIDTH, Math.min(n, (pitch[i] ?? 0) - PLATE_APART)) : n,
+  );
+  const cap = spots.map((s, i) => {
+    const wall = 2 * Math.min(s.x, width - s.x);
+    const room = names === undefined ? (pitch[i] ?? 0) - PLATE_APART : (names.widths[i] ?? widest);
+    return Math.max(base[i] ?? MIN_WIDTH, Math.min(room, wall, widest * NAME_TIMES));
+  });
+  return { need, base, cap };
+}
+
+/** What one plate's placing reads: the plates before it, the other cases' bodies and the front case's parts. */
+interface Around {
+  readonly room: Room;
+  readonly bodies: readonly Rect[];
+  readonly front: readonly Rect[];
+  readonly placed: readonly Rect[];
+}
+
+/** Whether the plate of the case at `i` may stand at `r`: inside the arena, over no plate placed before it, no
+ * other case's body (`play` px kept from it: its painted edge, shadow and handle, is not its box) and no part of
+ * the front case. */
+function isFree(around: Around, i: number, r: Rect, play: number): boolean {
+  const { room, bodies, front, placed } = around;
+  const inside = r.x0 >= 0 && r.x1 <= room.width && r.y1 <= room.height;
+  const overBody = (c: Rect, j: number): boolean =>
+    j !== i && meets({ ...c, y1: c.y1 + play, x1: c.x1 + play, x0: c.x0 - play }, r);
+  return (
+    inside &&
+    !placed.some((p) => meets(p, r)) &&
+    !bodies.some(overBody) &&
+    !front.some((b) => meets(b, r))
+  );
+}
+
+/** The widest free width for the plate at `i` and its rect: from `cap` down to `base`, then down to the dot.
+ * A plate grown past what it needs keeps `GROW_PLAY` px from every other body: the drops (`dropsOf`) were made
+ * for what it needs. */
+function fitted(
+  around: Around,
+  i: number,
+  ask: { base: number; cap: number; need: number; rectOf: (width: number) => Rect },
+): { width: number; rect: Rect } {
+  const { base, cap, need, rectOf } = ask;
+  let width = cap;
+  while (width > MIN_WIDTH && !isFree(around, i, rectOf(width), width > need ? GROW_PLAY : 0))
+    width = Math.max(width > base ? base : MIN_WIDTH, width - SHRINK_STEP);
+  return { width, rect: rectOf(width) };
+}
+
+/** The order the plates are placed in and the order their drops are worked out in: the standing plates' own;
+ * without them every case's, placed left to right and dropped from the top level down. */
+function ordersOf(spots: readonly Spot[], levels: readonly number[], names: Names | undefined) {
+  if (names !== undefined) return { order: names.order, dropOrder: names.order };
+  const order = spots.map((_, i) => i);
+  return { order, dropOrder: [...order].sort((a, b) => (levels[a] ?? 0) - (levels[b] ?? 0)) };
+}
+
+/** The front case's parts as rects from the arena's top left. */
+const rectsOf = (room: Room): Rect[] =>
+  room.blocks
     .filter((b) => b.height > 0)
     .map((b) => ({
       x0: b.x0,
@@ -215,18 +236,41 @@ export function platesFor(
       y0: room.height - b.bottom - b.height,
       y1: room.height - b.bottom,
     }));
-  const pitch = pitches(spots, levels);
-  // A plate keeps its ten characters where the row is tight (`base`) and takes as many as fit where there is
-  // room (D136): up to the distance to the nearest plate of its level, less the gap, and to the arena's walls;
-  // what is in its way shortens it a step at a time, but not under `base`.
-  const bases = pitch.map((p) => Math.max(MIN_WIDTH, Math.min(widest, p - PLATE_APART)));
-  const caps = pitch.map((p, i) => {
-    const wall = 2 * Math.min(spots[i]?.x ?? 0, room.width - (spots[i]?.x ?? 0));
-    return Math.max(bases[i] ?? MIN_WIDTH, Math.min(p - PLATE_APART, wall, widest * NAME_TIMES));
-  });
-  const downs = dropsOf(spots, box, { widest, levels });
+
+/** The plates for the cases at `spots` (row by row, left to right), each right under its case, on the level
+ * `levels` gives it (`plateLevels`; none: every plate at the same height), kept clear of the walls, the other
+ * cases, the front case's parts and the plates placed before it, narrowed a step at a time where something is
+ * in its way. Without `names` every case has a plate (the planner's proof that each can keep its ten
+ * characters); with them only the standing ones have, placed in their order (null: no plate). */
+export function platesFor(
+  spots: readonly Spot[],
+  box: Box,
+  room: Room,
+  plate: PlateAsk & { readonly names?: never },
+): PlateSlot[];
+export function platesFor(
+  spots: readonly Spot[],
+  box: Box,
+  room: Room,
+  plate: PlateAsk,
+): (PlateSlot | null)[];
+export function platesFor(
+  spots: readonly Spot[],
+  box: Box,
+  room: Room,
+  plate: PlateAsk,
+): (PlateSlot | null)[] {
+  const { levels = [], names } = plate;
+  const { top, dy } = plateDrop(box);
+  const bodies = bodiesOf(spots, box, heightOf(box, names));
+  const front = rectsOf(room);
+  const { need, base, cap } = widthsOf(spots, room.width, plate);
+  const { order, dropOrder } = ordersOf(spots, levels, names);
+  const downs = dropsOf(spots, box, { need, levels, order: dropOrder });
   const placed: Rect[] = [];
-  return spots.map((s, i) => {
+  const slots: (PlateSlot | null)[] = spots.map(() => null);
+  for (const i of order) {
+    const s = spots[i] ?? { x: 0, y: 0 };
     const level = levels[i] ?? 0;
     const down = downs[i] ?? 0;
     const y0 = footOf(s.y, box) + top + down;
@@ -236,22 +280,14 @@ export function platesFor(
       y0,
       y1: y0 + box.plate,
     });
-    // A plate grown past its ten characters keeps `GROW_PLAY` px from every other body: its painted edge (shadow,
-    // handle) is not the body's box, and the drops (`dropsOf`) were made for ten characters.
-    const free = (r: Rect, play = 0): boolean =>
-      r.x0 >= 0 &&
-      r.x1 <= room.width &&
-      r.y1 <= room.height &&
-      !placed.some((p) => meets(p, r)) &&
-      !bodies.some(
-        (c, j) => j !== i && meets({ ...c, y1: c.y1 + play, x1: c.x1 + play, x0: c.x0 - play }, r),
-      ) &&
-      !front.some((b) => meets(b, r));
-    const base = bases[i] ?? MIN_WIDTH;
-    let width = caps[i] ?? MIN_WIDTH;
-    while (width > MIN_WIDTH && !free(rectOf(width), width > base ? GROW_PLAY : 0))
-      width = Math.max(width > base ? base : MIN_WIDTH, width - SHRINK_STEP);
-    placed.push(rectOf(width));
-    return { width, dy: dy + down, level, low: level > 0 };
-  });
+    const made = fitted({ room, bodies, front, placed }, i, {
+      base: base[i] ?? MIN_WIDTH,
+      cap: cap[i] ?? MIN_WIDTH,
+      need: need[i] ?? MIN_WIDTH,
+      rectOf,
+    });
+    placed.push(made.rect);
+    slots[i] = { width: made.width, dy: dy + down, level, low: level > 0 };
+  }
+  return slots;
 }

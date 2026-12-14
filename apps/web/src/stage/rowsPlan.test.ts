@@ -26,7 +26,8 @@ import {
   type Box,
 } from './caseBox.js';
 import { DEFAULT_PARTS } from './frontBox.js';
-import { PC_LEVELS, PLATE_APART, plateLevels, platesFor, type PlateSlot } from './plates.js';
+import { PC_LEVELS, PLATE_APART, plateLevels } from './plateLevels.js';
+import { platesFor, type PlateSlot } from './plates.js';
 import { mostFor, planWith, type RowsInput, type RowsPlan } from './rowsPlan.js';
 import { lidsOf, lowestOf, reachInto, undersOf } from './rowsRoom.js';
 import { planRows } from './rowsSearch.js';

@@ -23,7 +23,8 @@
 import type { Block, Spot } from './spots.js';
 import { footOf, LID_HALF, type Box } from './caseBox.js';
 import { FRONT_FACE, frontShape, riseOf, type FrontParts, type FrontShape } from './frontBox.js';
-import { PC_LEVELS, plateLevels, platesFor } from './plates.js';
+import { PC_LEVELS, plateLevels } from './plateLevels.js';
+import { platesFor } from './plates.js';
 import { spread } from './rowsShape.js';
 import { lowestOf, undersOf } from './rowsRoom.js';
 import { tagBeside, type TagBox } from './ownerTag.js';
@@ -50,6 +51,8 @@ export interface FrontRow {
   readonly half: number;
   readonly widest: number;
   readonly levels: readonly number[];
+  // Levels more for a staggered row, as the plan was asked (./rowsPlan.ts `RowsInput.extra`).
+  readonly extra?: number | undefined;
 }
 
 /** The text under the front case's foot: the label, the meaning and their gaps (./frontBox.ts). */
@@ -139,7 +142,7 @@ function movedBy(row: FrontRow, cx: number, c: number): Moved {
           x: s.x,
           y: row.foot(s.x - cx) - box.pictureH + box.h / 2,
         }));
-  return { c, held, levels: plateLevels([row.spots, held], row.widest, PC_LEVELS) };
+  return { c, held, levels: plateLevels([row.spots, held], row.widest, PC_LEVELS, row.extra) };
 }
 
 /** Whether every plate at `spots` keeps its ten characters, clear of the parts `blocks`. */

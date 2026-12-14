@@ -9,15 +9,8 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import {
-  lowDrop,
-  PC_LEVELS,
-  plateLevels,
-  PLATE_APART,
-  PLATE_TOP,
-  plateDrop,
-  platesFor,
-} from './plates.js';
+import { PC_LEVELS, plateLevels, PLATE_APART } from './plateLevels.js';
+import { lowDrop, PLATE_TOP, plateDrop, platesFor } from './plates.js';
 import { boxOf, footOf, widestPlate } from './caseBox.js';
 
 describe('an owner plate', () => {

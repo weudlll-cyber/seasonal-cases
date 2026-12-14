@@ -33,7 +33,7 @@
 import type { Spot } from './spots.js';
 import { boxOf, CLOSED_HIGH, PICTURE_INSET, TOKEN_MOST, widestPlate, type Box } from './caseBox.js';
 import type { FrontParts, FrontShape } from './frontBox.js';
-import { PC_LEVELS, plateLevels } from './plates.js';
+import { PC_LEVELS, plateLevels } from './plateLevels.js';
 import { AT, footLine, rowCounts, shapeOf, spanOf, type StageShape } from './rowsShape.js';
 import { floorLeft, lidsOf, reachInto, undersOf } from './rowsRoom.js';
 import { backTop, screenLeast, screenRoom, type Limit, type ScreenStep } from './rowsScreen.js';
@@ -56,6 +56,8 @@ export interface RowsInput {
   readonly parts: FrontParts;
   // How far the screen has yielded in this plan (D135, ./rowsSearch.ts tries them in turn); 'full' where absent.
   readonly step?: ScreenStep;
+  // Levels more for a staggered row: the one re-plan where a plate found none free (./plateStand.ts).
+  readonly extra?: number;
 }
 
 const stepOf = (input: RowsInput): ScreenStep => input.step ?? 'full';
@@ -150,14 +152,15 @@ function rowsAt(input: RowsInput, n: number, at: { picture: number; shift: Shift
   const foot = (x: number): number => frontLine(x) + shift.drop;
   const back = rowSpots({ count: counts.back, d: pitch(halfB, counts.back), cx }, backFoot, box);
   const front = rowSpots({ count: counts.front, d: pitch(halfF, counts.front), cx }, foot, box);
-  const backLevels = plateLevels([back], widest, PC_LEVELS);
+  const backLevels = plateLevels([back], widest, PC_LEVELS, input.extra);
   const row: FrontRow = {
     box,
     spots: front,
     foot,
     half: halfF,
     widest,
-    levels: plateLevels([front], widest, PC_LEVELS),
+    extra: input.extra,
+    levels: plateLevels([front], widest, PC_LEVELS, input.extra),
   };
   const backUnder = undersOf(back, box, { width: w, widest, levels: backLevels });
   return { box, back, front, row, backLevels, widest, backUnder };

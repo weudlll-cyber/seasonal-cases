@@ -7,13 +7,14 @@
  *                 rows as the count needs, one under the other, each on its shelf (the line under the cases'
  *                 feet). The outermost columns keep half an owner plate from the walls, so every plate,
  *                 centred under its case, keeps its ten characters (D128); where the columns stand closer
- *                 than a plate, the plates stagger (./plates.ts `lowPlates`) and each row keeps the room of
- *                 a second plate line. The screen scrolls down, never sideways (D118); no tables (D126).
+ *                 than a plate, the plates stagger (./plates.ts `plateLevels`) and each row keeps the room of
+ *                 a second plate line (a third on the re-plan). The screen scrolls down, never sideways (D118); no tables (D126).
  * Depends on:     ./spots.js, ./caseBox.js, ./plates.js
  */
 import { GAP_X, GAP_Y, type Layout, type Spot } from './spots.js';
 import { boxOf, footOf, PICTURE_INSET, widestPlate } from './caseBox.js';
-import { lowDrop, PLATE_APART } from './plates.js';
+import { PLATE_APART } from './plateLevels.js';
+import { lowDrop } from './plates.js';
 
 // A phone's case button (the picture, the stand less the picture's inset of 8 px) is at least 44 px
 // wide: the kit's touch target (`--sk-floor-target`).
@@ -29,6 +30,8 @@ export interface PhoneInput {
   readonly width: number;
   readonly fontPx: number;
   readonly fit: number;
+  // Levels more for staggered rows: the one re-plan where a plate found none free (./plateStand.ts).
+  readonly extra?: number;
 }
 
 export interface PhonePlan {
@@ -70,7 +73,7 @@ export function planPhone(input: PhoneInput, n: number): PhonePlan {
   // (D128).
   const staggered = pitch < widest + PLATE_APART;
   const lid = Math.max(0, Math.ceil(box.reach - box.pictureH));
-  const step = lid + box.h + (staggered ? lowDrop(box) : 0) + GAP_Y;
+  const step = lid + box.h + (staggered ? lowDrop(box) * (1 + (input.extra ?? 0)) : 0) + GAP_Y;
   const rows = Math.ceil(n / cols);
   // A row: its lids' room, the cases' boxes, the low plates' line, the gap.
   const centre = (r: number): number => MARGIN + r * step + lid + box.h / 2;

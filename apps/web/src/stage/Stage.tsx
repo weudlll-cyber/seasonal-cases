@@ -21,7 +21,7 @@
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./Confetti.js, ./OwnerBadge.js, ./motion.js, ./motionMark.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
  *                 ./flip.js, ./StageSet.js, ./StudioSet.js, ./travel.js, ./arenaStyle.js,
- *                 ./useArenaLayout.js
+ *                 ./useStandingPlates.js
  */
 import { useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
@@ -47,7 +47,7 @@ import { PhoneShelves, StageSet } from './StageSet.js';
 import { StudioSet } from './StudioSet.js';
 import { useReturn } from './travel.js';
 import { arenaStyle } from './arenaStyle.js';
-import { useArenaLayout } from './useArenaLayout.js';
+import { useArenaPlates } from './useStandingPlates.js';
 
 export interface StageProps {
   readonly show: PublicShowView;
@@ -171,7 +171,7 @@ function Arena(props: {
   const { show, me, returning, motion, onSelect } = props;
   // While a case is at the front or on its way back, the others stand clear of its box (D119).
   const held = show.live.selected !== null || returning !== null;
-  const { scroller, layout } = useArenaLayout(show.caseCount, held);
+  const { scroller, layout, plates } = useArenaPlates(show.id, show.caseCount, held);
   // The glide is the browser's alone: nothing here draws again while the cases move (SC-N40).
   useFlip(scroller, layout?.spots ?? null, held, motion);
   return (
@@ -195,7 +195,7 @@ function Arena(props: {
             view={c}
             owner={ownerLabel(show, c, me)}
             spot={layout?.spots[i] ?? null}
-            plate={layout?.plates[i] ?? null}
+            plate={plates[i] ?? null}
             ratio={layout?.ratio}
             away={c.number === show.live.selected || c.number === returning}
             back={layout !== null && i < layout.back}
