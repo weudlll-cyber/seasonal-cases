@@ -256,6 +256,10 @@ pnpm play
   there in `pnpm dev` for the owner to watch) and follows it from registration to the result.
 - Touches: nothing outside the process; the pictures and `index.html`, `summary.md`, `findings.json` go to
   `SeasonalPlay/cases` in the home folder (`SK_PLAY_OUT` else). A new run deletes the previous one.
+- One window only, into a folder of its own (the previous run's pictures stay):
+  `env SK_PLAY_PART=1/3 SK_PLAY_OUT=<scratch folder> pnpm play > .local/logs/<task>-play-one.txt 2>&1`
+  (`1/3` is 1280x630 at 150 %; 10 min). A fault that only the played run shows (SC-N63: a lid painted over the
+  front case's artifact) is reproduced and re-checked this way. Verified 2026-12-14.
 - Time: 10 to 13 min for the day's windows. Alone on the PC (twelve browser windows); stop a dev server on
   port 5380 first. The demo waits in a part until the run has looked at it (D149).
 - Nightly on GitHub: `.github/workflows/play.yml` (`SK_PLAY_SET=night`, the pictures kept one day).

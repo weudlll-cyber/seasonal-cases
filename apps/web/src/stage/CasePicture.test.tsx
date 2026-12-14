@@ -60,6 +60,9 @@ describe('the case picture', () => {
     );
     expect(risen.container.querySelector('.case-picture')?.className).toContain('is-risen');
     expect(risen.container.querySelector('.cp-content .sample')).not.toBeNull();
+    // Never a plane of the 3D scene: sorted by depth there, pieces of the lid were painted over it.
+    expect(risen.container.querySelector('.cp-scene .cp-content')).toBeNull();
+    expect(risen.container.querySelector('.case-picture > .cp-riser > .cp-content')).not.toBeNull();
     cleanup();
     const inside = render(
       <CasePicture state="open">

@@ -10,7 +10,8 @@
  *                 the floor and the lid are faces in CSS 3D (./case.css, `perspective`); the
  *                 front is crisp SVG in layers (SC-N31 piece 6): the panel with the light from above and
  *                 the shade below, a sheen, the model's marks, the season trim, an inset frame, four
- *                 corner guards with rivets and the clasps' plates; its box follows the case's
+ *                 corner guards with rivets and the clasps' plates. The artifact is drawn flat after
+ *                 the 3D case, clipped at its mouth (./case.css `.cp-riser`). The front's box follows the case's
  *                 height-to-width ratio (`ratio`), so nothing is stretched. The trim and the lining
  *                 take the show's season colour (`--season-tint`). The artifact is the caller's
  *                 child: a caller passes it only once the view carries it (CONCEPT §8), and the
@@ -209,7 +210,6 @@ export function CasePicture({
         <span className="cp-face cp-right" />
         <span className="cp-face cp-floor" />
         <span className="cp-glow" />
-        {children !== undefined && <span className="cp-content">{children}</span>}
         <span className="cp-front">
           <FrontArt model={model} ratio={ratio} />
           {number !== undefined && <span className="cp-number show-font">{number}</span>}
@@ -228,6 +228,12 @@ export function CasePicture({
           <span className="cp-lid-lip" />
         </span>
       </span>
+      {/* The artifact, flat and after the case, never a part of its 3D scene (./case.css `.cp-riser`). */}
+      {children !== undefined && (
+        <span className="cp-riser">
+          <span className="cp-content">{children}</span>
+        </span>
+      )}
     </span>
   );
 }
