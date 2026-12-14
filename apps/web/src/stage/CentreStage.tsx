@@ -6,8 +6,9 @@
  *                 closed case (./CasePicture.tsx) travels from its place to the front
  *                 (./travel.ts) while the lights go down; at "Open" the latches flip, the lid
  *                 swings open towards the viewer, the artifact rises out of the case in its
- *                 season colour, its name stands under the case and its meaning appears last ("Prize 1 · Gold", "Prize 1"
- *                 without a label, or "No prize"), in the phases of ./motion.ts; at "Owner" it
+ *                 season colour, in the phases of ./motion.ts, and once it has risen its name and
+ *                 meaning appear under the case ("Prize 1 · Gold", "Prize 1" without a label, or
+ *                 "No prize"): the reveal signal of ./reveal.ts, given here; at "Owner" it
  *                 stays while the lower third names the owner; after "Back to stage" it travels
  *                 home with its lid open (D49). The artifact rises straight up from the case's
  *                 centre (D50). A visually hidden polite live region says the artifact's name and
@@ -15,15 +16,16 @@
  *                 artifact is drawn only once the view carries it (CONCEPT §8). Everything comes
  *                 from the view.
  * Depends on:     react, @sc/contracts (types), ./ArtifactEmblem.js, ./CasePicture.js,
- *                 ./motion.js, ./motionMark.js, ./travel.js, ./variety.js
+ *                 ./motion.js, ./motionMark.js, ./reveal.js, ./travel.js, ./variety.js
  */
 import { prizeTitle, type CaseView, type PublicShowView } from '@sc/contracts';
-import { Fragment, useRef, type CSSProperties } from 'react';
+import { Fragment, useCallback, useRef, type CSSProperties, type RefObject } from 'react';
 
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
 import { motionOf, phaseVars } from './motion.js';
 import { useMotionMark } from './motionMark.js';
+import { useRisen, type Reveal } from './reveal.js';
 import { useArrival, useHomeward, type FlightPlan } from './travel.js';
 import { factorOf, flightOf, modelOf, openingOf } from './variety.js';
 
@@ -44,6 +46,9 @@ interface FrontCaseProps {
   readonly view: CaseView;
   // 'front': selected or open now; 'home': on its way back after "Back to stage".
   readonly phase: 'front' | 'home';
+  // Whether the audience may read what is inside (./reveal.ts).
+  readonly revealed: boolean;
+  readonly onRisen: Reveal['onRisen'];
 }
 
 /**
@@ -63,7 +68,62 @@ function varietyOf(show: PublicShowView, number: number, phase: FrontCaseProps['
   return { plan, opening, style, openMs };
 }
 
-function FrontCase({ show, view, phase }: FrontCaseProps) {
+// The name and the meaning fading in (./front.css, the kit's base duration), for their motion mark.
+const MEANING_FADE_MS = 320;
+
+/** The front case's motion for the played match: the opening, then its name and meaning. */
+function useOpeningMarks(
+  ref: RefObject<HTMLDivElement | null>,
+  opening: boolean,
+  revealed: boolean,
+  openMs: number,
+): void {
+  const part = revealed ? 'meaning' : 'opening';
+  useMotionMark(ref, opening ? part : null, revealed ? MEANING_FADE_MS : openMs);
+}
+
+/**
+ * The label and the meaning under the case (D125), seen at the front only: home, the case flies alone. They
+ * keep their room on the way home and until the reveal (hidden and empty, ./front.css), so the case stands
+ * where the plan puts its foot and does not drop into their room (SC-N42: at "selected" its number reached
+ * the stage's clipped bottom). The two keys make the lines new nodes at the reveal, so their fade
+ * (./front.css) starts then: a reused held line had played it hidden.
+ */
+function CaseLines({
+  show,
+  view,
+  shown,
+}: {
+  show: PublicShowView;
+  view: CaseView;
+  shown: boolean;
+}) {
+  const { artifact } = view;
+  if (artifact === null || !shown) {
+    return (
+      <Fragment key="held">
+        <p className="rise-label is-held" aria-hidden="true">
+          {'\u00a0'}
+        </p>
+        <p className="centre-meaning is-held" aria-hidden="true">
+          {'\u00a0'}
+        </p>
+      </Fragment>
+    );
+  }
+  return (
+    <Fragment key="revealed">
+      <p className="rise-label" aria-hidden="true">
+        {artifact.name}
+      </p>
+      <p className={`centre-meaning${artifact.prizeSlot === null ? ' is-blank' : ''}`}>
+        {meaningText(show, view)}
+      </p>
+    </Fragment>
+  );
+}
+
+function FrontCase({ show, view, phase, revealed, onRisen }: FrontCaseProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { plan, opening, style, openMs } = varietyOf(show, view.number, phase);
   useArrival(ref, view.number, phase === 'front', plan);
@@ -73,7 +133,11 @@ function FrontCase({ show, view, phase }: FrontCaseProps) {
   const state = artifact === null ? 'closed' : phase === 'front' ? 'opening' : 'open';
   // The lid and the artifact's rise, on a mark of their own: the flight marks the case (./travel.ts).
   const whole = useRef<HTMLDivElement>(null);
-  useMotionMark(whole, state === 'opening' ? 'opening' : null, openMs);
+  useOpeningMarks(whole, state === 'opening', revealed, openMs);
+  const risen = useCallback(() => {
+    onRisen(show.id, view.number);
+  }, [onRisen, show.id, view.number]);
+  useRisen(whole, state === 'opening', risen);
   return (
     <div className={`centre open-${opening}`} data-phase={phase} style={style} ref={whole}>
       {/* Heard at once at "Open", whatever the picture's timing (D52). Mounted with the case
@@ -95,47 +159,46 @@ function FrontCase({ show, view, phase }: FrontCaseProps) {
           ) : undefined}
         </CasePicture>
       </div>
-      {/* The label and the meaning stand under the case (D125), seen at the front only: home, the case flies
-          alone. They keep their room on the way home and before "Open" (hidden and empty, ./front.css), so
-          the case stands where the plan puts its foot and does not drop into their room (SC-N42: at
-          "selected" its number reached the stage's clipped bottom). */}
-      {/* The two keys make the lines new nodes at "Open", so the meaning's fade (./front.css) starts then:
-          a reused held line had played it at "selected", hidden, and "Open" showed the meaning at once. */}
-      {artifact !== null ? (
-        <Fragment key="revealed">
-          <p className="rise-label" aria-hidden="true">
-            {artifact.name}
-          </p>
-          <p className={`centre-meaning${artifact.prizeSlot === null ? ' is-blank' : ''}`}>
-            {meaningText(show, view)}
-          </p>
-        </Fragment>
-      ) : (
-        <Fragment key="held">
-          <p className="rise-label is-held" aria-hidden="true">
-            {' '}
-          </p>
-          <p className="centre-meaning is-held" aria-hidden="true">
-            {' '}
-          </p>
-        </Fragment>
-      )}
+      <CaseLines show={show} view={view} shown={revealed} />
     </div>
   );
 }
 
 export function CentreStage({
   show,
+  seen,
   returning,
+  onRisen,
 }: {
   show: PublicShowView;
+  seen: PublicShowView;
   returning: number | null;
+  onRisen: Reveal['onRisen'];
 }) {
+  const revealed = (number: number) => seen.cases.some((c) => c.number === number && c.opened);
   const front = show.cases.find((c) => c.number === show.live.selected);
   if (front !== undefined)
-    return <FrontCase key={front.number} show={show} view={front} phase="front" />;
+    return (
+      <FrontCase
+        key={front.number}
+        show={show}
+        view={front}
+        phase="front"
+        revealed={revealed(front.number)}
+        onRisen={onRisen}
+      />
+    );
   const home = show.cases.find((c) => c.number === returning);
   if (home !== undefined)
-    return <FrontCase key={home.number} show={show} view={home} phase="home" />;
+    return (
+      <FrontCase
+        key={home.number}
+        show={show}
+        view={home}
+        phase="home"
+        revealed={revealed(home.number)}
+        onRisen={onRisen}
+      />
+    );
   return null;
 }

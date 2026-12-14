@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ANA, liveView } from '../testing/views.js';
 import { LID_OPEN_DEG, motionVars, OPEN_PHASES, phaseVars, STAGE_MOTION } from './motion.js';
-import { Stage } from './Stage.js';
+import { StageUnderTest } from '../testing/StageUnderTest.js';
 import { RETURN_MARGIN_MS, useReturn, wayOf } from './travel.js';
 import { FLIGHT_FACTOR_MAX } from './variety.js';
 
@@ -37,7 +37,7 @@ describe('the motion settings', () => {
       '--lid-ms': '960ms',
     });
     const { container } = render(
-      <Stage show={liveView('idle')} organiser={null} me={ANA} direct={direct} />,
+      <StageUnderTest show={liveView('idle')} organiser={null} me={ANA} direct={direct} />,
     );
     const root = container.querySelector<HTMLElement>('.stage-screen');
     expect(root?.style.getPropertyValue('--lid-ms')).toBe('960ms');
@@ -65,18 +65,15 @@ describe('the opening’s phases (D49)', () => {
     expect(LID_OPEN_DEG).toBe(105);
   });
 
-  it('show the meaning last: it starts after every other phase and ends with the opening', () => {
-    const { meaning, ...others } = OPEN_PHASES;
-    for (const phase of Object.values(others)) expect(meaning.from).toBeGreaterThan(phase.from);
-    expect(meaning).toEqual({ from: 0.85, to: 1 });
+  it('end with the artifact: it has risen when the opening ends, and the meaning follows', () => {
+    expect(OPEN_PHASES.artifact.to).toBe(1);
+    expect(Object.keys(OPEN_PHASES)).toEqual(['latches', 'lid', 'glow', 'artifact']);
   });
 
   it('scale with the show’s opening: a slower opening stretches every phase alike', () => {
     expect(phaseVars(3200)).toMatchObject({
       '--artifact-delay': '1760ms',
       '--artifact-ms': '1440ms',
-      '--meaning-delay': '2720ms',
-      '--meaning-ms': '480ms',
     });
   });
 });
@@ -148,7 +145,7 @@ describe('the way home', () => {
 describe('the front case', () => {
   it('draws no artifact while the view has none, and the artifact once it has', () => {
     const selected = render(
-      <Stage show={liveView('selected')} organiser={null} me={ANA} direct={direct} />,
+      <StageUnderTest show={liveView('selected')} organiser={null} me={ANA} direct={direct} />,
     );
     expect(selected.container.querySelector('.centre .artifact')).toBeNull();
     expect(selected.container.querySelector('.case-token[data-case="7"]')?.className).toContain(
@@ -156,7 +153,7 @@ describe('the front case', () => {
     );
     cleanup();
     const open = render(
-      <Stage show={liveView('open')} organiser={null} me={ANA} direct={direct} />,
+      <StageUnderTest show={liveView('open')} organiser={null} me={ANA} direct={direct} />,
     );
     expect(open.container.querySelector('.centre-case.is-open .artifact')).not.toBeNull();
     expect(open.container.querySelector('.centre .case-picture')?.getAttribute('data-state')).toBe(

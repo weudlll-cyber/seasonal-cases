@@ -34,6 +34,7 @@
 | 1.29 | 2026-12-07 | Task SC-N39, from the owner's decisions of 2026-12-07 (D126): the stage of design F: no tables, one composition scaled to every PC arena, the slim prize row, the front case 1.7 times a row case, nothing but the front row moves while a case is open; the phone's rows of five on shelves under a sticky prize row, the opened case over the dimmed rows; the most cases is 36 (§3.1, §7). |
 | 1.30 | 2026-12-08 | Task SC-N40, from the owner's decisions of 2026-12-07 (D127): the meaning no larger than the label, the cases spread over the rows' full spans whatever their number, each owner plate directly under its own case at the kit's small text token or larger, the rows shifting by at most 0.03 H to make room (§7). |
 | 1.31 | 2026-12-13 | Task SC-N59, from the owner's decision of 2026-12-13: in the ceremony each prize plaque shows its winner as that prize is revealed (§3.5). |
+| 1.32 | 2026-12-14 | Task SC-N64, from the owner's decision of 2026-12-14: the counts, the prize plaques, the name and the meaning change only once the artifact has risen (§3.4, §7). |
 
 This document is the single valid concept. Every revision replaces it whole and adds a row above.
 Decisions in it are facts with a date; proposals are marked as proposals until the owner confirms them.
@@ -126,8 +127,10 @@ timer does (decided 2026-11-21). A case takes a click and three steps:
 
 - **The click on a case** — the case comes to the front and the lights go down; the other cases
   dim. The moderator talks as long as they want.
-- **Open** — the case opens; the artifact appears in its season colour, and its meaning with it:
-  "Prize 1 · <label>", "Prize 1" when the slot has no label, or "No prize".
+- **Open** — the case opens; the artifact rises in its season colour. Once it has risen, its name and
+  meaning appear: "Prize 1 · <label>", "Prize 1" when the slot has no label, or "No prize". Nothing on
+  the screen tells the outcome before that: the counts of cases and prizes left and the prize plaques
+  change at the same moment (decided 2026-12-14).
 - **Owner** — the owner becomes public here, for every case on its own step: the owner's badge (§7)
   shows the owner's name and Discord badge, or "Unclaimed", and from then on the name stands under
   the case, on the plaques and in the players' list; confetti on the main prize. A prize in an unclaimed case is **not won** (decided 2026-11-22).
@@ -287,7 +290,7 @@ case itself is built in CSS 3D (§7, "The case").
   state ("in play", "owner next" or the winner's name), its full name in its title. On a phone the row
   stays above the stage while the cases scroll down, every plaque is short, more prizes swipe sideways,
   and a tap shows the full name. The commitment stays at the row's end.
-- **Open:** the artifact appears with its meaning under it (§3.4).
+- **Open:** the artifact rises, then its name and meaning stand under it (§3.4).
 - **Models** (decided 2026-12-05, D117): at least eight case models (ten are built: other
   colours, trims and fronts), varied from case to case, fixed for a show: the model follows from
   the show and the case number, so every viewer sees the same.
@@ -296,9 +299,8 @@ case itself is built in CSS 3D (§7, "The case").
   lid hinged at the body's back edge. At Open the latches flip, the lid swings slowly open towards
   the viewer in perspective and shows the dark lining with the season's glow, then the artifact
   rises straight up out of the centre of the case (centred from its first visible frame to its
-  last, only its height and size change, its name and the meaning centred under it) and the
-  meaning appears last, over the opening's duration (a setting,
-  §9). The lid's lining is velvet and the artifact's name and "Prize N" stand under it. On the stage an opened case stands with its lid open and the artifact's small gem inside.
+  last, only its height and size change), over the opening's duration (a setting, §9); once it has
+  risen, its name and the meaning appear centred under it. The lid's lining is velvet and the artifact's name and "Prize N" stand under it. On the stage an opened case stands with its lid open and the artifact's small gem inside.
 - **The moving case** (decided 2026-11-21): after the click the closed case travels from its place
   in its row to the front in one continuous motion while the others dim, and opens there
   at Open. After Back to stage it travels home with its lid open and stays there opened

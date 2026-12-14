@@ -911,3 +911,9 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   for the medal).** The medal's size comes from the badge's own text, between two stops: never smaller than
   the largest text of a case's number, never larger than the name line. Built as the height of the name
   plate (its two lines, gap and padding) at every window and on a phone; the name line is read as that plate.
+- **D159 — Nothing tells an opened case's outcome before its artifact has risen (owner, 2026-12-14).**
+  From "Open" until the front case's artifact has risen, the counts of cases and prizes left, the prize
+  plaques, the confetti, the prize's cue, the name and the meaning are as before "Open"; then all change
+  together, for every role and window, by hand or with "Auto". The moment is the end of the artifact's own
+  rise (`apps/web/src/stage/reveal.ts`); with motion off it is at once. The opening's meaning phase (0.85
+  to 1 of the duration) ends with it. The screen reader still hears the artifact at "Open" (D52).

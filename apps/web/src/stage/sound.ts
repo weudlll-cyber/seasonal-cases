@@ -6,8 +6,8 @@
  * Responsibility: no files and no downloads: every cue is built from oscillators and filtered
  *                 noise. `cuesFor` maps a view change to its cues, the same changes the motion
  *                 follows: the opening begins (a rising tone and the ticks of the cases rolling
- *                 in), a case is selected (a soft drum-roll while it travels), a case opens (a
- *                 chime on a prize; a fanfare and a cheer-like noise burst on the main prize),
+ *                 in), a case is selected (a soft drum-roll while it travels), an opened case's
+ *                 artifact has risen (./reveal.ts: a chime on a prize; a fanfare and a cheer-like noise burst on the main prize),
  *                 the show ends (applause for the ceremony). Off until the viewer turns it on
  *                 (`useSound`, browsers need a gesture); the choice is remembered per browser
  *                 (localStorage `sc-sound`); the volume is the show's (settings, 0 to 100).
@@ -24,15 +24,21 @@ const STORAGE_KEY = 'sc-sound';
 
 const opening = (v: PublicShowView | null) => v?.state === 'live' && !v.live.begun;
 
+// The case opening as the audience reads it, at the reveal (./reveal.ts): its prize's cue.
+function prizeCues(prev: PublicShowView, next: PublicShowView, selected: number): Cue[] {
+  const now = next.cases[selected - 1];
+  if (now?.opened !== true || prev.cases[selected - 1]?.opened === true) return [];
+  const slot = now.artifact?.prizeSlot ?? null;
+  if (slot === null) return [];
+  return slot === MAIN_PRIZE ? ['fanfare'] : ['chime'];
+}
+
 // The case's travel and its opening.
 function caseCues(prev: PublicShowView, next: PublicShowView): Cue[] {
   const { selected, step } = next.live;
   if (selected === null) return [];
   if (step === 'selected' && prev.live.selected !== selected) return ['drumroll'];
-  if (step !== 'open' || prev.live.step === 'open') return [];
-  const slot = next.cases[selected - 1]?.artifact?.prizeSlot ?? null;
-  if (slot === null) return [];
-  return slot === MAIN_PRIZE ? ['fanfare'] : ['chime'];
+  return prizeCues(prev, next, selected);
 }
 
 /** The cues a change from `prev` to `next` plays; none for the first view of a page. */

@@ -7,7 +7,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { liveView, MIA, NOAH, organiserOf } from '../testing/views.js';
-import { Stage } from './Stage.js';
+import { StageUnderTest } from '../testing/StageUnderTest.js';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -20,7 +20,9 @@ const PAUSE = liveView('idle').presentation.autoSeconds * 1000;
 
 const stage = (step: RevealStep, holder = MIA) => {
   const show = liveView(step);
-  return <Stage show={show} organiser={organiserOf(show, holder)} me={MIA} direct={direct} />;
+  return (
+    <StageUnderTest show={show} organiser={organiserOf(show, holder)} me={MIA} direct={direct} />
+  );
 };
 
 // The steps the client has sent, in order.

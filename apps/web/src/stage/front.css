@@ -1,11 +1,11 @@
 /**
  * @file   apps/web/src/stage/front.css
- * @brief  The case at the front: its place and size, its travel, and its meaning appearing last.
+ * @brief  The case at the front: its place and size, its travel, and its name and meaning fading in.
  *
  * Responsibility: CSS only (DECISIONS D21, D49). The case's picture and its opening are
  *                 ./case.css and ./caseOpening.css; here its size at the front (`--cw`) and the
- *                 meaning, which fades in over the last phase of
- *                 ./motion.ts (`--meaning-delay`, `--meaning-ms`). The travel's transform is set
+ *                 name and meaning, which fade in when ./CentreStage.tsx draws them, at the
+ *                 reveal (./reveal.ts). The travel's transform is set
  *                 by ./travel.ts over `--travel-ms`. Reduced motion: the kit's motion.css turns
  *                 every transition and animation off, so the end states show at once.
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/motion.css, ./case.css, ./motion.ts,
@@ -75,8 +75,7 @@
   width: max-content;
   max-width: max(calc(var(--front-cw, 230px) * 1.5), 20rem);
   text-align: center;
-  animation: sc-fade-in var(--meaning-ms, 240ms) var(--sk-ease-out) var(--meaning-delay, 1360ms)
-    backwards;
+  animation: sc-fade-in var(--sk-duration-base) var(--sk-ease-out) backwards;
 }
 
 /* "No prize": a quiet pill that still stands out from the floor in both themes (SC-N44: the second surface

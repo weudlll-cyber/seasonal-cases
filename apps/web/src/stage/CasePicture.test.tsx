@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { ANA, liveView } from '../testing/views.js';
 import { CasePicture } from './CasePicture.js';
-import { Stage } from './Stage.js';
+import { StageUnderTest } from '../testing/StageUnderTest.js';
 
 afterEach(cleanup);
 
@@ -74,7 +74,7 @@ describe('the case picture', () => {
 
   it('shows the opened cases on the stage open with their artifact, the closed ones closed', () => {
     const { container } = render(
-      <Stage show={liveView('idle')} organiser={null} me={ANA} direct={direct} />,
+      <StageUnderTest show={liveView('idle')} organiser={null} me={ANA} direct={direct} />,
     );
     const tokens = [...container.querySelectorAll('.case-token')];
     expect(tokens.length).toBeGreaterThan(0);

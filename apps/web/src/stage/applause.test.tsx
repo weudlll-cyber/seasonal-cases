@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ANA, liveView } from '../testing/views.js';
 import { applauseStep, confettiPieces, QUIET_AFTER_MS, useApplauseStep } from './applause.js';
 import { Confetti } from './Confetti.js';
-import { Stage } from './Stage.js';
+import { StageUnderTest } from '../testing/StageUnderTest.js';
 
 afterEach(() => {
   cleanup();
@@ -47,12 +47,12 @@ describe('the applause on the stage', () => {
   // owner's PC this took more than the default 5 s once (SC-N38); alone it takes under 2 s.
   it('shows the count once someone clapped', { timeout: 20000 }, () => {
     const quiet = render(
-      <Stage show={liveView('idle')} organiser={null} me={ANA} direct={direct} />,
+      <StageUnderTest show={liveView('idle')} organiser={null} me={ANA} direct={direct} />,
     );
     expect(quiet.container.querySelector('.applause-count')).toBeNull();
     cleanup();
     const { container } = render(
-      <Stage
+      <StageUnderTest
         show={liveView('idle')}
         organiser={null}
         me={ANA}

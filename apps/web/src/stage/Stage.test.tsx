@@ -4,11 +4,11 @@
  *         says the opened artifact at once (D52), and the direction bar for the direction holder
  *         only (after the end: ./moments.test.tsx).
  */
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ANA, KEY, LEAF, liveView, MIA, organiserOf, NOAH } from '../testing/views.js';
-import { Stage } from './Stage.js';
+import { StageUnderTest } from '../testing/StageUnderTest.js';
 
 afterEach(cleanup);
 
@@ -19,7 +19,7 @@ function renderStage(
   artifact = liveView('idle').artifactTable[0],
 ) {
   const show = liveView(step, artifact);
-  return render(<Stage show={show} organiser={null} me={ANA} direct={direct} />);
+  return render(<StageUnderTest show={show} organiser={null} me={ANA} direct={direct} />);
 }
 
 describe('the step states', () => {
@@ -60,9 +60,9 @@ describe('the step states', () => {
     expect(container.querySelector('.owner-badge')).toBeNull();
   });
 
-  it('open: the meaning is a new line, so its fade starts at Open and not at the selection', () => {
+  it('open: the meaning is a new line, so its fade starts when it is revealed', () => {
     const at = (step: 'selected' | 'open') => (
-      <Stage show={liveView(step)} organiser={null} me={ANA} direct={direct} />
+      <StageUnderTest show={liveView(step)} organiser={null} me={ANA} direct={direct} />
     );
     const { container, rerender } = render(at('selected'));
     const held = container.querySelector('.centre-meaning');
@@ -96,7 +96,9 @@ describe('the step states', () => {
 describe('the direction bar', () => {
   it('appears for the direction holder, with the next step enabled', () => {
     const show = liveView('selected');
-    render(<Stage show={show} organiser={organiserOf(show, MIA)} me={MIA} direct={direct} />);
+    render(
+      <StageUnderTest show={show} organiser={organiserOf(show, MIA)} me={MIA} direct={direct} />,
+    );
     const bar = screen.getByRole('navigation', { name: 'Direction' });
     expect(within(bar).getByRole('button', { name: 'Open' }).hasAttribute('disabled')).toBe(false);
     expect(within(bar).getByRole('button', { name: 'Owner' }).hasAttribute('disabled')).toBe(true);
@@ -106,7 +108,9 @@ describe('the direction bar', () => {
 
   it('lets the holder select a case by clicking it', () => {
     const show = liveView('idle');
-    render(<Stage show={show} organiser={organiserOf(show, MIA)} me={MIA} direct={direct} />);
+    render(
+      <StageUnderTest show={show} organiser={organiserOf(show, MIA)} me={MIA} direct={direct} />,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Select Case 3' }));
     expect(direct).toHaveBeenCalledWith('direction:select', { showId: 'show-1', caseNumber: 3 });
   });
@@ -118,7 +122,7 @@ describe('the direction bar', () => {
       [ANA, null],
       [null, null],
     ] as const) {
-      render(<Stage show={show} organiser={organiser} me={me} direct={direct} />);
+      render(<StageUnderTest show={show} organiser={organiser} me={me} direct={direct} />);
       expect(screen.queryByRole('navigation', { name: 'Direction' })).toBeNull();
       expect(screen.queryByRole('button', { name: /^Select Case/ })).toBeNull();
       cleanup();
@@ -129,7 +133,7 @@ describe('the direction bar', () => {
 describe('the opened artifact for a screen reader (D52)', () => {
   it('is said at the open step, in a polite live region already there at "selected"', () => {
     const view = (step: 'selected' | 'open') => (
-      <Stage show={liveView(step)} organiser={null} me={ANA} direct={direct} />
+      <StageUnderTest show={liveView(step)} organiser={null} me={ANA} direct={direct} />
     );
     const { container, rerender } = render(view('selected'));
     const region = container.querySelector('.centre [aria-live="polite"]');
@@ -139,5 +143,63 @@ describe('the opened artifact for a screen reader (D52)', () => {
     // The same element, so the change is announced; text at once, not after the picture.
     expect(container.querySelector('.centre [aria-live="polite"]')).toBe(region);
     expect(region?.textContent).toBe('Case 7: Halving Stone, Prize 1 · Gold');
+  });
+});
+
+describe('the reveal', () => {
+  // The artifact's rise as a browser would run it: it ends when the test says so.
+  function rising() {
+    let end = () => {};
+    const finished = new Promise<void>((resolve) => {
+      end = resolve;
+    });
+    Object.defineProperty(Element.prototype, 'getAnimations', {
+      configurable: true,
+      value(this: Element) {
+        return this.classList.contains('cp-content') ? [{ finished }] : [];
+      },
+    });
+    return () =>
+      act(async () => {
+        end();
+        await finished;
+      });
+  }
+
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'getAnimations');
+  });
+
+  const outcome = (container: HTMLElement) => ({
+    cases: screen.getByText(/cases? left$/).textContent,
+    prizes: screen.getByText(/prizes? left$/).textContent,
+    plaque: container.querySelector('.plaque')?.getAttribute('data-state'),
+    name: container.querySelector('.rise-label:not(.is-held)')?.textContent ?? null,
+    meaning: container.querySelector('.centre-meaning:not(.is-held)')?.textContent ?? null,
+  });
+
+  it('tells nothing from Open until the artifact has risen, then all of it at once', async () => {
+    const risen = rising();
+    const at = (step: 'selected' | 'open') => (
+      <StageUnderTest
+        show={liveView(step)}
+        organiser={null}
+        me={ANA}
+        direct={direct}
+        sound={{ on: false, toggle: () => {} }}
+      />
+    );
+    const { container, rerender } = render(at('selected'));
+    const before = outcome(container);
+    rerender(at('open'));
+    expect(container.querySelector('.case-picture.is-opening')).not.toBeNull();
+    expect(outcome(container)).toEqual(before);
+    await risen();
+    const after = outcome(container);
+    expect(after.cases).not.toBe(before.cases);
+    expect(after.prizes).not.toBe(before.prizes);
+    expect(after.plaque).toBe('lit');
+    expect(after.name).toBe('Halving Stone');
+    expect(after.meaning).toBe('Prize 1 · Gold');
   });
 });

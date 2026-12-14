@@ -36,14 +36,13 @@ export interface OpenPhase {
 /**
  * The opening, in order: the latches flip; the lid swings about its back edge towards the viewer
  * (ease-out) to `LID_OPEN_DEG`; the season glow grows in the lining; the artifact rises out of
- * the case, never before 55 %; its meaning fades in last.
+ * the case, never before 55 %. The name and the meaning follow once it has risen (./reveal.ts).
  */
 export const OPEN_PHASES = {
   latches: { from: 0, to: 0.1 },
   lid: { from: 0.1, to: 0.7 },
   glow: { from: 0.3, to: 1 },
   artifact: { from: 0.55, to: 1 },
-  meaning: { from: 0.85, to: 1 },
 } as const satisfies Record<string, OpenPhase>;
 
 /** How far the lid stands open: a little past upright, its inner face to the viewer. */

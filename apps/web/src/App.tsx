@@ -51,6 +51,7 @@ import { StartPage } from './screens/StartPage.js';
 import { DevBoundary } from './shell/DevBoundary.js';
 import { ShellBar } from './shell/ShellBar.js';
 import { CHAT_FULL } from './stage/chatRoom.js';
+import { useReveal, type Reveal } from './stage/reveal.js';
 import { useSound } from './stage/sound.js';
 import { Stage } from './stage/Stage.js';
 
@@ -91,8 +92,10 @@ export function App() {
   const mode = useServerMode();
   const current = useCurrentShow(route.name === 'stage');
   const feed = useShowFeed(current.id, session.me);
-  // Here, not in the show's row: the ceremony's applause plays after the row has gone.
-  const sound = useSound(feed.show);
+  const reveal = useReveal(feed.show);
+  // Here, not in the show's row: the ceremony's applause plays after the row has gone. It hears what
+  // the audience reads, so a prize's cue sounds when its artifact has risen.
+  const sound = useSound(reveal.seen);
   const me = session.me ?? null;
   const view = useDockView();
   const chat = chatOf(mode);
@@ -109,6 +112,7 @@ export function App() {
       phone={view !== 'desktop'}
       call={call}
       sound={sound}
+      reveal={reveal}
     />
   );
   return (
@@ -138,6 +142,7 @@ interface RoutesProps {
   readonly phone: boolean;
   readonly call: number | null;
   readonly sound: ReturnType<typeof useSound>;
+  readonly reveal: Reveal;
 }
 
 // The opening's showcase loads on demand in a development build only (D63): a production bundle has
@@ -180,7 +185,8 @@ function plainPage(
   return null;
 }
 
-function Routes({ route, me, mode, feed, current, session, phone, call, sound }: RoutesProps) {
+function Routes(props: RoutesProps) {
+  const { route, me, mode, feed, current, session, phone, call, sound, reveal } = props;
   const signedIn = me ?? null;
   const show = feed.show;
   if (route.name === 'stage') {
@@ -188,6 +194,7 @@ function Routes({ route, me, mode, feed, current, session, phone, call, sound }:
     return (
       <Stage
         show={show}
+        reveal={reveal}
         organiser={feed.organiser}
         me={signedIn}
         direct={feed.direct}

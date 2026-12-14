@@ -16,12 +16,14 @@
  *                 (`barInline`, ../shell/FocusBar.tsx, D110). An organiser or admin who does not
  *                 hold the direction gets the take-over line instead (./TakeOver.tsx, D111).
  *                 The applause count shows once someone claps, and the confetti grows with it.
+ *                 From "Open" until the artifact has risen, what tells the outcome reads `reveal.seen`
+ *                 (./reveal.ts); the case itself and the owner's badge read the view as sent.
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101). The spotlight's
  *                 fade is marked as motion (./motionMark.ts).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./Confetti.js, ./OwnerBadge.js, ./motion.js, ./motionMark.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
- *                 ./flip.js, ./StageSet.js, ./StudioSet.js, ./travel.js, ./arenaStyle.js,
- *                 ./useStandingPlates.js, ./useAutoSteps.js
+ *                 ./flip.js, ./StageNotes.js, ./StageSet.js, ./StudioSet.js, ./travel.js, ./arenaStyle.js,
+ *                 ./useStandingPlates.js, ./useAutoSteps.js, ./reveal.js (types)
  */
 import { useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
@@ -42,8 +44,10 @@ import { useMotionMark } from './motionMark.js';
 import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
 import { Plaques } from './Plaques.js';
+import type { Reveal } from './reveal.js';
 import { TakeOver, useLostDirection } from './TakeOver.js';
 import { PhoneShelves, StageSet } from './StageSet.js';
+import { ApplauseCount, StateNote } from './StageNotes.js';
 import { StudioSet } from './StudioSet.js';
 import { useReturn } from './travel.js';
 import { arenaStyle } from './arenaStyle.js';
@@ -52,6 +56,8 @@ import { useAutoSteps, type AutoSteps } from './useAutoSteps.js';
 
 export interface StageProps {
   readonly show: PublicShowView;
+  // The reveal signal over this show (./reveal.ts `useReveal`).
+  readonly reveal: Reveal;
   readonly organiser: OrganiserView | null;
   readonly me: Me | null;
   readonly direct: Direct;
@@ -67,7 +73,7 @@ export interface StageProps {
 }
 
 // The spotlight's fade (./stage.css, the kit's slow duration), for its motion mark.
-const SPOTLIGHT_FADE_MS = 500;
+const SPOTLIGHT_FADE_MS = 700;
 
 /** The spotlight on the front case; the lights go down with it, its fade marked for the played match. */
 function Spotlight({ on }: { on: boolean }) {
@@ -76,32 +82,8 @@ function Spotlight({ on }: { on: boolean }) {
   return <div className="spotlight" aria-hidden="true" ref={ref} />;
 }
 
-function ApplauseCount({ applause }: { applause: Applause | null }) {
-  if (applause === null || applause.total === 0) return null;
-  return (
-    <p className="applause-count" data-sk-fit-fixed title="Applause in this show" role="status">
-      Applause {applause.total}
-    </p>
-  );
-}
-
 // Selecting another case is possible until the case is open (CONCEPT §3.4).
 const SELECTABLE = new Set(['idle', 'selected']);
-
-function StateNote({ show }: { show: PublicShowView }) {
-  if (show.state !== 'sealed' && show.state !== 'registration' && show.state !== 'setup') {
-    return null;
-  }
-  const text =
-    show.state === 'sealed'
-      ? 'The cases are sealed. The show starts soon.'
-      : 'Registration: pick your case on the start page.';
-  return (
-    <p className="stage-note" data-sk-fit-fixed>
-      {text}
-    </p>
-  );
-}
 
 /** What stands in the middle of the stage: the opening, the front case, or the ceremony. */
 function Middle(props: {
@@ -111,8 +93,10 @@ function Middle(props: {
   call: number | null | undefined;
   begin?: () => Promise<Ack>;
   onShown: (shown: number) => void;
+  seen: PublicShowView;
+  onRisen: Reveal['onRisen'];
 }) {
-  const { show, returning, step, call, begin, onShown } = props;
+  const { show, returning, step, call, begin, onShown, seen, onRisen } = props;
   if (show.state === 'ended' && show.result !== null) {
     return (
       <Ceremony
@@ -132,7 +116,7 @@ function Middle(props: {
   // the part of the screen in sight (D126).
   return (
     <div className="front-layer">
-      <CentreStage show={show} returning={returning} />
+      <CentreStage show={show} seen={seen} returning={returning} onRisen={onRisen} />
       <OwnerBadge show={show} />
     </div>
   );
@@ -239,7 +223,8 @@ function DirectionLine(props: StageProps & { lost: boolean; auto: AutoSteps }) {
 }
 
 export function Stage(props: StageProps) {
-  const { show, organiser, me, direct, applause = null, sound } = props;
+  const { show, organiser, me, direct, applause = null, sound, reveal } = props;
+  const seen = reveal.seen ?? show;
   const cheer = useApplauseStep(applause);
   const { selected, step, begun } = show.live;
   const fitRef = useStageFit(show.caseCount, step);
@@ -253,14 +238,13 @@ export function Stage(props: StageProps) {
   const { onSelect, begin } = holderActions(show, holding, direct);
   const motion = motionOf(show.presentation);
   const returning = useReturn(selected, motion.travelMs);
-  const style = motionVars(motion);
   const opening = show.state === 'live' && !begun;
   const dimmed = selected !== null || opening || show.state === 'ended';
   return (
     <div className="stage-column" ref={column}>
       {show.state === 'live' && sound !== undefined && (
         <FocusBar
-          show={show}
+          show={seen}
           organiser={organiser}
           me={me}
           direct={direct}
@@ -277,21 +261,22 @@ export function Stage(props: StageProps) {
         data-dimmed={dimmed}
         data-opening={opening}
         ref={fitRef}
-        style={style}
+        style={motionVars(motion)}
         aria-label="Stage"
       >
         <h1 className="sk-visually-hidden">Seasonal Cases: the stage</h1>
-        <Plaques show={show} shown={shown} />
+        <Plaques show={seen} shown={shown} />
         <StateNote show={show} />
         <ApplauseCount applause={applause} />
         <Floor
-          {...{ show, me, returning, motion, onSelect, dimmed }}
+          {...{ show, seen, me, returning, motion, onSelect, dimmed }}
+          onRisen={reveal.onRisen}
           step={cheer}
           call={props.call}
           onShown={setShown}
           {...(begin === undefined ? {} : { begin })}
         />
-        <Confetti show={show} step={cheer} />
+        <Confetti show={seen} step={cheer} />
         <DirectionLine {...props} lost={lost} auto={auto} />
       </main>
     </div>
