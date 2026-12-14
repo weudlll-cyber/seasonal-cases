@@ -5,11 +5,6 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "packageManager": "pnpm@12.14.0",
-  "seasonalKit": {
-    "game": "cases",
-    "port": 5480,
-    "folder": "SeasonalPlay/cases"
-  },
   "engines": {
     "node": ">=22"
   },
@@ -41,7 +36,7 @@
     "@playwright/test": "1.64.1",
     "@sc/application": "workspace:*",
     "@sc/domain": "workspace:*",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.63.1",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.63.0",
     "@types/node": "22.20.5",
     "@vitest/coverage-v8": "5.0.5",
     "eslint": "10.13.0",

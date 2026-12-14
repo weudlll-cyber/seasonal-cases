@@ -348,7 +348,7 @@ SC_MODE=website SC_WEB_PORT=5486 SC_SERVER=http://127.0.0.1:3991 pnpm --filter @
 ```
 
 ```sh
-SC_PROXY_SECRET=<the same secret> pnpm --filter @sc/web exec sk-preview --slug cases --app http://127.0.0.1:5486 --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET > .local/logs/<task>-preview.txt 2>&1
+SC_PROXY_SECRET=<the same secret> pnpm exec sk-preview --slug cases --app http://127.0.0.1:5486 --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET --port 4420 > .local/logs/<task>-preview.txt 2>&1
 ```
 
 ```sh

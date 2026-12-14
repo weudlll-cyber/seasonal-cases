@@ -116,8 +116,8 @@ SC_MODE=website SC_PORT=3991 SC_DEV=0 SC_CHAT_ORIGIN= \
 # client (apps/web)
 SC_MODE=website SC_WEB_PORT=5486 SC_SERVER=http://127.0.0.1:3991 pnpm dev
 # the preview (the repository root); open the address it prints
-pnpm --filter @sc/web exec sk-preview --slug cases --app http://127.0.0.1:5486 \
-  --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET
+pnpm exec sk-preview --slug cases --app http://127.0.0.1:5486 \
+  --secret-header X-Sc-Proxy-Secret --secret-env SC_PROXY_SECRET --port 4420
 ```
 
 The preview signs in the kit's three default members (since kit v0.50.0): "Preview Host" (may run
@@ -125,9 +125,9 @@ a show), "Preview Player" and "Preview Tester" (the game has no test rounds yet,
 plays like the player), and opens at `http://127.0.0.1:4420/preview/`: a bar of its own above the game with a link for each
 member changes the member without a restart (each browser window keeps its own; the command also
 prints an address per member, `/login?...&as=<id>`, for a second window). A host cannot pick a
-case, only a player can, so one member never showed both sides. The preview listens on 4420, the
-port in the `seasonalKit` entry of `apps/web/package.json`; the root entry (5480) is the played
-match's and the comparison's (kit K178). Throw the database away afterwards: `docker exec sc-dev-postgres-1 dropdb -U sc sc_preview`.
+case, only a player can, so one member never showed both sides. `--port 4420` is this game's
+preview port (the kit's default, 4400, belongs to no game; each has its own, K129). Throw the
+database away afterwards: `docker exec sc-dev-postgres-1 dropdb -U sc sc_preview`.
 
 A show that has reached its result: website mode has no "Fill with bots" and no Quick Test. Play
 one with the host (Admin: Create show, Open registration; then Close, Seal, Start show, Stage,
