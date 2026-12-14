@@ -25,7 +25,7 @@ const CHANGED: Settings = {
   defaultCases: 12,
   prizeArtifacts: [{ name: 'Moon Gem', season: 'winter' }],
   blankName: 'Dust',
-  presentation: { travelMs: 1200, openMs: 2400, confetti: false, volume: 30 },
+  presentation: { travelMs: 1200, openMs: 2400, confetti: false, volume: 30, autoSeconds: 8 },
 };
 
 describe('the settings', () => {
@@ -55,6 +55,7 @@ describe('the settings', () => {
           openMs: 1600,
           confetti: true,
           volume: 60,
+          autoSeconds: 3,
         },
       },
       { prizeArtifacts: [] },
@@ -94,6 +95,12 @@ describe('stored settings', () => {
     expect(settingsFrom({ blankName: 'Dust' })).toEqual({ ...DEFAULT_SETTINGS, blankName: 'Dust' });
     expect(settingsFrom({ defaultCases: 'many' })).toEqual(DEFAULT_SETTINGS);
     expect(settingsFrom({ defaultCases: 0 })).toEqual(DEFAULT_SETTINGS);
+    // A presentation stored before a value existed keeps its own and takes that one's default (D154).
+    const stored = { presentation: { travelMs: 1200, openMs: 2400, confetti: false, volume: 30 } };
+    expect(settingsFrom(stored).presentation).toEqual({
+      ...stored.presentation,
+      autoSeconds: DEFAULT_SETTINGS.presentation.autoSeconds,
+    });
   });
 
   it("bring a case count above the catalogue's largest down to it and keep the other values (D114)", () => {

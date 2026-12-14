@@ -24,6 +24,7 @@ import { ArtifactImageSchema, ArtifactSeasonSchema } from './artifact.js';
 export const CASES_RANGE = { min: 2, max: 36 } as const;
 export const TRAVEL_RANGE = { min: 200, max: 3000 } as const;
 export const OPEN_RANGE = { min: 400, max: 5000 } as const;
+export const AUTO_RANGE = { min: 1, max: 15 } as const;
 const NAME_MAX = 40;
 
 /** How a show plays on the stage; copied into the show when it is created. */
@@ -36,6 +37,8 @@ export const PresentationSchema = z.object({
   confetti: z.boolean(),
   // The stage's sound, 0 to 100; every viewer turns it on for themselves (SC-N3 piece 5).
   volume: z.number().int().min(0).max(100),
+  // The host's "Auto": the pause in seconds before the Owner step and before Back to stage (D154).
+  autoSeconds: z.number().int().min(AUTO_RANGE.min).max(AUTO_RANGE.max),
 });
 export type Presentation = z.infer<typeof PresentationSchema>;
 
@@ -81,7 +84,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ],
   relicName: 'Relic #{n}',
   blankName: 'Fallen Leaf',
-  presentation: { travelMs: 800, openMs: 1600, confetti: true, volume: 60 },
+  presentation: { travelMs: 800, openMs: 1600, confetti: true, volume: 60, autoSeconds: 3 },
 };
 
 export interface SettingEntry {
@@ -140,6 +143,13 @@ export const SETTINGS_CATALOGUE: readonly SettingEntry[] = [
     label: 'Opening (ms)',
     description: 'How long the lid takes to lift at "Open".',
     ...OPEN_RANGE,
+  },
+  {
+    key: 'presentation.autoSeconds',
+    label: 'Auto pause (s)',
+    description:
+      'With "Auto" ticked in the host bar: the pause after Open before Owner, and after Owner before Back to stage.',
+    ...AUTO_RANGE,
   },
   {
     key: 'presentation.volume',

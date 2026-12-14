@@ -20,7 +20,7 @@
  *                 anywhere on the page, as Mini Games' focus shell does from its bar (the kit's
  *                 hook leaves the key to the game).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts, ../lib/PlayerFigure.js, ../stage/DirectionBar.js,
- *                 ../stage/facts.js, ../stage/holder.js, ../stage/ownerRule.js
+ *                 ../stage/facts.js, ../stage/holder.js, ../stage/ownerRule.js, ../stage/useAutoSteps.js (type)
  */
 import {
   GameBar,
@@ -34,6 +34,7 @@ import { useEffect, type RefObject } from 'react';
 
 import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { DirectionBar } from '../stage/DirectionBar.js';
+import type { AutoSteps } from '../stage/useAutoSteps.js';
 import { showFacts } from '../stage/facts.js';
 import { ownCaseOf } from '../stage/ownerRule.js';
 import { holderView, type Direct } from '../stage/holder.js';
@@ -48,6 +49,8 @@ export interface FocusBarProps {
   readonly organiser: OrganiserView | null;
   readonly me: Me | null;
   readonly direct: Direct;
+  // The host's "Auto" (../stage/useAutoSteps.ts), for the direction panel.
+  readonly auto: AutoSteps;
   // What full screen shows: the stage with this row, never the header.
   readonly target: RefObject<HTMLElement | null>;
   // The stage's sound, on or off for this viewer (../stage/sound.ts).
@@ -104,7 +107,8 @@ function actionsOf(direction: boolean): BarAction<PanelId>[] {
   ];
 }
 
-export function FocusBar({ show, organiser, me, direct, target, sound }: FocusBarProps) {
+export function FocusBar(props: FocusBarProps) {
+  const { show, organiser, me, direct, auto, target, sound } = props;
   const panels = usePanels<PanelId>();
   useEscapeCloses(panels);
   const fullscreen = useFullscreen(target);
@@ -148,7 +152,7 @@ export function FocusBar({ show, organiser, me, direct, target, sound }: FocusBa
         <aside className="focus-panel" id={PANEL_ID} aria-label={panels.open}>
           {panels.open === 'players' && <Players show={show} />}
           {panels.open === 'direction' && holder !== null && me !== null && (
-            <DirectionBar view={holder} me={me} direct={direct} />
+            <DirectionBar view={holder} me={me} direct={direct} auto={auto} />
           )}
         </aside>
       )}

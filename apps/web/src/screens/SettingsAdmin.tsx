@@ -68,7 +68,7 @@ function Names({ draft, change, setBlank }: PartProps & { setBlank: (s: Settings
   );
 }
 
-// The show's motion and confetti.
+// The show's motion, the host's pause and confetti.
 function Motion({ draft, change }: PartProps) {
   const motion = (c: Partial<Settings['presentation']>) => {
     change({ presentation: { ...draft.presentation, ...c } });
@@ -87,6 +87,13 @@ function Motion({ draft, change }: PartProps) {
         value={draft.presentation.openMs}
         onChange={(openMs) => {
           motion({ openMs });
+        }}
+      />
+      <Num
+        name="presentation.autoSeconds"
+        value={draft.presentation.autoSeconds}
+        onChange={(autoSeconds) => {
+          motion({ autoSeconds });
         }}
       />
       <Num

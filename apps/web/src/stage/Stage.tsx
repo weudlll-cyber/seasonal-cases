@@ -21,7 +21,7 @@
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./Confetti.js, ./OwnerBadge.js, ./motion.js, ./motionMark.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
  *                 ./flip.js, ./StageSet.js, ./StudioSet.js, ./travel.js, ./arenaStyle.js,
- *                 ./useStandingPlates.js
+ *                 ./useStandingPlates.js, ./useAutoSteps.js
  */
 import { useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
@@ -48,6 +48,7 @@ import { StudioSet } from './StudioSet.js';
 import { useReturn } from './travel.js';
 import { arenaStyle } from './arenaStyle.js';
 import { useArenaPlates } from './useStandingPlates.js';
+import { useAutoSteps, type AutoSteps } from './useAutoSteps.js';
 
 export interface StageProps {
   readonly show: PublicShowView;
@@ -224,12 +225,12 @@ function Floor(
 }
 
 /** What stands under the stage: the holder's bar, or the take-over line for another organiser. */
-function DirectionLine(props: StageProps & { lost: boolean }) {
-  const { show, organiser, me, direct, barInline = true, lost } = props;
+function DirectionLine(props: StageProps & { lost: boolean; auto: AutoSteps }) {
+  const { show, organiser, me, direct, barInline = true, lost, auto } = props;
   const holder = holderView(show, organiser, me);
   if (holder !== null && me !== null) {
     return show.live.begun && barInline ? (
-      <DirectionBar view={holder} me={me} direct={direct} />
+      <DirectionBar view={holder} me={me} direct={direct} auto={auto} />
     ) : null;
   }
   const taking = takeOverOf(show, organiser, me);
@@ -245,6 +246,7 @@ export function Stage(props: StageProps) {
   // The bar exists only while the show is live: after the end only "See the result" stays.
   const holding = holderView(show, organiser, me) !== null;
   const lost = useLostDirection(holding);
+  const auto = useAutoSteps(show, holding, direct);
   const column = useRef<HTMLDivElement>(null);
   // How many winners the ceremony has shown: the plaques follow it (D150).
   const [shown, setShown] = useState(0);
@@ -262,6 +264,7 @@ export function Stage(props: StageProps) {
           organiser={organiser}
           me={me}
           direct={direct}
+          auto={auto}
           target={column}
           sound={sound}
         />
@@ -289,7 +292,7 @@ export function Stage(props: StageProps) {
           {...(begin === undefined ? {} : { begin })}
         />
         <Confetti show={show} step={cheer} />
-        <DirectionLine {...props} lost={lost} />
+        <DirectionLine {...props} lost={lost} auto={auto} />
       </main>
     </div>
   );

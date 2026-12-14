@@ -19,7 +19,8 @@ afterEach(cleanup);
 
 function bar(show: PublicShowView) {
   const direct = vi.fn(() => Promise.resolve({ ok: true as const }));
-  render(<DirectionBar view={organiserOf(show, MIA)} me={MIA} direct={direct} />);
+  const auto = { on: false, set: vi.fn(), drop: vi.fn(), error: null };
+  render(<DirectionBar view={organiserOf(show, MIA)} me={MIA} direct={direct} auto={auto} />);
   return direct;
 }
 

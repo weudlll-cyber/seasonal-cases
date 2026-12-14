@@ -20,6 +20,7 @@ const bar = (more: Partial<FocusBarProps> = {}) => (
     organiser={null}
     me={ANA}
     direct={vi.fn(() => Promise.resolve({ ok: true as const }))}
+    auto={{ on: false, set: vi.fn(), drop: vi.fn(), error: null }}
     target={createRef<HTMLElement>()}
     sound={{ on: false, toggle: vi.fn() }}
     {...more}

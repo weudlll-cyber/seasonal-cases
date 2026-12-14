@@ -43,7 +43,10 @@ function clamped(values: Settings): Settings {
 /** Stored values over the defaults, clamped and checked; the defaults when the result does not pass. */
 export function settingsFrom(stored: unknown): Settings {
   if (typeof stored !== 'object' || stored === null) return DEFAULT_SETTINGS;
-  const merged = clamped({ ...DEFAULT_SETTINGS, ...(stored as Partial<Settings>) });
+  const kept = stored as Partial<Settings>;
+  // A value the store does not know yet takes the default, in the presentation as well.
+  const presentation = { ...DEFAULT_SETTINGS.presentation, ...kept.presentation };
+  const merged = clamped({ ...DEFAULT_SETTINGS, ...kept, presentation });
   const checked = SettingsSchema.safeParse(merged);
   return checked.success ? checked.data : DEFAULT_SETTINGS;
 }

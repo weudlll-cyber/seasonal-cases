@@ -230,6 +230,7 @@
   grid-template-columns: 1fr 1fr;
 }
 
+.focus-panel .direction-auto,
 .focus-panel .direction-hint,
 .focus-panel .direction-handover,
 .focus-panel .button-end,
