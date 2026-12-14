@@ -837,7 +837,9 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   room (two whole rows at rest, or all of a shorter list) at every window, root font and start state; the
   `startFits` spec allows the page to scroll only where the card is at its floor. Since kit v0.60.5 (2026-12-12) the
   room follows the kit's strip (the small text's size plus one `--sk-space-1`, 1.375rem at a 16 px root font); the
-  lobby no longer sets its own strip height.
+  lobby no longer sets its own strip height. At 1024x600 the start page may scroll as a whole when the card
+  and "All shows" (two rows) do not both fit: this is the last step above, not a fault (owner, 2026-12-14);
+  the sweep's expectations declare it (`e2e/screens.spec.ts`).
 - **D142 — Words stay whole at a large root font (2026-12-12).** At a 16 px and a 32 px root font, at 1920x950, 1280x720, 1024x600, 390x844 and 320x568, a word is broken inside only where that single word is wider than its whole box, and nothing runs over its box sideways. The game uses `overflow-wrap: break-word` (never `anywhere`, which lowers a box's least width to one letter and lets its neighbours take the room), gives boxes the least width they need in rem (`min(Nrem, 100%)`) or lets their rows wrap, and uses no media or container query, no window measure and no fixed pixel for a width, height or font size (K155). A phone plaque row that is at least half of the stage's scroll area is not pinned (`data-plaques="free"`), so the board can be reached by scrolling. A commitment string that cannot wrap is cut with an ellipsis and its full value stays in the title of its line. The "All shows" room of D141 is unchanged and no room is made for the kit's "More below" strip beyond it.
 - **D143 — The order of giving way on the stage, the screen's floor (owner, 2026-12-12; extends D134 and D135).**
   Where the PC stage lacks height, each step is used up before the next: the docked chat strip gets lower, never

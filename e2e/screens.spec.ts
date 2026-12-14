@@ -88,6 +88,11 @@ const KNOWN = [
   'span.confetti-piece',
 ];
 
+// The start page with registration open and ended shows under "All shows", which the two header screens
+// walk: at 1024x600 it scrolls as a whole, D141's last step (owner, 2026-12-14). The kit's `allow` names
+// no window, so it is declared on these screens alone.
+const START_SCROLLS = 'fitted screen scrolls in a window it should fit: [start-card]';
+
 // The kit counts the screens of a sweep in parts over all `sweep` calls in call order, so every
 // call stays in the one test below, on one worker (the config's `workers: 1`), never retried: a
 // retry or a second worker would shift the count (kit v0.56.0).
@@ -103,8 +108,9 @@ async function walk(
   page: Page,
   name: string,
   open: SweepScreen['open'] = async () => {},
-  floors: SweepScreen['floors'] = [],
+  declared: { floors?: SweepScreen['floors']; allow?: readonly string[] } = {},
 ) {
+  const { floors = [], allow = KNOWN } = declared;
   if (ONLY.length > 0 && !ONLY.includes(name)) return;
   let noted = false;
   const noting: SweepScreen['open'] = async (at) => {
@@ -114,7 +120,7 @@ async function walk(
   };
   const finder = async (at: Page) => [...(await axe(at)), ...(await ownFindings(at))];
   try {
-    await sweep(page, [{ name, open: noting, allow: KNOWN, floors }], {
+    await sweep(page, [{ name, open: noting, allow, floors }], {
       axe: finder,
       edges: EDGES,
       intendedTextSizes: INTENDED_TEXT_SIZES,
@@ -332,7 +338,7 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
       await at.goto(`/results/${id}`);
       await expect(at.locator('.result-seal')).toContainText('verified');
     },
-    RESULT_FLOORS,
+    { floors: RESULT_FLOORS },
   );
 
   // The ceremony of a real show nobody claimed a case in: every prize "not won" (D34).
@@ -379,10 +385,11 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
     await page.goto('/');
     await expect(page.getByTestId('app-header')).toBeVisible();
     await shoot(page, `header-${role}`);
-    await walk(page, `header-${role}`, async (at) => {
+    const header: SweepScreen['open'] = async (at) => {
       await at.goto('/');
       await expect(at.getByTestId('app-header')).toBeVisible();
-    });
+    };
+    await walk(page, `header-${role}`, header, { allow: [...KNOWN, START_SCROLLS] });
   }
 
   expect(findings).toEqual([]);
