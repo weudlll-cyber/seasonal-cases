@@ -3,17 +3,15 @@
  * @brief  What the stage's screen is now, as ./useArenaLayout.ts plans for it.
  *
  * Responsibility: read the arena's box (on a phone its width and the screen's height in sight), the root font, the
- *                 screen's fit scale and the front case's text parts; on a PC set the owner tag's medal
- *                 (`--tag-medal`, D131) before the tag is measured at it, and take the arena's height with the
+ *                 screen's fit scale and the front case's text parts, and on a PC take the arena's height with the
  *                 chat strip at its full height (D143, ./chatRoom.ts). Gives one key that changes when a plan would.
- * Depends on:     @seasonal/kit, ./chatRoom.js, ./frontBox.js, ./frontGhost.js, ./ownerTag.js
+ * Depends on:     @seasonal/kit, ./chatRoom.js, ./frontBox.js, ./frontGhost.js
  */
 import { dockStripHeight } from '@seasonal/kit';
 
 import { CHAT_FULL } from './chatRoom.js';
 import { DEFAULT_PARTS, type FrontParts } from './frontBox.js';
 import { measureFrontParts } from './frontGhost.js';
-import { tagMedal } from './ownerTag.js';
 
 // The scrollbar's width is always kept free, so the layout does not flip when one appears.
 const SCROLLBAR = 17;
@@ -54,9 +52,6 @@ export function read(scroller: HTMLElement, count: number, phone: boolean): Read
   const fontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const fit = parseFloat(getComputedStyle(scroller).getPropertyValue('--fit')) || 1;
   const free = phone ? left : null;
-  // The owner tag's medal on a PC (D131, ./ownerTag.ts), set before the tag is measured at it.
-  if (phone) stage.style.removeProperty('--tag-medal');
-  else stage.style.setProperty('--tag-medal', `${String(tagMedal(height))}px`);
   const parts = measureFrontParts(stage) ?? DEFAULT_PARTS;
   const { gem, label, meaning, badge, badgeW } = parts;
   const key = [

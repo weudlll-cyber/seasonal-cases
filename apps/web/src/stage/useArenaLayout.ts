@@ -6,8 +6,7 @@
  * Responsibility: hand what the screen is now (./arenaReading.ts) to the plan (./rowsPlan.ts on a PC, D126;
  *                 ./phonePlan.ts on a phone, D118), give the front case's width to ./front.css as
  *                 `--front-cw` on the stage (on a PC also its column's place, `--front-bottom`, and the
- *                 owner tag's medal and box, `--tag-medal`, `--tag-bottom`, `--tag-end`, `--tag-width`,
- *                 D131), set the chat strip as much lower as the plan needs (D143, ./chatRoom.ts), and plan
+ *                 owner tag's box, `--tag-bottom`, `--tag-end`, `--tag-width`, D131), set the chat strip as much lower as the plan needs (D143, ./chatRoom.ts), and plan
  *                 again whenever any of it changes (a resize, the fit scale, the root font, `extra` plate levels for
  *                 ./useStandingPlates.ts). The plan needs no measuring of
  *                 the cases themselves: a case's box follows from its size. A PC plan has two sets of spots, idle and

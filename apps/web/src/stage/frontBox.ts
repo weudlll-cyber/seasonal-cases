@@ -32,13 +32,13 @@ export interface FrontParts {
 }
 
 /** What they are at the root font of 16 px and no fit scale, where nothing can be measured; the meaning is
- * as high as the label (./front.css, D127); the tag as its medal (./ownerBadge.css, 4.5 rem) and a name
- * of the lead size beside it. */
+ * as high as the label (./front.css, D127); the tag as its plate's two lines (./ownerBadge.css), its medal
+ * as high, and a name of the lead size beside it. */
 export const DEFAULT_PARTS: FrontParts = {
   gem: 129,
   label: 19,
   meaning: 19,
-  badge: 72,
+  badge: 51,
   badgeW: 400,
 };
 

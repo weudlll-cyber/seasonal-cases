@@ -280,7 +280,7 @@ pnpm play
 | Owner plates                  | width, up to 3 levels  | ten characters (D133)                                                  |
 | Case number                   | with the case          | the kit's text floor, at most the display size (`case.css`)            |
 | "All shows" on the start page | gives way to the card  | two rows and the "More below" line (D141)                              |
-| Owner tag's medal             | with the arena         | the case number's largest size, the title size (D156)                  |
+| Owner tag's medal             | with its name plate    | the plate's two lines, above the case number's title size (D156)       |
 | Prize plaques                 | share the row          | number and artifact name whole, a winner's first ten characters (D155) |
 | Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                           |
 | Result page's first part      | not at all (D148)      | as tall as its content; taller than the screen, it scrolls             |

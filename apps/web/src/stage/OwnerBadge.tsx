@@ -7,8 +7,8 @@
  * Responsibility: the badge carries the owner's player figure, whole (kit K153, D128); where no owner is
  *                 shown (nobody claimed the case, a deleted player) the kit's SeasonIcon of the artifact's
  *                 season, or all four in a 2x2 where the artifact has no single season ("all" or
- *                 "none"). On a PC the plan places it on the floor beside the front case, its medal a share
- *                 of the arena's height (D131, ./ownerTag.ts, ./ownerBadge.css); its name is in the kit's
+ *                 "none"). On a PC the plan places it on the floor beside the front case (D131,
+ *                 ./ownerTag.ts); the medal is as high as the plate (./ownerBadge.css); its name is in the kit's
  *                 fit lead size on one line, a long one cut with an ellipsis (the whole name in its title),
  *                 the step badges and rank chip (none where the player has no rank, D136) under it where the line is short. A case nobody
  *                 claimed shows "Unclaimed" in place of a name (D34). The name is the view's: the server

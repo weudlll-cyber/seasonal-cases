@@ -63,11 +63,10 @@ describe('the owner’s badge', () => {
     const name = /\.badge-name \{[^}]*\}/.exec(CSS)?.[0] ?? '';
     expect(name).toMatch(/font-size: var\(--sk-fit-font-size-lead, var\(--sk-font-size-lead\)\);/);
     expect(name).not.toMatch(/font-size-title/);
-    // The medal a share of the arena's height, set by the plan; no size rule of the game's own (K155).
-    expect(CSS).toMatch(
-      /--medal: max\(var\(--tag-medal, 4\.5rem\), var\(--sk-fit-font-size-title,/,
-    );
-    expect(CSS).not.toMatch(/--tag-s|cqh|container-type/);
+    // The medal as high as the plate beside it, from the plate's own lines; one size for every window (K155).
+    expect(CSS).toMatch(/--medal: calc\(var\(--case-line\) \+ var\(--name-line\) \+ 6px\);/);
+    expect(CSS.match(/--medal:/g)).toHaveLength(1);
+    expect(CSS).not.toMatch(/--tag-medal|--tag-s|cqh|container-type/);
     expect(CSS).toMatch(/right: calc\(100% - var\(--tag-end, 40%\)\);/);
     expect(CSS).toMatch(/bottom: var\(--tag-bottom, 4%\);/);
     expect(CSS).toMatch(/max-width: var\(--tag-width, 37%\);/);
