@@ -3,6 +3,15 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## Unreleased (SC-N66)
+
+- **Prize plaques:** on a PC a winner's longest name stands whole where the row has the room; on a phone the edge of
+  the row that has more beyond it fades.
+- **The owner's badge** comes only once the opened artifact has risen, like everything else that tells the outcome.
+- **Start page:** a guest's sign-in forms scroll in their own column beside the board, so the page keeps to the window;
+  "All shows" appears with the current show, not before it.
+- **Registration board:** a rank stands on a line of its own.
+
 ## Unreleased (documents only)
 
 - **How to check** (D132): `docs/HOW-TO-CHECK.md` holds the exact command for every check and helper
