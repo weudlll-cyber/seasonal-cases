@@ -3,7 +3,8 @@
  * @brief  Sets the prize row's columns and marks each plaque narrower than its full state as short.
  *
  * Responsibility: the slim prize row (./Plaques.tsx, D126) gives each plaque an even share of the row:
- *                 one line where the plaques fit at their least width (the number and name whole, D136), balanced lines where they do not
+ *                 one line where the plaques fit at their least width (the number and artifact name whole, D136,
+ *                 and a winner's first ten characters, D155), balanced lines where they do not
  *                 (`--cols`, never a sideways scroll on a PC), at most two shown, one on a low screen (the
  *                 kit's mark), the rest scrolling down in the row (`capLines`). Where that share is narrower
  *                 than the plaque's full state, the plaque shows the dot, the number, the name and the
@@ -12,10 +13,12 @@
  *                 A phone's row that is half the scroll area or more is not pinned (`data-plaques="free"` on the
  *                 screen, ./plaques.css), so the cases can be seen under it.
  *                 Measures again when the row's or the screen's size or the plaques' texts (`key`) change.
- * Depends on:     react, @sc/ui
+ * Depends on:     react, @sc/ui, ../lib/PlayerName.js
  */
 import { onNextFrame } from '@sc/ui';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
+
+import { leastWidth } from '../lib/PlayerName.js';
 
 // The gap between the number and the name (./plaques.css `.plaque-head`).
 const HEAD_GAP = 4;
@@ -33,8 +36,8 @@ function tooNarrow(li: HTMLElement): boolean {
   return status.scrollWidth > text.clientWidth + 0.5;
 }
 
-/** The width one plaque needs to show its number and name whole (D136): the widest head and what stands
- * around the text (dot, figure, padding, border). */
+/** The width one plaque needs to show its number and name whole (D136) and its winner's first ten characters
+ * (D155): the widest of the two lines and what stands around the text (dot, figure, padding, border). */
 function headWidth(list: HTMLElement): number {
   return Math.max(
     0,
@@ -44,7 +47,9 @@ function headWidth(list: HTMLElement): number {
       const name = li.querySelector<HTMLElement>('.plaque-name');
       if (text === null || number === null || name === null) return 0;
       const head = number.offsetWidth + HEAD_GAP + name.scrollWidth;
-      return head + (li as HTMLElement).offsetWidth - text.clientWidth;
+      const winner = li.querySelector<HTMLElement>('.plaque-status .player-name');
+      const need = Math.max(head, winner === null ? 0 : leastWidth(winner));
+      return need + (li as HTMLElement).offsetWidth - text.clientWidth;
     }),
   );
 }

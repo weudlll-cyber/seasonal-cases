@@ -264,22 +264,22 @@ pnpm play
 
 #### Where a part stops shrinking or growing (Cases)
 
-| Part                          | Shrinks or grows       | Stops at                                                    |
-| ----------------------------- | ---------------------- | ----------------------------------------------------------- |
-| Stage's fit (`Stage.tsx`)     | down only (D145)       | 0.6; still over, the stage scrolls                          |
-| Every other screen's fit      | down and up (kit)      | 0.6 and 1.5                                                 |
-| Docked chat strip on stage    | down (D143)            | 100 px, the kit's least (`chatRoom.ts`); 120 px where room  |
-| Studio screen                 | down, then gone (D143) | half its full height, or not shown                          |
-| Row cases on a PC             | down, after the screen | 20 px wide (`caseBox.ts` `TOKEN_LEAST`)                     |
-| Cases on a phone              | with the shelves       | a 44 px button (`phonePlan.ts`)                             |
-| Front case on a phone         | with the window        | 96 px wide (`frontBox.ts` `FRONT_LEAST`)                    |
-| Owner plates                  | width, up to 3 levels  | ten characters (D133)                                       |
-| Case number                   | with the case          | the kit's text floor, at most the display size (`case.css`) |
-| "All shows" on the start page | gives way to the card  | two rows and the "More below" line (D141)                   |
-| Owner tag's medal             | with the arena         | none (BACKLOG 124)                                          |
-| Prize plaques on a PC         | share the row          | none (BACKLOG 124)                                          |
-| Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                |
-| Result page's first part      | not at all (D148)      | as tall as its content; taller than the screen, it scrolls  |
+| Part                          | Shrinks or grows       | Stops at                                                               |
+| ----------------------------- | ---------------------- | ---------------------------------------------------------------------- |
+| Stage's fit (`Stage.tsx`)     | down only (D145)       | 0.6; still over, the stage scrolls                                     |
+| Every other screen's fit      | down and up (kit)      | 0.6 and 1.5                                                            |
+| Docked chat strip on stage    | down (D143)            | 100 px, the kit's least (`chatRoom.ts`); 120 px where room             |
+| Studio screen                 | down, then gone (D143) | half its full height, or not shown                                     |
+| Row cases on a PC             | down, after the screen | 20 px wide (`caseBox.ts` `TOKEN_LEAST`)                                |
+| Cases on a phone              | with the shelves       | a 44 px button (`phonePlan.ts`)                                        |
+| Front case on a phone         | with the window        | 96 px wide (`frontBox.ts` `FRONT_LEAST`)                               |
+| Owner plates                  | width, up to 3 levels  | ten characters (D133)                                                  |
+| Case number                   | with the case          | the kit's text floor, at most the display size (`case.css`)            |
+| "All shows" on the start page | gives way to the card  | two rows and the "More below" line (D141)                              |
+| Owner tag's medal             | with the arena         | the case number's largest size, the title size (D156)                  |
+| Prize plaques                 | share the row          | number and artifact name whole, a winner's first ten characters (D155) |
+| Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                           |
+| Result page's first part      | not at all (D148)      | as tall as its content; taller than the screen, it scrolls             |
 
 ## The servers on this PC
 

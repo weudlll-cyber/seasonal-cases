@@ -14,10 +14,11 @@
  *                 narrower than its full text (./usePlaqueFit.ts) it shows the dot, the number and the
  *                 short state ("in play", "owner next" or the winner), with the full name and state as
  *                 its text and title; on a phone every plaque is short and the row swipes sideways
- *                 (./plaques.css). A tap shows the full name. Visible from sealing on, to everyone. No
+ *                 (./plaques.css). A plaque is never narrower than a winner's first ten characters (../lib/PlayerName.tsx,
+ *                 D155). A tap shows the full name. Visible from sealing on, to everyone. No
  *                 plaque for the artifact without a prize: it has no prize to find. The commitment
  *                 stays at the row's end.
- * Depends on:     react, @sc/contracts, @sc/ui, @seasonal/kit/react, ../lib/PlayerFigure.js,
+ * Depends on:     react, @sc/contracts, @sc/ui, @seasonal/kit/react, ../lib/PlayerFigure.js, ../lib/PlayerName.js,
  *                 ./Ceremony.js (its order), ./ownerRule.js, ./usePlaqueFit.js
  */
 import { prizeTitle, winnerText, type Artifact, type PublicShowView } from '@sc/contracts';
@@ -26,6 +27,7 @@ import { useScrollTabStop } from '@seasonal/kit/react';
 import { useState } from 'react';
 
 import { PlayerFigure } from '../lib/PlayerFigure.js';
+import { PlayerName } from '../lib/PlayerName.js';
 import { ceremonyOrder } from './Ceremony.js';
 import { ownerRevealed } from './ownerRule.js';
 import { usePlaqueFit } from './usePlaqueFit.js';
@@ -44,6 +46,8 @@ export interface Plaque {
   readonly short: string;
   // The winner's player figure, once the owner is public (D128); else null.
   readonly figure: string | null;
+  // The winner's name, once public: it ends `status` and is `short`; else null.
+  readonly winner: string | null;
 }
 
 const OPEN_AT_FRONT = new Set(['open', 'owner']);
@@ -92,7 +96,8 @@ export function plaques(show: PublicShowView, shown = 0): Plaque[] {
     const found = foundAt(show, artifact, shown);
     if (found === null) {
       const play = 'in play';
-      return [{ artifact, number, title, state: 'play', status: play, short: play, figure: null }];
+      const none = { figure: null, winner: null };
+      return [{ artifact, number, title, state: 'play', status: play, short: play, ...none }];
     }
     const where = `case ${String(found.caseNumber)}`;
     const short = found.named ? winnerText(found.ownerName) : 'owner next';
@@ -106,9 +111,21 @@ export function plaques(show: PublicShowView, shown = 0): Plaque[] {
         status: `${where} · ${short}`,
         short,
         figure: found.named ? found.ownerFigure : null,
+        winner: found.named ? found.ownerName : null,
       },
     ];
   });
+}
+
+/** A plaque's line: what stands before the winner, and the winner by the shared name rule (D155). */
+function Line({ text, winner }: { text: string; winner: string | null }) {
+  if (winner === null) return text;
+  return (
+    <>
+      {text.slice(0, -winner.length)}
+      <PlayerName name={winner} />
+    </>
+  );
 }
 
 /** One plaque: a button that shows the full name while pressed open (a short plaque, a phone). */
@@ -137,9 +154,11 @@ function PlaqueItem({ p }: { p: Plaque }) {
             <span className="plaque-number">{p.number}</span>
             <span className="plaque-name show-font">{p.artifact.name}</span>
           </span>
-          <span className="plaque-status">{p.status}</span>
+          <span className="plaque-status">
+            <Line text={p.status} winner={p.winner} />
+          </span>
           <span className="plaque-short" aria-hidden="true">
-            {p.short}
+            <Line text={p.short} winner={p.winner} />
           </span>
         </span>
       </button>

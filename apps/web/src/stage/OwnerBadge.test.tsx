@@ -65,9 +65,11 @@ describe('the owner’s badge', () => {
     // One line, a long name cut with an ellipsis, never broken inside a word.
     expect(name).toMatch(/white-space: nowrap;/);
     expect(name).toMatch(/text-overflow: ellipsis;/);
-    expect(CSS).not.toMatch(/font-size-title/);
+    expect(name).not.toMatch(/font-size-title/);
     // The medal a share of the arena's height, set by the plan; no size rule of the game's own (K155).
-    expect(CSS).toMatch(/--medal: var\(--tag-medal, 4\.5rem\);/);
+    expect(CSS).toMatch(
+      /--medal: max\(var\(--tag-medal, 4\.5rem\), var\(--sk-fit-font-size-title,/,
+    );
     expect(CSS).not.toMatch(/--tag-s|cqh|container-type/);
     expect(CSS).toMatch(/right: calc\(100% - var\(--tag-end, 40%\)\);/);
     expect(CSS).toMatch(/bottom: var\(--tag-bottom, 4%\);/);

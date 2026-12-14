@@ -1,0 +1,25 @@
+/**
+ * @file   apps/web/src/lib/playerName.css
+ * @brief  The shared name rule (./PlayerName.tsx, D155): where room is short, only what follows the first ten
+ *         characters gives way.
+ *
+ * Responsibility: CSS only. The name stands on one line. Its head never shrinks; its tail shrinks to the stop
+ *                 of 1.2 em, room for the ellipsis, and no further.
+ * Depends on:     nothing
+ */
+
+.player-name {
+  display: inline-flex;
+  white-space: pre;
+  vertical-align: bottom;
+}
+
+.player-name-head {
+  flex: none;
+}
+
+.player-name-tail {
+  min-width: 1.2em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

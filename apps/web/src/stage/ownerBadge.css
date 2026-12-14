@@ -18,10 +18,11 @@
 
 .owner-badge {
   --badge-ring: var(--sk-color-autumn);
-  /* The medal's size: one rule for every PC size, a share of the arena's height set by the plan
-     (`--tag-medal`, ./ownerTag.ts, D131, K155). The figure's cell inside its 3 px ring: 92 % of what the
+  /* The medal's size: a share of the arena's height set by the plan (`--tag-medal`, ./ownerTag.ts, D131,
+     K155), a phone's its own (below). Stop: never under the largest size of a case number's text
+     (./case.css `.cp-number`, the title size, D156). The figure's cell inside its 3 px ring: 92 % of what the
      ring leaves, so the figure fills the circle, a phone's medal too, its head and feet within it (D129). */
-  --medal: var(--tag-medal, 4.5rem);
+  --medal: max(var(--tag-medal, 4.5rem), var(--sk-fit-font-size-title, var(--sk-font-size-title)));
   --medal-cell: calc((var(--medal) - 6px) * 0.92);
   position: absolute;
   right: calc(100% - var(--tag-end, 40%));
@@ -52,7 +53,7 @@
   max-width: 100%;
   margin: 0 auto;
   /* The medal at its least size; its figure's cell follows it. */
-  --medal: 2.75rem;
+  --tag-medal: 2.75rem;
 }
 
 :root[data-sk-view='phone'] .owner-badge .badge-plate {
