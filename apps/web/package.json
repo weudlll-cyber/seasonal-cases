@@ -4,6 +4,11 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "seasonalKit": {
+    "game": "cases",
+    "port": 4420,
+    "folder": "SeasonalPlay/cases"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -12,7 +17,7 @@
   "dependencies": {
     "@sc/contracts": "workspace:*",
     "@sc/ui": "workspace:*",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.63.0",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.63.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "socket.io-client": "4.8.4"
