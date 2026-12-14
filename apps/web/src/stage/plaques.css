@@ -122,16 +122,16 @@
   content: '.';
 }
 
-.plaque-name,
-/* One line: what stands before the winner's name keeps its width, the name gives way (../lib/playerName.css). */
-.plaque-status,
-.plaque-short {
+.plaque-name {
   overflow: hidden;
-  white-space: pre;
+  white-space: nowrap;
 }
 
+/* One line: what stands before the winner's name keeps its width, the name gives way (../lib/playerName.css). */
 .plaque-status {
   display: flex;
+  overflow: hidden;
+  white-space: pre;
 }
 
 .plaque-status,
@@ -143,6 +143,7 @@
    font). */
 .plaque-short {
   display: none;
+  overflow: hidden;
   white-space: normal;
 }
 
