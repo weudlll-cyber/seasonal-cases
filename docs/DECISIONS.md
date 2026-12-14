@@ -883,10 +883,11 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
 - **D153 — Owner plates are placed by the real names (owner, 2026-12-13).** A plate is placed when its owner
   is revealed: it takes the highest level at which its real width meets no plate already standing, and plates
   that stand keep their places. Nothing is placed or reserved per case before that. The rows' room for the
-  levels is planned as before, so no case or row moves; where no level is free, D133's last step applies and
-  the show is planned once more with one level more. A plate takes at most the width that leaves its row's
-  neighbours a level each (two case places less the gap, one on a row of one level), so that an owner revealed
-  later, in any order, finds one.
+  levels is planned as before, so no case or row moves (a level no plate stands on stays empty, and the
+  lowest name line that much above the stage's bottom; D144 holds for the planned lines); where no level is
+  free, D133's last step applies and the show is planned once more with one level more. A plate takes at most
+  the width that leaves its row's neighbours a level each (two case places less the gap, one on a row of one
+  level), so that an owner revealed later, in any order, finds one.
 - **D154 — "Auto" in the host bar (owner, 2026-12-13).** A checkbox left of the status text, off by
   default, set until the host unticks it; a new host after "Hand over" starts with it off. While it is set,
   the Owner step follows Open and "Back to stage" follows the Owner step, each after the show's pause (a

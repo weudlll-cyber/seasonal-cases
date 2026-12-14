@@ -31,6 +31,9 @@ const SAG = 0.08;
 const FEET_PLAY = 0.02;
 // What the planner keeps free under the lowest name line, px (./apps/web/src/stage/rowsRoom.ts).
 const FLOOR_GAP = 2;
+// The plate levels a PC's row keeps under its highest (D133) and the gap over each (./apps/web/src/stage/plates.ts).
+const KEPT_LEVELS = 2;
+const LOW_GAP = 2;
 const FRONT_TIMES = 1.7;
 const FRONT_PLAY = 0.1;
 const ROWS = { back: { foot: 0.44, span: 0.84 }, front: { foot: 0.64, span: 0.9 } } as const;
@@ -77,8 +80,10 @@ export function screenOf(
 
 /**
  * The rows at least their lines' distance apart (D130), 0.02 H of play, and as a whole on the stage's bottom
- * (D144): the lowest name line at most 0.02 H above the arena's bottom. Only while no case is at the front
- * (with one there the front row makes room, D129).
+ * (D144): the lowest name line at most 0.02 H above the arena's bottom, plus the plate levels the plan keeps
+ * free for owners who do not stand there (D153: two under the highest, each a plate and `LOW_GAP`). That the
+ * planned lines themselves end on the bottom is ../apps/web/src/stage/rowsPlan.test.ts's to show. Only while
+ * no case is at the front (with one there the front row makes room, D129).
  */
 export function feetOf(cases: readonly CaseRead[], arena: ArenaRead, idle: boolean): string[] {
   if (!idle) return [];
@@ -105,7 +110,8 @@ export function feetOf(cases: readonly CaseRead[], arena: ArenaRead, idle: boole
   if (back.length > 0 && front.length > 0 && together > FEET_PLAY * h)
     found.push(`the rows ${(together / h).toFixed(3)} H closer than their lines`);
   const floor = floorOf(cases, box);
-  if (floor !== null && floor > FEET_PLAY * h + FLOOR_GAP)
+  const line = Math.max(0, ...cases.map((c) => (c.plate === null ? 0 : c.plate.b - c.plate.t)));
+  if (floor !== null && floor > FEET_PLAY * h + FLOOR_GAP + KEPT_LEVELS * (line + LOW_GAP))
     found.push(`the lowest name line ${px(floor)} px above the stage's bottom`);
   return found;
 }

@@ -482,7 +482,7 @@ notices | page scroll px`). SC-N53 result: every sign number 0; one loop notice 
 ### 19. sk-compare
 
 ```sh
-pnpm exec sk-compare --game cases --base <base-ref> --root C:/Users/weudl/seasonal-cases/.local/compare-root --run "pnpm e2e --project=screens e2e/compare.spec.ts" > .local/logs/<task>-compare.log 2>&1
+pnpm exec sk-compare --game cases --base <base-ref> --root C:/Users/weudl/SeasonalCompare --run "pnpm e2e --project=screens e2e/compare.spec.ts" > .local/logs/<task>-compare.log 2>&1
 ```
 
 - Where `compare.spec.ts` imports a helper the base does not have yet (SC-N57: `standIn.ts`), name every file
@@ -491,8 +491,8 @@ pnpm exec sk-compare --game cases --base <base-ref> --root C:/Users/weudl/season
 - Once at the end of a chain that changes screens, base = the head the task started from. Run it in
   the background. Never early: it compares the working tree, committed or not.
 - Kit v0.58.0 (K157): `--root` (or `SK_COMPARE_ROOT`) names the folder for the comparison, so it
-  writes under `.local/compare-root/cases/<kit version>/` and a run deletes only folders that carry
-  its `.sk-compare` marker; the redirected `USERPROFILE` is no longer needed. The `--run` must name
+  writes under `SeasonalCompare\cases\<kit version>\` (Cases's folder) and a run deletes only folders that
+  carry its `.sk-compare` marker; the redirected `USERPROFILE` is no longer needed. The `--run` must name
   the spec file (or pass `--capture <files>`), else the run is refused before anything is cloned.
 - Touches: a temporary clone of the base, ports 3980–5485 of the browser tests. Time: about 5 min on an
   idle PC; over 20 min when other programs run.
