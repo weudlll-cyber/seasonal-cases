@@ -98,6 +98,21 @@ describe('the standing plates', () => {
     }
   });
 
+  it('gives a plate all its wall leaves where its name asks more, and says so', () => {
+    const walled = [{ x: 40, y: 100 }];
+    const one: Ground = { ...ground, plans: [walled], planned: [0] };
+    const asked: Names = { order: [0], widths: [LONG], least: [100] };
+    const stood = standLevels(one, asked);
+    const slot = platesFor(walled, box, room, {
+      widest,
+      levels: stood.levels,
+      names: stood.names,
+    })[0];
+    expect(stood.short).toBe(true);
+    expect(slot?.width).toBeGreaterThan(75);
+    expect(slot?.width).toBeLessThanOrEqual(80);
+  });
+
   it('says where no planned level is free, so the stage plans once more', () => {
     // The outer two first, on the top level; the third below; the last between two levels in use.
     const { short } = standLevels(

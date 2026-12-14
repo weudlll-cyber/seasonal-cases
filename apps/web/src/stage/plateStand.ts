@@ -7,7 +7,7 @@
  *                 the idle and in the held plan, at what its name asks (at least its ten characters, D133). A plate
  *                 placed earlier is never looked at again, so it never moves. Where no level is free the answer
  *                 says so (`short`), and the stage plans once more with one level more (./useArenaLayout.ts); the
- *                 plate stands on its planned level meanwhile. Nothing is placed for an owner not yet revealed.
+ *                 plate stands on the level that gives it the most width. Nothing is placed for an owner not yet revealed.
  *                 A plate takes no more width than leaves its row's neighbours a level each (`mostAt`), so an owner
  *                 revealed later, in any order, still finds one.
  * Depends on:     ./spots.js (type), ./caseBox.js (type), ./plates.js, ./plateLevels.js
@@ -63,21 +63,23 @@ export function standLevels(ground: Ground, asks: Names): Stood {
   names.order.forEach((i, at) => {
     const asked = { ...names, order: names.order.slice(0, at + 1) };
     const need = names.least[i] ?? ground.widest;
-    const freeAt = (level: number): boolean => {
+    const widthAt = (level: number): number => {
       levels[i] = level;
-      return ground.plans.every((spots) => {
+      const widths = ground.plans.map((spots) => {
         const slots = platesFor(spots, ground.box, ground.room, {
           widest: ground.widest,
           levels,
           names: asked,
         });
-        return (slots[i]?.width ?? 0) >= need - 0.5;
+        return slots[i]?.width ?? 0;
       });
+      return Math.min(...widths);
     };
-    const all = Array.from({ length: deepestOf(ground, i) + 1 }, (_, level) => level);
-    if (all.some(freeAt)) return;
-    short = true;
-    levels[i] = ground.planned[i] ?? 0;
+    const all = Array.from({ length: deepestOf(ground, i) + 1 }, (_, level) => widthAt(level));
+    const free = all.findIndex((width) => width >= need - 0.5);
+    short ||= free < 0;
+    // Where no level has what the name asks (a wall close by), the one that gives the most.
+    levels[i] = free < 0 ? all.indexOf(Math.max(...all)) : free;
   });
   return { levels, names, short };
 }
