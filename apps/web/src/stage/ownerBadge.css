@@ -135,13 +135,6 @@
   height: var(--medal-cell);
 }
 
-/* The kit's `Figure` is an image of height 100 % and its own aspect ratio; a percentage of the cell did not
-   hold it (it took the medal's whole inside and reached past the tag), so it is held to the cell's length. */
-.badge-figure > .player-figure {
-  max-width: var(--medal-cell);
-  max-height: var(--medal-cell);
-}
-
 /* No single season ("all", "none"): the four figures in a 2x2. */
 .badge-four {
   display: grid;
