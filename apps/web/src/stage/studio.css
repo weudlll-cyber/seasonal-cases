@@ -59,7 +59,8 @@
 }
 
 /* The owner's name plate right under an opened case (./plates.ts, D127): a small card with the owner's
-   colour dot. */
+   colour dot. The name is cut only past its first ten characters (../lib/playerName.css, D155). The step
+   icons are read out but not drawn: the name has the room. */
 .case-owner {
   position: relative;
   display: inline-flex;
@@ -79,16 +80,6 @@
   height: 0.6em;
   border-radius: 50%;
   background: var(--glow);
-}
-
-/* The name takes the room the plate has and ends in an ellipsis where it does not fit; the full name
-   stays in the text (a screen reader reads it all) and in the plate's title (D118). The step icons are
-   read out but not drawn: the name has the room. */
-.owner-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .owner-badges {

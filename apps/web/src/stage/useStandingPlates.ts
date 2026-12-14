@@ -5,13 +5,14 @@
  *
  * Responsibility: keep the order in which the plates appeared (by case and shown text, so a case whose text
  *                 changes, "Yours" becoming the name, is placed anew after the others), measure each drawn
- *                 plate's natural width, and give each case its slot from ./plateStand.ts; null for a case
+ *                 plate's width with its whole name and with its first ten characters (D155), and give each case its slot from ./plateStand.ts; null for a case
  *                 without a plate. A plate that found no free level asks once for a plan with one level more
  *                 (`onShort`). A test's DOM has no sizes: the plates then all count as empty.
- * Depends on:     react, ./useArenaLayout.js, ./plateStand.js, ./plates.js
+ * Depends on:     react, ../lib/PlayerName.js, ./useArenaLayout.js, ./plateStand.js, ./plates.js
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type RefObject } from 'react';
 
+import { fullWidth, leastWidth } from '../lib/PlayerName.js';
 import { standLevels, type Ground } from './plateStand.js';
 import { platesFor, type PlateSlot, type Room } from './plates.js';
 import type { Spot } from './spots.js';
@@ -32,16 +33,37 @@ interface Drawn {
   // The case and the text its plate shows.
   readonly key: string;
   readonly width: number;
+  readonly least: number;
 }
 
-/** The plates drawn now, in the cases' order: a plate's natural width is its box with its whole name. */
+/** What stands around a plate's name, px: its dot and the gap after it, the padding and the border. */
+function aroundName(plate: HTMLElement): number {
+  const style = getComputedStyle(plate);
+  const sides = [
+    style.columnGap,
+    style.paddingLeft,
+    style.paddingRight,
+    style.borderLeftWidth,
+    style.borderRightWidth,
+  ];
+  const dot = plate.querySelector<HTMLElement>('.owner-dot')?.offsetWidth ?? 0;
+  // A pixel over: the widths read are whole numbers.
+  return sides.reduce((sum, side) => sum + (parseFloat(side) || 0), dot + 1);
+}
+
+/** The plates drawn now, in the cases' order, each with its widths. */
 function drawnIn(scroller: HTMLElement): Drawn[] {
   return Array.from(scroller.querySelectorAll<HTMLElement>('.case-token'), (token, at) => {
     const plate = token.querySelector<HTMLElement>('.case-owner');
     const name = plate?.querySelector<HTMLElement>('.owner-name');
     if (!plate || !name) return null;
-    const width = plate.offsetWidth - name.clientWidth + name.scrollWidth;
-    return { at, key: `${token.dataset['case'] ?? ''}:${name.textContent}`, width };
+    const around = aroundName(plate);
+    return {
+      at,
+      key: `${token.dataset['case'] ?? ''}:${name.textContent}`,
+      width: around + fullWidth(name),
+      least: around + leastWidth(name),
+    };
   }).filter((d) => d !== null);
 }
 
@@ -73,12 +95,17 @@ function useStandingPlates(
     if (grounds === null) return { slots: [], short: false };
     const { box, room, widest, levels } = grounds.idle;
     const widths: number[] = [];
-    for (const d of standing) widths[d.at] = d.width;
-    const names = { order: standing.map((d) => d.at), widths };
+    const least: number[] = [];
+    for (const d of standing) {
+      widths[d.at] = d.width;
+      least[d.at] = d.least;
+    }
+    const names = { order: standing.map((d) => d.at), widths, least };
     const plans = [grounds.idle.spots, grounds.held.spots];
     const stood = standLevels({ plans, box, room, widest, planned: levels }, names);
     const spots = held ? grounds.held.spots : grounds.idle.spots;
-    const slots = platesFor(spots, box, room, { widest, levels: stood.levels, names });
+    const placing = { widest, levels: stood.levels, names: stood.names };
+    const slots = platesFor(spots, box, room, placing);
     return { slots, short: stood.short };
   }, [grounds, held, standing]);
   useEffect(() => {

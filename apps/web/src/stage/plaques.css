@@ -123,10 +123,15 @@
 }
 
 .plaque-name,
+/* One line: what stands before the winner's name keeps its width, the name gives way (../lib/playerName.css). */
 .plaque-status,
 .plaque-short {
   overflow: hidden;
-  white-space: nowrap;
+  white-space: pre;
+}
+
+.plaque-status {
+  display: flex;
 }
 
 .plaque-status,
@@ -159,7 +164,7 @@
 }
 
 .plaque[data-short='true']:not([data-open='true']) .plaque-short {
-  display: block;
+  display: flex;
 }
 
 /* Found: its case has been opened; the plaque keeps its colours and says where it went. */

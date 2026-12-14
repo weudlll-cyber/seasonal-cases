@@ -98,8 +98,10 @@ export function readCases(page: Page): Promise<CaseRead[]> {
       let ten = null;
       if (plate !== null && name !== null && canvas !== null) {
         canvas.font = getComputedStyle(name).font;
-        // A cut name ends in an ellipsis, which takes its own room from the name's box.
-        const cut = name.scrollWidth > name.clientWidth + 0.5;
+        // A cut name ends in an ellipsis, which takes its own room from the name's box. A long name's cut
+        // part is its tail (the shared name rule, D155).
+        const tail = name.querySelector('.player-name-tail');
+        const cut = tail !== null && tail.scrollWidth > tail.clientWidth + 0.5;
         const text = (plate.getAttribute('title') ?? '').slice(0, 10) + (cut ? '…' : '');
         ten = { has: name.getBoundingClientRect().width, need: canvas.measureText(text).width };
       }

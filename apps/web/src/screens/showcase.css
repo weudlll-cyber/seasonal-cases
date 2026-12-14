@@ -17,7 +17,8 @@
 }
 
 .showcase-stage {
-  min-height: 420px;
+  /* The case stands over this box, not in its flow: the box holds its room, in the page's own text size. */
+  min-height: 26rem;
   padding: var(--sk-space-3);
   border-radius: var(--sk-radius-card);
   background: color-mix(in srgb, var(--season-tint) 18%, var(--sk-color-surface-2));

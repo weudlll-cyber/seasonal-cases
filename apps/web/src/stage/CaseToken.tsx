@@ -10,13 +10,14 @@
  *                 colour dot right under it (D127), always the name, cut with an ellipsis to the room (D118). For the direction holder it is a
  *                 button that selects the case; for everyone else plain content. A case, and its picture
  *                 within it, are drawn again only when what they show changed (`memo`, SC-N33).
- * Depends on:     react (memo), @seasonal/kit/react, @sc/contracts, ./ArtifactEmblem.js,
+ * Depends on:     react (memo), @seasonal/kit/react, @sc/contracts, ../lib/PlayerName.js, ./ArtifactEmblem.js,
  *                 ./CasePicture.js, ./variety.js, ./spots.js, ./plates.js, ./ownerRule.js (types)
  */
 import { StepBadges } from '@seasonal/kit/react';
 import type { CaseView } from '@sc/contracts';
 import { memo, type CSSProperties } from 'react';
 
+import { PlayerName } from '../lib/PlayerName.js';
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
 import { modelOf } from './variety.js';
@@ -133,7 +134,7 @@ function CaseTokenView({
       {owner !== null && (
         <span className="case-owner" title={owner.text}>
           <span className="owner-dot" aria-hidden="true" />
-          <span className="owner-name">{owner.text}</span>
+          <PlayerName className="owner-name" name={owner.text} />
           <span className="owner-badges">
             <StepBadges steps={owner.steps} />
           </span>

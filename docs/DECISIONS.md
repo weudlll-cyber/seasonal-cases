@@ -880,3 +880,29 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   The panel's least height is its chrome, its first two rows as they are drawn and, where more follow, the
   kit's "More below" line; before, a row was counted as 3.5 rem. The kit has no least rows for a list box,
   so the measure is the game's, under `packages/ui/src/pending/` (BACKLOG 126).
+- **D153 — Owner plates are placed by the real names (owner, 2026-12-13).** A plate is placed when its owner
+  is revealed: it takes the highest level at which its real width meets no plate already standing, and plates
+  that stand keep their places. Nothing is placed or reserved per case before that. The rows' room for the
+  levels is planned as before, so no case or row moves; where no level is free, D133's last step applies and
+  the show is planned once more with one level more. A plate takes at most the width that leaves its row's
+  neighbours a level each (two case places less the gap, one on a row of one level), so that an owner revealed
+  later, in any order, finds one.
+- **D154 — "Auto" in the host bar (owner, 2026-12-13).** A checkbox left of the status text, off by
+  default, set until the host unticks it; a new host after "Hand over" starts with it off. While it is set,
+  the Owner step follows Open and "Back to stage" follows the Owner step, each after the show's pause (a
+  setting in seconds, default 3, 1 to 15, one value for both); the client sends the buttons' commands.
+  Pressing a step early goes on at once and drops its timer, unticking drops the waiting step, and leaving
+  the stage or the show's end stops the timers.
+- **D155 — Ten characters of a name always show (owner, 2026-12-14).** Where a player's name is shortened
+  for lack of room, at least its first ten characters are visible; a name of ten characters or fewer is
+  always whole. What follows may end in an ellipsis, the full name as tooltip and accessible name. One
+  shared part does it (`apps/web/src/lib/PlayerName.tsx`), and a place that sizes its room by a name asks
+  that part for its least width.
+- **D156 — Stop points of the prize plaques and the owner medal (owner, 2026-12-13).** A prize plaque shows
+  at least the first ten characters of its winner's name. The owner badge's medal is never smaller than the
+  largest text of a case's number.
+- **D157 — An opened case is clearly opened (owner, 2026-12-13; widens D130's gap, changes D136's light).**
+  An opened case in its row is grey and a little dimmer, its number readable; only closed cases glow. Its
+  lid stands further open (24 degrees, before 18), never reaching the plate line or the row above, and the
+  artifact's symbol on its front is larger, inside the front. The case at the front, the ceremony and the
+  result keep their look.

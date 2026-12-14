@@ -120,9 +120,10 @@ export function plaques(show: PublicShowView, shown = 0): Plaque[] {
 /** A plaque's line: what stands before the winner, and the winner by the shared name rule (D155). */
 function Line({ text, winner }: { text: string; winner: string | null }) {
   if (winner === null) return text;
+  const where = text.slice(0, -winner.length);
   return (
     <>
-      {text.slice(0, -winner.length)}
+      {where !== '' && <span className="plaque-where">{where}</span>}
       <PlayerName name={winner} />
     </>
   );

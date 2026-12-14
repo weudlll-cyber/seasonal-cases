@@ -36,7 +36,7 @@ function ghost(host: HTMLElement, tag: string, className: string, inner = ''): H
 // plan keeps its band free for every owner (./rowsPlan.ts, D128).
 const BADGE =
   '<span class="badge-medal"></span><p class="badge-plate"><span class="badge-case">Case 36 belongs to</span>' +
-  '<span class="badge-who"><span class="badge-name">Wolfgang Amadeus Mozart-Schubert</span>' +
+  '<span class="badge-who"><span class="player-name badge-name">Wolfgang Amadeus Mozart-Schubert</span>' +
   '<span class="rank-badge">Rank 5</span></span></p>';
 
 /** The heights of the risen gem, the label, one line of the meaning and the owner's badge (and its width),

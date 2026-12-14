@@ -18,7 +18,7 @@
 import { onNextFrame } from '@sc/ui';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 
-import { leastWidth } from '../lib/PlayerName.js';
+import { fullWidth, leastWidth } from '../lib/PlayerName.js';
 
 // The gap between the number and the name (./plaques.css `.plaque-head`).
 const HEAD_GAP = 4;
@@ -33,7 +33,15 @@ function tooNarrow(li: HTMLElement): boolean {
   const text = li.querySelector<HTMLElement>('.plaque-text');
   const status = li.querySelector<HTMLElement>('.plaque-status');
   if (text === null || status === null) return false;
-  return status.scrollWidth > text.clientWidth + 0.5;
+  return wholeWidth(status) > text.clientWidth + 0.5;
+}
+
+/** The width of a plaque's full state with nothing cut: a winner's name gives way in the line, so it counts whole. */
+function wholeWidth(status: HTMLElement): number {
+  const name = status.querySelector<HTMLElement>('.player-name');
+  if (name === null) return status.scrollWidth;
+  const where = status.querySelector<HTMLElement>('.plaque-where');
+  return (where?.offsetWidth ?? 0) + fullWidth(name);
 }
 
 /** The width one plaque needs to show its number and name whole (D136) and its winner's first ten characters

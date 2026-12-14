@@ -62,9 +62,6 @@ describe('the owner’s badge', () => {
   it('names the owner in the kit fit lead size, never the title size, where the plan puts it (D131, K155)', () => {
     const name = /\.badge-name \{[^}]*\}/.exec(CSS)?.[0] ?? '';
     expect(name).toMatch(/font-size: var\(--sk-fit-font-size-lead, var\(--sk-font-size-lead\)\);/);
-    // One line, a long name cut with an ellipsis, never broken inside a word.
-    expect(name).toMatch(/white-space: nowrap;/);
-    expect(name).toMatch(/text-overflow: ellipsis;/);
     expect(name).not.toMatch(/font-size-title/);
     // The medal a share of the arena's height, set by the plan; no size rule of the game's own (K155).
     expect(CSS).toMatch(
@@ -80,6 +77,8 @@ describe('the owner’s badge', () => {
     const { container } = render(<OwnerBadge show={liveView('owner', KEY)} />);
     const who = container.querySelector('.badge-who');
     const name = who?.querySelector('.badge-name');
+    // Cut, where at all, by the shared name rule (D155).
+    expect(name?.classList.contains('player-name')).toBe(true);
     expect(name?.getAttribute('title')).toBe(name?.textContent);
     expect(who?.querySelector('.rank-badge')).not.toBeNull();
   });

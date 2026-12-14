@@ -15,7 +15,7 @@
  *                 sends it only from this step on (D103). The rank chip stands in for the Discord badge
  *                 until website mode (BACKLOG 4). Under reduced motion the kit's motion.css stops the
  *                 flight, so the badge is simply there.
- * Depends on:     @seasonal/kit/react, @sc/contracts, ../lib/PlayerFigure.js, ./Confetti.js
+ * Depends on:     @seasonal/kit/react, @sc/contracts, ../lib/PlayerFigure.js, ../lib/PlayerName.js, ./Confetti.js
  *                 (`ownerStepCase`), ./ownerBadge.css
  */
 import { SeasonIcon, StepBadges } from '@seasonal/kit/react';
@@ -23,6 +23,7 @@ import { ownerText, type ArtifactSeason } from '@sc/contracts';
 import type { PublicShowView } from '@sc/contracts';
 
 import { PlayerFigure } from '../lib/PlayerFigure.js';
+import { PlayerName } from '../lib/PlayerName.js';
 import { ownerStepCase } from './Confetti.js';
 
 const FOUR = ['spring', 'summer', 'autumn', 'winter'] as const;
@@ -72,9 +73,7 @@ export function OwnerBadge({ show }: { show: PublicShowView }) {
         {/* One line: the name (cut with an ellipsis where the tag is too narrow, D131), its step badges and
             the rank chip, which keep their room. */}
         <span className="badge-who">
-          <span className="badge-name" title={ownerText(view.ownerName)}>
-            {ownerText(view.ownerName)}
-          </span>
+          <PlayerName className="badge-name" name={ownerText(view.ownerName)} />
           <StepBadges steps={view.ownerSteps} />
           {view.ownerRank !== null && view.ownerRank > 0 && (
             <span className="rank-badge" title={`Seasonal rank ${String(view.ownerRank)}`}>

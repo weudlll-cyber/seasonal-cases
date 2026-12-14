@@ -144,11 +144,12 @@ function dropsOf(
   return downs;
 }
 
-/** The plates that stand: their places in the spots in the order they were placed, and each one's width as its
- * name asks, px, by place (./plateStand.ts). */
+/** The plates that stand: their places in the spots in the order they were placed, and, px, by place, each one's
+ * width with its whole name and the least it may have: its name's first ten characters (./plateStand.ts). */
 export interface Names {
   readonly order: readonly number[];
   readonly widths: readonly number[];
+  readonly least: readonly number[];
 }
 
 export interface PlateAsk {
@@ -163,11 +164,11 @@ const heightOf = (box: Box, names: Names | undefined): number =>
 
 /** Each plate's least and most width, px. Unnamed (the planner's proof): ten characters where the row is tight
  * and as many as fit where there is room (D136), up to the distance to the nearest plate of its level, less the
- * gap, and to the arena's walls. A standing plate: what its name asks, at least its ten characters. */
+ * gap, and to the arena's walls. A standing plate: what its whole name asks, at least its first ten characters. */
 function widthsOf(spots: readonly Spot[], width: number, plate: PlateAsk) {
   const { widest, levels = [], names } = plate;
   const pitch = pitches(spots, levels);
-  const need = spots.map((_, i) => Math.min(widest, names?.widths[i] ?? widest));
+  const need = spots.map((_, i) => names?.least[i] ?? widest);
   const base = need.map((n, i) =>
     names === undefined ? Math.max(MIN_WIDTH, Math.min(n, (pitch[i] ?? 0) - PLATE_APART)) : n,
   );

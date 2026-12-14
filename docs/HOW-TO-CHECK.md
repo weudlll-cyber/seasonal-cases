@@ -280,6 +280,7 @@ pnpm play
 | Prize plaques                 | share the row          | number and artifact name whole, a winner's first ten characters (D155) |
 | Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                           |
 | Result page's first part      | not at all (D148)      | as tall as its content; taller than the screen, it scrolls             |
+| A player's name, anywhere     | to its holder's room   | its first ten characters, whole if up to eleven (D155, `PlayerName`)   |
 
 ## The servers on this PC
 

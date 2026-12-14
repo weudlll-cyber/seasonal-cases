@@ -29,8 +29,13 @@ const LONG = 260;
 /** The plates standing at `order`, as wide as `widthOf` says each name asks. */
 const names = (order: readonly number[], widthOf: (i: number) => number): Names => {
   const widths: number[] = [];
-  for (const i of order) widths[i] = widthOf(i);
-  return { order, widths };
+  const least: number[] = [];
+  for (const i of order) {
+    widths[i] = widthOf(i);
+    // Ten characters of a name are about what the planner reserves.
+    least[i] = Math.min(widest, widthOf(i));
+  }
+  return { order, widths, least };
 };
 
 describe('the standing plates', () => {
@@ -75,6 +80,22 @@ describe('the standing plates', () => {
     const { levels } = standLevels(ground, asked);
     const slots = platesFor(spots, box, room, { widest, levels, names: asked });
     expect(slots.map((s) => s === null)).toEqual([true, true, false, true]);
+  });
+
+  it('finds every long name a level in any order of revealing, on three levels', () => {
+    const planned = plateLevels([spots], widest, PC_LEVELS, 1);
+    expect(planned).toEqual([0, 1, 2, 0]);
+    const orders = (of: readonly number[]): number[][] =>
+      of.length === 0
+        ? [[]]
+        : of.flatMap((i) => orders(of.filter((j) => j !== i)).map((rest) => [i, ...rest]));
+    for (const order of orders([0, 1, 2, 3])) {
+      const stood = standLevels(
+        { ...ground, planned },
+        names(order, () => LONG),
+      );
+      expect([order.join(), stood.short]).toEqual([order.join(), false]);
+    }
   });
 
   it('says where no planned level is free, so the stage plans once more', () => {
