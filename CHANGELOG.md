@@ -9,6 +9,15 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.60 (kit v0.63.2, D159)
+
+- **Nothing tells the outcome before the artifact has risen:** the counts of cases and prizes, the prize
+  plaques, the confetti, the cue, the name and its meaning follow the front case's artifact (D159).
+- **"No show on the stage yet."** shows only where there is no show, no longer while one is loading.
+- **"All shows"** says of a show what its card says, at the same moment, a closed registration included.
+- **At 1024x600** the start page may scroll as a whole when the card and the list's two rows do not both fit
+  (D141, the owner's word).
+
 ## 1.2.0-rc.59 (kit v0.63.2, D158)
 
 - **Kit v0.63.2:** the closed chat bar and a plain list's row keep a long name's first ten characters; the
