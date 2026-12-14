@@ -190,7 +190,12 @@ function Routes(props: RoutesProps) {
   const signedIn = me ?? null;
   const show = feed.show;
   if (route.name === 'stage') {
-    if (show === null) return <main className="page">No show on the stage yet.</main>;
+    // "No show" only where the server answered that there is none; while it is asked, or the
+    // show's view is on its way, the page is empty.
+    if (show === null) {
+      if (current.id !== null) return <main className="page" aria-busy="true" />;
+      return <main className="page">No show on the stage yet.</main>;
+    }
     return (
       <Stage
         show={show}

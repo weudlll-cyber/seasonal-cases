@@ -1,18 +1,24 @@
 /**
  * @file   apps/web/src/App.test.tsx
  * @brief  Tests that the client renders and never decides: it imports no rule layer, and the
- *         result page shows the server's verification as it came, in the kit's result frame.
+ *         result page shows the server's verification as it came, in the kit's result frame, and the
+ *         stage says "No show" only where the server answered that there is none.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { App } from './App.js';
 import { ResultView } from './screens/Result.js';
 import { resultOf } from './testing/views.js';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, '', '/');
+});
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -56,5 +62,28 @@ describe('the client renders, the server decides', () => {
   it('does not recompute the verification: an unverified result says so', () => {
     render(<ResultView result={resultOf(false)} call={null} />);
     expect(screen.getByText(/^sealed at/).textContent).toContain('NOT verified');
+  });
+});
+
+describe('the stage without a show', () => {
+  // Every read but the current show's stays open: the page is as it is while it loads.
+  const serving = (current: Promise<Response>) => {
+    vi.stubGlobal('fetch', (url: string) =>
+      url.endsWith('/shows/current') ? current : new Promise<Response>(() => {}),
+    );
+    window.history.replaceState(null, '', '/show');
+  };
+
+  it('says nothing while the current show is asked for', () => {
+    serving(new Promise<Response>(() => {}));
+    const { container } = render(<App />);
+    expect(container.querySelector('main')?.getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByText('No show on the stage yet.')).toBeNull();
+  });
+
+  it('says so once the server has answered that there is none', async () => {
+    serving(Promise.resolve(Response.json({ show: null })));
+    render(<App />);
+    expect(await screen.findByText('No show on the stage yet.')).toBeTruthy();
   });
 });
