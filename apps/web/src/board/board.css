@@ -95,7 +95,9 @@ button.board-case-body:hover {
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* On a line of its own: beside the name on one card and below it on the next read as two different things. */
 .board-rank {
+  display: block;
   color: var(--sk-color-text-muted);
   font-weight: var(--sk-font-weight-body);
 }
