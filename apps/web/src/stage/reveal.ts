@@ -5,7 +5,7 @@
  *
  * Responsibility: from "Open" until the front case's artifact has risen, the view the audience reads
  *                 (`seen`) still holds that case closed, so the counters, the plaques, the confetti,
- *                 the cue, the name and the meaning all change at one moment. The moment is the end
+ *                 the cue, the name, the meaning and the owner's badge all change at one moment. The moment is the end
  *                 of the rise's own animation (./caseOpening.css `cp-rise`), never a timer; where
  *                 nothing animates (reduced motion) it is at once. What the server sends is unchanged,
  *                 and the screen reader still hears the artifact at "Open" (DECISIONS D52).

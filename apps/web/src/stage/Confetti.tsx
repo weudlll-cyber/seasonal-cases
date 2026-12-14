@@ -24,7 +24,8 @@ const STAGGER_MS = 45;
 /** The case on the centre stage at the "Owner" step, or undefined. */
 export function ownerStepCase(show: PublicShowView): CaseView | undefined {
   if (show.live.step !== 'owner') return undefined;
-  return show.cases.find((c) => c.number === show.live.selected);
+  // `opened` is false while the reveal signal still holds the case closed (./reveal.ts).
+  return show.cases.find((c) => c.number === show.live.selected && c.opened);
 }
 
 export function Confetti({ show, step = 1 }: { show: PublicShowView; step?: ApplauseStep }) {

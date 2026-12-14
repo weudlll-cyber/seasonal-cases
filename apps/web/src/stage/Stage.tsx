@@ -17,7 +17,7 @@
  *                 hold the direction gets the take-over line instead (./TakeOver.tsx, D111).
  *                 The applause count shows once someone claps, and the confetti grows with it.
  *                 From "Open" until the artifact has risen, what tells the outcome reads `reveal.seen`
- *                 (./reveal.ts); the case itself and the owner's badge read the view as sent.
+ *                 (./reveal.ts), the owner's badge too; only the case itself reads the view as sent.
  *                 The website's shared-call id (`call`) goes on to the ceremony (D101). The spotlight's
  *                 fade is marked as motion (./motionMark.ts).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
@@ -117,7 +117,7 @@ function Middle(props: {
   return (
     <div className="front-layer">
       <CentreStage show={show} seen={seen} returning={returning} onRisen={onRisen} />
-      <OwnerBadge show={show} />
+      <OwnerBadge show={seen} />
     </div>
   );
 }

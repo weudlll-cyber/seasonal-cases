@@ -39,6 +39,16 @@ describe('the owner’s badge', () => {
     expect(container.firstChild).toBeNull();
   });
 
+  it('waits while the reveal signal still holds the case closed ("Owner" set before the rise)', () => {
+    const view = liveView('owner', KEY);
+    const held = {
+      ...view,
+      cases: view.cases.map((c) => ({ ...c, opened: false, artifact: null })),
+    };
+    const { container } = render(<OwnerBadge show={held} />);
+    expect(container.firstChild).toBeNull();
+  });
+
   it('names the case and its owner, with the rank chip and the owner’s whole figure', () => {
     const { container } = render(<OwnerBadge show={liveView('owner', KEY)} />);
     const badge = screen.getByRole('status');
