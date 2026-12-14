@@ -8,12 +8,13 @@
  *                 the direction" instead of the bar, is asked, and says yes; then the bar is Noah's
  *                 and Mia's screen says "You no longer direct this show." with the stage as a
  *                 viewer's (no bar, no clickable case) and her own way to take it back. A player
- *                 and a guest are never offered the button.
+ *                 and a guest are never offered the button. Mia ends the show at the end: the journeys of
+ *                 the next browser project run on the same server.
  * Depends on:     @playwright/test, ./helpers.ts
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, signInApi, signInUi, OWN_PAGE } from './helpers.js';
+import { direct, endEarly, signInApi, signInUi, OWN_PAGE } from './helpers.js';
 
 const SEED = 'sc-n1-01';
 const TAKE = 'Take over the direction';
@@ -90,6 +91,8 @@ test('an organiser takes the direction over; the former holder loses the bar', a
   await expect(noah.getByRole('group', { name: 'Direction line' })).toContainText(
     'Mia directs this show.',
   );
+  // Ended here: a live show left over is the stage of the next project's journeys once theirs ends.
+  await endEarly(page, 3);
   await noahContext.close();
   await anaContext.close();
   await guestContext.close();

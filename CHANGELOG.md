@@ -9,6 +9,18 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   (unit tests, typecheck, lint, browser specs, the all-sizes test, the servers and the preview, CI, the
   sweep, sk-compare, the installer harness, the website tests); CLAUDE.md and HANDOVER link it.
 
+## 1.2.0-rc.58 (kit v0.63.0, D153 to D157)
+
+- **Owner plates** are placed as their owners are revealed, by the real names; short names stand on one line
+  (D153).
+- **"Auto" in the host bar:** the Owner step and "Back to stage" follow by themselves after a pause set in the
+  admin screen (D154).
+- **A shortened name keeps its first ten characters,** everywhere (D155); the prize plaques and the owner's
+  medal have their stop points (D156).
+- **An opened case is clearly opened:** grey, its lid further open, a larger symbol on its front (D157).
+- The build badge (`/healthz`) says which game and which commit runs; the game has its own ports and folders
+  on the owner's PC.
+
 ## 1.2.0-rc.57 (D151, D152)
 
 - **A clean-up, the look unchanged:** each size and behaviour is set in one place (the repair audit's places:
