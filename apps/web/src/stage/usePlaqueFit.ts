@@ -14,7 +14,8 @@
  *                 `data-more-right`).
  *                 A phone's row that is half the scroll area or more is not pinned (`data-plaques="free"` on the
  *                 screen, ./plaques.css), so the cases can be seen under it.
- *                 Measures again when the row's or the screen's size or the plaques' texts (`key`) change.
+ *                 Measures again when the size of the row, the screen or a plaque's text, or the texts
+ *                 themselves (`key`), change.
  * Depends on:     react, @sc/ui, ../lib/PlayerName.js
  */
 import { onNextFrame } from '@sc/ui';
@@ -144,6 +145,10 @@ export function usePlaqueFit(key: string): RefObject<HTMLOListElement | null> {
     const later = onNextFrame(fit);
     const observer = new ResizeObserver(later.ask);
     observer.observe(list);
+    // A text's room changes under the same row too: a winner's figure takes its size after the plaque is drawn.
+    list.querySelectorAll('.plaque-text').forEach((text) => {
+      observer.observe(text);
+    });
     const area = list.closest<HTMLElement>('.stage-screen');
     if (area !== null) observer.observe(area);
     return () => {

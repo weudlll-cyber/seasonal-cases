@@ -32,11 +32,12 @@
   flex: 1;
   min-width: 0;
 }
-/* An even share of the row, at most 15 rem a plaque; the columns (`--cols`) from ./usePlaqueFit.ts:
+/* An even share of the row, at most 24 rem a plaque: where the row has the room, a winner's longest name
+   stands whole (D155 only shortens for lack of room). The columns (`--cols`) from ./usePlaqueFit.ts:
    one line where the plaques fit at their least width, balanced lines where they do not. */
 .plaque-list {
   display: grid;
-  grid-template-columns: repeat(var(--cols, 10), minmax(0, 15rem));
+  grid-template-columns: repeat(var(--cols, 10), minmax(0, 24rem));
   gap: 4px 6px;
   margin: 0;
   padding: 0;
