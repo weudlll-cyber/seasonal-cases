@@ -14,7 +14,7 @@ name: sc-dev
 services:
   postgres:
     restart: unless-stopped
-    image: postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?pass --env-file ops/compose.dev.env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?pass --env-file ops/compose.dev.env}
@@ -33,7 +33,7 @@ services:
   # Catches every outgoing mail of the dev server (forgotten password).
   mailpit:
     restart: unless-stopped
-    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    image: axllent/mailpit:v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec
     ports:
       - '127.0.0.1:${SC_DEV_MAILPIT_SMTP_PORT:?pass --env-file ops/compose.dev.env}:1025'
       - '127.0.0.1:${SC_DEV_MAILPIT_UI_PORT:?pass --env-file ops/compose.dev.env}:8025'

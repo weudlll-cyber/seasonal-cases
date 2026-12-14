@@ -64,7 +64,7 @@ export const SettingsSchema = z
     presentation: PresentationSchema,
   })
   .refine((s) => s.defaultWinners <= s.defaultCases, {
-    message: 'the default winners cannot be more than the default cases',
+    error: 'the default winners cannot be more than the default cases',
     path: ['defaultWinners'],
   });
 export type Settings = z.infer<typeof SettingsSchema>;

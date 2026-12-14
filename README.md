@@ -22,7 +22,7 @@ on a server is the next step
 
 ## Run it locally
 
-Node 22 or newer and pnpm 12.14.0 (`corepack enable`).
+Node 22 or newer and pnpm 12.29.0 (`corepack enable`).
 
 ```sh
 pnpm install

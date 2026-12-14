@@ -4,7 +4,7 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
-  "packageManager": "pnpm@12.14.0",
+  "packageManager": "pnpm@12.29.0",
   "seasonalKit": {
     "game": "cases",
     "port": 5480,
@@ -36,25 +36,25 @@
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm kit:check"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
-    "@playwright/test": "1.64.1",
+    "@playwright/test": "1.66.0",
     "@sc/application": "workspace:*",
     "@sc/domain": "workspace:*",
     "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.63.2",
-    "@types/node": "22.20.5",
-    "@vitest/coverage-v8": "5.0.5",
-    "eslint": "10.13.0",
-    "eslint-config-prettier": "10.1.8",
-    "eslint-import-resolver-typescript": "4.4.5",
-    "eslint-plugin-boundaries": "7.2.0",
+    "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-boundaries": "7.4.5",
     "knip": "6.49.0",
-    "lefthook": "2.2.2",
-    "prettier": "3.9.10",
+    "lefthook": "2.3.2",
+    "prettier": "3.10.2",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.71.2",
-    "vite": "8.3.4",
-    "vitest": "5.0.5"
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
   }
 }
