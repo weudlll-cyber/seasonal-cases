@@ -56,6 +56,8 @@ export const ShowSummarySchema = z.object({
   // The season of the show's creation date: the lobby names a show without a name by it (D138).
   season: SeasonSchema.nullable(),
   state: ShowStateSchema,
+  // False once registration is closed, though the state stays 'registration' until sealing.
+  registrationOpen: z.boolean(),
   caseCount: z.number().int(),
   winnerCount: z.number().int(),
   createdAt: z.string(),

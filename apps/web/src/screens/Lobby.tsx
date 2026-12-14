@@ -17,16 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { api } from '../lib/base.js';
 import { Link } from '../lib/router.js';
-import { showName } from './showName.js';
-
-// The state in the words of the start card (./StartPage.tsx), so one thing has one name on every screen.
-const STATE_WORDS: Record<ShowSummary['state'], string> = {
-  setup: 'Being prepared',
-  registration: 'Registration open',
-  sealed: 'Sealed: starts soon',
-  live: 'Live now',
-  ended: 'Ended',
-};
+import { showName, stateText } from './showName.js';
 
 function Way({ show }: { show: ShowSummary }) {
   if (show.state === 'ended')
@@ -47,8 +38,9 @@ function Way({ show }: { show: ShowSummary }) {
 /** The listed shows, the current one as its live view says (what the list's read may not say yet). */
 function asLive(shows: ShowSummary[], current: PublicShowView | null): ShowSummary[] {
   if (current === null) return shows;
-  const { id, name, state, caseCount, winnerCount } = current;
-  return shows.map((s) => (s.id === id ? { ...s, name, state, caseCount, winnerCount } : s));
+  const { id, name, state, registrationOpen, caseCount, winnerCount } = current;
+  const live = { name, state, registrationOpen, caseCount, winnerCount };
+  return shows.map((s) => (s.id === id ? { ...s, ...live } : s));
 }
 
 export function Lobby({ current }: { current: PublicShowView | null }) {
@@ -73,7 +65,7 @@ export function Lobby({ current }: { current: PublicShowView | null }) {
             <li key={s.id}>
               <strong>{showName(s)}</strong>
               <span data-sk-volatile>{formatTime(s.createdAt)}</span>
-              <span>{STATE_WORDS[s.state]}</span>
+              <span>{stateText(s)}</span>
               <span>
                 {counted(s.caseCount, 'case')} · {counted(s.winnerCount, 'prize')}
               </span>

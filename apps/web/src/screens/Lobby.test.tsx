@@ -18,6 +18,7 @@ const show = (id: string, name: string, season: string | null) => ({
   name,
   season,
   state: 'ended',
+  registrationOpen: false,
   caseCount: 12,
   winnerCount: 3,
   createdAt: '2026-10-01T10:00:00.000Z',
@@ -48,5 +49,17 @@ describe('the lobby', () => {
     rerender(<Lobby current={view} />);
     // At once, with no read in between.
     expect(screen.getByText('Live now')).toBeTruthy();
+  });
+
+  it('words a closed registration as the start card does, from the list and from the live view', async () => {
+    const closed = { ...show('a', 'Gala', 'autumn'), state: 'registration' };
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json([closed])));
+    const { rerender } = render(<Lobby current={null} />);
+    expect(await screen.findByText('Registration closed')).toBeTruthy();
+    const view = { ...liveView('idle'), id: 'a', name: 'Gala', state: 'registration' as const };
+    rerender(<Lobby current={{ ...view, registrationOpen: true }} />);
+    expect(screen.getByText('Registration open')).toBeTruthy();
+    rerender(<Lobby current={{ ...view, registrationOpen: false }} />);
+    expect(screen.getByText('Registration closed')).toBeTruthy();
   });
 });

@@ -70,6 +70,7 @@ export function summary(model: ShowModel): ShowSummary {
     name: model.name,
     season: SEASONS.find((s) => s === model.blank.season) ?? null,
     state: model.state,
+    registrationOpen: model.registrationOpen,
     caseCount: model.caseCount,
     winnerCount: model.prizes.length,
     createdAt: model.createdAt,

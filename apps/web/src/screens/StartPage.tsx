@@ -28,6 +28,7 @@ import { Link } from '../lib/router.js';
 import { useAction } from '../lib/useAction.js';
 import { BrandLogo } from './BrandLogo.js';
 import { Lobby } from './Lobby.js';
+import { stateText } from './showName.js';
 import { DevBoundary } from '../shell/DevBoundary.js';
 
 // The development form loads on demand, in a development build only: a production build replaces
@@ -47,14 +48,6 @@ function DevSignInForm({ onSignIn }: { onSignIn: DevSignInFn }) {
   );
 }
 
-const STATE_TEXT = {
-  setup: 'Being prepared',
-  registration: 'Registration open',
-  sealed: 'Sealed: starts soon',
-  live: 'Live now',
-  ended: 'Ended',
-} as const;
-
 export interface StartPageProps {
   readonly me: Me | null;
   readonly mode: ServerMode;
@@ -63,12 +56,6 @@ export interface StartPageProps {
   // The development sign-in: absent in a production build (../lib/devSignIn.ts).
   readonly onSignIn?: DevSignInFn | undefined;
   readonly onEnter: (me: Me) => void;
-}
-
-/** The state in words; a closed registration stays in the state 'registration' until sealing. */
-function stateText(show: PublicShowView): string {
-  if (show.state === 'registration' && !show.registrationOpen) return 'Registration closed';
-  return STATE_TEXT[show.state];
 }
 
 /** How many cases are taken: picked ones on the open board, owned ones after the close. */
