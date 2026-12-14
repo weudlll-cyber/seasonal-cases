@@ -309,6 +309,10 @@ curl -s http://127.0.0.1:3970/healthz
 - Ports: server 127.0.0.1:3970, client 5470 (the game at http://localhost:5470, `/admin`), the
   stand-in website 5380 (D121). Database: the owner's development PostgreSQL (`sc-dev-postgres-1`,
   127.0.0.1:5570, `apps/server/dev.env`). Mails: Mailpit, UI on 8570.
+- Stop it before a browser test, `pnpm play` or `sk-compare`: since Vite 8.4 a second dev client of the
+  same mode refuses to start ("Found another Vite dev process"). The preview's client (website mode, a
+  cache folder of its own) runs beside it. A stopped task can leave its Node processes running: check the
+  ports and end those by process id.
 - Never write test data into it from a check (CLAUDE.md "Where a check may look and write").
   `pnpm dev:reset-db` empties it: only on the owner's word.
 - Verified 2026-12-09.

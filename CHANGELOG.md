@@ -16,8 +16,8 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   build badge.
 - **The front case's artifact** stands clear of its lid: it is drawn after its case (it was cut by the lid in
   some states).
-- **The meaning appears last again** ("No prize", "Prize 1 · Gold"): it showed at once at "Open", while the
-  case was still closed.
+- **The artifact's name and meaning appear last again** ("Fallen Leaf", "No prize"): they showed at once at
+  "Open", while the case was still closed.
 - **The owner badge's medal** is as high as the name plate beside it, no longer a share of the screen (D158).
 
 ## 1.2.0-rc.58 (kit v0.63.0, D153 to D157)
