@@ -1,10 +1,11 @@
 /**
  * @file   apps/web/src/screens/Lobby.test.tsx
- * @brief  Tests that the lobby's list names every show (D138): its own name, else its season.
+ * @brief  Tests the lobby's list: every show's name (D138), the current show's row from its live view.
  */
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { liveView } from '../testing/views.js';
 import { Lobby } from './Lobby.js';
 
 afterEach(() => {
@@ -33,9 +34,19 @@ describe('the lobby', () => {
         ]),
       ),
     );
-    render(<Lobby signature="" />);
+    render(<Lobby current={null} />);
     expect(await screen.findByText('Autumn gala')).toBeTruthy();
     expect(screen.getByText('Winter show')).toBeTruthy();
     expect(screen.getByText('Show')).toBeTruthy();
+  });
+
+  it('says of the current show what its live view says, before the list is read again', async () => {
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json([show('a', 'Gala', 'autumn')])));
+    const view = { ...liveView('idle'), id: 'a', name: 'Gala' };
+    const { rerender } = render(<Lobby current={{ ...view, state: 'sealed' }} />);
+    expect(await screen.findByText('Sealed: starts soon')).toBeTruthy();
+    rerender(<Lobby current={view} />);
+    // At once, with no read in between.
+    expect(screen.getByText('Live now')).toBeTruthy();
   });
 });

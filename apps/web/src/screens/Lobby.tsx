@@ -4,12 +4,13 @@
  *
  * Responsibility: one line per show with its name, state, cases, prizes and date (DECISIONS D24, D138). The
  *                 stage follows the current show, so a sealed or live show links to the stage and
- *                 an ended one to its result. Read again whenever the current show changes. The list grows
+ *                 an ended one to its result. The current show's own row reads the same live view as the
+ *                 start card, so both change together; the list is read again whenever that show changes. The list grows
  *                 with the shows, so it scrolls inside its own box, the kit's ScrollBox (D137), and the
  *                 start page keeps to its window; its panel is never lower than two of its rows (D141).
  * Depends on:     react, @sc/contracts, @sc/ui, ../lib/*
  */
-import { counted, type ShowSummary } from '@sc/contracts';
+import { counted, type PublicShowView, type ShowSummary } from '@sc/contracts';
 import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 import { formatTime, useLeastRows } from '@sc/ui';
 import { useEffect, useRef, useState } from 'react';
@@ -43,8 +44,17 @@ function Way({ show }: { show: ShowSummary }) {
   return null;
 }
 
-export function Lobby({ signature }: { signature: string }) {
-  const [shows, setShows] = useState<ShowSummary[]>([]);
+/** The listed shows, the current one as its live view says (what the list's read may not say yet). */
+function asLive(shows: ShowSummary[], current: PublicShowView | null): ShowSummary[] {
+  if (current === null) return shows;
+  const { id, name, state, caseCount, winnerCount } = current;
+  return shows.map((s) => (s.id === id ? { ...s, name, state, caseCount, winnerCount } : s));
+}
+
+export function Lobby({ current }: { current: PublicShowView | null }) {
+  const [listed, setShows] = useState<ShowSummary[]>([]);
+  const shows = asLive(listed, current);
+  const signature = current === null ? '' : `${current.id}:${current.state}`;
   const listBox = useScrollTabStop(undefined, 'All shows');
   const panel = useRef<HTMLElement>(null);
   useLeastRows(panel, shows.length);

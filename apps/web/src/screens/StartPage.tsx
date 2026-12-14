@@ -174,7 +174,7 @@ export function StartPage({ me, mode, feed, showId, onSignIn, onEnter }: StartPa
           {...(onClaim === undefined ? {} : { onClaim })}
         />
       )}
-      <Lobby signature={show === null ? '' : `${show.id}:${show.state}`} />
+      <Lobby current={show} />
     </main>
   );
 }
