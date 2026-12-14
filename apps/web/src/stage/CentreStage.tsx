@@ -18,7 +18,7 @@
  *                 ./motion.js, ./motionMark.js, ./travel.js, ./variety.js
  */
 import { prizeTitle, type CaseView, type PublicShowView } from '@sc/contracts';
-import { useRef, type CSSProperties } from 'react';
+import { Fragment, useRef, type CSSProperties } from 'react';
 
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 import { CasePicture } from './CasePicture.js';
@@ -99,24 +99,26 @@ function FrontCase({ show, view, phase }: FrontCaseProps) {
           alone. They keep their room on the way home and before "Open" (hidden and empty, ./front.css), so
           the case stands where the plan puts its foot and does not drop into their room (SC-N42: at
           "selected" its number reached the stage's clipped bottom). */}
+      {/* The two keys make the lines new nodes at "Open", so the meaning's fade (./front.css) starts then:
+          a reused held line had played it at "selected", hidden, and "Open" showed the meaning at once. */}
       {artifact !== null ? (
-        <>
+        <Fragment key="revealed">
           <p className="rise-label" aria-hidden="true">
             {artifact.name}
           </p>
           <p className={`centre-meaning${artifact.prizeSlot === null ? ' is-blank' : ''}`}>
             {meaningText(show, view)}
           </p>
-        </>
+        </Fragment>
       ) : (
-        <>
+        <Fragment key="held">
           <p className="rise-label is-held" aria-hidden="true">
             {' '}
           </p>
           <p className="centre-meaning is-held" aria-hidden="true">
             {' '}
           </p>
-        </>
+        </Fragment>
       )}
     </div>
   );

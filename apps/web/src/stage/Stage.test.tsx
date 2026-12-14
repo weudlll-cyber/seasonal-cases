@@ -60,6 +60,16 @@ describe('the step states', () => {
     expect(container.querySelector('.owner-badge')).toBeNull();
   });
 
+  it('open: the meaning is a new line, so its fade starts at Open and not at the selection', () => {
+    const at = (step: 'selected' | 'open') => (
+      <Stage show={liveView(step)} organiser={null} me={ANA} direct={direct} />
+    );
+    const { container, rerender } = render(at('selected'));
+    const held = container.querySelector('.centre-meaning');
+    rerender(at('open'));
+    expect(container.querySelector('.centre-meaning')).not.toBe(held);
+  });
+
   it('open on a prize without a label: "Prize 2"; on a blank: "No prize"', () => {
     const { container } = renderStage('open', KEY);
     expect(container.querySelector('.centre-meaning')?.textContent).toBe('Prize 2');
