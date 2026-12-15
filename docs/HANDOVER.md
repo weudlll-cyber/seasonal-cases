@@ -171,6 +171,13 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   TypeScript below 6.1 only). The meaning under the front case appears last again (it showed at once at
   "Open", BACKLOG 132). The nightly `firefox-webkit` job passed on a860344 after four runs that lost their
   runner (BACKLOG 131, closes with the next green nightly).
+- **SC-N67 (2026-12-15):** branch `fix/sc-n67` on `master` 1.3.0, kit v0.64.0, **not merged**, the owner tests it.
+  The owner's answers of 2026-12-15 are D162 to D166: the owner plate, the ceremony's names and the studio emblem
+  stay; the result grid's cells are all one height (`Result.tsx`, `result.css`); the stage and the result page say
+  "Loading…" (`.page-loading`); a guest's sign-in box beside the board is whole (`AccountEntry.tsx` one link row,
+  `shell.css` the column's rows). Measured, not fixed: the glide's stand-still (BACKLOG 137,
+  `docs/notes/glide-2026-12-15.md`), and not fixable without a rule change: the front case over case 18 at 24 cases
+  (138). Kit measurements: 139, 140. Renovate's minor and patch updates taken without Node 26 (141).
 - **SC-N66 (2026-12-15):** `1.3.0`, kit v0.64.0; PR #8 is merged into `master`. The known faults at the owner's
   three windows are fixed (prize row and plaques, the owner badge's moment, the start page for a guest and while
   loading, the board's rank line). The working routine is D160: after a change the touched files' tests and the
@@ -533,20 +540,18 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 
 ## Needs the owner's word
 
-- **SC-N66, what Cases left because it is meant so or changes a screen's design, each with a proposal:**
-  1. The "Case N belongs to …" plate covers front-row case numbers, and the end's prize cards cover numbers and
-     names; on a PC the plate cuts a long name with "…". Proposal: both may cover the dimmed rows for as long as
-     they stand, and the plate's name may wrap to two lines.
-  2. The result's grid has uneven rows: a prize's name under its gem makes its row twice as high (D148). With some
-     draws the panel's lower edge then lies under "More below" at 1280x630. Proposal: a cell carries the number,
-     the gem and the gold ring only, the names stand in the prize list, all rows alike.
-  3. At the ceremony's end the name plates under the cases stand at different heights and are cut. Proposal: one
-     plate a case wide, on two lines, directly under its case (changes D133, D153 and D155 there).
-  4. The stage and the start page draw nothing while the show is asked for. Proposal: "Loading…", as the result
-     page says it.
-  5. The studio screen is mostly empty. Proposal: the emblem larger on it.
-  6. The cases' glide stutters (BACKLOG 103). Proposal: plain boxes while they glide, or leave it.
-  7. To look at: for a guest on a PC the sign-in forms now scroll in their own column beside the board.
+- **SC-N67, what is left, each with a proposal:**
+  1. At 24 cases at 1280x630 at 150 % the front case stands over case 18, so its number is not seen (BACKLOG 138):
+     the front row is full, because every plate keeps its ten characters (D133). Proposal: a row case's plate needs
+     its ten characters only once an owner is shown on it, so the row can part for the front case while owners are
+     still unknown; or accept that the front case covers one case (D131 allows it).
+  2. A guest beside the board no longer sees the show's card or the development form in the left column: the
+     lobby's first row names the same show and the header has the development sign-in. Proposal: keep it so; the
+     card stays on a phone and wherever there is no board.
+  3. The glide's stand-still of 1.9 to 2.9 s on selecting case 14, 27 or 29 (BACKLOG 137) is a planner search in one
+     frame; fixing it is work on `useArenaLayout.ts`, not a visual choice. Proposal: do it as its own task.
+  4. The measure of the glide itself was made beside other programs' work (31 to 49 % busy at rest). Proposal: a
+     run at a quiet moment of the owner's choosing (HOW-TO-CHECK 26) before any fix is judged by its numbers.
 
 - **SC-N62, forks taken, each to be confirmed or changed:** unticking "Auto" drops the waiting step at once
   (the step on screen stays); an opened case's symbol turns grey with its case; a revealed owner's plate takes at

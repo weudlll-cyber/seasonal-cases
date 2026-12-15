@@ -14,6 +14,18 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   "All shows" appears with the current show, not before it.
 - **Registration board:** a rank stands on a line of its own.
 
+## Unreleased on `fix/sc-n67` (kit v0.64.0, D162 to D166; not merged)
+
+- **Result page:** every cell of the reveal grid has the same height: number, gem and, for a prize, the gold ring;
+  no artifact's name stands in a cell (D163).
+- **Stage and result while they load:** "Loading…", centred, in place of a blank page (D164).
+- **Start page, a guest beside the board:** the sign-in box shows all its content with no scrolling at the owner's
+  windows (its two link rows are one, its gaps the small spacing); the card and the development form are not drawn
+  there; the lobby keeps its two rows (D165).
+- **Tools:** `e2e/glide.spec.ts` (frame timing and the machine's load per flight, `docs/notes/glide-2026-12-15.md`),
+  `SK_COUNT` and `SK_BOXES` for `e2e/ownerScreens.spec.ts`; the CI workflows pin the kit's v0.64.0; Renovate's
+  fastify 5.12.9, eslint 10.17.0, knip 6.55.0 and setup-node 7.2.0.
+
 ## Unreleased (documents only)
 
 - **How to check** (D132): `docs/HOW-TO-CHECK.md` holds the exact command for every check and helper
