@@ -75,12 +75,8 @@ a {
 
 /* A word stays whole; only one wider than its whole box breaks, everywhere (`break-word`, not `anywhere`:
    `anywhere` lowers the box's least width to one letter, so a flex or grid neighbour takes the room and the word
-   breaks although it fits; SC-N54). Headings and the reveal's names are named too: the kit's result frame sets
-   `anywhere` on all it holds (frames.css `.sk-result`). */
-body,
-h1,
-h2,
-.result-reveal .artifact-name {
+   breaks although it fits; SC-N54). */
+body {
   overflow-wrap: break-word;
 }
 
@@ -148,10 +144,6 @@ textarea {
 .shell > .sk-docked {
   flex: 1;
   min-height: 0;
-}
-
-.shell .sk-docked-main {
-  overflow-y: auto;
 }
 
 /* The start page fits its window (D137): its fixed parts keep their height and the board takes what is left;
