@@ -929,3 +929,7 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   every listed screen opened directly. No played matches and no long runs; one game's test at a time on the
   owner's PC, cores left free. What needs the owner (whether something is meant, or a change of how a screen
   looks by design) does not stop the work: it is left and listed at the end with picture and proposal.
+- **D161 — Kit v0.64.0 and version 1.3.0 (2026-12-15).** Kit v0.64.0 is adopted in place of v0.63.2. The
+  game's own `overflow-y` on the kit's docked main part and its `overflow-wrap` for the reveal's names are gone:
+  the kit does both. The branch `kit/v0.44-adoption` is merged as `1.3.0`. What Cases still shows that lies in
+  a kit part goes to the kit; Cases adds no rule against it.

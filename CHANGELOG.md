@@ -3,8 +3,10 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
-## Unreleased (SC-N66)
+## 1.3.0 (kit v0.64.0, D160, D161)
 
+- **Kit v0.64.0:** what runs on behind the chat and call says "More below"; a result's names wrap at spaces;
+  the organiser's stage is drawn as large as a player's (BACKLOG 123); the phone result's grid shows whole rows.
 - **Prize plaques:** on a PC a winner's longest name stands whole where the row has the room; on a phone the edge of
   the row that has more beyond it fades.
 - **The owner's badge** comes only once the opened artifact has risen, like everything else that tells the outcome.

@@ -11,7 +11,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 
 ## Where things stand
 
-- **Now (2026-12-03):** PR #5 is merged (merge commit `30c3842`) and tagged `v1.1.0` (D96); master
+- **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (PR #8 merged, D161; the SC-N66 entry below).
+- **2026-12-03:** PR #5 is merged (merge commit `30c3842`) and tagged `v1.1.0` (D96); master
   is `1.1.0` with kit v0.40.0. Night chain SC-N17 adopted kit v0.41.0 to v0.44.1 on
   `kit/v0.44-adoption` ([NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md)); night chain
   SC-N18 built the owner's stage decision (the stage scrolls at a large root font, D98, BACKLOG 87
@@ -170,6 +171,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   TypeScript below 6.1 only). The meaning under the front case appears last again (it showed at once at
   "Open", BACKLOG 132). The nightly `firefox-webkit` job passed on a860344 after four runs that lost their
   runner (BACKLOG 131, closes with the next green nightly).
+- **SC-N66 (2026-12-15):** `1.3.0`, kit v0.64.0; PR #8 is merged into `master`. The known faults at the owner's
+  three windows are fixed (prize row and plaques, the owner badge's moment, the start page for a guest and while
+  loading, the board's rank line). The working routine is D160: after a change the touched files' tests and the
+  screen at the three windows (HOW-TO-CHECK 25), one larger test at the end; no played match per change. Pictures
+  and a line each: `C:\Users\weudl\SeasonalPlay\cases\` (`looked.md`, `n66/`). No sweep ran in this task.
 - **SC-N64 (2026-12-14):** `1.2.0-rc.60` on `kit/v0.44-adoption`, not merged. From "Open" until the front
   case's artifact has risen, counts, prize plaques, confetti, cue, name and meaning stay as before (D159,
   `apps/web/src/stage/reveal.ts`, BACKLOG 135); "No show on the stage yet." only where there is no show
@@ -434,12 +440,12 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.63.2, newest v0.63.2, current` (`pnpm kit:check`, 2026-12-14, SC-N64; v0.63.2 is
-  adopted, in place of v0.63.1; v0.63.0 is adopted; v0.62.0 and v0.61.0 are adopted; v0.60.6 is adopted (SC-N57);
+- **Kit:** `kit: pinned v0.64.0, newest v0.64.0, current` (`pnpm kit:check`, 2026-12-15, SC-N66; v0.64.0 is
+  adopted, in place of v0.63.2; v0.63.2 in place of v0.63.1; v0.63.0 is adopted; v0.62.0 and v0.61.0 are adopted; v0.60.6 is adopted (SC-N57);
   v0.60.5 is adopted (SC-N54 entry); v0.60.4 is adopted (SC-N53 entry, D141); v0.60.3 is adopted (SC-N52 entry, D140); v0.60.2 is adopted (SC-N50 entry); v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is
-  adopted, D129); the pin changes only on the owner's word,
-  branch `kit/v0.44-adoption`; master pins v0.40.0). v0.49.2 fixed the
+  adopted, D129); the pin changes only on the owner's word;
+  merged into master with PR #8). v0.49.2 fixed the
   result's headline and reveal (BACKLOG 90 and 91 closed); v0.50.1 measures the first three
   placings (K138). v0.50.0's test rounds (K139, the website's GAME-INTEGRATION.md §4) are not used
   yet; they are planned as the next task (BACKLOG 93). v0.56.0's check tiers (K150) and knip (K151)
@@ -526,6 +532,21 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 [BACKLOG.md](BACKLOG.md) part one; summary in [OPEN.md](OPEN.md).
 
 ## Needs the owner's word
+
+- **SC-N66, what Cases left because it is meant so or changes a screen's design, each with a proposal:**
+  1. The "Case N belongs to …" plate covers front-row case numbers, and the end's prize cards cover numbers and
+     names; on a PC the plate cuts a long name with "…". Proposal: both may cover the dimmed rows for as long as
+     they stand, and the plate's name may wrap to two lines.
+  2. The result's grid has uneven rows: a prize's name under its gem makes its row twice as high (D148). With some
+     draws the panel's lower edge then lies under "More below" at 1280x630. Proposal: a cell carries the number,
+     the gem and the gold ring only, the names stand in the prize list, all rows alike.
+  3. At the ceremony's end the name plates under the cases stand at different heights and are cut. Proposal: one
+     plate a case wide, on two lines, directly under its case (changes D133, D153 and D155 there).
+  4. The stage and the start page draw nothing while the show is asked for. Proposal: "Loading…", as the result
+     page says it.
+  5. The studio screen is mostly empty. Proposal: the emblem larger on it.
+  6. The cases' glide stutters (BACKLOG 103). Proposal: plain boxes while they glide, or leave it.
+  7. To look at: for a guest on a PC the sign-in forms now scroll in their own column beside the board.
 
 - **SC-N62, forks taken, each to be confirmed or changed:** unticking "Auto" drops the waiting step at once
   (the step on screen stays); an opened case's symbol turns grey with its case; a revealed owner's plate takes at
