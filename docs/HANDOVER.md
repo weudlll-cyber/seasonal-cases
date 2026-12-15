@@ -177,6 +177,14 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   "Loading…" (`.page-loading`); a guest's sign-in box beside the board is whole (`AccountEntry.tsx` one link row,
   `shell.css` the column's rows). Renovate's minor and patch updates taken without Node 26 (141). Kit measurements:
   139, 140.
+- **SC-N69 (2026-12-15):** the same branch, not merged. The back glide stuttered because "Back to stage" turned a
+  holder's unopened cases from `div` into `button` (a step lets them be selected), so React drew all thirty pictures
+  anew in the middle of the glide (BACKLOG 146; `CaseToken` draws the button throughout, disabled while nothing can
+  be selected). The opened lid is shut to the row's angle during the flight home instead of snapping on landing (147,
+  `travel.ts` `closeLid`); spin and flip flights start and end upright (148, `flight.ts`). D169, D170: the covers
+  that show only for a while stay, the development guest page stays (143, 144 closed). Kit measurement: 145.
+  Corrects the SC-N68 line below: before D169 only the owner plate and the prize cards at the ceremony's end were
+  decided (D162), not the prize band during play. Tools: `e2e/flightFrames.spec.ts` (HOW-TO-CHECK 26).
 - **SC-N68 (2026-12-15):** the same branch. The glide's stand-still of cases 14, 27 and 29 (BACKLOG 137, closed): the
   cause was not the planner's cost but its trigger. A prize case's flight trail (golden dots, `travel.ts`) lies out to
   x = 1659 of a 1280 window; the stage hid it with `contain: paint`, but the kit's fit reads a fixed part's scroll
@@ -546,10 +554,10 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 
 ## Needs the owner's word
 
-- **SC-N68, what is left, each with a proposal:** the `coveredParts` kinds of the played run that nobody has
-  decided (BACKLOG 143, pictures in `SeasonalPlay/cases/kinds/`) and the development guest page's cut card (144); the glide's numbers were taken at 20
-  to 49 % machine load, never quiet (`docs/notes/glide-2026-12-15.md`). Proposal: a run at a quiet moment of the
-  owner's choosing (HOW-TO-CHECK 26) if the numbers matter; the cause is gone either way.
+- **SC-N69, what is left:** the glide's numbers were taken at 28 to 86 % machine load, never quiet
+  (`docs/notes/glide-2026-12-15.md`). Proposal: a run at a quiet moment of the owner's choosing (HOW-TO-CHECK 26) if
+  the numbers matter; the causes are gone either way. A spin or flip flight still turns the case through half a
+  turn in the middle of its way (meant, D116); proposal: keep, since both ends are upright now.
 
 - **SC-N62, forks taken, each to be confirmed or changed:** unticking "Auto" drops the waiting step at once
   (the step on screen stays); an opened case's symbol turns grey with its case; a revealed owner's plate takes at

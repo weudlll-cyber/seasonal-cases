@@ -37,7 +37,7 @@ const POSES: Record<Flight, readonly Pose[]> = {
     { at: 1, lift: 0, spin: 0, flip: 0 },
   ],
   spin: [
-    { at: 0, lift: 0, spin: -540, flip: 0 },
+    { at: 0, lift: 0, spin: -360, flip: 0 },
     { at: 0.55, lift: 0.1, spin: -150, flip: 0 },
     { at: 1, lift: 0, spin: 0, flip: 0 },
   ],
@@ -55,7 +55,7 @@ const POSES: Record<Flight, readonly Pose[]> = {
     { at: 1, lift: 0, spin: 0, flip: 0 },
   ],
   flip: [
-    { at: 0, lift: 0, spin: 0, flip: -540 },
+    { at: 0, lift: 0, spin: 0, flip: -360 },
     { at: 0.5, lift: 0.18, spin: 0, flip: -180 },
     { at: 1, lift: 0, spin: 0, flip: 0 },
   ],

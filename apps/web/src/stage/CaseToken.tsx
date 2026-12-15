@@ -7,15 +7,17 @@
  *                 stage), or opened (the lid standing open, the artifact's small emblem inside;
  *                 ./CasePicture.tsx), standing on the stage over its shadow (D126), in the model the show and
  *                 the case number fix (./variety.ts); the owner's name is a small plate with a
- *                 colour dot right under it (D127), always the name, cut with an ellipsis to the room (D118). For the direction holder it is a
- *                 button that selects the case; for everyone else plain content. A case, and its picture
+ *                 colour dot right under it (D127), always the name, cut with an ellipsis to the room (D118). For the direction holder an
+ *                 unopened case is a button throughout, one that selects the case while that is possible and is
+ *                 disabled otherwise (never a div turning button: React would draw all thirty pictures anew in the
+ *                 middle of "Back to stage", SC-N69); for everyone else plain content. A case, and its picture
  *                 within it, are drawn again only when what they show changed (`memo`, SC-N33).
  * Depends on:     react (memo), @seasonal/kit/react, @sc/contracts, ../lib/PlayerName.js, ./ArtifactEmblem.js,
  *                 ./CasePicture.js, ./variety.js, ./spots.js, ./plates.js, ./ownerRule.js (types)
  */
 import { StepBadges } from '@seasonal/kit/react';
 import type { CaseView } from '@sc/contracts';
-import { memo, type CSSProperties } from 'react';
+import { memo, type CSSProperties, type ReactNode } from 'react';
 
 import { PlayerName } from '../lib/PlayerName.js';
 import { ArtifactEmblem } from './ArtifactEmblem.js';
@@ -44,6 +46,9 @@ export interface CaseTokenProps {
   readonly back?: boolean | undefined;
   // Present only for the direction holder while a case may be selected.
   readonly onSelect?: (caseNumber: number) => void;
+  // The direction holder's stage: an unopened case is a button throughout, disabled while it may not be selected, so
+  // the element does not change when the step does (a div turning button remounts all thirty pictures, SC-N69).
+  readonly holder?: boolean | undefined;
 }
 
 /** The case's stand: its picture standing on the stage over a soft shadow (./studio.css, D126). */
@@ -121,6 +126,7 @@ function CaseTokenView({
   away,
   back = false,
   onSelect,
+  holder = false,
   ratio,
 }: CaseTokenProps) {
   const label = `Case ${String(view.number)}${owner === null ? '' : `, ${owner.text}`}${view.opened ? ', opened' : ''}`;
@@ -146,24 +152,44 @@ function CaseTokenView({
   const className = `case-token${away ? ' is-away' : ''}${view.opened ? ' is-opened' : ''}${back ? ' is-back' : ''}${low}`;
   return (
     <li className={className} style={style} data-case={view.number} data-level={level}>
-      {onSelect !== undefined && !view.opened ? (
-        <button
-          type="button"
-          className="case-body"
-          title={`Select case ${String(view.number)}`}
-          aria-label={`Select ${label}`}
-          onClick={() => {
-            onSelect(view.number);
-          }}
-        >
+      {holder && !view.opened ? (
+        <SelectButton label={label} number={view.number} onSelect={onSelect}>
           {body}
-        </button>
+        </SelectButton>
       ) : (
         <div className="case-body" aria-label={label}>
           {body}
         </div>
       )}
     </li>
+  );
+}
+
+/** The holder's unopened case: a button throughout, disabled while no case can be selected (never div and button by turns). */
+function SelectButton({
+  label,
+  number,
+  onSelect,
+  children,
+}: {
+  readonly label: string;
+  readonly number: number;
+  readonly onSelect: ((n: number) => void) | undefined;
+  readonly children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className="case-body"
+      disabled={onSelect === undefined}
+      {...(onSelect === undefined ? {} : { title: `Select case ${String(number)}` })}
+      aria-label={onSelect === undefined ? label : `Select ${label}`}
+      onClick={() => {
+        onSelect?.(number);
+      }}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -180,6 +206,7 @@ function sameCase(a: CaseTokenProps, b: CaseTokenProps): boolean {
     a.away === b.away &&
     a.back === b.back &&
     (a.onSelect === undefined) === (b.onSelect === undefined) &&
+    a.holder === b.holder &&
     sameJson(a.owner, b.owner) &&
     sameJson(a.spot, b.spot) &&
     sameJson(a.plate, b.plate)

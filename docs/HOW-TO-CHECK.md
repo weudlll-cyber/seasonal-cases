@@ -325,8 +325,24 @@ env SK_GLIDE_OUT=C:/Users/weudl/seasonal-cases/.local/logs/<task>-glide.md pnpm 
   changes at the selection was the SC-N68 cause) before reading the planner.
 - `SK_GLIDE_CASES=14,22` narrows it to those cases; `SK_GLIDE_TRACE=<file>.json` records Chromium's timeline, and a
   scratch script lists its longest events by thread (the main thread's `FunctionCall` args name the function).
+- Run it with `--trace off` (instead of `--headed`) for numbers: "Back to stage" is pressed inside the page, and
+  Playwright's own trace snapshots would stand 230 to 550 ms inside the window. A back leg with many more frames
+  over 50 ms than its `there` leg points at React drawing the pictures anew (SC-N69: an element changing type);
+  count `CasePicture` renders in the leg before reading the planner.
 - About 3 min. One game's test at a time; the dev server and the preview's client stopped first (11).
-- Verified 2026-12-15 (the SC-N67 runs, `docs/notes/glide-2026-12-15.md`).
+- Verified 2026-12-15 (the SC-N67 runs, `docs/notes/glide-2026-12-15.md`; SC-N69 runs d0, d1).
+
+### 27. A flight frame by frame (attitude and lid)
+
+```sh
+env SK_FRAMES_OUT=C:/Users/weudl/seasonal-cases/.local/logs/<task>-frames.md SK_FRAMES_CASES=19,22 pnpm e2e --project=screens e2e/flightFrames.spec.ts --trace off --reporter=line > .local/logs/<task>-frames-run.txt 2>&1
+```
+
+- Per case, at 1280x630 at 150 %, seed `sc-n32-30`: from every animation frame of the flight to the front and home
+  it records where the case stands (front or row), how it reads (up, down, side, mirror), the projected distance
+  of the lid's hinge to the body and the lid's transform; the file lists runs of equal state with their times and
+  every eighth frame of the way home (SC-N69). A case's flight kind is fixed per show and case, so name the cases.
+- About 1.5 min for five cases. One game's test at a time; the dev server and the preview's client stopped first (11).
 
 ## The servers on this PC
 

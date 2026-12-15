@@ -40,6 +40,17 @@ describe('flightFrames', () => {
     expect(all.size).toBe(FLIGHTS.length);
   });
 
+  it('starts and ends every flight upright: whole turns only at both ends (SC-N69, case 19 landed upside down)', () => {
+    for (const flight of FLIGHTS) {
+      const frames = flightFrames(flight, way, false);
+      for (const frame of [frames[0], frames.at(-1)]) {
+        const turns = [...String(frame?.['transform']).matchAll(/rotate[XY]?\((-?[\d.]+)deg\)/g)];
+        expect(turns.length).toBeGreaterThan(0);
+        for (const [, deg] of turns) expect(Math.abs(Number(deg)) % 360).toBe(0);
+      }
+    }
+  });
+
   it('is two plain frames without a turn under reduced motion', () => {
     for (const flight of FLIGHTS) {
       const frames = flightFrames(flight, way, true);

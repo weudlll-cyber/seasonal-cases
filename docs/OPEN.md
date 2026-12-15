@@ -12,8 +12,8 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
 - **SC-N67 (branch `fix/sc-n67`, not merged):** the owner's answers of 2026-12-15 are built (D162 to D166: equal result cells,
   "Loading…", the guest's sign-in box whole) and SC-N68 closes the glide's stand-still (BACKLOG 137: the stage's
   flight trail made the kit shrink the screen) and the front case over case 18 (138, D167); D168: no card beside the
-  board for a guest. Open: three kit measurements (139, 140, 142), Renovate's Node 26 and TypeScript 7 (141), and for the owner the
-  `coveredParts` kinds not yet decided (143) and the development guest page's cut card (144).
+  board for a guest. SC-N69 closes the back glide's stutter (146), the floating lid (147) and the upside-down case (148); D169 and D170
+  close 143 and 144. Open: four kit measurements (139, 140, 142, 145) and Renovate's Node 26 and TypeScript 7 (141).
 - **The website's side:** the slug `cases` on the website (BACKLOG 27).
 - **The owner's word:** viewer participation beyond the applause (BACKLOG 10); `e2e` is a
   required check since 2026-11-22 (BACKLOG 22, closed); the security review's questions are decided and built (BACKLOG 29, 30, 37, closed). Decided 2026-11-22: the gem, the logo

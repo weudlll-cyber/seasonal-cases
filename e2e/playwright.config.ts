@@ -118,7 +118,7 @@ export default defineConfig({
     {
       name: 'screens',
       testMatch:
-        /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startFits|phonePlaques|lobbyRoom|signProbe|stageFill|ownerScreens|glide)\.spec\.ts/,
+        /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startFits|phonePlaques|lobbyRoom|signProbe|stageFill|ownerScreens|glide|flightFrames)\.spec\.ts/,
       // The sweep walks ten screens at many sizes and takes about half an hour: the hour its spec
       // means. Without it the report said "Test timeout of 90000ms exceeded" (the file's 90 s
       // default) after the findings, although the spec sets one hour for the test itself.

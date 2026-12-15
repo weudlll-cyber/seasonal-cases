@@ -152,8 +152,10 @@ function Arena(props: {
   returning: number | null;
   motion: ReturnType<typeof motionOf>;
   onSelect: ((caseNumber: number) => void) | undefined;
+  // The direction holder's stage (./CaseToken.tsx `holder`): fixed while the show is held, `onSelect` is not.
+  holder: boolean;
 }) {
-  const { show, me, returning, motion, onSelect } = props;
+  const { show, me, returning, motion, onSelect, holder } = props;
   // While a case is at the front or on its way back, the others stand clear of its box (D119).
   const held = show.live.selected !== null || returning !== null;
   const { scroller, layout, plates } = useArenaPlates(show.id, show.caseCount, held);
@@ -184,6 +186,7 @@ function Arena(props: {
             ratio={layout?.ratio}
             away={c.number === show.live.selected || c.number === returning}
             back={layout !== null && i < layout.back}
+            holder={holder}
             {...(onSelect === undefined ? {} : { onSelect })}
           />
         ))}
@@ -197,12 +200,19 @@ function Floor(
   props: Parameters<typeof Arena>[0] &
     Omit<Parameters<typeof Middle>[0], 'show' | 'returning'> & { dimmed: boolean },
 ) {
-  const { show, me, returning, motion, onSelect, dimmed, ...middle } = props;
+  const { show, me, returning, motion, onSelect, holder, dimmed, ...middle } = props;
   return (
     <div className="stage" data-sk-fit-fixed>
       <StudioSet />
       <Spotlight on={dimmed} />
-      <Arena show={show} me={me} returning={returning} motion={motion} onSelect={onSelect} />
+      <Arena
+        show={show}
+        me={me}
+        returning={returning}
+        motion={motion}
+        onSelect={onSelect}
+        holder={holder}
+      />
       <Middle show={show} returning={returning} {...middle} />
     </div>
   );
@@ -269,7 +279,7 @@ export function Stage(props: StageProps) {
         <StateNote show={show} />
         <ApplauseCount applause={applause} />
         <Floor
-          {...{ show, seen, me, returning, motion, onSelect, dimmed }}
+          {...{ show, seen, me, returning, motion, onSelect, dimmed, holder: holding }}
           onRisen={reveal.onRisen}
           step={cheer}
           call={props.call}

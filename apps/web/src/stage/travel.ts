@@ -98,6 +98,25 @@ function emitTrail(el: HTMLElement, frames: Keyframe[], ms: number): HTMLElement
   return dots;
 }
 
+/** Share of the flight home in which the lid shuts from its opened angle to the row's ajar one. */
+const LID_SHUT_SHARE = 0.4;
+
+/**
+ * Turns the lid of an opened front case from `--lid-open-deg` to `--row-lid-deg` (./motion.ts) over the first
+ * part of its flight home, and holds it there (fill forwards), so the lid is not left standing open over the
+ * body and snapped to the row's angle on landing (SC-N69). The angles are read from the same variables the
+ * stylesheets use; null for a case without an open lid.
+ */
+function closeLid(picture: Element, ms: number): Animation | null {
+  const lid = picture.querySelector('.cp-lid');
+  if (!(lid instanceof HTMLElement) || !picture.classList.contains('is-open')) return null;
+  const at = (deg: string) => `translateZ(calc(var(--cd) / -2)) rotateX(calc(90deg + ${deg}))`;
+  return lid.animate(
+    [{ transform: at('var(--lid-open-deg, 105deg)') }, { transform: at('var(--row-lid-deg)') }],
+    { duration: ms * LID_SHUT_SHARE, easing: 'ease-in-out', fill: 'forwards' },
+  );
+}
+
 /**
  * Flies the element: `toRest` from the start box to rest, else from rest to the start box. Returns what
  * stops the flight and takes its dots away (nothing to stop without the Web Animations API).
@@ -118,9 +137,12 @@ function fly(el: HTMLElement, start: Box, plan: FlightPlan, toRest: boolean): ()
   const trail = trailFrames(plan.flight, way);
   const dots = reduced ? [] : emitTrail(el, toRest ? trail : reversed(trail), ms);
   const unmark = markMoving(el, 'flight', ms);
+  // Home, the lid shuts to the row's ajar angle while the case flies, so it lands as it will stand in its row.
+  const lid = toRest ? null : closeLid(picture, ms);
   return () => {
     unmark();
     run.cancel();
+    lid?.cancel();
     for (const dot of dots) dot.remove();
   };
 }

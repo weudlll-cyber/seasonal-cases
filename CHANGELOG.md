@@ -14,7 +14,14 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   "All shows" appears with the current show, not before it.
 - **Registration board:** a rank stands on a line of its own.
 
-## Unreleased on `fix/sc-n67` (kit v0.64.0, D162 to D168; not merged)
+## Unreleased on `fix/sc-n67` (kit v0.64.0, D162 to D170; not merged)
+
+- **The glide back to the stage runs as smoothly as the way there:** a holder's unopened cases no longer change
+  from `div` to `button` when "Back to stage" lets them be selected, which made React draw all thirty pictures anew
+  mid-glide (BACKLOG 146).
+- **The opened lid shuts while its case flies home** instead of standing open and snapping to the row's angle on
+  landing (BACKLOG 147); **spin and flip flights start and end upright**, so a case no longer stands on its head
+  or mirrored at the front or on its place (BACKLOG 148).
 
 - **Stage, a prize case at the front:** the screen no longer shrinks to 60 % and the rows are no longer planned twice
   (1.1 s each, no frame drawn): the flight's trail lay outside the stage and the kit's fit counted it; the stage clips

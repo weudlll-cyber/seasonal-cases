@@ -10,7 +10,10 @@
  *                 and 50 ms), the page's long tasks (over 50 ms, the browser's own count) and the whole machine's busy
  *                 share of its processors (`os.cpus` before and after the window). Writes one markdown table to
  *                 `SK_GLIDE_OUT`. Does nothing without it. It asserts nothing: the numbers are read, and the run
- *                 is only worth reading on a machine with no other game, build, test or compare running.
+ *                 is only worth reading on a machine with no other game, build, test or compare running; every
+ *                 number is read with the load beside it. "Back to stage" is pressed inside the page, and the
+ *                 run is made with `--trace off` (Playwright's own trace snapshots stand 230 to 550 ms inside
+ *                 the window). `SK_GLIDE_TRACE` marks each leg with `console.timeStamp` in the browser trace.
  * Depends on:     @playwright/test, node:fs, node:os, ./helpers.ts, ./windows.ts. Runs only as the project
  *                 `screens`.
  */
@@ -57,71 +60,81 @@ function ticks(): { busy: number; total: number } {
 }
 
 /** Starts watching `ms` of frames in the page now; the answer is awaited after the action that starts the flight. */
-function watch(page: Page, ms: number): Promise<Omit<Leg, 'load'>> {
-  return page.evaluate((span) => {
-    return new Promise<Omit<Leg, 'load'>>((resolve) => {
-      let longTasks = 0;
-      const observer = new PerformanceObserver((list) => {
-        longTasks += list.getEntries().filter((e) => e.duration > 50).length;
-      });
-      observer.observe({ entryTypes: ['longtask'] });
-      // What a frame over half a second ran (the browser's long animation frames and their scripts).
-      const slow: string[] = [];
-      const frames = new PerformanceObserver((list) => {
-        for (const e of list.getEntries()) {
-          if (e.duration < 500) continue;
-          const scripts = (
-            e as unknown as {
-              scripts: {
-                sourceURL: string;
-                sourceFunctionName: string;
-                invoker: string;
-                duration: number;
-              }[];
-            }
-          ).scripts;
-          slow.push(
-            `${String(Math.round(e.duration))} ms: ${scripts.map((s) => `${s.invoker} ${s.sourceFunctionName} ${s.sourceURL.split('/').pop() ?? ''} ${String(Math.round(s.duration))}`).join('; ')}`,
-          );
-        }
-      });
-      frames.observe({ type: 'long-animation-frame', buffered: false });
-      const gaps: number[] = [];
-      const start = performance.now();
-      let last = start;
-      const tick = (now: number): void => {
-        gaps.push(now - last);
-        last = now;
-        if (now - start < span) {
-          requestAnimationFrame(tick);
-          return;
-        }
-        observer.disconnect();
-        frames.disconnect();
-        // The first gap is from the call to the first frame, not between frames.
-        const sorted = gaps.slice(1).sort((a, b) => a - b);
-        const at = (q: number): number =>
-          sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] ?? 0;
-        resolve({
-          frames: sorted.length,
-          median: Math.round(at(0.5) * 10) / 10,
-          p95: Math.round(at(0.95) * 10) / 10,
-          longest: Math.round(sorted[sorted.length - 1] ?? 0),
-          over33: sorted.filter((g) => g > 33).length,
-          over50: sorted.filter((g) => g > 50).length,
-          longTasks,
-          slow,
+function watch(page: Page, ms: number, label: string): Promise<Omit<Leg, 'load'>> {
+  return page.evaluate(
+    ([span, name]) => {
+      // A mark in the browser's timeline (SK_GLIDE_TRACE) where the leg's window begins.
+      console.timeStamp(`leg ${name}`);
+      return new Promise<Omit<Leg, 'load'>>((resolve) => {
+        let longTasks = 0;
+        const observer = new PerformanceObserver((list) => {
+          longTasks += list.getEntries().filter((e) => e.duration > 50).length;
         });
-      };
-      requestAnimationFrame(tick);
-    });
-  }, ms);
+        observer.observe({ entryTypes: ['longtask'] });
+        // What a frame over half a second ran (the browser's long animation frames and their scripts).
+        const slow: string[] = [];
+        const frames = new PerformanceObserver((list) => {
+          for (const e of list.getEntries()) {
+            if (e.duration < 500) continue;
+            const scripts = (
+              e as unknown as {
+                scripts: {
+                  sourceURL: string;
+                  sourceFunctionName: string;
+                  invoker: string;
+                  duration: number;
+                }[];
+              }
+            ).scripts;
+            slow.push(
+              `${String(Math.round(e.duration))} ms: ${scripts.map((s) => `${s.invoker} ${s.sourceFunctionName} ${s.sourceURL.split('/').pop() ?? ''} ${String(Math.round(s.duration))}`).join('; ')}`,
+            );
+          }
+        });
+        frames.observe({ type: 'long-animation-frame', buffered: false });
+        const gaps: number[] = [];
+        const start = performance.now();
+        let last = start;
+        const tick = (now: number): void => {
+          gaps.push(now - last);
+          last = now;
+          if (now - start < span) {
+            requestAnimationFrame(tick);
+            return;
+          }
+          observer.disconnect();
+          frames.disconnect();
+          // The first gap is from the call to the first frame, not between frames.
+          const sorted = gaps.slice(1).sort((a, b) => a - b);
+          const at = (q: number): number =>
+            sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] ?? 0;
+          resolve({
+            frames: sorted.length,
+            median: Math.round(at(0.5) * 10) / 10,
+            p95: Math.round(at(0.95) * 10) / 10,
+            longest: Math.round(sorted[sorted.length - 1] ?? 0),
+            over33: sorted.filter((g) => g > 33).length,
+            over50: sorted.filter((g) => g > 50).length,
+            longTasks,
+            slow,
+          });
+        };
+        requestAnimationFrame(tick);
+      });
+    },
+    [ms, label] as const,
+  );
 }
 
 /** One flight: the machine's load is read around the page's own window. */
-async function flight(page: Page, ms: number, start: () => Promise<void>): Promise<Leg> {
+async function flight(
+  page: Page,
+  ms: number,
+  label: string,
+  start: () => Promise<void>,
+): Promise<Leg> {
   const before = ticks();
-  const frames = watch(page, ms);
+  const frames = watch(page, ms, label);
   await start();
   const seen = await frames;
   const after = ticks();
@@ -164,13 +177,21 @@ test('the glide', async ({ page, browser }) => {
   if (TRACE !== '') {
     await browser.startTracing(page, {
       path: TRACE,
-      categories: ['devtools.timeline', 'toplevel', 'blink', 'cc', 'viz', 'gpu'],
+      categories: [
+        'devtools.timeline',
+        'toplevel',
+        'blink',
+        'cc',
+        'viz',
+        'gpu',
+        'disabled-by-default-v8.cpu_profiler',
+      ],
     });
   }
   const lines: string[] = [];
   const slows: string[] = [];
   for (const [i, n] of CASES.entries()) {
-    const there = await flight(page, THERE_MS, () =>
+    const there = await flight(page, THERE_MS, `there ${String(n)}`, () =>
       page.locator(`.case-token[data-case="${String(n)}"] .case-body`).click(),
     );
     lines.push(row('there', n, there));
@@ -179,7 +200,17 @@ test('the glide', async ({ page, browser }) => {
     await page.waitForTimeout(3000);
     await act('Owner');
     await page.waitForTimeout(1500);
-    const back = await flight(page, BACK_MS, () => act('Back to stage'));
+    // The button is pressed in the page: the tool's own role search of the whole page (Playwright's `visitNode`, 300 to
+    // 550 ms of the page's main thread at 30 cases) would stand inside the leg's window and be counted as the glide's.
+    const back = await flight(page, BACK_MS, `back ${String(n)}`, () =>
+      page.evaluate(() => {
+        const button = Array.from(document.querySelectorAll('.direction-bar button')).find(
+          (b) => b.textContent.trim() === 'Back to stage',
+        );
+        if (!(button instanceof HTMLElement)) throw new Error('no Back to stage button');
+        button.click();
+      }),
+    );
     lines.push(row('back', n, back));
     slows.push(...back.slow.map((s) => `- back, case ${String(n)}: ${s}`));
     await page.waitForTimeout(500 + i);

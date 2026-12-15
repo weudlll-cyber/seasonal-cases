@@ -216,8 +216,14 @@ button.case-body {
   cursor: pointer;
 }
 
-button.case-body:hover,
-button.case-body:focus-visible {
+/* A holder's case that may not be selected now (a step after "Select"): the same button, so that nothing is
+   drawn anew when the step changes; it only stops looking like one. */
+button.case-body:disabled {
+  cursor: default;
+}
+
+button.case-body:not(:disabled):hover,
+button.case-body:not(:disabled):focus-visible {
   outline: 3px solid var(--sk-color-accent);
   outline-offset: 2px;
 }

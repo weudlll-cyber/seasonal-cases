@@ -953,3 +953,11 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   the same show. The card and the development form are not rendered there (React knows the view), not drawn and then hidden
   by CSS. The header's development
   sign-in stays.
+- **D169 — Covers that show only for a while stay (owner, 2026-12-15).** These covers stay as they are, because they
+  show only for a while: an opened case's artifact beside and touching its own number; the opened lid's lip over a
+  number while it moves; the "See the result" button over a name while it appears; the prize band "Prize N · case N
+  · name" over numbers and names during play. Of the covers, before D169 only the owner plate and the prize cards
+  at the ceremony's end were decided (D162). BACKLOG 143 is closed for these kinds.
+- **D170 — The development guest page stays (owner, 2026-12-15).** In the development build, a guest's start page at
+  1280x630 without the board scrolls under the development sign-in form; it stays as it is. A production build has
+  no such form. BACKLOG 144 is closed.
