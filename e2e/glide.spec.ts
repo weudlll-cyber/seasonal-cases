@@ -137,7 +137,7 @@ const row = (label: string, n: number, l: Leg): string =>
 test('the glide', async ({ page, browser }) => {
   test.skip(OUT === '', 'SK_GLIDE_OUT names the file for the numbers');
   test.setTimeout(900_000);
-  const size = OWNER_WINDOWS[0];
+  const size = OWNER_WINDOWS[Number(process.env['SK_GLIDE_WINDOW'] ?? '0')];
   if (size === undefined) throw new Error('no owner window');
   await setWindow(page, size);
   await signInApi(page.request, 'Mia', 'organiser');

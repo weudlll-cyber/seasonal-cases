@@ -14,7 +14,14 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   "All shows" appears with the current show, not before it.
 - **Registration board:** a rank stands on a line of its own.
 
-## Unreleased on `fix/sc-n67` (kit v0.64.0, D162 to D166; not merged)
+## Unreleased on `fix/sc-n67` (kit v0.64.0, D162 to D168; not merged)
+
+- **Stage, a prize case at the front:** the screen no longer shrinks to 60 % and the rows are no longer planned twice
+  (1.1 s each, no frame drawn): the flight's trail lay outside the stage and the kit's fit counted it; the stage clips
+  sideways for the fit too (`overflow-x: clip`). Cases 14, 27 and 29 of the Quick Test seed `sc-n32-30` glide like the
+  others (BACKLOG 137).
+- **Start page, a guest beside the board:** the card and the development form are not rendered there (D168), not
+  hidden by CSS.
 
 - **Result page:** every cell of the reveal grid has the same height: number, gem and, for a prize, the gold ring;
   no artifact's name stands in a cell (D163).

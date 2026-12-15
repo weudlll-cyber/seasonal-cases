@@ -320,6 +320,9 @@ env SK_GLIDE_OUT=C:/Users/weudl/seasonal-cases/.local/logs/<task>-glide.md pnpm 
   a table per flight (frames, interval median and 95th percentile, longest, over 33 and 50 ms, long tasks, the
   machine's busy share) with a line on how busy the machine was at rest first. Read that line before the table: a
   run beside another game's work is not a measurement of the game (SC-N67: 31 to 49 % at rest).
+- `SK_GLIDE_WINDOW=1` takes the second owner window (1279x663; 0 is the default). A case that draws no frame for
+  seconds shows as 13 to 16 frames in its `there` row; find its cause by logging what sets `--fit` (a fit that
+  changes at the selection was the SC-N68 cause) before reading the planner.
 - `SK_GLIDE_CASES=14,22` narrows it to those cases; `SK_GLIDE_TRACE=<file>.json` records Chromium's timeline, and a
   scratch script lists its longest events by thread (the main thread's `FunctionCall` args name the function).
 - About 3 min. One game's test at a time; the dev server and the preview's client stopped first (11).

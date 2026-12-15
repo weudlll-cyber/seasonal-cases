@@ -175,9 +175,15 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   The owner's answers of 2026-12-15 are D162 to D166: the owner plate, the ceremony's names and the studio emblem
   stay; the result grid's cells are all one height (`Result.tsx`, `result.css`); the stage and the result page say
   "Loading…" (`.page-loading`); a guest's sign-in box beside the board is whole (`AccountEntry.tsx` one link row,
-  `shell.css` the column's rows). Measured, not fixed: the glide's stand-still (BACKLOG 137,
-  `docs/notes/glide-2026-12-15.md`), and not fixable without a rule change: the front case over case 18 at 24 cases
-  (138). Kit measurements: 139, 140. Renovate's minor and patch updates taken without Node 26 (141).
+  `shell.css` the column's rows). Renovate's minor and patch updates taken without Node 26 (141). Kit measurements:
+  139, 140.
+- **SC-N68 (2026-12-15):** the same branch. The glide's stand-still of cases 14, 27 and 29 (BACKLOG 137, closed): the
+  cause was not the planner's cost but its trigger. A prize case's flight trail (golden dots, `travel.ts`) lies out to
+  x = 1659 of a 1280 window; the stage hid it with `contain: paint`, but the kit's fit reads a fixed part's scroll
+  width, so `--fit` went 1 to 0.6 while the case stood at the front and the rows were planned twice (1.1 s each, no
+  frame drawn). `.stage` has `overflow-x: clip` (`stage.css`, pinned by `stageClip.test.ts`); the kit measurement is
+  BACKLOG 142. D167: the front case over case 18 stays (138, closed). D168: a guest's card and development form are
+  not rendered beside the board (`StartPage.tsx`), no CSS hiding.
 - **SC-N66 (2026-12-15):** `1.3.0`, kit v0.64.0; PR #8 is merged into `master`. The known faults at the owner's
   three windows are fixed (prize row and plaques, the owner badge's moment, the start page for a guest and while
   loading, the board's rank line). The working routine is D160: after a change the touched files' tests and the
@@ -540,19 +546,10 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 
 ## Needs the owner's word
 
-- **SC-N67, what is left, each with a proposal:**
-  1. At 24 cases at 1280x630 at 150 % the front case stands over case 18, so its number is not seen (BACKLOG 138):
-     the front row is full, because every plate keeps its ten characters (D133). Proposal: a row case's plate needs
-     its ten characters only once an owner is shown on it, so the row can part for the front case while owners are
-     still unknown; or accept that the front case covers one case (D131 allows it).
-  2. A guest beside the board no longer sees the show's card or the development form in the left column: the
-     lobby's first row names the same show and the header has the development sign-in (five fixed identities; a
-     free name, role and rank need the page's form, which shows wherever there is no board). Proposal: keep it so;
-     the card stays on a phone and wherever there is no board.
-  3. The glide's stand-still of 1.9 to 2.9 s on selecting case 14, 27 or 29 (BACKLOG 137) is a planner search in one
-     frame; fixing it is work on `useArenaLayout.ts`, not a visual choice. Proposal: do it as its own task.
-  4. The measure of the glide itself was made beside other programs' work (31 to 49 % busy at rest). Proposal: a
-     run at a quiet moment of the owner's choosing (HOW-TO-CHECK 26) before any fix is judged by its numbers.
+- **SC-N68, what is left, each with a proposal:** the `coveredParts` kinds of the played run that nobody has
+  decided (listed with their pictures in the SC-N68 report and in BACKLOG 143); the glide's numbers were taken at 20
+  to 49 % machine load, never quiet (`docs/notes/glide-2026-12-15.md`). Proposal: a run at a quiet moment of the
+  owner's choosing (HOW-TO-CHECK 26) if the numbers matter; the cause is gone either way.
 
 - **SC-N62, forks taken, each to be confirmed or changed:** unticking "Auto" drops the waiting step at once
   (the step on screen stays); an opened case's symbol turns grey with its case; a revealed owner's plate takes at

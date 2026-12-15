@@ -228,8 +228,9 @@ textarea {
 
 /* A guest of local mode beside the board (D165): the column is the sign-in box and the lobby. The box takes the
    height of its content, down to what the lobby's two rows leave it; only a form taller than that (creating an
-   account) scrolls in it, with the kit's "More below". The card and the development form are not drawn here: the
-   lobby's first row names the same show, and the header has the development sign-in. */
+   account) scrolls in it, with the kit's "More below". The card and the development form are not rendered here
+   (D168, ../screens/StartPage.tsx `TopBlock`): the lobby's first row names the same show, and the header has the
+   development sign-in. */
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen):has(> .start-top.has-forms) {
   /* The lobby's least is a token's multiple, never its content: a long show list must not squeeze the box
      (CI, 1366x768, five shows: the lobby's min-content took the whole column and the box scrolled away). Its
@@ -240,14 +241,6 @@ textarea {
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .start-top.has-forms {
   min-height: 0;
   overflow-y: auto;
-}
-
-:root[data-sk-view='desktop']
-  .shell
-  .start-page:has(.board-screen)
-  > .start-top.has-forms
-  > :not(.account-entry) {
-  display: none;
 }
 
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .lobby {

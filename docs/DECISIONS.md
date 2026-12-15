@@ -945,3 +945,11 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   1279x663 at 150 % and at 390x844.
 - **D166 — The glide stutter is measured first (owner, 2026-12-15).** It is measured on an unloaded machine
   before anything is changed; the numbers go to `docs/notes`.
+- **D167 — The front case may stand over another case's number (owner, 2026-12-15).** The case that comes to
+  the front when opened may stand over another case's number (case 18 at 24 cases, 1280x630) for as long as it
+  stands in front, as the owner plate does (D162). No planner rule changes.
+- **D168 — A guest's column beside the board (owner, 2026-12-15).** On a PC with a board, a guest's column holds
+  the sign-in box and the lobby; the current show's card is not drawn there, because the lobby's first row names
+  the same show. The card and the development form are not rendered there (React knows the view), not drawn and then hidden
+  by CSS. The header's development
+  sign-in stays.

@@ -12,11 +12,12 @@
  *                 server's claim. The card has no countdown: shows have no start time yet, so no
  *                 `opensIn` is passed (kit v0.22.0). Everything shown comes from the feed; the lobby waits
  *                 for the current show. The top block is the kit's ScrollBox: on a PC with a board a
- *                 guest's column is the sign-in box and the lobby, the box whole (D165, ../shell/shell.css).
+ *                 guest's column is the sign-in box and the lobby, the box whole (D165, ../shell/shell.css); the card
+ *                 and the development form are not rendered there (D168).
  * Depends on:     @seasonal/kit/react, @sc/contracts, ../account/AccountEntry.js, ../lib/*,
  *                 ../board/*, ./BrandLogo.js, ./Lobby.js, ./SignIn.js
  */
-import { ScrollBox, StartCard, useScrollTabStop } from '@seasonal/kit/react';
+import { ScrollBox, StartCard, useDockView, useScrollTabStop } from '@seasonal/kit/react';
 import { counted, type Me, type PublicShowView } from '@sc/contracts';
 import { lazy, Suspense } from 'react';
 
@@ -122,6 +123,21 @@ function ShowCard({ show }: { show: PublicShowView }) {
   );
 }
 
+/** The current show's card, or the line that there is none; `hidden`: not rendered (D168). */
+function CurrentShow(props: {
+  show: PublicShowView | null;
+  showId: string | null | undefined;
+  hidden: boolean;
+}) {
+  const { show, showId, hidden } = props;
+  return (
+    <>
+      {showId === null && <p className="sk-panel">There is no show yet.</p>}
+      {show !== null && !hidden && <ShowCard show={show} />}
+    </>
+  );
+}
+
 /** A signed-in player's pick while registration is open; the server checks both again. */
 function useClaim(me: Me | null, show: PublicShowView | null) {
   const action = useAction();
@@ -147,13 +163,21 @@ function TopBlock(
 ) {
   const { me, mode, show, showId, onSignIn, onEnter } = props;
   const localGuest = me === null && mode.mode === 'local';
+  // A guest's column beside the board holds the sign-in box and the lobby only (D168): the lobby's first row names
+  // the same show and the header has the development sign-in, so neither is drawn there. The same condition as the
+  // grid in ../shell/shell.css (a PC, the board shown while registration is open).
+  const besideBoard = useDockView() === 'desktop' && show?.state === 'registration';
+  const alone = localGuest && besideBoard;
   const box = useScrollTabStop(undefined, 'Sign in and the show');
   return (
     <ScrollBox className={localGuest ? 'start-top has-forms' : 'start-top'} boxRef={box}>
-      {localGuest && <AccountEntry onEnter={onEnter} />}
-      {localGuest && mode.dev && onSignIn !== undefined && <DevSignInForm onSignIn={onSignIn} />}
-      {showId === null && <p className="sk-panel">There is no show yet.</p>}
-      {show !== null && <ShowCard show={show} />}
+      {localGuest && (
+        <>
+          <AccountEntry onEnter={onEnter} />
+          {!alone && mode.dev && onSignIn !== undefined && <DevSignInForm onSignIn={onSignIn} />}
+        </>
+      )}
+      <CurrentShow show={show} showId={showId} hidden={alone} />
     </ScrollBox>
   );
 }
