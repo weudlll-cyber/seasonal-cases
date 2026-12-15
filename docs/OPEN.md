@@ -2,7 +2,7 @@
 
 A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
 
-- **Now:** version `1.3.0` on master with kit v0.64.0 (PR #8 merged 2026-12-15, D161). SC-N66 fixed the known
+- **Now:** version `1.3.0` on master with kit v0.64.0 (this branch: v0.64.1; PR #8 merged 2026-12-15, D161). SC-N66 fixed the known
   faults at the owner's three windows; what is left there waits for the owner's word (HANDOVER "Needs the
   owner's word") or lies in the kit. The releases between `1.1.0` and here are in
   [CHANGELOG.md](../CHANGELOG.md). The first show on a server is next after it (docs/RELEASING.md).
