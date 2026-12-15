@@ -453,7 +453,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.64.0, newest v0.64.0, current` (`pnpm kit:check`, 2026-12-15, SC-N67; v0.64.0 is
+- **Kit:** `kit: pinned v0.64.0, newest v0.64.0, current` (`pnpm kit:check`, 2026-12-15, SC-N68; v0.64.0 is
   adopted, in place of v0.63.2; v0.63.2 in place of v0.63.1; v0.63.0 is adopted; v0.62.0 and v0.61.0 are adopted; v0.60.6 is adopted (SC-N57);
   v0.60.5 is adopted (SC-N54 entry); v0.60.4 is adopted (SC-N53 entry, D141); v0.60.3 is adopted (SC-N52 entry, D140); v0.60.2 is adopted (SC-N50 entry); v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is
@@ -547,7 +547,7 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 ## Needs the owner's word
 
 - **SC-N68, what is left, each with a proposal:** the `coveredParts` kinds of the played run that nobody has
-  decided (listed with their pictures in the SC-N68 report and in BACKLOG 143); the glide's numbers were taken at 20
+  decided (BACKLOG 143, pictures in `SeasonalPlay/cases/kinds/`) and the development guest page's cut card (144); the glide's numbers were taken at 20
   to 49 % machine load, never quiet (`docs/notes/glide-2026-12-15.md`). Proposal: a run at a quiet moment of the
   owner's choosing (HOW-TO-CHECK 26) if the numbers matter; the cause is gone either way.
 
