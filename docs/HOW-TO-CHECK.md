@@ -310,6 +310,21 @@ env SK_SHOTS=C:/Users/weudl/seasonal-cases/.local/screens/<topic> SK_SCREENS=res
   (11), the badge of the run's own server is the head's as it starts it.
 - One game's test at a time on this PC. No played match and no full sweep for a change.
 
+### 26. The cases' glide (frame timing and the machine's load)
+
+```sh
+env SK_GLIDE_OUT=C:/Users/weudl/seasonal-cases/.local/logs/<task>-glide.md pnpm e2e --project=screens e2e/glide.spec.ts --headed --reporter=dot > .local/logs/<task>-glide-run.txt 2>&1
+```
+
+- Ten cases, each a flight there and back, at 1280x630 at 150 %, seed `sc-n32-30` (BACKLOG 103, D166). The file is
+  a table per flight (frames, interval median and 95th percentile, longest, over 33 and 50 ms, long tasks, the
+  machine's busy share) with a line on how busy the machine was at rest first. Read that line before the table: a
+  run beside another game's work is not a measurement of the game (SC-N67: 31 to 49 % at rest).
+- `SK_GLIDE_CASES=14,22` narrows it to those cases; `SK_GLIDE_TRACE=<file>.json` records Chromium's timeline, and a
+  scratch script lists its longest events by thread (the main thread's `FunctionCall` args name the function).
+- About 3 min. One game's test at a time; the dev server and the preview's client stopped first (11).
+- Verified 2026-12-15 (the SC-N67 runs, `docs/notes/glide-2026-12-15.md`).
+
 ## The servers on this PC
 
 The owner's development servers and the preview run hidden in the background (a tool's background

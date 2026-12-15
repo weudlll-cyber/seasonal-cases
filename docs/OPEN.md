@@ -9,6 +9,9 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
   Built: website mode, the docked chat, PostgreSQL, standalone accounts with 2FA, roles, ranks,
   lobby, "My matches", the settings catalogue, the chronicle (BACKLOG 1, 2, 3, 5, 6, 8, 9, 17, 18,
   21, 28, closed).
+- **SC-N67 (branch `fix/sc-n67`, not merged):** the owner's answers of 2026-12-15 are built (D162 to D166: equal result cells,
+  "Loading…", the guest's sign-in box whole). Open: the glide's stand-still (BACKLOG 137), the front case over case 18
+  at 24 cases (138, owner), two kit measurements (139, 140), Renovate's Node 26 and TypeScript 7 (141).
 - **The website's side:** the slug `cases` on the website (BACKLOG 27).
 - **The owner's word:** viewer participation beyond the applause (BACKLOG 10); `e2e` is a
   required check since 2026-11-22 (BACKLOG 22, closed); the security review's questions are decided and built (BACKLOG 29, 30, 37, closed). Decided 2026-11-22: the gem, the logo
