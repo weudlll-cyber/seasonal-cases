@@ -13,7 +13,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, endEarly, openShow, quickTestSealing, signInUi, OWN_PAGE } from './helpers.js';
+import { direct, endEarly, openShow, quickTestSealing, signIn, OWN_PAGE } from './helpers.js';
 
 const SEED = 'sc-n1-01';
 const STEPS = ['Open', 'Owner', 'Back to stage'] as const;
@@ -78,7 +78,7 @@ test('journey 1: Quick Test, four cases through the three steps, hand-over, veri
     throw new Error('the replayed sealing is incomplete');
   }
 
-  await signInUi(page, 'Ada', 'admin');
+  await signIn(page, 'Ada', 'admin');
   await page.goto('/admin');
   // While the header is unfolded it shows no "Menu" button beside its links (the order of the
   // kit's stylesheets, apps/web/src/main.tsx). Whether it folds is the kit's measure: an admin's
@@ -111,7 +111,7 @@ test('journey 1: Quick Test, four cases through the three steps, hand-over, veri
   // A second organiser watches the stage in a second context; the direction goes to him.
   const other = await browser.newContext();
   const noah = await other.newPage();
-  await signInUi(noah, 'Noah', 'organiser');
+  await signIn(noah, 'Noah', 'organiser');
   await noah.goto('/show');
   await expect(noah.locator('.stage-screen')).toBeVisible();
   await expect(noah.getByRole('navigation', { name: 'Direction' })).toHaveCount(0);

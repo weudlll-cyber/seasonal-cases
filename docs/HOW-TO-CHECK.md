@@ -357,7 +357,9 @@ curl -s http://127.0.0.1:3970/healthz
 
 - In a development build the start page offers the development sign-in (`apps/server/src/devRoutes.ts`):
   any name, a role (viewer, player, organiser, admin) and a rank; the same name and role is the same
-  account. Development mode only (`SC_DEV=1`); website mode and production answer 404.
+  account. Development mode only (`SC_DEV=1`); website mode and production answer 404. For a guest on a PC
+  the form is not drawn while a registration board stands beside it (D165): a browser test signs in with
+  `signIn` in `e2e/helpers.ts` (the route, then the start page), the owner by hand with the header's "Dev sign-in".
 - A standalone account becomes an admin on the development database with
   `pnpm dev:sc admin promote <name>` (its sessions end; it writes the development database: only on
   the owner's word). An admin sets up 2FA before the accounts and settings open (README).

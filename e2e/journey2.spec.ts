@@ -8,12 +8,12 @@
  */
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
-import { boardCase, openShow, signInApi, signInUi, OWN_PAGE } from './helpers.js';
+import { boardCase, openShow, signInApi, signIn, OWN_PAGE } from './helpers.js';
 
 async function player(browser: Browser, name: string, rank: number): Promise<Page> {
   const context = await browser.newContext();
   const page = await context.newPage();
-  await signInUi(page, name, 'player', rank);
+  await signIn(page, name, 'player', rank);
   return page;
 }
 

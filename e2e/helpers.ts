@@ -16,14 +16,14 @@ import { seededRandom } from '@sc/domain';
 
 export type Role = 'player' | 'organiser' | 'admin';
 
-/** Signs in through the lobby's development sign-in form. */
-export async function signInUi(page: Page, name: string, role: Role, rank = 0): Promise<void> {
+/**
+ * Signs the page's context in through the development route and opens the start page, where the header
+ * says who is signed in. The start page's own development form is not used: beside a registration board it
+ * is not drawn for a guest (D165), so a journey cannot depend on it.
+ */
+export async function signIn(page: Page, name: string, role: Role, rank = 0): Promise<void> {
+  await signInApi(page.request, name, role, rank);
   await page.goto('/');
-  const form = page.getByRole('form', { name: 'Development sign-in' });
-  await form.getByLabel('Name').fill(name);
-  await form.getByLabel('Role').selectOption(role);
-  await form.getByLabel('Rank').selectOption(String(rank));
-  await form.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByTestId('signed-in-as')).toContainText(name);
 }
 

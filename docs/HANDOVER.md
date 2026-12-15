@@ -546,8 +546,9 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
      its ten characters only once an owner is shown on it, so the row can part for the front case while owners are
      still unknown; or accept that the front case covers one case (D131 allows it).
   2. A guest beside the board no longer sees the show's card or the development form in the left column: the
-     lobby's first row names the same show and the header has the development sign-in. Proposal: keep it so; the
-     card stays on a phone and wherever there is no board.
+     lobby's first row names the same show and the header has the development sign-in (five fixed identities; a
+     free name, role and rank need the page's form, which shows wherever there is no board). Proposal: keep it so;
+     the card stays on a phone and wherever there is no board.
   3. The glide's stand-still of 1.9 to 2.9 s on selecting case 14, 27 or 29 (BACKLOG 137) is a planner search in one
      frame; fixing it is work on `useArenaLayout.ts`, not a visual choice. Proposal: do it as its own task.
   4. The measure of the glide itself was made beside other programs' work (31 to 49 % busy at rest). Proposal: a
