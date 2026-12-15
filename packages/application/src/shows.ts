@@ -32,6 +32,8 @@ export type Outcome =
   | { readonly ok: false; readonly error: string; readonly notFound: boolean };
 
 export interface ShowSetup {
+  // The show's own name; empty or missing: the screens name it by its season (D137).
+  readonly name?: string;
   readonly cases: number;
   readonly winners: number;
   readonly labels: readonly string[];
@@ -68,6 +70,7 @@ export interface ShowService {
   select(showId: string, by: string, caseNumber: number): Outcome;
   step(showId: string, by: string, step: Step): Outcome;
   handOver(showId: string, by: string, to: Actor): Outcome;
+  takeOver(showId: string, by: Actor): Outcome;
   endShow(showId: string, by: string): Outcome;
   quickTest(setup: ShowSetup & { readonly seed: string }, organiser: Actor): Outcome;
   /**
@@ -161,6 +164,7 @@ export function createShowService(deps: ShowDeps): ShowService {
     select: (id, by, caseNumber) => run(id, (at) => ({ type: 'select', at, by, caseNumber })),
     step: (id, by, step) => run(id, (at) => ({ type: 'step', at, by, step })),
     handOver: (id, by, to) => run(id, (at) => ({ type: 'handOver', at, by, to })),
+    takeOver: (id, by) => run(id, (at) => ({ type: 'takeOver', at, by })),
     endShow: (id, by) => run(id, (at) => ({ type: 'end', at, by })),
     quickTest: ({ seed, ...setup }, organiser) =>
       quickTest(service, setup, organiser, random.seeded(seed)),

@@ -43,7 +43,7 @@ const IDENTITIES: readonly { as: string; label: string; request: SignInRequest }
   },
 ];
 
-export const QUICK_TEST_PATH = '/admin';
+const QUICK_TEST_PATH = '/admin';
 
 /** After the header's links: the way to the Quick Test. */
 export function QuickTestLink(): ReactElement {

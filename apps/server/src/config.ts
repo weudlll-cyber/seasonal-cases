@@ -20,8 +20,10 @@
  *                   a server that mails outside development), SC_TRUSTED_PROXIES (default this
  *                   machine).
  *                 - Tests only: SC_TEST_PLAIN_COOKIE=1 with NODE_ENV=test, refused otherwise.
- * Depends on:     node:crypto, node:fs, node:url, ./configRead.js, ./mail.js (types)
+ *                 The build badge is read here too: the package version and the checkout's commit.
+ * Depends on:     node:child_process, node:crypto, node:fs, node:url, ./configRead.js, ./mail.js (types)
  */
+import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -29,9 +31,9 @@ import { fileURLToPath } from 'node:url';
 import { EnvReader } from './configRead.js';
 import type { SmtpConfig } from './mail.js';
 
-export type Mode = 'local' | 'website';
+type Mode = 'local' | 'website';
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug'] as const;
-export type LogLevel = (typeof LOG_LEVELS)[number];
+type LogLevel = (typeof LOG_LEVELS)[number];
 
 export interface WebsiteConfig {
   readonly trustedProxies: readonly string[];
@@ -55,6 +57,8 @@ export interface ServerConfig {
   readonly dev: boolean;
   readonly production: boolean;
   readonly version: string;
+  // The checkout's commit at the start, for /healthz; `unknown` where there is no git (the built image).
+  readonly commit: string;
   readonly logLevel: LogLevel;
   readonly dataDir: string;
   readonly database: { readonly url: string; readonly keyHex: string } | null;
@@ -85,6 +89,15 @@ const COOKIE_SECRET_MIN = 32;
 
 const version = (): string =>
   (JSON.parse(readFileSync(`${ROOT}package.json`, 'utf8')) as { version: string }).version;
+
+function commit(): string {
+  try {
+    const found = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, stdio: 'pipe' });
+    return found.toString().trim();
+  } catch {
+    return 'unknown';
+  }
+}
 
 function websiteFrom(read: EnvReader): WebsiteConfig {
   const need = 'website mode';
@@ -250,6 +263,7 @@ export function configFrom(env: NodeJS.ProcessEnv): ServerConfig {
     host: hostFrom(read),
     basePath: basics.mode === 'website' ? `/games/${GAME_SLUG}/` : '/',
     version: version(),
+    commit: commit(),
     ...runtimeFrom(read, basics),
     database,
     cookieSecret: cookieSecretFrom(read, basics.production),

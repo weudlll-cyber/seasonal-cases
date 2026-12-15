@@ -108,7 +108,13 @@ export function accountRoutes(ctx: Ctx): void {
     const me = await signedIn(ctx, request);
     return shows
       .list()
-      .map((model) => matchOf(model, publicView(model, auth.directory.lookup), me.id))
+      .map((model) =>
+        matchOf(
+          model,
+          publicView(model, auth.directory.lookup, { id: me.id, direction: false }),
+          me.id,
+        ),
+      )
       .filter((m): m is Match => m !== null);
   });
 }

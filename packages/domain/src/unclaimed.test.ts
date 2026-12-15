@@ -39,7 +39,7 @@ describe('unclaimed cases', () => {
   it('are sealed like any other: every case gets an artifact, only case 1 an owner', () => {
     const show = liveWithUnclaimed();
     expect(show.model().sealing?.assignment).toHaveLength(4);
-    const view = publicView(show.model());
+    const view = publicView(show.model(), undefined, { id: 'ana', direction: false });
     expect(view.cases.map((c) => c.ownerName)).toEqual(['Ana', null, null, null]);
     expect(view.cases.map((c) => c.ownerId)).toEqual(['ana', null, null, null]);
   });

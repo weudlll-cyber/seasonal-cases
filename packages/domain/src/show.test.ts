@@ -170,6 +170,28 @@ describe('live: the direction holder and the three steps', () => {
     expect(show.refused({ type: 'step', at: at(), by: MOD2.id, step: 'open' })).toMatch(/ended/);
   });
 
+  it('lets another organiser take the direction, which the former holder then lacks (D111)', () => {
+    const show = liveShow();
+    // The holder has it already; the take-over names the one who takes it.
+    expect(show.refused({ type: 'takeOver', at: at(), by: MOD })).toMatch(/already/);
+    show.run({ type: 'takeOver', at: at(), by: MOD2 });
+    expect(show.model().holder?.id).toBe(MOD2.id);
+    expect(show.refused({ type: 'select', at: at(), by: MOD.id, caseNumber: 1 })).toMatch(/holder/);
+    show.run({ type: 'select', at: at(), by: MOD2.id, caseNumber: 1 });
+    // The former holder may take it back; the log folds to the same state.
+    show.run({ type: 'takeOver', at: at(), by: MOD });
+    expect(show.model().holder?.id).toBe(MOD.id);
+    expect(foldShow(show.events)).toEqual(show.model());
+  });
+
+  it('takes the direction only of a live show', () => {
+    const show = newShow(12, 3, ['Gold']);
+    expect(show.refused({ type: 'takeOver', at: at(), by: MOD2 })).toMatch(/not live/);
+    const live = liveShow();
+    live.run({ type: 'end', at: at(), by: MOD.id });
+    expect(live.refused({ type: 'takeOver', at: at(), by: MOD2 })).toMatch(/ended/);
+  });
+
   it('rebuilds the same state from the event log', () => {
     const show = liveShow();
     reveal(show, caseWith(show, 'prize-1'));

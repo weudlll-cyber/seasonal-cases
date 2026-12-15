@@ -4,7 +4,7 @@
  *
  * Responsibility: an organiser member (may host) signs in through the website and opens a show;
  *                 a member signs in the same way, sees the back link, the docked chat frame and
- *                 their step badge, and may pick a case; a guest sees the same show with the
+ *                 their step badge and the website's own figure, and may pick a case; a guest sees the same show with the
  *                 back link and a "Sign in" through the website, and no case to pick. On the
  *                 result the website's shared call shows only while it is live, with "Back to
  *                 the call" (D91).
@@ -12,9 +12,11 @@
  */
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
+import { figureSvg, parseFigure } from '@seasonal/kit';
+
 import { endEarly, openMenu, OWN_PAGE } from './helpers.js';
-import { gameAt, startSite, type WebsiteStandIn } from './standIn.js';
-import { STEP_ICON } from './stubShared.js';
+import { gameAt, sayOnSharedCall, startSite, type WebsiteStandIn } from './standIn.js';
+import { ANA_FIGURE, STEP_ICON } from './stubShared.js';
 
 let site: WebsiteStandIn;
 let GAME = '';
@@ -48,17 +50,10 @@ async function sharedCallOnTheResult(page: Page, result: string): Promise<void> 
   await expect(view.getByText('call (stand-in)')).toBeAttached();
   await expect(slot).toBeHidden();
   await expect(back).toHaveCount(0);
-  const say = (type: string, fields: object) =>
-    view.locator('body').evaluate(
-      (_body, [kind, more]) => {
-        (window as unknown as { say: (k: unknown, m: unknown) => void }).say(kind, more);
-      },
-      [type, fields] as const,
-    );
-  await say('ready', { call: 7, status: 'live', signedIn: true });
+  await sayOnSharedCall(page, 'ready', { call: 7, status: 'live', signedIn: true });
   await expect(slot).toBeVisible();
   await expect(back).toHaveAttribute('href', '/calls/7');
-  await say('ended', { reason: 'unshared' });
+  await sayOnSharedCall(page, 'ended', { reason: 'unshared' });
   await expect(slot).toBeHidden();
   await expect(back).toHaveCount(0);
 }
@@ -103,6 +98,15 @@ test('journey 4: website sign-in, back link, docked chat, badges; a guest only w
   await expect(ana.locator('.board-case[data-case="3"] .sk-step')).toHaveAttribute(
     'src',
     STEP_ICON,
+  );
+  // The website's own figure for the member reaches the page (kit K161): drawn beside the holder's
+  // name, as the kit draws that code (not the random figure of the member's id).
+  const sent = parseFigure(ANA_FIGURE);
+  if (sent === undefined) throw new Error('the stand-in member has no valid figure');
+  const drawn = `data:image/svg+xml,${encodeURIComponent(figureSvg(sent, { view: 'bust' }))}`;
+  await expect(ana.locator('.board-case[data-case="3"] .player-figure')).toHaveAttribute(
+    'src',
+    drawn,
   );
 
   const guest = await browser.newContext();

@@ -25,7 +25,7 @@ export function Opening({ show, onBegin }: OpeningProps) {
   const action = useAction();
   return (
     <section className="opening" aria-label="Opening">
-      <h2 className="opening-title show-font">Seasonal Cases</h2>
+      <h2 className="opening-title show-font">{show.name === '' ? 'Seasonal Cases' : show.name}</h2>
       <p className="opening-facts">
         {counted(show.caseCount, 'case')} · {counted(show.winnerCount, 'prize')}
       </p>

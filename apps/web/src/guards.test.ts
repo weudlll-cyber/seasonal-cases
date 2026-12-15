@@ -36,6 +36,11 @@ const pairs = [
   // The kit's controls: a disabled button or field, and its danger button on a card.
   { text: '--sk-color-text-muted', on: ['--sk-color-surface-2'] },
   { text: '--sk-color-on-solid', on: ['--sk-color-solid'] },
+  // The "No prize" pill (./stage/front.css `.centre-meaning.is-blank`).
+  {
+    text: '--sk-color-text',
+    on: ['color-mix(in srgb, var(--sk-color-text) 18%, var(--sk-color-surface))'],
+  },
   ...SEASONS.map((season) => ({ text: '--sk-color-on-season', on: [season] })),
 ];
 

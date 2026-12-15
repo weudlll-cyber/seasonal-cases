@@ -1,0 +1,244 @@
+/**
+ * @file   apps/web/src/stage/useArenaLayout.ts
+ * @brief  Measures the stage's arena and returns the plan: where each case sits, how wide a case is, how
+ *         wide the case at the front is, and on a PC the stage set the rows stand on.
+ *
+ * Responsibility: hand what the screen is now (./arenaReading.ts) to the plan (./rowsPlan.ts on a PC, D126;
+ *                 ./phonePlan.ts on a phone, D118), give the front case's width to ./front.css as
+ *                 `--front-cw` on the stage (on a PC also its column's place, `--front-bottom`, and the
+ *                 owner tag's box, `--tag-bottom`, `--tag-end`, `--tag-width`, D131), set the chat strip as much lower as the plan needs (D143, ./chatRoom.ts), and plan
+ *                 again whenever any of it changes (a resize, the fit scale, the root font, `extra` plate levels for
+ *                 ./useStandingPlates.ts). The plan needs no measuring of
+ *                 the cases themselves: a case's box follows from its size. A PC plan has two sets of spots, idle and
+ *                 held (the back row stays, the front row makes room for the case at the front only where the floor in
+ *                 front of it is not enough, D131), and the hook returns the one the stage's step asks for (D119), with
+ *                 both for the plates. Returns the spots in px, the arena's height, the size to set as `--token`, and on
+ *                 a phone the rows' shelves; null where nothing can be measured (a test's DOM has no size), so the
+ *                 cases then stand in the middle.
+ * Depends on:     react, @sc/ui, ./chatRoom.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
+ *                 ./arenaReading.js, ./frontBox.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js, ./stageMarks.js
+ */
+import { useDockView } from '@seasonal/kit/react';
+import { onNextFrame } from '@sc/ui';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
+
+import type { Layout, Spot } from './spots.js';
+import { read, type Reading } from './arenaReading.js';
+import { FRONT_LEAST, preferredFront } from './frontBox.js';
+import { planPhone } from './phonePlan.js';
+import { PHONE_LEVELS, plateLevels } from './plateLevels.js';
+import type { PlateGround } from './useStandingPlates.js';
+import { boxOf, CASE_RATIO, widestPlate, type Box } from './caseBox.js';
+import { planWithChat } from './chatRoom.js';
+import type { RowsPlan } from './rowsPlan.js';
+import { giveChat, placeFront, placeTag } from './stageMarks.js';
+import type { StageShape } from './rowsShape.js';
+import type { TagBox } from './ownerTag.js';
+
+// A phone (the kit's view, `useDockView`): the rows scroll down with the screen; the front case stands over them in
+// the part of the screen in sight under the prize row (./stageParts.css), with its label and meaning
+// (about 150 px) and the owner's badge under it (about 96 px).
+const PHONE_EXTRAS = 150 + 96;
+
+export type ArenaLayout = Layout & {
+  // The value of `--token`: the case's stand width before the fit scale.
+  token: number;
+  // On a phone: each row's shelf, the y of the cases' feet (./phonePlan.ts); else null.
+  shelves: readonly number[] | null;
+  // What the owner plates are placed in (./useStandingPlates.ts).
+  ground: PlateGround;
+  // How many of the cases (the first ones) stand in the PC's back row; 0 on a phone.
+  back: number;
+  // The value of `--plate-h`: one plate line's height in px.
+  plateH: number;
+  // The picture's ratio (`--ratio`).
+  ratio: number;
+  // On a PC: the stage set the rows stand on (./StageSet.tsx); on a phone null.
+  shape: StageShape | null;
+  // The scrollbar's width kept free (the spots are shifted by half of it).
+  reserve: number;
+  // What the plan was made for, "width:height:fit" (px, the fit scale): the stage shows it as `data-plan`,
+  // so a browser test knows the plan in place is the one for the arena's box now (e2e/stageGeometry.ts).
+  planned: string;
+  // False where even the least case leaves an opened lid, the front case, a plate's ten characters, the
+  // screen or the owner tag without its room (./rowsPlan.ts `fits`, D128, D129); a phone's rows always fit.
+  // The stage shows it as `data-fits`.
+  fits: boolean;
+  // Why the cases are the size they are (./rowsPlan.ts `limit`, D133): the stage shows it as `data-limit`;
+  // null on a phone, whose size the shelves' pitch gives.
+  limit: RowsPlan['limit'] | null;
+};
+
+/** The two plans (idle: nothing at the front; held: a case at the front, D119), the front's width and,
+ * on a PC, its column's bottom (px above the arena's bottom). */
+type Unmarked = Omit<ArenaLayout, 'planned'>;
+interface Plans {
+  readonly idle: Unmarked;
+  readonly held: Unmarked;
+  readonly front: number;
+  readonly frontBottom: number | null;
+  // On a PC: the owner tag's box beside the front case (./ownerTag.ts), px from the arena's top left; else null.
+  readonly tag: TagBox | null;
+  // The arena's height the plans are made for, and what the chat strip gives of it (D143); a phone gives 0.
+  readonly height: number;
+  readonly give: number;
+}
+
+/** A plan's layout and the ground its owner plates stand in (./plateStand.ts): the spots and walls before the
+ * scrollbar's shift, the box, the planned levels; `back` the cases of the PC's back row (their plates are drawn over
+ * the front row). */
+function laid(
+  plan: {
+    spots: readonly Spot[];
+    height: number;
+    box: Box;
+    back: number;
+    levels: readonly number[];
+  },
+  r: Reading,
+): Pick<ArenaLayout, 'spots' | 'height' | 'ground' | 'plateH' | 'shelves' | 'reserve' | 'back'> {
+  const { spots, height, box, back, levels } = plan;
+  const room = { width: r.width, height, blocks: [] };
+  return {
+    spots,
+    height,
+    ground: { spots, box, room, levels, widest: widestPlate(r.fontPx, r.fit) },
+    plateH: box.plate,
+    shelves: null,
+    reserve: r.reserve,
+    back,
+  };
+}
+
+/** The phone's rows: one plan serves both, as the front case stands over the dimmed rows (D126). */
+function phonePlans(count: number, r: Reading, free: number, extra: number): Plans {
+  const preferred = preferredFront(r.fontPx, r.fit);
+  const phone = planPhone({ width: r.width, fontPx: r.fontPx, fit: r.fit, extra }, count);
+  const front = Math.min(preferred, Math.max(FRONT_LEAST, (free - PHONE_EXTRAS) / 1.25));
+  const box = boxOf(phone.size, r.fontPx, r.fit);
+  const widest = widestPlate(r.fontPx, r.fit);
+  const levels = plateLevels([phone.layout.spots], widest, PHONE_LEVELS + extra, extra);
+  const layout: Unmarked = {
+    ...laid({ ...phone.layout, box, back: 0, levels }, r),
+    shelves: phone.shelves,
+    token: phone.size / r.fit,
+    ratio: CASE_RATIO,
+    shape: null,
+    fits: true,
+    limit: null,
+  };
+  return {
+    idle: layout,
+    held: layout,
+    front,
+    frontBottom: null,
+    tag: null,
+    height: r.height,
+    give: 0,
+  };
+}
+
+/** The plans for `count` cases: each layout, the stand width as `--token`, the front case's width. */
+function planFor(count: number, reading: Reading, extra: number): Plans {
+  if (reading.free !== null) return phonePlans(count, reading, reading.free, extra);
+  const { plan, give } = planWithChat(
+    {
+      width: reading.width,
+      height: reading.height,
+      fontPx: reading.fontPx,
+      fit: reading.fit,
+      ratio: CASE_RATIO,
+      parts: reading.parts,
+      extra,
+    },
+    count,
+  );
+  const r = { ...reading, height: reading.height + give };
+  const common = {
+    token: plan.size / r.fit,
+    ratio: CASE_RATIO,
+    shape: plan.shape,
+    limit: plan.limit,
+  };
+  const at = { height: r.height, box: plan.box, back: plan.back, levels: plan.levels };
+  // Held, the plates keep their idle widths: the front case and the owner tag may lie over the dimmed rows'
+  // cases and plates, which are whole again when the case goes back (D131, 2026-12-08).
+  return {
+    idle: { ...laid({ ...at, spots: plan.idle }, r), ...common, fits: plan.fits },
+    held: { ...laid({ ...at, spots: plan.held }, r), ...common, fits: plan.fits },
+    front: plan.front,
+    frontBottom: plan.frontBottom,
+    tag: plan.tag,
+    height: r.height,
+    give,
+  };
+}
+
+/** The spots are centres in the arena's width less the scrollbar's: shifted by half of it. */
+const shifted = (l: Unmarked): Unmarked => ({
+  ...l,
+  spots: l.spots.map((s) => ({ x: s.x + l.reserve / 2, y: s.y })),
+});
+
+/** The layout for `count` cases: the idle plan, or while a case is at the front or on its way back (`held`) the
+ * plan that clears the front case's box. */
+export function useArenaLayout(
+  count: number,
+  held: boolean,
+  extra: number,
+): {
+  scroller: RefObject<HTMLDivElement | null>;
+  layout: ArenaLayout | null;
+  plans: { readonly idle: ArenaLayout; readonly held: ArenaLayout } | null;
+} {
+  const scroller = useRef<HTMLDivElement>(null);
+  const phone = useDockView() === 'phone';
+  const [plans, setPlans] = useState<{ idle: ArenaLayout; held: ArenaLayout } | null>(null);
+  const seen = useRef('');
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el === null) return undefined;
+    const lay = (): void => {
+      const reading = read(el, count, phone);
+      const key = `${reading?.key ?? ''}:${String(extra)}`;
+      if (reading === null || key === seen.current) return;
+      seen.current = key;
+      const made = planFor(count, reading, extra);
+      const { idle, held: heldPlan, front, frontBottom, tag, height, give } = made;
+      const stage = el.closest<HTMLElement>('.stage');
+      giveChat(stage, give);
+      placeFront(stage, front, frontBottom);
+      // The owner tag's place on a PC (./ownerBadge.css); a phone's stands under the front case.
+      if (stage !== null) placeTag(stage, tag, height);
+      const planned = `${String(reading.width)}:${String(height)}:${String(reading.fit)}`;
+      setPlans({ idle: { ...shifted(idle), planned }, held: { ...shifted(heldPlan), planned } });
+    };
+    lay();
+    // A test's DOM has neither a size nor a ResizeObserver.
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    // Planned on the next frame, never where the change is seen: inside a resize delivery it resizes what others
+    // observe (the strip, the kit header's pending fold), an RO loop (D145). Committed whole, not at React's turn (SC-N49).
+    const later = onNextFrame(() => {
+      flushSync(lay);
+    });
+    const observer = new ResizeObserver(later.ask);
+    observer.observe(el);
+    // The screen's own height changes the room a phone's arena and front case have.
+    const screen = el.closest('.stage-screen');
+    if (screen !== null) observer.observe(screen);
+    // The fit scale (`--fit`, the kit's `useFitScale`) is set on the screen's style and changes the
+    // cases' size without changing the arena's box: plan again when the style changes.
+    const styled = typeof MutationObserver === 'undefined' ? null : new MutationObserver(later.ask);
+    if (screen !== null) styled?.observe(screen, { attributes: true, attributeFilter: ['style'] });
+    return () => {
+      observer.disconnect();
+      later.cancel();
+      styled?.disconnect();
+      // Another screen keeps the kit's strip (D134); the stage that is left takes back what it gave.
+      giveChat(el.closest('.stage'), 0);
+      seen.current = '';
+    };
+  }, [count, phone, extra]);
+  return { scroller, layout: plans === null ? null : held ? plans.held : plans.idle, plans };
+}

@@ -165,7 +165,7 @@ test('axe finds nothing serious on any screen, light and dark, desktop and phone
   await page.waitForTimeout(1800);
   await audit(page, 'open');
   await direct(page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
-  await expect(page.locator('.lower-third')).toBeVisible();
+  await expect(page.locator('.owner-badge')).toBeVisible();
   await audit(page, 'owner');
 
   // The early-end question, where the layout puts it: under the stage, or in the bar's panel.

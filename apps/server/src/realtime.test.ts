@@ -107,6 +107,67 @@ describe('direction actions', () => {
   });
 });
 
+describe('taking over the direction (D111)', () => {
+  it('moves it to an organiser or admin at once, the holder connected or not', async () => {
+    harness = await startHarness();
+    const { id, mia } = await liveShow(harness);
+    const noah = await harness.signIn('Noah', 'organiser');
+    const ada = await harness.signIn('Ada', 'admin');
+    // Mia never opens a socket: the take-over needs no word from the holder.
+    const noahSocket = await harness.socket(noah.cookie);
+    await send(noahSocket, 'show:watch', { showId: id });
+    expect(await send(noahSocket, 'direction:takeOver', { showId: id })).toEqual({ ok: true });
+    expect(harness.server.shows.get(id)?.holder).toMatchObject({ id: noah.me.id, name: 'Noah' });
+    // He holds it now; the same message from him is refused, and Mia's direction is gone.
+    expect(await send(noahSocket, 'direction:takeOver', { showId: id })).toMatchObject({
+      ok: false,
+    });
+    const miaSocket = await harness.socket(mia.cookie);
+    await send(miaSocket, 'show:watch', { showId: id });
+    expect((await send(miaSocket, 'direction:end', { showId: id })).ok).toBe(false);
+    // An admin may take it too.
+    const adaSocket = await harness.socket(ada.cookie);
+    await send(adaSocket, 'show:watch', { showId: id });
+    expect(await send(adaSocket, 'direction:takeOver', { showId: id })).toEqual({ ok: true });
+    expect(harness.server.shows.get(id)?.holder?.id).toBe(ada.me.id);
+  });
+
+  it('is never offered to players and guests, and takes the name from the session', async () => {
+    harness = await startHarness();
+    const { id, mia } = await liveShow(harness);
+    const ana = await harness.signIn('Ana', 'player', 5);
+    for (const cookie of [undefined, ana.cookie]) {
+      const socket = await harness.socket(cookie);
+      await send(socket, 'show:watch', { showId: id });
+      const ack = await send(socket, 'direction:takeOver', { showId: id });
+      expect(ack, `by ${cookie ?? 'guest'}`).toMatchObject({ ok: false });
+    }
+    // A client's own idea of who it is changes nothing: the session names the new holder.
+    const noah = await harness.signIn('Noah', 'organiser');
+    const noahSocket = await harness.socket(noah.cookie);
+    await send(noahSocket, 'show:watch', { showId: id });
+    expect(
+      await send(noahSocket, 'direction:takeOver', { showId: id, by: mia.me.id, name: 'Mia' }),
+    ).toEqual({ ok: true });
+    expect(harness.server.shows.get(id)?.holder).toMatchObject({ id: noah.me.id, name: 'Noah' });
+  });
+
+  it('is refused for a show that is not live or does not exist', async () => {
+    harness = await startHarness();
+    const { id } = await liveShow(harness);
+    const noah = await harness.signIn('Noah', 'organiser');
+    const socket = await harness.socket(noah.cookie);
+    expect(await send(socket, 'direction:takeOver', { showId: 'nope' })).toMatchObject({
+      ok: false,
+    });
+    expect(await send(socket, 'direction:takeOver', {})).toMatchObject({ ok: false });
+    expect(
+      harness.server.shows.endShow(id, harness.server.shows.get(id)?.holder?.id ?? '').ok,
+    ).toBe(true);
+    expect(await send(socket, 'direction:takeOver', { showId: id })).toMatchObject({ ok: false });
+  });
+});
+
 describe('projections over the socket', () => {
   it('never send a player unopened content, and never the organiser view', async () => {
     harness = await startHarness();

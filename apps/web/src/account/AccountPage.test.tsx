@@ -46,9 +46,7 @@ describe('the account page', () => {
     const fetcher = stubServer(false, Response.json({ ok: true }));
     const onGone = vi.fn(() => Promise.resolve());
     render(<AccountPage me={ANA} website={false} onGone={onGone} />);
-    const download = screen.getByRole('button', { name: 'Download my data' });
-    expect(download.closest('form')?.getAttribute('action')).toContain('/me/export');
-    expect(download.className).toBe('sk-btn');
+    expect(screen.getByRole('button', { name: 'Download my data' }).className).toBe('sk-btn');
     fireEvent.change(await openForm(), { target: { value: 'a long enough secret' } });
     expect(screen.queryByLabelText('Code of your second factor')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Delete my account for good' }));
@@ -75,6 +73,35 @@ describe('the account page', () => {
     expect(sentBody(fetcher)).toMatchObject({
       code: '000000',
     });
+  });
+
+  it('saves the data as a file, and shows a refusal as a sentence, never as raw JSON (D138)', async () => {
+    const saved = vi.fn(() => 'blob:data');
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: saved, revokeObjectURL: vi.fn() }));
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    // The first request is answered with the data, the second is refused.
+    let asked = 0;
+    vi.stubGlobal('fetch', () => {
+      asked += 1;
+      return Promise.resolve(
+        asked === 1
+          ? Response.json({ profile: {}, matches: [] })
+          : Response.json({ error: 'A development sign-in keeps no data.' }, { status: 403 }),
+      );
+    });
+    render(<AccountPage me={ANA} website={false} onGone={vi.fn(() => Promise.resolve())} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Download my data' }));
+    await waitFor(() => {
+      expect(click).toHaveBeenCalledOnce();
+    });
+    expect(saved).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Download my data' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'A development sign-in keeps no data.',
+    );
+    click.mockRestore();
   });
 
   it('leaves a website member to the website', () => {

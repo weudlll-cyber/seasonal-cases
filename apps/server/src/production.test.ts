@@ -122,7 +122,13 @@ describe('health and readiness', () => {
     });
     const get = (url: string) => server.app.inject({ method: 'GET', url });
     // Liveness asks nothing; readiness asks the database (the kit's answers, D69).
-    expect((await get('/healthz')).json()).toEqual({ status: 'ok', version: config.version });
+    expect((await get('/healthz')).json()).toEqual({
+      status: 'ok',
+      game: 'cases',
+      version: config.version,
+      commit: config.commit,
+    });
+    expect(config.commit).toMatch(/^([0-9a-f]{40}|unknown)$/);
     expect((await get('/readyz')).json()).toEqual({ status: 'ready', version: config.version });
     up = false;
     expect((await get('/healthz')).statusCode).toBe(200);

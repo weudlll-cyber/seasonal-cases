@@ -44,6 +44,8 @@ export interface ShowModel {
   readonly presentation: Presentation;
   // The host lists the open registration on the website (OPEN-ROUNDS.md).
   readonly listed: boolean;
+  // The show's own name; empty where it has none (D137).
+  readonly name: string;
   // Every claim in the order it was made; a player's latest one counts.
   readonly claims: readonly Claim[];
   // Index i: the owner of case i + 1 from the close of registration on.
@@ -75,6 +77,7 @@ function created(event: Created): ShowModel {
     // Older shows lack newer values (the volume since SC-N3): the defaults fill them.
     presentation: { ...DEFAULT_SETTINGS.presentation, ...event.presentation },
     listed: event.listed === true,
+    name: event.name ?? '',
     claims: [],
     owners: null,
     sealing: null,
@@ -99,6 +102,30 @@ function stepped(model: ShowModel, step: Extract<ShowEvent, { type: 'stepped' }>
   return { ...model, step };
 }
 
+/** The live show's events: who directs and which case is where. */
+function applyLive(
+  model: ShowModel,
+  event: Extract<
+    ShowEvent,
+    { type: 'started' | 'begun' | 'selected' | 'stepped' | 'handedOver' | 'tookOver' }
+  >,
+): ShowModel {
+  switch (event.type) {
+    case 'started':
+      return { ...model, state: 'live', holder: event.by };
+    case 'begun':
+      return { ...model, begun: true };
+    case 'selected':
+      return { ...model, selected: event.caseNumber, step: 'selected' };
+    case 'stepped':
+      return stepped(model, event.step);
+    case 'handedOver':
+      return { ...model, holder: event.to };
+    case 'tookOver':
+      return { ...model, holder: event.by };
+  }
+}
+
 /** The state after one more event. */
 export function applyEvent(model: ShowModel, event: ShowEvent): ShowModel {
   switch (event.type) {
@@ -120,18 +147,10 @@ export function applyEvent(model: ShowModel, event: ShowEvent): ShowModel {
       const { type: _type, ...sealing } = event;
       return { ...model, state: 'sealed', sealing };
     }
-    case 'started':
-      return { ...model, state: 'live', holder: event.by };
-    case 'begun':
-      return { ...model, begun: true };
-    case 'selected':
-      return { ...model, selected: event.caseNumber, step: 'selected' };
-    case 'stepped':
-      return stepped(model, event.step);
-    case 'handedOver':
-      return { ...model, holder: event.to };
     case 'ended':
       return { ...model, state: 'ended', endedAt: event.at };
+    default:
+      return applyLive(model, event);
   }
 }
 

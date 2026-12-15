@@ -16,7 +16,7 @@ import { looksLikeRecoveryCode, matchingStep, recoveryLookups } from '@seasonal/
 
 import type { Account } from './accounts.js';
 
-export interface TwoFactor {
+interface TwoFactor {
   readonly secret: Uint8Array;
   readonly lastStep: number | null;
   readonly enabled: boolean;

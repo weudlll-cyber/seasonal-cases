@@ -1,11 +1,13 @@
 /**
  * @file   apps/web/src/screens/QuickTestParts.tsx
- * @brief  The admin area's Quick Test: the seed field and the button, development builds only
- *         (D63; CONCEPT §9).
+ * @brief  The admin area's Quick Test: the seed field and the button, and the demo show's button,
+ *         development builds only (D63; CONCEPT §9).
  *
  * Responsibility: a live show with bots in one click, from a seed (the same seed gives the same
  *                 bots and the same sealing): the seed field, the "Quick Test" button, and the
- *                 call to the server's development route. Loaded on demand by ./Admin.tsx only
+ *                 call to the server's development route. "Start demo show" has the server play
+ *                 the demo show of the played match by itself (K171) and leads to its registration
+ *                 board. Loaded on demand by ./Admin.tsx only
  *                 when Vite's DEV flag is set, so a production bundle contains neither the
  *                 button, nor its words, nor the route's path. The server refuses the route
  *                 outside development as well.
@@ -56,6 +58,22 @@ export function QuickTestControls({ busy, setup, act }: QuickTestProps) {
           }}
         >
           Quick Test
+        </button>
+        <button
+          type="button"
+          className="sk-btn"
+          disabled={busy}
+          title="Play the demo show by itself: 30 cases, long names, one case left for a player"
+          onClick={() => {
+            act(
+              () => post('/dev/demo-show'),
+              () => {
+                navigate('/');
+              },
+            );
+          }}
+        >
+          Start demo show
         </button>
       </span>
     </>

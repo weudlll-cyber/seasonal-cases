@@ -36,7 +36,7 @@ export const HandOverRequestSchema = z.object({
   showId: z.string().min(1),
   toOrganiserId: z.string().min(1),
 });
-// Begin and End name only the show.
+// Begin, End and the take-over name only the show.
 export const ShowRequestSchema = z.object({ showId: z.string().min(1) });
 
 export type Ack = { readonly ok: true } | { readonly ok: false; readonly error: string };
@@ -48,6 +48,8 @@ export interface ClientToServerEvents {
   'direction:select': (request: unknown, ack: AckFn) => void;
   'direction:step': (request: unknown, ack: AckFn) => void;
   'direction:handOver': (request: unknown, ack: AckFn) => void;
+  // An organiser or admin takes the direction from its holder (D111).
+  'direction:takeOver': (request: unknown, ack: AckFn) => void;
   'direction:end': (request: unknown, ack: AckFn) => void;
   // Anyone watching a live show; it changes nothing of the show (CONCEPT §1).
   'show:applaud': (request: unknown, ack: AckFn) => void;

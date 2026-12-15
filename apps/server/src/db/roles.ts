@@ -15,7 +15,7 @@ import { grantAppRole } from '@seasonal/kit/server';
 import { migrate } from './migrator.js';
 import type { DbPool } from './pool.js';
 
-export const APP_ROLE = 'sc_app';
+const APP_ROLE = 'sc_app';
 
 /** Answers the migrations applied now and whether the app role was granted its rights. */
 export async function migrateAndGrant(

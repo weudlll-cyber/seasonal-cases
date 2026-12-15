@@ -22,11 +22,6 @@ export const api = createApiClient({ basePath: BASE, prefix: 'api' });
 export const post = <T>(path: string, body: unknown = {}): Promise<T> =>
   api<T>(path, { method: 'POST', body });
 
-/** An API path as a URL, for what the browser opens itself (the data export's form). */
-export function apiPath(path: string): string {
-  return `${BASE}api${path}`;
-}
-
 /** An app page ("/show") under the base path. */
 export function pagePath(path: string): string {
   return `${BASE}${path.replace(/^\//, '')}`;

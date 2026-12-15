@@ -1,12 +1,15 @@
 /**
  * @file   apps/server/src/websiteRoutes.test.ts
  * @brief  Tests website mode: the sign-in route against the kit's check (untrusted, guest,
- *         invalid, member), the account mapping and the rights, a rename, the revocation through
+ *         invalid, member), the account mapping and the rights, a rename, the player figure (D128),
+ *         the revocation through
  *         the account feed, and the base path.
  */
+import { figureCode, randomFigure } from '@seasonal/kit';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { applyChange, parsePage } from './auth/accountFeed.js';
+import { figureOf, memoryAccounts } from './auth/accounts.js';
 import { startHarness, type Harness } from './testing/harness.js';
 
 let harness: Harness | undefined;
@@ -120,6 +123,33 @@ describe('the website sign-in', () => {
       id: ana?.id,
       name: 'Anna',
     });
+  });
+
+  it('stores the player figure, replaces it at the next sign-in, and draws one where none came', async () => {
+    const accounts = memoryAccounts();
+    const h = await startHarness(false, WEBSITE, { accounts });
+    harness = h;
+    // The figure the screens are given for the member after this sign-in.
+    const figureAfter = async (headers: Record<string, string>) => {
+      expect((await signInAs(h, headers)).statusCode).toBe(302);
+      const account = await accounts.byWebsite(
+        WEBSITE.SC_WEBSITE_ORIGIN,
+        headers['x-acting-user-id'] ?? '',
+      );
+      return account === undefined ? undefined : figureOf(account);
+    };
+    // The website's figure as the kit accepted it (K153, D128) ...
+    const own = figureCode(randomFigure('own'));
+    expect(await figureAfter(member(8, 'Bo', { 'x-acting-user-figure': own }))).toBe(own);
+    // ... a changed one replaces it at the next sign-in ...
+    const changed = figureCode(randomFigure('changed'));
+    expect(await figureAfter(member(8, 'Bo', { 'x-acting-user-figure': changed }))).toBe(changed);
+    // ... and a missing or refused code gives the random figure of the website user id.
+    const random = figureCode(randomFigure('9'));
+    expect(await figureAfter(member(9, 'Cy'))).toBe(random);
+    expect(await figureAfter(member(9, 'Cy', { 'x-acting-user-figure': 'not-a-figure' }))).toBe(
+      random,
+    );
   });
 
   it('maps a website admin to admin and a host of this game to organiser', async () => {

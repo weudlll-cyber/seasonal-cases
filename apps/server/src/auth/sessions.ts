@@ -13,7 +13,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 export const SESSION_DAYS = 7;
-export const SESSION_MS = SESSION_DAYS * 24 * 60 * 60 * 1000;
+const SESSION_MS = SESSION_DAYS * 24 * 60 * 60 * 1000;
 
 export interface Session {
   readonly id: string;

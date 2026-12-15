@@ -35,8 +35,8 @@ const COMMON = new Set(
   [...MINI_GAMES, ...dictionary['passwords-common']].map((p) => p.toLowerCase()),
 );
 
-export const PASSWORD_MIN = 12;
-export const PASSWORD_MAX = 128;
+const PASSWORD_MIN = 12;
+const PASSWORD_MAX = 128;
 
 /** What is wrong with a new password, or null. */
 export function passwordProblem(password: string): PasswordProblem | null {

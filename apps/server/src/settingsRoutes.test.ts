@@ -3,7 +3,7 @@
  * @brief  Tests the settings: who reads and who changes them, the catalogue's check, and that a
  *         change reaches new shows only (DECISIONS D25).
  */
-import { DEFAULT_SETTINGS, type PublicShowView, type Settings } from '@sc/contracts';
+import { CASES_RANGE, DEFAULT_SETTINGS, type PublicShowView, type Settings } from '@sc/contracts';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { settingsFrom } from './settings.js';
@@ -25,7 +25,7 @@ const CHANGED: Settings = {
   defaultCases: 12,
   prizeArtifacts: [{ name: 'Moon Gem', season: 'winter' }],
   blankName: 'Dust',
-  presentation: { travelMs: 1200, openMs: 2400, confetti: false, volume: 30 },
+  presentation: { travelMs: 1200, openMs: 2400, confetti: false, volume: 30, autoSeconds: 8 },
 };
 
 describe('the settings', () => {
@@ -49,7 +49,15 @@ describe('the settings', () => {
     const bad: Partial<Settings>[] = [
       { defaultCases: 4, defaultWinners: 5 },
       { relicName: 'Relic' },
-      { presentation: { travelMs: 50, openMs: 1600, confetti: true, volume: 60 } },
+      {
+        presentation: {
+          travelMs: 50,
+          openMs: 1600,
+          confetti: true,
+          volume: 60,
+          autoSeconds: 3,
+        },
+      },
       { prizeArtifacts: [] },
     ];
     for (const change of bad) {
@@ -85,6 +93,30 @@ describe('stored settings', () => {
   it('take the defaults for unknown or refused values', () => {
     expect(settingsFrom(undefined)).toEqual(DEFAULT_SETTINGS);
     expect(settingsFrom({ blankName: 'Dust' })).toEqual({ ...DEFAULT_SETTINGS, blankName: 'Dust' });
-    expect(settingsFrom({ defaultCases: 1000 })).toEqual(DEFAULT_SETTINGS);
+    expect(settingsFrom({ defaultCases: 'many' })).toEqual(DEFAULT_SETTINGS);
+    expect(settingsFrom({ defaultCases: 0 })).toEqual(DEFAULT_SETTINGS);
+    // A presentation stored before a value existed keeps its own and takes that one's default (D154).
+    const stored = { presentation: { travelMs: 1200, openMs: 2400, confetti: false, volume: 30 } };
+    expect(settingsFrom(stored).presentation).toEqual({
+      ...stored.presentation,
+      autoSeconds: DEFAULT_SETTINGS.presentation.autoSeconds,
+    });
+  });
+
+  it("bring a case count above the catalogue's largest down to it and keep the other values (D114)", () => {
+    const longList = Array.from({ length: 50 }, (_, i) => ({
+      name: `Artifact ${String(i + 1)}`,
+      season: 'autumn' as const,
+    }));
+    const clamped = settingsFrom({
+      defaultCases: 99,
+      defaultWinners: 60,
+      prizeArtifacts: longList,
+      blankName: 'Dust',
+    });
+    expect(clamped.defaultCases).toBe(CASES_RANGE.max);
+    expect(clamped.defaultWinners).toBe(CASES_RANGE.max);
+    expect(clamped.prizeArtifacts).toHaveLength(CASES_RANGE.max);
+    expect(clamped.blankName).toBe('Dust');
   });
 });

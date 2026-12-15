@@ -57,7 +57,7 @@ test('journey 3: no unopened content reaches a player; the commitment holds', as
   expect(created.ok()).toBe(true);
   const { id } = (await created.json()) as { id: string };
 
-  // Before the first case: the commitment on the scoreboard during the opening.
+  // Before the first case: the commitment on the plaques row during the opening.
   await page.goto('/show');
   await expect(page.getByRole('region', { name: 'Opening' })).toBeVisible();
   const shown = await page.locator('.stage-commitment').getAttribute('title');

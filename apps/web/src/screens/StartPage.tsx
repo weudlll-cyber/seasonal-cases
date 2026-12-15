@@ -10,11 +10,13 @@
  *                 registration is open, the owners after the close; a way to the stage once the
  *                 show is sealed, to the result once it has ended. A player's pick goes to the
  *                 server's claim. The card has no countdown: shows have no start time yet, so no
- *                 `opensIn` is passed (kit v0.22.0). Everything shown comes from the feed.
+ *                 `opensIn` is passed (kit v0.22.0). Everything shown comes from the feed; the lobby waits
+ *                 for the current show. The top block is the kit's ScrollBox: on a PC with a board a
+ *                 guest's sign-in forms scroll in it (../shell/shell.css).
  * Depends on:     @seasonal/kit/react, @sc/contracts, ../account/AccountEntry.js, ../lib/*,
  *                 ../board/*, ./BrandLogo.js, ./Lobby.js, ./SignIn.js
  */
-import { StartCard } from '@seasonal/kit/react';
+import { ScrollBox, StartCard, useScrollTabStop } from '@seasonal/kit/react';
 import { counted, type Me, type PublicShowView } from '@sc/contracts';
 import { lazy, Suspense } from 'react';
 
@@ -28,6 +30,7 @@ import { Link } from '../lib/router.js';
 import { useAction } from '../lib/useAction.js';
 import { BrandLogo } from './BrandLogo.js';
 import { Lobby } from './Lobby.js';
+import { stateText } from './showName.js';
 import { DevBoundary } from '../shell/DevBoundary.js';
 
 // The development form loads on demand, in a development build only: a production build replaces
@@ -47,14 +50,6 @@ function DevSignInForm({ onSignIn }: { onSignIn: DevSignInFn }) {
   );
 }
 
-const STATE_TEXT = {
-  setup: 'Being prepared',
-  registration: 'Registration open',
-  sealed: 'Sealed: starts soon',
-  live: 'Live now',
-  ended: 'Ended',
-} as const;
-
 export interface StartPageProps {
   readonly me: Me | null;
   readonly mode: ServerMode;
@@ -65,28 +60,44 @@ export interface StartPageProps {
   readonly onEnter: (me: Me) => void;
 }
 
-/** The state in words; a closed registration stays in the state 'registration' until sealing. */
-function stateText(show: PublicShowView): string {
-  if (show.state === 'registration' && !show.registrationOpen) return 'Registration closed';
-  return STATE_TEXT[show.state];
-}
-
 /** How many cases are taken: picked ones on the open board, owned ones after the close. */
 export function takenText(show: PublicShowView): string {
   if (show.board !== null) {
     return `${String(show.board.filter((c) => c.holder !== null).length)} picked`;
   }
-  return counted(show.cases.filter((c) => c.ownerName !== null).length, 'owner');
+  // The roster lists every owner by name; the cases tell only the revealed ones (D103).
+  return counted(show.players.length, 'owner');
+}
+
+/** The card's title (D136, D137): the show's own name where it has one; else the next show while it is being
+ * prepared, open or sealed; the show itself, named by its season, while it is live (the badge says "Live now");
+ * the last show once it ended. */
+export function titleText(show: PublicShowView): string {
+  if (show.name !== '') return show.name;
+  if (show.state === 'ended') return 'The last show';
+  if (show.state !== 'live') return 'The next show';
+  return show.season === null
+    ? 'Live show'
+    : `${show.season[0]?.toUpperCase() ?? ''}${show.season.slice(1)} show`;
+}
+
+/** The card's facts in one line: the cases, the prizes and how many are taken. */
+export function factsLine(show: PublicShowView): string {
+  return [
+    counted(show.caseCount, 'case'),
+    counted(show.winnerCount, 'prize'),
+    takenText(show),
+  ].join(' · ');
 }
 
 function ShowCard({ show }: { show: PublicShowView }) {
   const onStage = show.state === 'sealed' || show.state === 'live';
   return (
     <StartCard
-      game="mini-games"
+      game="cases"
       season={show.season}
-      title="The next show"
-      icon={<BrandLogo />}
+      title={titleText(show)}
+      icon={<BrandLogo emblemOnly />}
       badge={<span className="start-badge">{stateText(show)}</span>}
       special={
         <p className="start-links">
@@ -102,8 +113,11 @@ function ShowCard({ show }: { show: PublicShowView }) {
           )}
         </p>
       }
-      facts={[counted(show.caseCount, 'case'), counted(show.winnerCount, 'prize'), takenText(show)]}
-      signature={`${show.id}:${show.state}`}
+      // One line, so the card needs no inner scroll on a low window (SC-N51): "12 cases · 3 prizes · 6 owners".
+      facts={[factsLine(show)]}
+      // The card fits again when what it says changes (the picks come in while it is open) and once the fonts are in.
+      signature={`${show.id}:${show.state}:${takenText(show)}:${titleText(show)}`}
+      fit={{ afterFonts: true }}
     />
   );
 }
@@ -121,35 +135,50 @@ function useClaim(me: Me | null, show: PublicShowView | null) {
   return { onClaim, error: action.error };
 }
 
+/**
+ * The sign-ins and the current show's card; on a PC with a board the left column (../shell/shell.css). Website mode
+ * signs in through the website (the header's link); local mode has its own accounts, and the development sign-in too
+ * in development (DECISIONS D24).
+ */
+function TopBlock(
+  props: Pick<StartPageProps, 'me' | 'mode' | 'showId' | 'onSignIn' | 'onEnter'> & {
+    readonly show: PublicShowView | null;
+  },
+) {
+  const { me, mode, show, showId, onSignIn, onEnter } = props;
+  const localGuest = me === null && mode.mode === 'local';
+  const box = useScrollTabStop(undefined, 'Sign in and the show');
+  return (
+    <ScrollBox className={localGuest ? 'start-top has-forms' : 'start-top'} boxRef={box}>
+      {localGuest && <AccountEntry onEnter={onEnter} />}
+      {localGuest && mode.dev && onSignIn !== undefined && <DevSignInForm onSignIn={onSignIn} />}
+      {showId === null && <p className="sk-panel">There is no show yet.</p>}
+      {show !== null && <ShowCard show={show} />}
+    </ScrollBox>
+  );
+}
+
 export function StartPage({ me, mode, feed, showId, onSignIn, onEnter }: StartPageProps) {
   const { show } = feed;
   const { onClaim, error } = useClaim(me, show);
-  const localGuest = me === null && mode.mode === 'local';
   return (
     <main className="page start-page" data-sk-game="cases">
       <header className="start-brand">
         <BrandLogo className="start-logo" />
         <h1>Seasonal Cases</h1>
       </header>
-      {/* Website mode signs in through the website (the header's link); local mode has its own
-          accounts, and the development sign-in too in development (DECISIONS D24). */}
-      {localGuest && <AccountEntry onEnter={onEnter} />}
-      {localGuest && mode.dev && onSignIn !== undefined && <DevSignInForm onSignIn={onSignIn} />}
-      {showId === null && <p className="sk-panel">There is no show yet.</p>}
-      {show !== null && (
-        <>
-          <ShowCard show={show} />
-          {show.state === 'registration' && (
-            <RegistrationBoard
-              show={show}
-              personal={feed.personal}
-              error={error}
-              {...(onClaim === undefined ? {} : { onClaim })}
-            />
-          )}
-        </>
+      <TopBlock {...{ me, mode, show, showId, onEnter, onSignIn }} />
+      {show?.state === 'registration' && (
+        <RegistrationBoard
+          show={show}
+          me={me}
+          personal={feed.personal}
+          error={error}
+          {...(onClaim === undefined ? {} : { onClaim })}
+        />
       )}
-      <Lobby signature={show === null ? '' : `${show.id}:${show.state}`} />
+      {/* Only once the current show is known: the list alone first would stand where the card comes. */}
+      {(showId === null || show !== null) && <Lobby current={show} />}
     </main>
   );
 }

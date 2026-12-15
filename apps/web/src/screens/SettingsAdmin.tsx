@@ -7,7 +7,8 @@
  *                 current values, check the draft with the catalogue's own schema before sending,
  *                 and save it for new shows; shows that exist keep what they were created with.
  *                 The server checks the values and the admin's right again.
- * Depends on:     react, @sc/contracts, ../lib/*, ./fields.js, ./SettingsParts.js
+ * Depends on:     react, @sc/contracts, ../lib/*, ./fields.js, ./ImagePicker.js,
+ *                 ./SettingsParts.js
  */
 import { SettingsSchema, type Settings } from '@sc/contracts';
 import { useEffect, useState } from 'react';
@@ -15,6 +16,7 @@ import { useEffect, useState } from 'react';
 import { api, post } from '../lib/base.js';
 import { useAction } from '../lib/useAction.js';
 import { TextField } from './fields.js';
+import { ImagePicker } from './ImagePicker.js';
 import { Artifacts, entry, Num, Setting } from './SettingsParts.js';
 
 interface PartProps {
@@ -23,7 +25,7 @@ interface PartProps {
 }
 
 // The name of every further prize and of the empty case.
-function Names({ draft, change }: PartProps) {
+function Names({ draft, change, setBlank }: PartProps & { setBlank: (s: Settings) => void }) {
   return (
     <>
       <Setting name="relicName">
@@ -49,12 +51,24 @@ function Names({ draft, change }: PartProps) {
             change({ blankName });
           }}
         />
+        <ImagePicker
+          name="blank-image"
+          label="Image of the empty case"
+          prizeSlot={null}
+          season="none"
+          value={draft.blankImage}
+          onChange={(blankImage) => {
+            // No key at all means the default (the leaf).
+            const { blankImage: _old, ...rest } = draft;
+            setBlank(blankImage === undefined ? rest : { ...rest, blankImage });
+          }}
+        />
       </Setting>
     </>
   );
 }
 
-// The show's motion and confetti.
+// The show's motion, the host's pause and confetti.
 function Motion({ draft, change }: PartProps) {
   const motion = (c: Partial<Settings['presentation']>) => {
     change({ presentation: { ...draft.presentation, ...c } });
@@ -73,6 +87,13 @@ function Motion({ draft, change }: PartProps) {
         value={draft.presentation.openMs}
         onChange={(openMs) => {
           motion({ openMs });
+        }}
+      />
+      <Num
+        name="presentation.autoSeconds"
+        value={draft.presentation.autoSeconds}
+        onChange={(autoSeconds) => {
+          motion({ autoSeconds });
         }}
       />
       <Num
@@ -99,7 +120,7 @@ function Motion({ draft, change }: PartProps) {
   );
 }
 
-function Fields({ draft, change }: PartProps) {
+function Fields({ draft, change, replace }: PartProps & { replace: (s: Settings) => void }) {
   return (
     <>
       <Num
@@ -122,7 +143,7 @@ function Fields({ draft, change }: PartProps) {
           change({ prizeArtifacts });
         }}
       />
-      <Names draft={draft} change={change} />
+      <Names draft={draft} change={change} setBlank={replace} />
       <Motion draft={draft} change={change} />
     </>
   );
@@ -159,6 +180,10 @@ export function SettingsAdmin() {
         change={(c) => {
           setSaved(false);
           setDraft({ ...draft, ...c });
+        }}
+        replace={(next) => {
+          setSaved(false);
+          setDraft(next);
         }}
       />
       <button

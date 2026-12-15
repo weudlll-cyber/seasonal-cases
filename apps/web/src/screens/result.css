@@ -41,12 +41,19 @@
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);
   background: var(--sk-color-card);
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 18px));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }
 
 .result-slot,
 .result-owner {
   font-weight: var(--sk-font-weight-strong);
+}
+
+/* The owner on a line of their own, after the case, so a row is two lines however long the name (D148);
+   the page still reads owner, then case. */
+.result-owner {
+  order: 1;
+  flex-basis: 100%;
 }
 
 .result-case,
@@ -57,14 +64,20 @@
 .result-seal {
   margin: 0;
   color: var(--sk-color-text-muted);
-  font-size: max(var(--sk-floor-text), 14px);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
 /* The reveal: every case's number with its artifact's gem; the prizes stand out. */
 .result-reveal {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: 6px;
+  /* The kit's box centres it and sizes it to its content; a percentage least width counts as nothing there, so it
+     takes its box's whole width (SC-N54). */
+  box-sizing: border-box;
+  width: 100%;
+  /* A cell is at least as wide as its name's longest word at the root font ("Halving": 5.25 rem = 84 px at 16 px, 168 px at
+     32 px), so a name wraps at its spaces and no word breaks (SC-N54). */
+  grid-template-columns: repeat(auto-fill, minmax(min(5.25rem, 100%), 1fr));
+  gap: var(--sk-space-1);
   margin: 0;
   /* Room for a prize's 2 px ring: the kit's reveal box scrolls, and so clips what lies outside
      (its .sk-result-reveal). */
@@ -72,14 +85,19 @@
   list-style: none;
 }
 
+/* The number beside the gem, a prize's name under both: the grid stays low enough to stand whole in the
+   first part at the owner's windows (D148). */
 .result-reveal li {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
-  padding: 6px;
+  align-content: center;
+  justify-content: center;
+  gap: 2px var(--sk-space-1);
+  padding: 4px 2px;
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface-2);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 .result-reveal li.is-prize {
@@ -87,46 +105,42 @@
   box-shadow: 0 0 0 2px var(--sk-color-autumn);
 }
 
-.result-reveal .artifact-name {
-  max-width: 100%;
-}
-
-/* In the reveal's narrow cells the gem stands over the name, which wraps instead of being cut
-   ("Halving Ston…" on a phone, SC-N2 piece 10). */
-.result-reveal .artifact {
-  flex-direction: column;
+/* A prize's name takes its own line and wraps instead of being cut ("Halving Ston…" on a phone,
+   SC-N2 piece 10). A name only read out keeps the kit's hidden box. */
+.result-reveal .artifact-name:not(.sk-visually-hidden) {
+  flex-basis: 100%;
   text-align: center;
-}
-
-.result-reveal .artifact-name {
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 .result-cases {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  width: 100%;
+  /* 10.625 rem = 170 px at 16 px; it grows with the root font so a name and an owner keep their words whole (SC-N54). */
+  grid-template-columns: repeat(auto-fill, minmax(min(10.625rem, 100%), 1fr));
   gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* The number, the owner and the artifact wrap onto their own lines where a cell is narrow (a large root font: the kit's
+   padding leaves 158 px on a 320 px window), so no name or owner breaks inside a word (SC-N54). */
 .result-cases li {
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px var(--sk-space-1);
   padding: 6px var(--sk-space-1);
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface);
-  font-size: max(var(--sk-floor-text), 15px);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 .result-cases .artifact {
-  grid-column: 1 / -1;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
 }
 
 .result-number {
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * 26px));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }

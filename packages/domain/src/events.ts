@@ -37,6 +37,8 @@ export type ShowEvent =
       readonly presentation?: Presentation;
       // Whether the host lists the show's open registration on the website (OPEN-ROUNDS.md).
       readonly listed?: boolean;
+      // The show's own name (D137); missing in shows from before it.
+      readonly name?: string;
     }
   | { readonly type: 'registrationOpened'; readonly at: string; readonly by: string }
   | {
@@ -70,6 +72,8 @@ export type ShowEvent =
       readonly step: DirectionStep;
     }
   | { readonly type: 'handedOver'; readonly at: string; readonly by: string; readonly to: Actor }
+  // An organiser took the direction from whoever held it (D111); `by` is the new holder.
+  | { readonly type: 'tookOver'; readonly at: string; readonly by: Actor }
   | { readonly type: 'ended'; readonly at: string; readonly by: string };
 
 export type ShowEventType = ShowEvent['type'];

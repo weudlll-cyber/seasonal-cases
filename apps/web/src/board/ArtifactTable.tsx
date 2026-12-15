@@ -29,7 +29,7 @@ export function ArtifactTable({ show }: { show: PublicShowView }) {
       </ul>
       {show.commitment !== null && show.sealedAt !== null && (
         <p className="artifact-commitment" title={`Commitment ${show.commitment}`}>
-          Sealed at {formatTime(show.sealedAt)} · commitment{' '}
+          Sealed at <span data-sk-volatile>{formatTime(show.sealedAt)}</span> · commitment{' '}
           <span className="commitment" data-commitment={show.commitment}>
             {shortCommitment(show.commitment)}
           </span>

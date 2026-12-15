@@ -1,0 +1,18 @@
+/**
+ * @file   apps/web/src/lib/playerFigure.css
+ * @brief  Where a player's figure (./PlayerFigure.tsx, kit K153, D128) stands beside their name.
+ *
+ * Responsibility: CSS only. A bust stands in the line of its name, its middle on the text's middle, a
+ *                 small gap before the name; it never shrinks in a tight row. The kit's `Figure` sets its
+ *                 height and aspect ratio itself.
+ * Depends on:     @seasonal/kit/tokens.css
+ */
+
+.player-figure {
+  flex: none;
+}
+
+.player-figure.is-bust {
+  vertical-align: middle;
+  margin-inline-end: var(--sk-space-1);
+}

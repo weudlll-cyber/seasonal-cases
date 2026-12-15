@@ -1,0 +1,18 @@
+/**
+ * @file   apps/web/src/stage/glide.css
+ * @brief  The cases' picture while they glide: fewer parts drawn (BACKLOG 103 proposal 3).
+ *
+ * Responsibility: while ./flip.ts glides the cases (`is-gliding` on the stage's scroller), each case shows
+ *                 only its body's panel and trim, its number and its lid: the inside faces, the glow,
+ *                 the latches, the handle and the front's marks, frame, guards and clasp plates are
+ *                 hidden. `visibility`, not `display`, so no box changes and nothing is laid out again;
+ *                 at rest the picture is as ./case.css draws it.
+ * Depends on:     ./case.css (the picture's parts), ./flip.ts (the class)
+ */
+.is-gliding .case-token .cp-face,
+.is-gliding .case-token .cp-glow,
+.is-gliding .case-token .cp-latch,
+.is-gliding .case-token .cp-handle,
+.is-gliding .case-token .cp-art > :not(.cp-panel, .cp-trim) {
+  visibility: hidden;
+}

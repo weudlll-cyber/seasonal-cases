@@ -3,7 +3,7 @@
  * @brief  Takes a player's name out of the show events (DECISIONS D61).
  *
  * Responsibility: an event names a person only through an `Actor` (`created.by`,
- *                 `claimed.player`, `started.by`, `handedOver.to`); every other event holds an
+ *                 `claimed.player`, `started.by`, `handedOver.to`, `tookOver.by`); every other event holds an
  *                 id. `redactPlayer` gives back the event with the name of the actor with this id
  *                 replaced, and the very same object where nothing changes, so a store can tell
  *                 which events to rewrite. The id, the case, the rank, the times and the sealed
@@ -27,6 +27,10 @@ export function redactPlayer(event: ShowEvent, playerId: string, name: string): 
       return player === event.player ? event : { ...event, player };
     }
     case 'started': {
+      const by = renamed(event.by, playerId, name);
+      return by === event.by ? event : { ...event, by };
+    }
+    case 'tookOver': {
       const by = renamed(event.by, playerId, name);
       return by === event.by ? event : { ...event, by };
     }

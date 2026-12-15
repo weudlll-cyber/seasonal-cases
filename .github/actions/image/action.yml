@@ -1,0 +1,35 @@
+# @file   .github/actions/image/action.yml
+# @brief  The production image's check: built, searched for development tools, scanned with Trivy.
+#
+# Responsibility: one copy of the steps the job `image` of ../../workflows/ci.yml runs when the
+#                 image's files changed and the job `image` of ../../workflows/browsers.yml runs
+#                 every night (the check tiers, kit HANDBOOK "Check tiers", K150). The image is the
+#                 Dockerfile's, as the installer builds it for a standalone server; the website
+#                 mode differs in the client's base path only.
+# Depends on:     Dockerfile, docker on the runner; the repository checked out
+name: Production image
+description: Build the production image, search it for development tools and scan it with Trivy.
+
+runs:
+  using: composite
+  steps:
+    - name: Build
+      shell: bash
+      run: docker build --build-arg SC_MODE=local --build-arg SC_COMMIT="${GITHUB_SHA::7}" -t seasonal-cases:ci .
+    # Only what runs is shipped: these development tools must not be in the image (D63).
+    - name: No development tools
+      shell: bash
+      run: |
+        docker run --rm --entrypoint ls seasonal-cases:ci /app/node_modules/.pnpm > packages.txt
+        if grep -E '^(@playwright\+|eslint@|jsdom@|lefthook|prettier@|typescript@|vite@|vitest@)' packages.txt; then
+          echo "::error::development tools are in the production image"
+          exit 1
+        fi
+    # The scanner pinned by digest, like the actions by commit SHA.
+    - name: Trivy (HIGH/CRITICAL with a fix available)
+      shell: bash
+      env:
+        TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222
+      run: |
+        docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress seasonal-cases:ci

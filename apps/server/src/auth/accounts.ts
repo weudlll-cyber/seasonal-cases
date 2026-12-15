@@ -7,11 +7,14 @@
  *                 and its kind: `dev` (the development sign-in), `local` (standalone accounts,
  *                 piece 6 of SC-N2) or `website` (keyed by website origin and user id, never by
  *                 name or e-mail, GAME-INTEGRATION §3). A deleted website account keeps its id
- *                 and shows as "deleted player" plus its short id everywhere (§4). `Directory`
- *                 keeps every account's shown name and steps in memory for the projections,
- *                 which must not wait on a store.
- * Depends on:     @seasonal/kit/server (types), @sc/contracts (types), @sc/domain (types)
+ *                 and shows as "deleted player" plus its short id everywhere (§4), without a
+ *                 figure. `figureOf` gives the player figure (kit K153, D128). `Directory`
+ *                 keeps every account's shown name, steps and figure in memory for the
+ *                 projections, which must not wait on a store.
+ * Depends on:     @seasonal/kit (figure), @seasonal/kit/server (types), @sc/contracts (types),
+ *                 @sc/domain (types)
  */
+import { figureCode, randomFigure } from '@seasonal/kit';
 import type { Step } from '@seasonal/kit/server';
 import type { Me } from '@sc/contracts';
 import type { Person } from '@sc/domain';
@@ -30,6 +33,9 @@ export interface Account {
   readonly websiteOrigin: string | null;
   readonly websiteUserId: string | null;
   readonly deleted: boolean;
+  // A website member's player figure as the website sent it with the last sign-in and the kit's
+  // `identityFrom` accepted it (K153, D128); absent where none came, and for every other account.
+  readonly figure?: string;
 }
 
 export interface AccountStore {
@@ -66,6 +72,16 @@ export function shownName(account: Account): string {
   return account.deleted ? goneName(account) : account.name;
 }
 
+/**
+ * The player figure an account is drawn with (D128): the website's code where it sent one, else the
+ * member's random figure (`randomFigure` of the website user id, the website's own fallback), and for a
+ * standalone or development account the random figure of its id here. None once deleted.
+ */
+export function figureOf(account: Account): string | null {
+  if (account.deleted) return null;
+  return account.figure ?? figureCode(randomFigure(account.websiteUserId ?? account.id));
+}
+
 /** The signed-in user as the client knows them. */
 export function meOf(account: Account): Me {
   return {
@@ -89,7 +105,11 @@ export class Directory {
   }
 
   update(account: Account): void {
-    this.people.set(account.id, { name: shownName(account), steps: account.steps });
+    this.people.set(account.id, {
+      name: shownName(account),
+      steps: account.steps,
+      figure: figureOf(account),
+    });
   }
 
   readonly lookup = (id: string): Person | undefined => this.people.get(id);

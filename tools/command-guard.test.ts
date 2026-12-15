@@ -163,6 +163,33 @@ describe('git', () => {
   });
 });
 
+describe('a substitution is a command line of its own (kit v0.53.0)', () => {
+  it.each([
+    'echo "$(a; b)"',
+    'echo "$(git worktree add x)"',
+    'echo $(git push -f)',
+    'echo `a && b`',
+    'echo "`git worktree list`"',
+    'echo "$(echo "$(a | b)")"',
+  ])('blocks %j', (command) => {
+    expect(bash(command).code).toBe(2);
+  });
+
+  it('passes a substitution of one plain command, and backticks inside single quotes', () => {
+    expectPassed(bash('echo "$(git status)"'));
+    expectPassed(bash('echo `date`'));
+    expectPassed(bash("echo '`a; b`'"));
+  });
+
+  it('blocks an open backtick as an unbalanced quote', () => {
+    expectBlocked(bash('echo "`open"'), /unbalanced quote/);
+  });
+
+  it('blocks the EnterWorktree tool', () => {
+    expectBlocked(tool('EnterWorktree', { name: 'x' }), /worktrees/);
+  });
+});
+
 describe('the agent tools', () => {
   it.each(['Agent', 'Task'])('blocks %s with isolation "worktree"', (name) => {
     expectBlocked(tool(name, { prompt: 'x', isolation: 'worktree' }), /isolation/);

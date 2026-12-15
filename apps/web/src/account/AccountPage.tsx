@@ -16,7 +16,8 @@
 import { PASSWORD_LIMIT, type DeleteAccountRequest, type Me } from '@sc/contracts';
 import { useEffect, useState } from 'react';
 
-import { api, apiPath, post } from '../lib/base.js';
+import { api, post } from '../lib/base.js';
+import { roleText } from '../shell/ShellBar.js';
 import { Link } from '../lib/router.js';
 import { useAction } from '../lib/useAction.js';
 import { TextField } from '../screens/fields.js';
@@ -148,6 +149,37 @@ function DeleteForm({ onGone }: { onGone: () => Promise<void> }) {
   );
 }
 
+/** Saves the data file: fetched here, so a refusal is a sentence on the page, never the server's raw JSON (D138). */
+function DownloadData() {
+  const action = useAction();
+  const save = async (): Promise<void> => {
+    const data = await api<unknown>('/me/export');
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+    );
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'seasonal-cases-my-data.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className="sk-btn"
+        disabled={action.busy}
+        onClick={() => {
+          action.run(save);
+        }}
+      >
+        Download my data
+      </button>
+      {action.error !== null && <p role="alert">{action.error}</p>}
+    </>
+  );
+}
+
 export function AccountPage({ me, website, onGone }: AccountPageProps) {
   if (me === null) return <main className="page sk-panel">Sign in to see your account.</main>;
   return (
@@ -155,7 +187,7 @@ export function AccountPage({ me, website, onGone }: AccountPageProps) {
       <section className="sk-panel" aria-label="My account">
         <h1>My account</h1>
         <p>
-          {me.name} ({me.role === 'player' ? `player · rank ${String(me.rank)}` : me.role})
+          {me.name} ({roleText(me)})
         </p>
         {website ? (
           <p>
@@ -164,12 +196,7 @@ export function AccountPage({ me, website, onGone }: AccountPageProps) {
           </p>
         ) : (
           <>
-            {/* A plain GET the browser saves (the server names the file); a button like the other. */}
-            <form action={apiPath('/me/export')} method="get">
-              <button type="submit" className="sk-btn">
-                Download my data
-              </button>
-            </form>
+            <DownloadData />
             <DeleteForm onGone={onGone} />
             <p>
               <Link to="/privacy" className="tap">

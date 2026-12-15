@@ -29,6 +29,9 @@ The owner is addressed in German by the planning chat, never by files in this re
   `packages/ui/src/pending/` with a header line naming the kit backlog item it waits for, and
   listed in `docs/BACKLOG.md` as an adoption item.
 - The kit version changes only on the owner's word.
+- The kit's [Working principles](C:/Users/weudl/seasonal-kit/docs/HANDBOOK.md#working-principles-k169)
+  (K169) apply to every topic here: one solution for everyone, the goal in numbers first, compute
+  do not look, cause before fix, done means frozen.
 
 ## Architecture rules
 
@@ -95,30 +98,111 @@ The owner is addressed in German by the planning chat, never by files in this re
 - Only run checks that can answer something about the change: docs-only changes get the format
   check only; an identical tree is not measured again; no soak or hours-long comparison runs.
 - Browser tests: Chromium at merge and on master; Firefox and WebKit nightly.
-- Before the owner tests: play the show through yourself, on a server of its own (start, every
-  step, end; light and dark; PC and phone sizes from `docs/CONCEPT.md` §7), look at every picture,
-  fix known defects first.
-  In a big move the sweep is that look for what it covers ("How we check", 3).
+- The all-sizes test runs only as `SK_STAGE_SHOTS=<dir> pnpm e2e:sizes`; its pictures and `findings.json` go to `<dir>` (`SK_STAGE_ONLY`, `SK_STAGE_COUNTS`, `SK_STAGE_THEMES` narrow it).
+- Before the owner tests: the one larger test of the working routine (below); no known fault is left.
 
 ## How we check
 
 The working rule of the kit HANDBOOK "How we check" (K82, K110). "Done" for a piece means built,
 pushed and quick-checked.
 
+The exact command for every check is in [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md) (D132). Read it
+before the first check of every task. Whenever a check had to be searched for, guessed or retried,
+write the working way into HOW-TO-CHECK.md in the same commit. A run that searches for something the
+sheet already answers is a defect of the sheet: fix the sheet.
+
+### The working routine (owner, 2026-12-14, D160)
+
+- A fault found during the work is fixed right away, not reported. Report only when no known fault is
+  left. Cosmetic faults are faults and are fixed too.
+- When a fault appears, first check whether the last change caused it. If so, rework that change so the
+  old fault stays fixed and the new one is gone; never a patch on top.
+- Before repairing a spot, look in the git history whether it was repaired before. More than once: rework
+  it at its cause instead of repairing it again (known: the registration page, the ceremony name plates).
+- After each change, a small test of exactly what changed: the unit tests of the touched files, and that
+  screen at the three windows (HOW-TO-CHECK 25). One larger test at the end. No played matches, no long
+  runs; one game's test at a time on the machine, cores left free.
+- What needs the owner (whether something is meant, or a change of how a screen looks by design) does not
+  stop the work: leave that item, finish everything else, list it at the end with picture and proposal.
+- The owner's windows: 1280x630 and 1279x663 at 150 %, and 390x844.
+
+### A played match proves it
+
+D160 (2026-12-14) suspends this per-change match; the working routine above says what a change runs.
+
+The kit HANDBOOK "A played match proves it" (K171), since kit v0.61.0. A change that can alter a screen
+is proven by one played demo match (`pnpm play`, HOW-TO-CHECK 24) that is watched all the way through and
+looked at: animations on, every role (organiser, player with and without a case, viewer), 1280x630 and
+1279x663 at 150 % and 390x844, the hard cases forced by the demo show (30 cases, all owned, the longest
+names, the viewer's own entry last). Numbers say whether a rule holds, a person looking at the full-size
+picture says whether it makes sense: every picture is looked at, by the author and then the planner, before
+the owner tests. Only the last run's pictures are kept. A docs-only change, or one that cannot alter a
+screen, needs no match; the report says why. A part that moves carries `data-sk-motion` while it moves
+(`apps/web/src/stage/motionMark.ts`).
+
+### Where a part stops shrinking or growing
+
+The kit HANDBOOK of that name (K171): every rule that lets a part shrink or grow states where it stops,
+big enough to read as itself, or not shown. A rule without a stop point is a defect of the rule. Cases's
+rules and their stops are listed in HOW-TO-CHECK 24; a new rule joins the list in the same commit, a rule
+without a stop goes to `docs/BACKLOG.md` (no stop point is invented).
+
+### Check tiers
+
+The kit HANDBOOK "Check tiers" (K150, kit v0.56.0), the single source of what runs where:
+
+1. **Every change, locally:** lint and format check of the touched files; typecheck; the fast tests
+   of the touched packages with a quiet reporter (dot); a browser spec only when the change touches
+   what that spec checks (a UI text, test id, route, event wording), that one spec in one browser.
+   The dependency audit (`pnpm audit --audit-level high`, K132) before a task's first push and after
+   a red security job. **Never a full local run** (`verify`, the whole browser suite, full
+   coverage), unless a GitHub run is red and its log cannot explain why.
+2. **On GitHub, per pull request:** the full `verify`; the browser journeys in Chromium (`e2e`); the
+   production image's build and scan only when a Dockerfile, a compose file or the lockfile
+   changed. A **docs-only change** (Markdown at the root, `docs/**`, `reports/**`,
+   `.github/**/*.md`) runs only the docs job, with the format check of the changed files, and the
+   security job with gitleaks; the other jobs report as skipped, which satisfies a required check.
+   The change detection fails closed: no base, a base it cannot fetch or a failed diff runs every
+   job. Both rules come from the kit's `.github/workflows/changes.yml` (`.github/workflows/ci.yml`,
+   job `changes`). CodeQL runs as before.
+3. **Nightly:** the whole browser suite (`.github/workflows/browsers.yml`), the image's build and
+   scan (the same workflow), knip (`.github/workflows/knip.yml`, report only, K151) and the tools
+   that come later (mutation testing).
+4. **Before any production release:** everything, including the sweep (in parts, K145), the
+   before/after images for the owner (`sk-compare`, K140) and ZAP.
+
+**Sabotage proofs** (break the behaviour once, see the test go red, restore) only for the tests that
+guard sign-in and sessions, 2FA and recovery, roles and rights, encryption, CSRF, Origin and proxy
+trust, deletion and personal data. Everywhere else a new test needs none.
+
+**Reports are short:** the commits, the CI run and its result, what was checked locally, the open
+questions. A per-file line table only for files that grew by more than 30 lines or crossed 300.
+
 A small task: before each push, the fast tests of the changed files
 (`pnpm exec vitest run <files> --reporter=dot`) and, when the change touches what a browser spec
 checks, that one spec in one browser. The full checks run on GitHub through the draft PR; look at
 CI once at the end and before every merge, not between pieces.
 
+Every task: a local audit before the task's first push and after every red security job
+(`pnpm audit --audit-level high`: high and critical advisories over all dependencies, development
+ones included, K132); what it reports is fixed in the same push, as the owner's word allows
+(DECISIONS D97 for a transitive override). It is no hook: the pre-commit hook stays fast and
+offline. Long logs: "Working cheaply" below.
+
 A big move (a kit adoption, a migration, many known changes):
 
 1. Build all changes first; between them only the typecheck, the lint of the touched files and the
    unit tests of the touched package. Then one round of the real checks, each once: the browser
-   specs that cover the changes, the sweep, a rehearsal where ops changed, the draft PR's CI. A
-   fault is fixed and only what the fix can have changed is checked again.
-2. The sweep runs once, at the end. What it finds is fixed together and only that is checked
-   again (a colour: the contrast of the screens concerned; a shared part's size or spacing: the
-   screens that show it; anything else: the one screen). No further full run.
+   specs that cover the changes, the sweep on GitHub, a rehearsal where ops changed, the draft PR's
+   CI. A fault is fixed and only what the fix can have changed is checked again.
+2. The full sweep runs on GitHub, never on the owner's PC (D123, owner rule of 2026-11-23: full checks
+   on GitHub only), once, at the end of a chain that changes screens: `gh workflow run sweep.yml
+   --ref <branch>`, then `gh run watch <id> --exit-status`. What it finds is fixed together and only
+   that is checked again (a colour: the contrast of the screens concerned; a shared part's size or
+   spacing: the screens that show it; anything else: the one screen). No further full run. A
+   narrowed re-check on GitHub is `gh workflow run sweep.yml -f checks=<kind>` (probe, floors, axe
+   or contrast); on the PC only a narrowed one: `SK_SWEEP_CHECKS=<kind> SK_SWEEP_ONLY=<screens>
+   pnpm sweep`.
 3. No walks or measurements between the pieces; a walk of its own only for what the sweep cannot
    check, named with its reason.
 4. The report says how many full runs there were and why. An exemption names its reason: a kit
@@ -148,6 +232,18 @@ The four rules of the kit HANDBOOK of that name (K125):
   a lucky outcome is a test defect, not a flaky run to repeat.
 - A website-mode part is looked at in the local preview before a merge (README "The local
   website-mode preview"); the real shared call only on the website.
+
+## Sessions on the owner's machine
+
+Owner rule of 2026-12-14: several games run sessions on one machine, and a session uses only its own.
+
+- Cases's ports: development client 5470 with server 3970; website-mode preview 4420 with server 3991
+  (its client 5486). The browser tests' own servers: 3980, 5480, 3990, 5485. Never another game's port.
+- Cases's folders outside the repository: `C:\Users\weudl\SeasonalPlay\cases\` (played matches) and
+  `C:\Users\weudl\SeasonalCompare\cases\` (comparisons). Never another game's folder.
+- Before every measurement or played run, read the server's build badge (`/healthz`): `game` is `cases`
+  and `commit` is the head under test (HOW-TO-CHECK 0). If not, nothing is measured, and the report says
+  so. `pnpm play` checks it itself.
 
 ## Working cheaply
 

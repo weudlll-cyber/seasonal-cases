@@ -3,7 +3,7 @@
  * @brief  The accounts and sessions in PostgreSQL, behind the ports of ../auth.
  *
  * Responsibility: `pgAccounts` and `pgSessions` fill the AccountStore and SessionStore ports with
- *                 the tables of migration 0001 (a website member's steps: 0004); a session row holds the token's sha256, never the
+ *                 the tables of migration 0001 (a website member's steps: 0004, figure: 0006); a session row holds the token's sha256, never the
  *                 token. Rows map to the ports' shapes here and nowhere else.
  * Depends on:     @seasonal/kit/server (types), ../auth/accounts.js (types), ../auth/sessions.js (types), ./pool.js
  */
@@ -22,10 +22,11 @@ interface AccountRow {
   website_origin: string | null;
   website_user_id: string | null;
   deleted: boolean;
+  figure: string | null;
 }
 
 const ACCOUNT_COLUMNS =
-  'id, kind, name, role, rank, steps, website_origin, website_user_id, deleted';
+  'id, kind, name, role, rank, steps, website_origin, website_user_id, deleted, figure';
 
 const accountOf = (row: AccountRow): Account => ({
   id: row.id,
@@ -37,6 +38,7 @@ const accountOf = (row: AccountRow): Account => ({
   websiteOrigin: row.website_origin,
   websiteUserId: row.website_user_id,
   deleted: row.deleted,
+  ...(row.figure === null ? {} : { figure: row.figure }),
 });
 
 export function pgAccounts(pool: DbPool): AccountStore {
@@ -54,9 +56,9 @@ export function pgAccounts(pool: DbPool): AccountStore {
       one('website_origin = $1 AND website_user_id = $2', [origin, userId]),
     async save(a) {
       await pool.query(
-        `INSERT INTO accounts (${ACCOUNT_COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        `INSERT INTO accounts (${ACCOUNT_COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          ON CONFLICT (id) DO UPDATE SET kind = $2, name = $3, role = $4, rank = $5, steps = $6,
-           website_origin = $7, website_user_id = $8, deleted = $9`,
+           website_origin = $7, website_user_id = $8, deleted = $9, figure = $10`,
         [
           a.id,
           a.kind,
@@ -67,6 +69,7 @@ export function pgAccounts(pool: DbPool): AccountStore {
           a.websiteOrigin,
           a.websiteUserId,
           a.deleted,
+          a.figure ?? null,
         ],
       );
     },

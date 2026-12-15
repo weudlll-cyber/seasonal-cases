@@ -1,0 +1,45 @@
+/**
+ * @file   apps/web/src/stage/openCase.css
+ * @brief  An opened case in its row: grey and paler, with the symbol of what was inside (D136, D157).
+ *
+ * Responsibility: an opened case has its colour taken out and is a little dimmer, without the glow only closed
+ *                 cases keep (./stage.css); its number stays readable on the tag. The artifact's symbol stands on
+ *                 the front beside the number (./CasePicture.tsx `mark`). The lid's own position and the room over
+ *                 the case are in ./stage.css (./caseReach.ts reads them).
+ * Depends on:     ./stage.css (`.case-token`, `--cw`), ./case.css (`--ch`, `--ct`)
+ */
+
+.case-token .case-picture.is-open {
+  filter: grayscale(1) brightness(0.85);
+}
+
+/* What was inside, as a small symbol on the front beside the number (D136): the artifact's gem in its season
+   colour on a dark round chip, so it reads on every model's front; sized with the case (D157). Stop: inside the
+   front. The chip is no higher than the front (0.21), and no wider than the number leaves beside it
+   (0.74 case widths less the number at the text floor); a case too small for that keeps 0.15. */
+.case-token .cp-mark {
+  position: relative;
+  margin-top: calc(var(--ct) * 0.8);
+  display: grid;
+  place-items: center;
+  padding: calc(var(--cw) * 0.03);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cp-black) 70%, transparent);
+  font-size: max(
+    var(--cw) * 0.15,
+    min(var(--cw) * 0.21, (var(--cw) * 0.74 - var(--sk-floor-text) * 1.1) / 1.7)
+  );
+  line-height: 0;
+}
+
+.case-token .cp-mark .artifact {
+  font-size: inherit;
+}
+
+/* With the symbol on the front the number and the symbol stand side by side as one centred row, a clear gap
+   between the number plate and the symbol (D137); the symbol never covers the plate. */
+.case-token .cp-front:has(.cp-mark) {
+  grid-auto-flow: column;
+  justify-content: center;
+  column-gap: calc(var(--cw) * 0.1);
+}

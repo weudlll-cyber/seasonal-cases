@@ -2,18 +2,19 @@
  * @file   apps/web/src/stage/DirectionBar.tsx
  * @brief  The direction holder's narrow bar: the next steps, hand-over and end (CONCEPT §3.4).
  *
- * Responsibility: one button per step after the click on a case (Open, Owner, Back to stage),
+ * Responsibility: "Auto" (./useAutoSteps.ts, D154), then one button per step after the click on a case (Open, Owner, Back to stage),
  *                 each enabled when it is the next one; "Hand over" to an organiser watching the show;
  *                 "End show" (./EndShow.tsx), highlighted once every prize is found and asking
  *                 first while prizes are hidden. Every click goes to the server, whose ack or
  *                 refusal is shown; the server decides.
- * Depends on:     react, @sc/contracts (types), ../lib/useAction.js, ./EndShow.js
+ * Depends on:     react, @sc/contracts (types), ../lib/useAction.js, ./EndShow.js, ./useAutoSteps.js (type)
  */
 import type { Ack, DirectionStep, Me, OrganiserView, RevealStep } from '@sc/contracts';
 import { useState } from 'react';
 
 import { useAction, type Action } from '../lib/useAction.js';
 import { EndShow } from './EndShow.js';
+import type { AutoSteps } from './useAutoSteps.js';
 
 type Direct = (
   event: 'direction:step' | 'direction:handOver' | 'direction:end',
@@ -81,11 +82,27 @@ function HandOver({ view, me, direct, action }: PartProps) {
   );
 }
 
-export function DirectionBar({ view, me, direct }: Omit<PartProps, 'action'>) {
+export function DirectionBar({
+  view,
+  me,
+  direct,
+  auto,
+}: Omit<PartProps, 'action'> & { readonly auto: AutoSteps }) {
   const action = useAction();
   const { show } = view;
+  const error = action.error ?? auto.error;
   return (
     <nav className="direction-bar" aria-label="Direction" data-sk-fit-fixed>
+      <label className="direction-auto" title="After Open, show the owner and go back by itself">
+        <input
+          type="checkbox"
+          checked={auto.on}
+          onChange={(e) => {
+            auto.set(e.target.checked);
+          }}
+        />
+        Auto
+      </label>
       <span className="direction-hint">
         {show.live.step === 'idle'
           ? 'Click a case to select it'
@@ -99,6 +116,7 @@ export function DirectionBar({ view, me, direct }: Omit<PartProps, 'action'>) {
           title={b.tip}
           disabled={action.busy || show.live.step !== b.after}
           onClick={() => {
+            auto.drop();
             action.run(() => direct('direction:step', { showId: show.id, step: b.step }));
           }}
         >
@@ -111,9 +129,9 @@ export function DirectionBar({ view, me, direct }: Omit<PartProps, 'action'>) {
         end={() => direct('direction:end', { showId: show.id })}
         action={action}
       />
-      {action.error !== null && (
+      {error !== null && (
         <span className="direction-error" role="alert">
-          {action.error}
+          {error}
         </span>
       )}
     </nav>

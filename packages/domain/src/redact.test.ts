@@ -53,6 +53,8 @@ describe('redactPlayer', () => {
       GONE,
     );
     expect(handed.type === 'handedOver' && handed.to.name).toBe(GONE);
+    const took = redactPlayer({ type: 'tookOver', at: 't', by: ANA }, ANA.id, GONE);
+    expect(took.type === 'tookOver' && took.by.name).toBe(GONE);
   });
 
   it('gives back the same object where nothing changes', () => {

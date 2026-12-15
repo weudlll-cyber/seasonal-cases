@@ -141,6 +141,8 @@ export const AccountExportSchema = z.object({
     email: z.string(),
     role: AccountRoleSchema,
     rank: RankSchema,
+    // The player figure's code (kit K153, D128).
+    figure: z.string().nullable(),
   }),
   // The shows the player joined, with their case and, once it is open, its prize.
   matches: z.array(MatchSchema),

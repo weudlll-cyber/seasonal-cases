@@ -1,14 +1,15 @@
 /**
  * @file   apps/web/src/stage/moments.test.tsx
  * @brief  Tests the stage's moments: the opening (Begin for the holder only, no click on a case
- *         before it) and the ceremony's sequence with faked timers.
+ *         before it) and the ceremony's sequence with faked timers, its end with and without a
+ *         live shared call (D101).
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ANA, liveView, MIA, organiserOf, resultOf } from '../testing/views.js';
 import { Ceremony, CEREMONY_STEP_MS, ceremonyOrder } from './Ceremony.js';
-import { Stage } from './Stage.js';
+import { StageUnderTest } from '../testing/StageUnderTest.js';
 
 afterEach(() => {
   cleanup();
@@ -24,7 +25,7 @@ describe('the opening', () => {
   };
 
   it('shows title, facts and table to everyone, and Begin only to the holder', () => {
-    render(<Stage show={opening} organiser={null} me={ANA} direct={direct} />);
+    render(<StageUnderTest show={opening} organiser={null} me={ANA} direct={direct} />);
     const region = screen.getByRole('region', { name: 'Opening' });
     expect(region.textContent).toContain('12 cases · 2 prizes');
     expect(within(region).getByText('Prize 1 · Gold')).toBeDefined();
@@ -32,7 +33,14 @@ describe('the opening', () => {
   });
 
   it('lets the holder begin, and offers no case to click before that', () => {
-    render(<Stage show={opening} organiser={organiserOf(opening, MIA)} me={MIA} direct={direct} />);
+    render(
+      <StageUnderTest
+        show={opening}
+        organiser={organiserOf(opening, MIA)}
+        me={MIA}
+        direct={direct}
+      />,
+    );
     expect(screen.queryByRole('button', { name: /^Select Case/ })).toBeNull();
     expect(screen.queryByRole('navigation', { name: 'Direction' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
@@ -63,9 +71,35 @@ describe('the ceremony', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
+  it('ends with "Back to the call" beside "See the result" while the call is live (D101)', () => {
+    vi.useFakeTimers();
+    render(<Ceremony showId="show-1" result={resultOf(true)} call={7} />);
+    expect(screen.queryByTestId('back-to-call')).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(2 * CEREMONY_STEP_MS);
+    });
+    const end = screen.getByRole('link', { name: 'See the result' }).parentElement;
+    const back = screen.getByTestId('back-to-call');
+    expect(back.getAttribute('href')).toBe('/calls/7');
+    expect(back.parentElement).toBe(end);
+    expect(end?.lastElementChild).toBe(back);
+  });
+
+  it('ends with the result link alone without a live call', () => {
+    vi.useFakeTimers();
+    render(<Ceremony showId="show-1" result={resultOf(true)} call={null} />);
+    act(() => {
+      vi.advanceTimersByTime(2 * CEREMONY_STEP_MS);
+    });
+    expect(screen.getByRole('link', { name: 'See the result' })).toBeDefined();
+    expect(screen.queryByTestId('back-to-call')).toBeNull();
+  });
+
   it('takes the stage after the end, without the direction bar', () => {
     const ended = { ...liveView('idle'), state: 'ended' as const, result: resultOf(true) };
-    render(<Stage show={ended} organiser={organiserOf(ended, MIA)} me={MIA} direct={direct} />);
+    render(
+      <StageUnderTest show={ended} organiser={organiserOf(ended, MIA)} me={MIA} direct={direct} />,
+    );
     expect(screen.getByRole('region', { name: 'The winners' })).toBeDefined();
     expect(screen.queryByRole('navigation', { name: 'Direction' })).toBeNull();
   });
