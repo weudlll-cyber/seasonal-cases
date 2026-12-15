@@ -11,7 +11,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 
 ## Where things stand
 
-- **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (the branch: v0.64.1) (PR #8 merged, D161; the SC-N66 entry below).
+- **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (the branch: v0.64.2) (PR #8 merged, D161; the SC-N66 entry below).
 - **2026-12-03:** PR #5 is merged (merge commit `30c3842`) and tagged `v1.1.0` (D96); master
   is `1.1.0` with kit v0.40.0. Night chain SC-N17 adopted kit v0.41.0 to v0.44.1 on
   `kit/v0.44-adoption` ([NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md)); night chain
@@ -177,6 +177,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   "Loading…" (`.page-loading`); a guest's sign-in box beside the board is whole (`AccountEntry.tsx` one link row,
   `shell.css` the column's rows). Renovate's minor and patch updates taken without Node 26 (141). Kit measurements:
   139, 140.
+- **SC-N71 (2026-12-16):** the same branch, not merged: kit v0.64.2 adopted (`pnpm kit:check`: pinned v0.64.2,
+  newest v0.64.2, current). `.stage` no longer says `overflow-x: clip` (the kit counts a paint-contained part by its
+  own box); the glide of cases 14, 27 and 29 did not stand still without it (`docs/notes/glide-2026-12-15.md`,
+  "SC-N71"), `stageClip.test.ts` is removed (BACKLOG 149 closed). Nothing in Cases worked around the other fixes of
+  the release. The owner tests this branch next.
 - **SC-N70 (2026-12-15):** the same branch, not merged: kit v0.64.1 adopted (`pnpm kit:check`: pinned v0.64.1, newest
   v0.64.1, current). Cases does not take `sk-after-fit`: the kit sets its mark once per screen and never removes
   it, so it would not hold the case glides, which start long after the stage's first fit. The owner tests after
@@ -193,8 +198,8 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   cause was not the planner's cost but its trigger. A prize case's flight trail (golden dots, `travel.ts`) lies out to
   x = 1659 of a 1280 window; the stage hid it with `contain: paint`, but the kit's fit reads a fixed part's scroll
   width, so `--fit` went 1 to 0.6 while the case stood at the front and the rows were planned twice (1.1 s each, no
-  frame drawn). `.stage` has `overflow-x: clip` (`stage.css`, pinned by `stageClip.test.ts`); the kit measurement is
-  BACKLOG 142. D167: the front case over case 18 stays (138, closed). D168: a guest's card and development form are
+  frame drawn). `.stage` got `overflow-x: clip` (`stage.css`; taken out again in SC-N71 when kit v0.64.2 counts a paint-contained
+  part by its own box); the kit measurement was BACKLOG 142. D167: the front case over case 18 stays (138, closed). D168: a guest's card and development form are
   not rendered beside the board (`StartPage.tsx`), no CSS hiding.
 - **SC-N66 (2026-12-15):** `1.3.0`, kit v0.64.0; PR #8 is merged into `master`. The known faults at the owner's
   three windows are fixed (prize row and plaques, the owner badge's moment, the start page for a guest and while
@@ -465,7 +470,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.64.1, newest v0.64.1, current` (`pnpm kit:check`, 2026-12-15, SC-N70; v0.64.1 is adopted, in place of v0.64.0; v0.64.0 is
+- **Kit:** `kit: pinned v0.64.2, newest v0.64.2, current` (`pnpm kit:check`, 2026-12-16, SC-N71; v0.64.2 is adopted, in place of v0.64.1; v0.64.1 in place of v0.64.0; v0.64.0 is
   adopted, in place of v0.63.2; v0.63.2 in place of v0.63.1; v0.63.0 is adopted; v0.62.0 and v0.61.0 are adopted; v0.60.6 is adopted (SC-N57);
   v0.60.5 is adopted (SC-N54 entry); v0.60.4 is adopted (SC-N53 entry, D141); v0.60.3 is adopted (SC-N52 entry, D140); v0.60.2 is adopted (SC-N50 entry); v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is

@@ -14,7 +14,7 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   "All shows" appears with the current show, not before it.
 - **Registration board:** a rank stands on a line of its own.
 
-## Unreleased on `fix/sc-n67` (kit v0.64.1, D162 to D170; not merged)
+## Unreleased on `fix/sc-n67` (kit v0.64.2, D162 to D170; not merged)
 
 - **The glide back to the stage runs as smoothly as the way there:** a holder's unopened cases no longer change
   from `div` to `button` when "Back to stage" lets them be selected, which made React draw all thirty pictures anew
@@ -24,8 +24,8 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   or mirrored at the front or on its place (BACKLOG 148).
 
 - **Stage, a prize case at the front:** the screen no longer shrinks to 60 % and the rows are no longer planned twice
-  (1.1 s each, no frame drawn): the flight's trail lay outside the stage and the kit's fit counted it; the stage clips
-  sideways for the fit too (`overflow-x: clip`). Cases 14, 27 and 29 of the Quick Test seed `sc-n32-30` glide like the
+  (1.1 s each, no frame drawn): the flight's trail lay outside the stage and the kit's fit counted it; kit v0.64.2
+  counts a part clipped by paint containment by its own box, so the stage needs no `overflow-x: clip`. Cases 14, 27 and 29 of the Quick Test seed `sc-n32-30` glide like the
   others (BACKLOG 137).
 - **Start page, a guest beside the board:** the card and the development form are not rendered there (D168), not
   hidden by CSS.
@@ -37,7 +37,7 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   windows (its two link rows are one, its gaps the small spacing); the card and the development form are not drawn
   there; the lobby keeps its two rows (D165).
 - **Tools:** `e2e/glide.spec.ts` (frame timing and the machine's load per flight, `docs/notes/glide-2026-12-15.md`),
-  `SK_COUNT` and `SK_BOXES` for `e2e/ownerScreens.spec.ts`; the CI workflows pin the kit's v0.64.1; Renovate's
+  `SK_COUNT` and `SK_BOXES` for `e2e/ownerScreens.spec.ts`; the CI workflows pin the kit's v0.64.2; Renovate's
   fastify 5.12.9, eslint 10.17.0, knip 6.55.0 and setup-node 7.2.0.
 
 ## Unreleased (documents only)

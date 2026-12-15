@@ -75,12 +75,6 @@
   /* Clipped by paint containment, not `overflow: hidden`: cases still at an old plan's places while the
      window changes are no hidden content for the kit's fit, which would mark the stage `scroll` (SC-N49). */
   contain: paint;
-  /* The same clip, said to the kit's fit (K168: a part that clips sideways by design counts by its own box). The
-     golden dots of a prize case's flight (./travel.ts `emitTrail`) lie out to x = 1659 of a 1280 window; paint
-     containment hides them but the kit read the stage's scroll width and shrank the whole screen to its floor
-     (--fit 1 to 0.6) for as long as that case stood at the front, which planned the rows twice, 1.1 s each, with no
-     frame drawn (the glide's stand-still of cases 14, 27 and 29, SC-N68). Sideways only: below nothing spills. */
-  overflow-x: clip;
 }
 
 /* Lights down while a case is at the front: the overlay darkens, the spotlight stays. */
