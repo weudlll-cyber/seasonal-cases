@@ -8,6 +8,8 @@
  *                 names (a comma list; empty: all) as `<screen>-<window>.png` in `SK_SHOTS`, at
  *                 1280x630 and 1279x663 at 150 % and at 390x844. Does nothing unless `SK_SHOTS`
  *                 names the folder. It asserts nothing about the pictures: they are looked at.
+ *                 `SK_COUNT` makes the show smaller than 30 cases; `SK_BOXES` (a comma list of CSS
+ *                 selectors) prints, per picture, each one's top, height, scroll height and client height.
  * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./windows.ts, apps/server/src/demoShow.ts
  *                 (its names). Runs only as the project `screens`.
  */
@@ -20,6 +22,8 @@ import { direct, openShow, OWN_PAGE, signInApi, type Role } from './helpers.js';
 import { OWNER_WINDOWS, setWindow } from './windows.js';
 
 const OUT = process.env['SK_SHOTS'] ?? '';
+// The show's size: the demo show's 30 cases, or fewer with `SK_COUNT` (at most the demo's 30).
+const CASES = Math.min(Number(process.env['SK_COUNT'] ?? DEMO_CASES), DEMO_CASES);
 const WANTED = (process.env['SK_SCREENS'] ?? '').split(',').filter((v) => v !== '');
 
 const wanted = (screen: string): boolean => WANTED.length === 0 || WANTED.includes(screen);
@@ -33,6 +37,15 @@ async function shoot(page: Page, screen: string): Promise<void> {
     // The kit fits, the planner measures and the plates take their places.
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${OUT}/${screen}-${size.name}.png` });
+    for (const sel of (process.env['SK_BOXES'] ?? '').split(',').filter((v) => v !== '')) {
+      const r = await page.evaluate((s) => {
+        const el = document.querySelector(s);
+        if (el === null) return null;
+        const b = el.getBoundingClientRect();
+        return [Math.round(b.y), Math.round(b.height), el.scrollHeight, el.clientHeight];
+      }, sel);
+      console.log('BOX', screen, size.name, sel, JSON.stringify(r));
+    }
   }
 }
 
@@ -62,13 +75,13 @@ async function fill(browser: Browser, show: string): Promise<Page> {
     });
     expect(response.ok()).toBe(true);
   };
-  for (const [i, name] of DEMO_OWNERS.entries()) {
+  for (const [i, name] of DEMO_OWNERS.slice(0, CASES - 1).entries()) {
     const other = await actor(browser, name);
     await claim(other, i + 1);
     await other.context().close();
   }
   const player = await actor(browser, DEMO_PLAYER_NAME);
-  await claim(player, DEMO_CASES);
+  await claim(player, CASES);
   return player;
 }
 
@@ -110,7 +123,7 @@ test('the owner windows', async ({ browser }) => {
 
   const organiser = await actor(browser, 'Mia', 'organiser');
   const guest = await actor(browser, null);
-  const show = await openShow(organiser.request, DEMO_CASES, 3);
+  const show = await openShow(organiser.request, CASES, 3);
   const player = await fill(browser, show);
   await shoot(await open(guest, '/', '.board-screen'), 'registration-guest');
   await shoot(await open(organiser, '/', '.board-screen'), 'registration-organiser');

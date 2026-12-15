@@ -933,3 +933,15 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   game's own `overflow-y` on the kit's docked main part and its `overflow-wrap` for the reveal's names are gone:
   the kit does both. The branch `kit/v0.44-adoption` is merged as `1.3.0`. What Cases still shows that lies in
   a kit part goes to the kit; Cases adds no rule against it.
+- **D162 — What stays, as it is (owner, 2026-12-15).** The owner plate ("Case N belongs to …") may lie over
+  names and cases and stays as it is. At the end of the ceremony the names stay on two levels as today and a
+  prize card may cover a name plate; nothing changes there. The stage screen's emblem stays as it is.
+- **D163 — The result grid's cells are all the same height (owner, 2026-12-15).** Every cell carries the
+  number, the gem and, for a winner, the gold ring. A prize's name is not inside a grid cell.
+- **D164 — Loading shows "Loading…" (owner, 2026-12-15).** The stage, while it loads, shows "Loading…"
+  centred on the stage area in place of a blank page.
+- **D165 — The guest's sign-in box shows all its content (owner, 2026-12-15).** Fields, button, "Create an
+  account" and "Forgotten password" are all visible, with no scrolling and no "More below", at 1280x630 and
+  1279x663 at 150 % and at 390x844.
+- **D166 — The glide stutter is measured first (owner, 2026-12-15).** It is measured on an unloaded machine
+  before anything is changed; the numbers go to `docs/notes`.

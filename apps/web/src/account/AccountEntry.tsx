@@ -238,8 +238,6 @@ export function AccountEntry({ onEnter }: { onEnter: (me: Me) => void }) {
             {TITLES[f]}
           </button>
         ))}
-      </p>
-      <p className="account-switch">
         <Link to="/privacy" className="tap">
           Privacy
         </Link>

@@ -12,7 +12,7 @@
  *                 server's claim. The card has no countdown: shows have no start time yet, so no
  *                 `opensIn` is passed (kit v0.22.0). Everything shown comes from the feed; the lobby waits
  *                 for the current show. The top block is the kit's ScrollBox: on a PC with a board a
- *                 guest's sign-in forms scroll in it (../shell/shell.css).
+ *                 guest's column is the sign-in box and the lobby, the box whole (D165, ../shell/shell.css).
  * Depends on:     @seasonal/kit/react, @sc/contracts, ../account/AccountEntry.js, ../lib/*,
  *                 ../board/*, ./BrandLogo.js, ./Lobby.js, ./SignIn.js
  */

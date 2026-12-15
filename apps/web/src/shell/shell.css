@@ -106,6 +106,15 @@ textarea {
   padding: var(--sk-space-2) var(--sk-gutter);
 }
 
+/* A page waiting for its show says so, centred in the room the screen gives it (D164). */
+.page-loading {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  color: var(--sk-color-text-muted);
+  font-size: var(--sk-font-size-lead);
+}
+
 /* The short hash stays one piece inside its line; where the box is narrower than it, the end is an ellipsis (the whole
    value is in the title of the line that holds it, SC-N54). */
 .commitment {
@@ -217,13 +226,25 @@ textarea {
   contain: size;
 }
 
-/* A guest of local mode has the sign-in forms above the card: that column takes its share of the page and scrolls
-   on its own, with the kit's "More below", so the forms never set the page's height and the board ends at the
-   window with whole rows. */
+/* A guest of local mode beside the board (D165): the column is the sign-in box and the lobby. The box takes the
+   height of its content, down to what the lobby's two rows leave it; only a form taller than that (creating an
+   account) scrolls in it, with the kit's "More below". The card and the development form are not drawn here: the
+   lobby's first row names the same show, and the header has the development sign-in. */
+:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen):has(> .start-top.has-forms) {
+  grid-template-rows: minmax(0, auto) minmax(min-content, 1fr);
+}
+
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .start-top.has-forms {
   min-height: 0;
   overflow-y: auto;
-  contain: size;
+}
+
+:root[data-sk-view='desktop']
+  .shell
+  .start-page:has(.board-screen)
+  > .start-top.has-forms
+  > :not(.account-entry) {
+  display: none;
 }
 
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .lobby {

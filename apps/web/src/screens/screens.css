@@ -173,6 +173,8 @@
   flex-direction: column;
   flex-wrap: nowrap;
   align-items: stretch;
+  /* The small spacing: beside the board the whole box stands in the room the lobby leaves it (D165). */
+  gap: var(--sk-space-1);
 }
 
 /* In the column the heading's basis would be a height (`.sign-in h2` is for the row). */
@@ -185,7 +187,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--sk-space-2);
+  gap: var(--sk-space-1) var(--sk-space-2);
 }
 
 .account-entry label {

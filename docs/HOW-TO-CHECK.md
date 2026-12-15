@@ -288,7 +288,7 @@ pnpm play
 | Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                             |
 | Result page's first part      | not at all (D148)      | as tall as its content; taller than the screen, it scrolls               |
 | A player's name, anywhere     | to its holder's room   | its first ten characters, whole if up to eleven (D155, `PlayerName`)     |
-| Guest's sign-ins and card     | its share of the page  | scrolls with "More below" beside the board; phone: with the page         |
+| Guest's sign-in box           | its content's height   | what the lobby's two rows leave it, then it scrolls (D165); phone: page  |
 
 ## The working routine (D160)
 
@@ -303,6 +303,9 @@ env SK_SHOTS=C:/Users/weudl/seasonal-cases/.local/screens/<topic> SK_SCREENS=res
 - Screens: `registration-guest`, `registration-organiser`, `registration-player`, `start-loading`,
   `start-live`, `stage-player`, `stage-organiser`, `opened-player`, `owner-player`, `owner-organiser`,
   `ceremony-end`, `result`, `start-ended`. Without `SK_SCREENS`: all (the larger test at the end).
+- `SK_COUNT=24` makes the show 24 cases (the Quick Test's other size); `"SK_BOXES=.start-top,.lobby"` (quote a
+  selector with brackets) prints each selector's top, height, scroll height and client height per picture, as
+  `BOX <screen> <window> <selector> [top,height,scrollHeight,clientHeight]` in the run's output (SC-N67).
 - `SK_SHOTS` is an absolute path; the run does not empty it. About 2 min; the dev server is stopped first
   (11), the badge of the run's own server is the head's as it starts it.
 - One game's test at a time on this PC. No played match and no full sweep for a change.
@@ -531,8 +534,9 @@ pnpm exec sk-compare --game cases --base <base-ref> --root C:/Users/weudl/Season
   `dist/testing/png.js` (`decodePng`) from a short `.mjs` script; Python here has no imaging library.
 - Output: the log's last lines list the changed screens; look at each `changed/*.png` (old left, new
   right).
-- After the merge only: the same `USERPROFILE=… pnpm exec sk-compare --clean cases` (not yet
-  verified).
+- After the merge only: `pnpm exec sk-compare --clean cases --root C:/Users/weudl/SeasonalCompare` (verified
+  2026-12-15; it deletes the folders of that root that carry the `.sk-compare` marker, notes included: copy any
+  note worth keeping out of `SeasonalCompare\cases` first).
 - Verified 2026-12-09.
 
 ### 20. Screenshots
