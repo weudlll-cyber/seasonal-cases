@@ -26,6 +26,8 @@ const wanted = (screen: string): boolean => WANTED.length === 0 || WANTED.includ
 
 async function shoot(page: Page, screen: string): Promise<void> {
   if (!wanted(screen)) return;
+  // The pointer of the last click would draw its hover ring on whatever lies under it in another window.
+  await page.mouse.move(0, 0);
   for (const size of OWNER_WINDOWS) {
     await setWindow(page, size);
     // The kit fits, the planner measures and the plates take their places.
@@ -70,23 +72,23 @@ async function fill(browser: Browser, show: string): Promise<Page> {
   return player;
 }
 
-/** The start page while the current show is still asked for. */
-async function loading(page: Page): Promise<void> {
-  if (!wanted('start-loading')) return;
+/** A page while the current show is still asked for. */
+async function loading(page: Page, path: string, screen: string): Promise<void> {
+  if (!wanted(screen)) return;
   let release = (): void => undefined;
   const held = new Promise<void>((done) => (release = done));
   await page.route('**/api/shows/current', async (route) => {
     await held;
     await route.continue();
   });
-  await page.goto('/');
-  await shoot(page, 'start-loading');
+  await page.goto(path);
+  await shoot(page, screen);
   release();
   // The held request goes on first; the route is taken away once it has.
   await page.unrouteAll({ behavior: 'wait' });
 }
 
-async function ended(organiser: Page, player: Page, show: string): Promise<void> {
+async function ended(organiser: Page, player: Page, viewer: Page, show: string): Promise<void> {
   await direct(organiser, async (bar) => {
     await bar.getByRole('button', { name: 'End show' }).click();
     await bar.getByRole('button', { name: 'End now' }).click();
@@ -96,6 +98,8 @@ async function ended(organiser: Page, player: Page, show: string): Promise<void>
   });
   await shoot(player, 'ceremony-end');
   await shoot(await open(player, `/results/${show}`, 'h1'), 'result');
+  await shoot(await open(organiser, `/results/${show}`, 'h1'), 'result-organiser');
+  await shoot(await open(viewer, `/results/${show}`, 'h1'), 'result-viewer');
   await shoot(await open(player, '/', 'h1'), 'start-ended');
 }
 
@@ -111,7 +115,7 @@ test('the owner windows', async ({ browser }) => {
   await shoot(await open(guest, '/', '.board-screen'), 'registration-guest');
   await shoot(await open(organiser, '/', '.board-screen'), 'registration-organiser');
   await shoot(await open(player, '/', '.board-screen'), 'registration-player');
-  await loading(player);
+  await loading(player, '/', 'start-loading');
 
   for (const what of ['close', 'seal', 'start']) {
     expect((await organiser.request.post(`/api/shows/${show}/${what}`, OWN_PAGE)).ok()).toBe(true);
@@ -121,7 +125,9 @@ test('the owner windows', async ({ browser }) => {
   await organiser.getByRole('button', { name: 'Begin' }).click();
   await expect(organiser.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');
   await open(player, '/show', '.stage-screen[data-step="idle"]');
+  await open(guest, '/show', '.stage-screen[data-step="idle"]');
   await shoot(player, 'stage-player');
+  await shoot(guest, 'stage-viewer');
   await shoot(organiser, 'stage-organiser');
 
   await organiser.locator('.case-token[data-case="3"] .case-body').click();
@@ -132,8 +138,11 @@ test('the owner windows', async ({ browser }) => {
   await expect(player.locator('.owner-badge')).toBeVisible();
   await shoot(player, 'owner-player');
   await shoot(organiser, 'owner-organiser');
+  await shoot(guest, 'owner-viewer');
   await direct(organiser, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
   await expect(organiser.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');
 
-  await ended(organiser, player, show);
+  // A page of its own: the loading picture leaves the player's stage open.
+  await loading(await actor(browser, DEMO_PLAYER_NAME), '/show', 'stage-loading');
+  await ended(organiser, player, guest, show);
 });
