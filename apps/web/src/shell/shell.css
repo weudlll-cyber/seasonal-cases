@@ -231,7 +231,10 @@ textarea {
    account) scrolls in it, with the kit's "More below". The card and the development form are not drawn here: the
    lobby's first row names the same show, and the header has the development sign-in. */
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen):has(> .start-top.has-forms) {
-  grid-template-rows: minmax(0, auto) minmax(min-content, 1fr);
+  /* The lobby's least is a token's multiple, never its content: a long show list must not squeeze the box
+     (CI, 1366x768, five shows: the lobby's min-content took the whole column and the box scrolled away). Its
+     list scrolls in the panel. Three targets hold the heading and a row's start. */
+  grid-template-rows: minmax(0, auto) minmax(calc(var(--sk-hit-target) * 3), 1fr);
 }
 
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .start-top.has-forms {

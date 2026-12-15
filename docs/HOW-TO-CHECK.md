@@ -271,24 +271,24 @@ pnpm play
 
 #### Where a part stops shrinking or growing (Cases)
 
-| Part                          | Shrinks or grows       | Stops at                                                                 |
-| ----------------------------- | ---------------------- | ------------------------------------------------------------------------ |
-| Stage's fit (`Stage.tsx`)     | down only (D145)       | 0.6; still over, the stage scrolls                                       |
-| Every other screen's fit      | down and up (kit)      | 0.6 and 1.5                                                              |
-| Docked chat strip on stage    | down (D143)            | 100 px, the kit's least (`chatRoom.ts`); 120 px where room               |
-| Studio screen                 | down, then gone (D143) | half its full height, or not shown                                       |
-| Row cases on a PC             | down, after the screen | 20 px wide (`caseBox.ts` `TOKEN_LEAST`)                                  |
-| Cases on a phone              | with the shelves       | a 44 px button (`phonePlan.ts`)                                          |
-| Front case on a phone         | with the window        | 96 px wide (`frontBox.ts` `FRONT_LEAST`)                                 |
-| Owner plates                  | width, up to 3 levels  | ten characters (D133)                                                    |
-| Case number                   | with the case          | the kit's text floor, at most the display size (`case.css`)              |
-| "All shows" on the start page | gives way to the card  | two rows and the "More below" line (D141)                                |
-| Owner tag's medal             | with its name plate    | the plate's two lines, above the case number's title size (D156)         |
-| Prize plaques                 | share the row          | at most 24 rem each; number and artifact name whole, a name's ten (D155) |
-| Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                             |
-| Result page's first part      | not at all (D148)      | as tall as its content; taller than the screen, it scrolls               |
-| A player's name, anywhere     | to its holder's room   | its first ten characters, whole if up to eleven (D155, `PlayerName`)     |
-| Guest's sign-in box           | its content's height   | what the lobby's two rows leave it, then it scrolls (D165); phone: page  |
+| Part                          | Shrinks or grows       | Stops at                                                                                  |
+| ----------------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
+| Stage's fit (`Stage.tsx`)     | down only (D145)       | 0.6; still over, the stage scrolls                                                        |
+| Every other screen's fit      | down and up (kit)      | 0.6 and 1.5                                                                               |
+| Docked chat strip on stage    | down (D143)            | 100 px, the kit's least (`chatRoom.ts`); 120 px where room                                |
+| Studio screen                 | down, then gone (D143) | half its full height, or not shown                                                        |
+| Row cases on a PC             | down, after the screen | 20 px wide (`caseBox.ts` `TOKEN_LEAST`)                                                   |
+| Cases on a phone              | with the shelves       | a 44 px button (`phonePlan.ts`)                                                           |
+| Front case on a phone         | with the window        | 96 px wide (`frontBox.ts` `FRONT_LEAST`)                                                  |
+| Owner plates                  | width, up to 3 levels  | ten characters (D133)                                                                     |
+| Case number                   | with the case          | the kit's text floor, at most the display size (`case.css`)                               |
+| "All shows" on the start page | gives way to the card  | two rows and the "More below" line (D141)                                                 |
+| Owner tag's medal             | with its name plate    | the plate's two lines, above the case number's title size (D156)                          |
+| Prize plaques                 | share the row          | at most 24 rem each; number and artifact name whole, a name's ten (D155)                  |
+| Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                                              |
+| Result page's first part      | not at all (D148)      | as tall as its content; taller than the screen, it scrolls                                |
+| A player's name, anywhere     | to its holder's room   | its first ten characters, whole if up to eleven (D155, `PlayerName`)                      |
+| Guest's sign-in box           | its content's height   | what the lobby's least (three hit targets) leaves it, then it scrolls (D165); phone: page |
 
 ## The working routine (D160)
 
