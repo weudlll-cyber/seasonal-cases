@@ -14,9 +14,13 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 - **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (the branch: v0.64.3) (PR #8 merged, D161; the SC-N66 entry below).
 - **Kit v0.64.3 on `fix/sc-n67` (2026-12-16):** adopted; every button row pictured at the owner's three windows in
   Chromium and Firefox. Found and fixed on the way: closed cases looked open in Firefox (BACKLOG 155), the account
-  page's two buttons touched (156). Open: Firefox draws no handle and clasps on a closed case (154). v0.64.4 (the
-  kit's answer to BACKLOG 150, 151 and the clipping box in a cut-text finding) is not released yet; adopt it when
-  it is, then the owner tests this branch.
+  page's two buttons touched (156). v0.64.4 (the kit's answer to BACKLOG 150, 151 and the clipping box in a
+  cut-text finding) is not released yet; adopt it when it is, then the owner tests this branch.
+- **SC-N74 (2026-12-16):** the same branch, not merged. The test rule (D174: one screen in one window per change,
+  the owner's three windows once at the end, everything else nightly). The phone's prize row shows whole plaques only
+  (157); Firefox draws a closed case's handle and clasps (154); the probe workaround for the hidden artifact name is
+  gone (100). Open from the last nightly sweep: the cut text in the phone ceremony (153). `e2e/phonePlaques.spec.ts`
+  was rewritten for whole plaques and has not run yet (its sizes are 390x844 and 320x568 at two root fonts).
 - **Dependencies (2026-12-16, SC-N73):** the weekly minor and patch updates (fastify, tsx, eslint, knip, minimatch,
   `actions/setup-node`) are on `master`; Node 26 (`node:26-alpine` has no corepack) and TypeScript 7 (typescript-eslint
   8.76.0 wants typescript <6.1.0) are held by rules in `renovate.json` and BACKLOG 152; the engines range stays `>=22`.

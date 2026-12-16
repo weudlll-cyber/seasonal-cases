@@ -73,7 +73,7 @@ function headWidth(list: HTMLElement): number {
 
 /** A phone plaque's least width: `PHONE_EM`, or more where a winner's first ten characters need it (D155). */
 function phoneWidth(list: HTMLElement, fontSize: number): number {
-  const winners = [...list.querySelectorAll<HTMLElement>('.plaque-short .player-name')];
+  const winners = [...list.querySelectorAll<HTMLElement>('.plaque-status .player-name')];
   return Math.max(fontSize * PHONE_EM, ...winners.map((w) => leastWidth(w) + PHONE_FRAME));
 }
 

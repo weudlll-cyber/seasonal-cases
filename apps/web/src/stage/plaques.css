@@ -252,15 +252,14 @@
   scroll-snap-align: start;
 }
 
-/* A plaque with its owner's figure beside the text keeps the name whole: the text drops under the dot and the figure
-   where its longest word does not fit beside them ("Hal/ving" on 320x568 at a 32 px root font, SC-N54). */
+/* The text drops under the dot and the figure where it does not fit beside them whole, so no word breaks there
+   ("Hal/ving" on 320x568 at a 32 px root font, SC-N54); a winner's long name then gives way in the plaque (D155). */
 :root[data-sk-view='phone'] .plaque-body {
   flex-wrap: wrap;
 }
 
 :root[data-sk-view='phone'] .plaque-text {
   flex: 1 1 auto;
-  min-width: min-content;
 }
 
 /* The number and the name are one run of words, so the number never stands alone on a line (SC-N74). */
