@@ -13,7 +13,7 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
   "Loading…", the guest's sign-in box whole) and SC-N68 closes the glide's stand-still (BACKLOG 137: the stage's
   flight trail made the kit shrink the screen) and the front case over case 18 (138, D167); D168: no card beside the
   board for a guest. SC-N69 closes the back glide's stutter (146), the floating lid (147) and the upside-down case (148); D169 and D170
-  close 143 and 144. Open: four kit measurements (139, 140, 142, 145) and Renovate's Node 26 and TypeScript 7 (141).
+  close 143 and 144. SC-N71 adopts kit v0.64.2 and closes 139, 140 (the game bar), 142 and 149. Open: three kit measurements (145, 150, 151) and Renovate's Node 26 and TypeScript 7 (141).
 - **The website's side:** the slug `cases` on the website (BACKLOG 27).
 - **The owner's word:** viewer participation beyond the applause (BACKLOG 10); `e2e` is a
   required check since 2026-11-22 (BACKLOG 22, closed); the security review's questions are decided and built (BACKLOG 29, 30, 37, closed). Decided 2026-11-22: the gem, the logo

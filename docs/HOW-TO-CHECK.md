@@ -51,6 +51,9 @@ pnpm exec vitest run packages/domain --reporter=dot
 - A failure: the `FAIL` block names the test and the assertion; fix the cause, do not re-run.
 - `Failed to start forks worker` or 5 s timeouts across unrelated files mean a loaded PC (Windows Defender
   scanning, or another project's run), not the change: start it alone (no typecheck or lint beside it) with `--maxWorkers=4`.
+- The whole web app: `pnpm --filter @sc/web exec vitest run --reporter=dot --maxWorkers=4` (about 7 minutes on a
+  busy PC). With the default of 14 workers on a busy PC (another game's run beside it) 14 first renders of the stage
+  tests timed out at 5 s (SC-N71) and every one passed alone: a timeout across the stage files is the load, not the code.
 - Verified 2026-12-13.
 
 ### 2. Unit tests of a few files in the web app
@@ -263,6 +266,10 @@ pnpm play
   `env SK_PLAY_PART=1/3 SK_PLAY_OUT=<scratch folder> pnpm play > .local/logs/<task>-play-one.txt 2>&1`
   (`1/3` is 1280x630 at 150 %; 10 min). A fault that only the played run shows (SC-N63: a lid painted over the
   front case's artifact) is reproduced and re-checked this way. Verified 2026-12-14.
+- The run ends red whenever it lists a finding (as it did every time here); read `compare.md` (NEW, GONE, STAYED).
+  Its pictures are inside `index.html` (about 75 MB, embedded), not files: a scratch script writes them out under
+  `.local/screens/<topic>/` (SC-N71). A second `pnpm play` deletes the previous report at its start, so never
+  start one by mistake (a backtick in a double-quoted shell string runs it as a command).
 - Time: 10 to 13 min for the day's windows. Alone on the PC (twelve browser windows); stop a dev server on
   port 5380 first. The demo waits in a part until the run has looked at it (D149).
 - Nightly on GitHub: `.github/workflows/play.yml` (`SK_PLAY_SET=night`, the pictures kept one day).
