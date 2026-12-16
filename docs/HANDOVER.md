@@ -23,8 +23,9 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   creates its shows without a seed, so what its opened screens hold differs from run to run.
   Then on `master` (PRs #28 and #29, merged into the branch): no CI image pull from Docker Hub, the server's images
   keep it by default (D175). And kit v0.64.5 on the branch: the phone result shows its first three placings without
-  scrolling. Needs the owner's word: `shell.css` sets `min-height: 0` on `.shell > .sk-docked` (since SC-N8), which the
-  kit's v0.64.4 notes ask a game not to do; proposal: keep it, removing it changes every screen's height.
+  scrolling.
+- **SC-N75 (2026-12-17):** the kit decides the docked screen's height (D176): the shell keeps `flex: 1` only, which
+  the kit's `dock.css` does not give.
 - **Dependencies (2026-12-16, SC-N73):** the weekly minor and patch updates (fastify, tsx, eslint, knip, minimatch,
   `actions/setup-node`) are on `master`; Node 26 (`node:26-alpine` has no corepack) and TypeScript 7 (typescript-eslint
   8.76.0 wants typescript <6.1.0) are held by rules in `renovate.json` and BACKLOG 152; the engines range stays `>=22`.

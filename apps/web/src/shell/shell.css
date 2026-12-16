@@ -150,9 +150,9 @@ textarea {
   gap: var(--sk-space-1);
 }
 
+/* The kit decides the docked screen's height (D176); the shell only hands it what the header leaves. */
 .shell > .sk-docked {
   flex: 1;
-  min-height: 0;
 }
 
 /* The start page fits its window (D137): its fixed parts keep their height and the board takes what is left;

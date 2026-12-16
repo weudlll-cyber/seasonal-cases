@@ -991,3 +991,6 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   stays on Docker Hub by default. The Dockerfile's `SC_BASE_REGISTRY` and `ops/compose.yml`'s `SC_PG_REGISTRY` default
   to `docker.io/library`; only GitHub's runners pass `mirror.gcr.io/library`; the backup drill's image is Docker Hub's
   again. Workflow service containers and tool images stay on the mirrors.
+- **D176 — The kit decides the docked screen's height (owner, 2026-12-17).** Cases sets no rule of its own on the
+  height of the kit's docked screen or its parts, as Mini Games since 2026-12-16. Where a screen needs more than the
+  window, the page scrolls as the kit lays it out.

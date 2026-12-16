@@ -27,6 +27,7 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
 ## Unreleased on `fix/sc-n67` (kit v0.64.5, D162 to D170; not merged)
 
+- **The docked screen's height is the kit's** (D176): the shell's `min-height: 0` on it is gone.
 - **Kit v0.64.5:** a phone's result shows its first three placings without scrolling (the reveal follows them where
   it would push them out); a screen that reached the fit's floor while loading grows again.
 - **Kit v0.64.4:** a list cut to whole rows is that much lower; a result shows one "More below"; the open phone
