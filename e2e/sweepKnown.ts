@@ -17,7 +17,8 @@ export const KNOWN = [
   // name stays its text and its title (D155). The kit should let a game declare intended ellipses
   // (BACKLOG 107).
   'cut text: [docked-screen] span.player-name-tail',
-  // Confetti falls past the stage's edge, the motion as built (D30); it is decoration.
+  // Confetti falls past the stage's edge, the motion as built (D30); it is decoration. A confetti piece may lie for a
+  // moment over a case's number at the end of the ceremony (D173); this entry covers that finding too.
   'span.confetti-piece',
   // The kit's `coveredParts` (since v0.64.0) names a part that lies over a case's number, name or button. The owner
   // decided on 2026-12-15 (D162, D167, D169; their text is in DECISIONS with the merge of `fix/sc-n67`) that these stay:
@@ -34,6 +35,9 @@ export const KNOWN = [
     'div.lower-third',
     'li "Prize',
     'a.sk-btn.sk-btn--primary "See the result" lies over',
+    // The opening card's "Begin" over a case's number (case 18 at 1920x950): the card is a veil that goes away when
+    // the show begins (D172).
+    'button.sk-btn.sk-btn--primary "Begin" lies over',
   ].map((part) => `${COVER}${part}`),
 ];
 
