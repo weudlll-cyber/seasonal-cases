@@ -973,3 +973,8 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   Built with it: the sweep runs nightly on master as well (it keeps D123's "on GitHub, never on the PC"; D123's "the
   nightly run on master is gone" no longer holds), `ci.yml` runs every job nightly (the dependency audit, osv-scanner and
   gitleaks among them), `static.yml` is the kit's nightly static analysis; CodeQL stays weekly as the kit's own is.
+- **D172 — The opening card's "Begin" may lie over a case's number (owner, 2026-12-16).** At the show's opening the card's
+  "Begin" button may lie over a case's number (case 18 at 1920x950); the card is a veil that goes away when the show
+  begins. The sweep declares it in `e2e/sweepKnown.ts`.
+- **D173 — A confetti piece may lie over a case's number (owner, 2026-12-16).** At the end of the ceremony a confetti piece
+  may lie for a moment over a case's number (case 13). The sweep declares it in `e2e/sweepKnown.ts`.

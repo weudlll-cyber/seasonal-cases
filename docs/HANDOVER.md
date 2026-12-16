@@ -12,6 +12,10 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 ## Where things stand
 
 - **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (the branch: v0.64.2) (PR #8 merged, D161; the SC-N66 entry below).
+- **Dependencies (2026-12-16, SC-N73):** the weekly minor and patch updates (fastify, tsx, eslint, knip, minimatch,
+  `actions/setup-node`) are on `master`; Node 26 (`node:26-alpine` has no corepack) and TypeScript 7 (typescript-eslint
+  8.76.0 wants typescript <6.1.0) are held by rules in `renovate.json` and BACKLOG 152; the engines range stays `>=22`.
+  D172 and D173 (the opening card's "Begin" and a confetti piece over a case's number) are declared in the sweep.
 - **Nightly runs (2026-12-16, SC-N72, D171):** every nightly workflow runs on `master` with the kit version `master` pins,
   and every task starts with their last results (HOW-TO-CHECK 28). Scheduled, UTC: `play.yml` 01:37, `browsers.yml` 02:30
   (Chromium mobile, Firefox and WebKit at desktop and phone, the 150 % windows, the image), `sweep.yml` 03:13 (new),
