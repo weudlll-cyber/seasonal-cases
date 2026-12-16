@@ -933,3 +933,15 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   game's own `overflow-y` on the kit's docked main part and its `overflow-wrap` for the reveal's names are gone:
   the kit does both. The branch `kit/v0.44-adoption` is merged as `1.3.0`. What Cases still shows that lies in
   a kit part goes to the kit; Cases adds no rule against it.
+- **D171 — Nightly runs check the current state, and every task starts with them (owner, 2026-12-15).** (Numbered
+  D171 because the open branch `fix/sc-n67` already holds D162 to D170; master has none between.)
+  (a) Every nightly workflow (the browser suite in every supported browser, the played match, the layout sweep, the
+  security and quality jobs) runs on `master` with the kit version `master` uses. A change of the kit version moves
+  every workflow pin that names a kit version (`play.yml`'s and `ci.yml`'s reusable workflows of
+  `weudlll-cyber/seasonal-kit`) in the same change; Renovate keeps those pins current together with the package pin.
+  (b) Every task starts with the last nightly runs: before any other work `gh run list` per scheduled workflow;
+  anything red, or a finding a nightly run lists, goes on that task's fault list and is fixed under the working
+  routine (D160); a run that could not run at all (install, timeout, runner) is an obstacle and is removed.
+  Built with it: the sweep runs nightly on master as well (it keeps D123's "on GitHub, never on the PC"; D123's "the
+  nightly run on master is gone" no longer holds), `ci.yml` runs every job nightly (the dependency audit, osv-scanner and
+  gitleaks among them), `static.yml` is the kit's nightly static analysis; CodeQL stays weekly as the kit's own is.

@@ -11,6 +11,8 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  # By hand on a branch (gh workflow run codeql.yml --ref <branch>), to show the weekly run works (D171).
+  workflow_dispatch:
   schedule:
     # Mondays 04:23 UTC.
     - cron: '23 4 * * 1'

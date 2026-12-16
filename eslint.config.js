@@ -58,7 +58,8 @@ const NO_DEFAULT_EXPORT = [
 ];
 
 export default defineConfig(
-  // Build and test output, and the git-ignored local folder of runs and data.
+  // Build and test output, and the git-ignored local folder of runs and data; and the nightly static analysis's
+  // config, a CommonJS file of the kit's template that dependency-cruiser reads (D171), outside every tsconfig.
   {
     ignores: [
       '**/node_modules/',
@@ -67,6 +68,7 @@ export default defineConfig(
       '.local/',
       'test-results/',
       'playwright-report/',
+      '.dependency-cruiser.cjs',
     ],
   },
   js.configs.recommended,

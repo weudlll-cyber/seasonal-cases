@@ -126,6 +126,17 @@ sheet already answers is a defect of the sheet: fix the sheet.
   stop the work: leave that item, finish everything else, list it at the end with picture and proposal.
 - The owner's windows: 1280x630 and 1279x663 at 150 %, and 390x844.
 
+### Nightly runs (owner, 2026-12-15, D171)
+
+- Every nightly workflow (browser suite in every supported browser, played match, layout sweep, security and
+  quality jobs) runs on `master` with the kit version `master` uses. A change of the kit version moves every
+  workflow pin that names a kit version in the same change (`play.yml`, `ci.yml`: `uses:
+  weudlll-cyber/seasonal-kit/.github/workflows/...@<tag>`); Renovate keeps those pins current with the package pin.
+- Every task starts with the last nightly runs, before any other work: `gh run list --workflow <file>` for each
+  scheduled workflow (HOW-TO-CHECK 28). Anything red, or a finding a nightly run lists, goes on the task's fault
+  list and is fixed under the routine above; a run that could not run at all (install, timeout, runner) is an
+  obstacle and is removed.
+
 ### A played match proves it
 
 D160 (2026-12-14) suspends this per-change match; the working routine above says what a change runs.

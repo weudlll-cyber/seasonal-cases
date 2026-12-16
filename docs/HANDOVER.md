@@ -12,6 +12,19 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 ## Where things stand
 
 - **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (PR #8 merged, D161; the SC-N66 entry below).
+- **Nightly runs (2026-12-16, SC-N72, D171):** every nightly workflow runs on `master` with the kit version `master` pins,
+  and every task starts with their last results (HOW-TO-CHECK 28). Scheduled, UTC: `play.yml` 01:37, `browsers.yml` 02:30
+  (Chromium mobile, Firefox and WebKit at desktop and phone, the 150 % windows, the image), `sweep.yml` 03:13 (new),
+  `knip.yml` 03:52, `static.yml` 04:08 (new: the kit's five static tools, report only), `ci.yml` 05:29 (new: every job,
+  the dependency audit, osv-scanner and gitleaks among them), `codeql.yml` Mondays 04:23 (weekly as the kit's own is).
+  The kit pins of `ci.yml` and `play.yml` are v0.64.0 (they were v0.57.1 and v0.61.0); `tools/kitPins.test.ts` holds them
+  equal to the package pin and `renovate.json` moves them together with it, in one "seasonal kit" PR, never automerged. The last nightly `browsers.yml` (2026-12-15) was red in `windows-150`:
+  `noScroll.spec.ts` "dark 1920x950 flight 0" saw the stage `scroll` at `--fit` 0.6, the flight-trail cause of SC-N68; the
+  stage now says `overflow-x: clip` here too (`stage.css`, `stageClip.test.ts`, as in `fb567be`). The first sweep on this state listed 28
+  `coveredParts` findings (kit v0.64.0): every one of a kind the owner decided on 2026-12-15 (D162, D167, D169, in
+  DECISIONS on `fix/sc-n67`) is declared in `e2e/sweepKnown.ts`; one is not decided and stays red: at the opening at
+  1920x950 the opening card's "Begin" button lies over case 18's number (the card is a veil over the stage by design;
+  owner's question, proposal: declare it intended).
 - **2026-12-03:** PR #5 is merged (merge commit `30c3842`) and tagged `v1.1.0` (D96); master
   is `1.1.0` with kit v0.40.0. Night chain SC-N17 adopted kit v0.41.0 to v0.44.1 on
   `kit/v0.44-adoption` ([NIGHT-2026-12-02-kit-0.44.md](NIGHT-2026-12-02-kit-0.44.md)); night chain
