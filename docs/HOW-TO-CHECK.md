@@ -472,6 +472,28 @@ gh run view <run-id> --json jobs --jq ".jobs[] | [.name, .conclusion] | @tsv"
   `security`; CodeQL runs as its own workflow.
 - Verified 2026-12-09.
 
+### 28. The last nightly runs (every task starts with them, D171)
+
+```sh
+gh run list --workflow browsers.yml --limit 3 --json databaseId,event,conclusion,createdAt,headBranch
+```
+
+- Once per scheduled workflow, before any other work: `ci.yml` (05:29), `play.yml` (01:37), `browsers.yml` (02:30),
+  `sweep.yml` (03:13), `knip.yml` (03:52), `static.yml` (04:08), `codeql.yml` (Mondays 04:23). Times are UTC, every run on
+  `master` with the kit version `master` pins. Add `--event schedule` to leave out hand-started runs.
+- A red run: `gh run view <run-id> --log-failed > .local/logs/<task>-nightly-<workflow>.txt`, then search the file for
+  `✘`, `failed` and `Error:` and read only those lines (9). Its fault goes on the task's fault list and is fixed under the
+  routine (D160); a run that could not run (install, timeout, runner) is an obstacle and is removed.
+- Started by hand: `gh workflow run <file> --ref <branch>`; the report-only runs (`play.yml`, `knip.yml`, `static.yml`) are
+  green by design: read their summary (`gh run view <run-id>` and the run's summary page) for findings.
+- Every kit version a workflow names equals the package pin: `tools/kitPins.test.ts`
+  (`pnpm exec vitest run tools/kitPins.test.ts --reporter=dot`). Renovate covers them through the regex manager in
+  `renovate.json`; checked with `pnpm dlx --package=renovate@44.257.9 renovate-config-validator --strict` (about 3 min
+  the first time, needs Node 24; the newest Renovate wants Node 24.22) and with
+  `env LOG_LEVEL=debug RENOVATE_DRY_RUN=extract pnpm dlx --package=renovate@44.257.9 renovate --platform=local > .local/logs/<task>-renovate.txt 2>&1`,
+  where the extracted dependencies list `weudlll-cyber/seasonal-kit` with the `replaceString` of each workflow call.
+- Verified 2026-12-16 (the list, the validator and the extraction).
+
 ### 17. The full sweep
 
 ```sh

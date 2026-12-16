@@ -17,10 +17,28 @@
       "groupName": "minor and patch updates"
     },
     {
-      "description": "The kit is never grouped and never automerged: a kit move is its own task with migration lines (kit ADOPTION.md, K1).",
+      "description": "The kit is never grouped with anything else and never automerged: a kit move is its own task with migration lines (kit ADOPTION.md, K1). Its one group holds the package pin and the workflow pins, so they move together in one PR (D171, kit K186).",
       "matchPackageNames": ["@seasonal/kit", "weudlll-cyber/seasonal-kit"],
-      "groupName": null,
+      "groupName": "seasonal kit",
       "automerge": false
+    },
+    {
+      "description": "The kit's workflow pins are read by the regex manager below (a tag, never a digest: the kit's own calls name tags); the built-in actions manager leaves them alone, so no second PR and no digest rewrite.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["weudlll-cyber/seasonal-kit"],
+      "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The kit's reusable workflows as ci.yml and play.yml call them (`seasonal-kit/.github/workflows/<name>.yml@v<x.y.z>`), so a pin cannot fall behind the package's version (D171; tools/kitPins.test.ts holds them equal).",
+      "managerFilePatterns": ["/^\\.github/workflows/[\\w-]+\\.yml$/"],
+      "matchStrings": [
+        "seasonal-kit/\\.github/workflows/[\\w-]+\\.yml@(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)"
+      ],
+      "depNameTemplate": "weudlll-cyber/seasonal-kit",
+      "datasourceTemplate": "github-tags"
     }
   ],
   "osvVulnerabilityAlerts": true,

@@ -1,7 +1,7 @@
 # @file   .github/workflows/sweep.yml
-# @brief  The sweep's own workflow: started by hand on a branch (gh workflow run sweep.yml --ref <branch>),
-#         at the end of a chain that changes screens (DECISIONS D123), in three parts that run side by
-#         side. Copied from the kit's docs/templates/sweep.yml (kit v0.56.0).
+# @brief  The sweep's own workflow: nightly on master (D171) and started by hand on a branch (gh workflow run
+#         sweep.yml --ref <branch>) at the end of a chain that changes screens (DECISIONS D123), in three
+#         parts that run side by side. Copied from the kit's docs/templates/sweep.yml (kit v0.56.0).
 #
 # Responsibility: check out the branch asked for (without one, the branch the run was started on),
 #                 install, walk one part of the game's sweep per job (`pnpm sweep`: the screens spec alone,
@@ -12,14 +12,14 @@
 #                 `walked.txt`, the screens it walked. The job `summary` merges the blobs into one report
 #                 and one list of findings and is red where any part is. The sweep runs on GitHub, never
 #                 on the owner's PC (D123); the repository is public, so the standard runner costs
-#                 nothing. It has no `push`, `pull_request` or `schedule` trigger: the sweep is never
+#                 nothing. It has no `push` or `pull_request` trigger: the sweep is never
 #                 part of a push's or a pull request's run (./ci.yml runs the project `chromium` only,
 #                 ./browsers.yml the other browsers), and is no required check. Parts make the sweep
 #                 faster, not cheaper: every part installs and starts the stack again.
 # This game's changes to the template: Mailpit beside every part, which the registration's pending page of
 #                 the sweep reads its mail from, as in ./ci.yml and ./browsers.yml; the shared setup
 #                 (../actions/setup) instead of its own copy of the steps; the pictures of every part
-#                 kept; no nightly run (D123).
+#                 kept; the nightly run's own cron minute (D171; D123 had none).
 # Depends on:     .github/actions/setup, e2e/playwright.config.ts, e2e/screens.spec.ts, package.json
 #                 script `sweep`
 # Source:         seasonal-kit docs/templates/sweep.yml (v0.56.0)
@@ -38,6 +38,10 @@ on:
           A narrowed re-check after a fix is one command: gh workflow run sweep.yml -f checks=probe
         type: string
         default: ''
+  schedule:
+    # Nightly, on master (a schedule runs from the default branch), the full run: no input. This game's own
+    # minute (D171, in place of D123's "no nightly run"). Not a required check: it has no push and no pull request.
+    - cron: '13 3 * * *'
 
 # Read-only: the sweep writes nothing to the repository.
 permissions:

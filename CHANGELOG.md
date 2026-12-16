@@ -3,6 +3,12 @@
 What changed, by release. The commits behind each line are on the branch named; the night chains'
 reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
+## Unreleased on `master` (D171)
+
+- **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin (v0.64.0 on master, v0.64.2 on this branch) and a test holds every
+  workflow pin equal to the package pin; Renovate moves them together in one "seasonal kit" PR. New nightly runs: the
+  layout sweep, every CI job (with the dependency audit and the secret scan) and the kit's static analysis.
+
 ## 1.3.0 (kit v0.64.0, D160, D161)
 
 - **Kit v0.64.0:** what runs on behind the chat and call says "More below"; a result's names wrap at spaces;
