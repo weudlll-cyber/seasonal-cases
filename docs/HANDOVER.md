@@ -20,7 +20,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   the owner's three windows once at the end, everything else nightly). The phone's prize row shows whole plaques only
   (157, kept under a quarter of the screen's height); Firefox draws a closed case's handle and clasps (154); the probe workaround for the hidden artifact name is
   gone (100). Open from the last nightly sweep: the cut text in the phone ceremony (153). `e2e/stageSizes.spec.ts`
-  creates its shows without a seed, so what its opened screens hold differs from run to run.
+  seals each show from a fixed seed since SC-N75 (its own test server takes it, website mode has no Quick Test).
   Then on `master` (PRs #28 and #29, merged into the branch): no CI image pull from Docker Hub, the server's images
   keep it by default (D175). And kit v0.64.5 on the branch: the phone result shows its first three placings without
   scrolling.

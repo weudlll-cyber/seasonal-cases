@@ -22,9 +22,8 @@
  *                 the tag's name no larger than the lead size, no text smaller than the
  *                 kit's small size. Every
  *                 look is held to all of it, with no exemption of any kind, at every PC size alike (D130);
- *                 `findings.json` keeps them for the report. The seal is the server's
- *                 own (website mode has no seed), so any artifact may lie in any case: the findings hold for
- *                 all. `SK_STAGE_SHOTS=<dir>` saves each look as `<size>-<theme>-<count>-<state>.png` and
+ *                 `findings.json` keeps them for the report. Each show is sealed from
+ *                 its fixed seed (./websiteServer.ts), so its cases hold the same artifacts every run. `SK_STAGE_SHOTS=<dir>` saves each look as `<size>-<theme>-<count>-<state>.png` and
  *                 the findings as `findings.json` there. The shows end at the end; the server keeps nothing.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./helpers.ts, ./standIn.ts, ./stubShared.ts,
  *                 ./stageGeometry.ts, ./stageReads.ts. Runs in the project `chromium` (CI).
@@ -46,11 +45,11 @@ const SHOTS = process.env['SK_STAGE_SHOTS'] ?? '';
 // The windows are the kit's check sizes and the owner's (./windows.ts, D137); the working window of the flow.
 const WORK = { width: 1280, height: 720, scale: 1 };
 
-// Per show: the cases revealed (back row, then front row) and the case brought to the front.
+// Per show: the seal's seed, the cases revealed (back row, then front row) and the case brought to the front.
 const SHOWS = [
-  { cases: 12, open: [1, 3, 4, 6, 7, 9, 10, 12], front: 8 },
-  { cases: 24, open: [1, 4, 6, 7, 8, 16, 18, 19, 20], front: 14 },
-  { cases: 30, open: [1, 7, 8, 14, 15, 21, 22, 23, 30], front: 20 },
+  { cases: 12, seed: 'sc-n1-01', open: [1, 3, 4, 6, 7, 9, 10, 12], front: 8 },
+  { cases: 24, seed: 'sc-n40-24', open: [1, 4, 6, 7, 8, 16, 18, 19, 20], front: 14 },
+  { cases: 30, seed: 'sc-n32-30', open: [1, 7, 8, 14, 15, 21, 22, 23, 30], front: 20 },
 ];
 
 // Local runs only: the sizes, counts and themes to keep, each a comma list (`SK_STAGE_ONLY=1024x600`,
@@ -147,6 +146,8 @@ async function readyShow(show: (typeof SHOWS)[number]): Promise<void> {
     });
     expect(claimed.ok(), `case ${String(caseNumber)} claimed`).toBe(true);
   }
+  const seeded = await api.post(`${GAME}api/test/seed`, { data: { seed: show.seed }, ...OWN_PAGE });
+  expect(seeded.ok(), `the seed is taken (${String(seeded.status())})`).toBe(true);
   for (const step of ['close', 'seal', 'start']) {
     expect((await api.post(`${GAME}api/shows/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
   }

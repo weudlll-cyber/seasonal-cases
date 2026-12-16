@@ -76,7 +76,7 @@ import { headersOf, loggerOptions, serveClient } from './web.js';
 import { websiteRoutes } from './websiteRoutes.js';
 
 // Production randomness: node:crypto, never Math.random (CONCEPT §8).
-const RANDOM: RandomSource = {
+export const RANDOM: RandomSource = {
   secure: () => ({
     int: (max) => randomInt(max),
     hex: (bytes) => randomBytes(bytes).toString('hex'),
@@ -99,6 +99,8 @@ export interface Stores {
   readonly mailer?: Mailer | null;
   // The sign-ins' cap per address; by default 20 a minute (D45). Tests count what reaches it.
   readonly signInCap?: AddressLimit;
+  // Where the seals draw from; by default `RANDOM`. A test server seals from a seed (e2e/websiteServer.ts).
+  readonly random?: RandomSource;
 }
 
 export interface BuiltServer {
@@ -251,7 +253,7 @@ export async function buildServer(config: ServerConfig, stores: Stores = {}): Pr
   const shows: ShowService = createShowService({
     clock: { now: () => new Date().toISOString() },
     ids: { showId: () => `show-${randomUUID().slice(0, 8)}` },
-    random: RANDOM,
+    random: stores.random ?? RANDOM,
     settings: settings.now,
     seasonAt: season.seasonAt,
     store: stores.events ?? jsonlStore(config.dataDir),
