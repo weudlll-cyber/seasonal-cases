@@ -6,7 +6,8 @@
 #                 kit-version notice (never a failure), the
 #                 dependency and secret scans, the markdown link check, the Playwright
 #                 journeys, and the production image (built, searched for development tools,
-#                 scanned with Trivy) on every push to master and every pull request against it.
+#                 scanned with Trivy) on every push to master and every pull request against it, and
+#                 every job again each night on master (05:29 UTC, D171).
 #                 Any red job blocks a merge.
 #                 The check tiers (kit HANDBOOK "Check tiers", K150, since kit v0.56.0): the job
 #                 `changes` (the kit's changes.yml) sees what the change touches. A docs-only change
@@ -27,6 +28,11 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  schedule:
+    # Nightly, on master, every job (D171, kit K186, as the kit's own ci.yml does): the dependency audit, osv-scanner and
+    # gitleaks catch an advisory that appears after the merge, and the journeys and the image run on the current state. No
+    # base to diff, so `changes` runs every job. This game's own minute.
+    - cron: '29 5 * * *'
 
 permissions:
   contents: read
@@ -48,7 +54,7 @@ jobs:
   # What the change touches: docs only, and whether the image's files changed. No Markdown under
   # docs/ is read by the app or a test, so `not-docs` stays empty.
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.57.1
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.64.0
 
   verify:
     needs: changes
