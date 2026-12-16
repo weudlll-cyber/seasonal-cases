@@ -10,8 +10,9 @@
  *                 than the plaque's full state, the plaque shows the dot, the number, the name and the
  *                 short state (./plaques.css). The full state stays in the plaque's text, visually hidden,
  *                 so its width is measured in both forms. On a phone every plaque is short and `--cols` is how many
- *                 whole plaques the row shows at once, the others swiped to (SC-N74). Gives the screen the row's height
- *                 (`--plaques-h`) for a phone's front layer.
+ *                 whole plaques the row shows at once, the others swiped to (SC-N74); where narrow plaques would make
+ *                 the row taller than a quarter of the screen, they are wider and fewer show (`keepLow`). Gives the
+ *                 screen the row's height (`--plaques-h`) for a phone's front layer.
  *                 Marks the row's scroll box while plaques lie beyond an edge (`data-more-left`,
  *                 `data-more-right`).
  *                 A phone's row that is half the scroll area or more is not pinned (`data-plaques="free"` on the
@@ -31,6 +32,10 @@ const HEAD_GAP = 4;
 const LEAST_EM = 5.4;
 // A phone plaque's least width in that em: its words wrap under the dot and the figure, a long one staying whole.
 const PHONE_EM = 7;
+// The least width of a phone plaque in a row kept low: the dot and the figure stand beside the text. The row is
+// kept low above this share of its screen.
+const WIDE_EM = 10;
+const LOW_SHARE = 0.25;
 // The body's border and padding around a phone plaque's text.
 const PHONE_FRAME = 12;
 // The layout is the kit's (K164, K167): a phone swipes its row sideways; a PC under the kit's low-strip height
@@ -71,10 +76,10 @@ function headWidth(list: HTMLElement): number {
   );
 }
 
-/** A phone plaque's least width: `PHONE_EM`, or more where a winner's first ten characters need it (D155). */
-function phoneWidth(list: HTMLElement, fontSize: number): number {
+/** A phone plaque's least width: `em` of its font, or more where a winner's first ten characters need it (D155). */
+function phoneWidth(list: HTMLElement, fontSize: number, em: number): number {
   const winners = [...list.querySelectorAll<HTMLElement>('.plaque-status .player-name')];
-  return Math.max(fontSize * PHONE_EM, ...winners.map((w) => leastWidth(w) + PHONE_FRAME));
+  return Math.max(fontSize * em, ...winners.map((w) => leastWidth(w) + PHONE_FRAME));
 }
 
 /**
@@ -83,17 +88,27 @@ function phoneWidth(list: HTMLElement, fontSize: number): number {
  * lines of 5), so every plaque has the same width. A phone's row is one line that swipes: its columns are the
  * whole plaques that fit at once, so none is cut at the edge.
  */
-function columns(list: HTMLElement): number {
+function columns(list: HTMLElement, phoneEm = PHONE_EM): number {
   const n = list.children.length;
   const style = getComputedStyle(list);
   const phone = root().dataset['skView'] === 'phone';
   const fontSize = parseFloat(style.fontSize);
-  const least = phone ? phoneWidth(list, fontSize) : Math.max(fontSize * LEAST_EM, headWidth(list));
+  const least = phone
+    ? phoneWidth(list, fontSize, phoneEm)
+    : Math.max(fontSize * LEAST_EM, headWidth(list));
   const gap = parseFloat(style.columnGap) || 0;
   const fit = Math.max(1, Math.floor((list.clientWidth + gap) / (least + gap)));
   if (phone) return Math.max(1, Math.min(n, fit));
   const lines = Math.ceil(n / Math.max(1, Math.min(n, fit)));
   return Math.max(1, Math.ceil(n / lines));
+}
+
+/** A phone's row that is taller than `LOW_SHARE` of its screen takes wider plaques, one whole at the least, so
+ * the front case and its owner's badge stay in sight under it (SC-N74). */
+function keepLow(list: HTMLElement, row: HTMLElement | null, screen: HTMLElement): void {
+  if (root().dataset['skView'] !== 'phone' || row === null) return;
+  if (row.offsetHeight <= screen.clientHeight * LOW_SHARE) return;
+  list.style.setProperty('--cols', String(columns(list, WIDE_EM)));
 }
 
 /**
@@ -136,10 +151,11 @@ export function usePlaqueFit(key: string): RefObject<HTMLOListElement | null> {
         li.dataset['short'] = String(phone || tooNarrow(li));
       });
       capLines(list);
-      swiped();
-      // The row's height for a phone's front layer, which stands in sight under it (./stageParts.css).
       const row = list.closest<HTMLElement>('.plaques');
       const screen = list.closest<HTMLElement>('.stage-screen');
+      if (screen !== null) keepLow(list, row, screen);
+      swiped();
+      // The row's height for a phone's front layer, which stands in sight under it (./stageParts.css).
       if (screen === null) return;
       // A row that is half the scroll area or more cannot stay above the cases (at 320x568 and a 32 px root font the
       // area was 125 px and the row 205 px: the board never showed, SC-N54): it scrolls away with the page.

@@ -252,14 +252,15 @@
   scroll-snap-align: start;
 }
 
-/* The text drops under the dot and the figure where it does not fit beside them whole, so no word breaks there
-   ("Hal/ving" on 320x568 at a 32 px root font, SC-N54); a winner's long name then gives way in the plaque (D155). */
+/* The text stands beside the dot and the figure while 6 em are left for it, so the row stays low (a taller row
+   pushed the front owner's badge off a 320x568 screen, SC-N74); below that it drops under them, so no word breaks
+   ("Hal/ving" at a 32 px root font, SC-N54). A winner's long name gives way in the plaque (D155). */
 :root[data-sk-view='phone'] .plaque-body {
   flex-wrap: wrap;
 }
 
 :root[data-sk-view='phone'] .plaque-text {
-  flex: 1 1 auto;
+  flex: 1 1 6em;
 }
 
 /* The number and the name are one run of words, so the number never stands alone on a line (SC-N74). */
