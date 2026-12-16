@@ -27,6 +27,24 @@
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["weudlll-cyber/seasonal-kit"],
       "enabled": false
+    },
+    {
+      "description": "Node 26 is held back until the image can run it: Node 25 and later ship without corepack and the Dockerfile enables pnpm through corepack (BACKLOG). The engines range stays >=22 and is never pinned to one version. Lifted in the task that adopts Node 26.",
+      "matchDepNames": ["node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "The engines range (>=22) is a floor, not a pin: Renovate must not rewrite it to one release.",
+      "matchDepNames": ["node"],
+      "matchDepTypes": ["engines"],
+      "enabled": false
+    },
+    {
+      "description": "TypeScript 7 is held back: typescript-eslint (8.76.0) still declares typescript <6.1.0 as its peer. Lifted when a typescript-eslint release supports TypeScript 7 (BACKLOG).",
+      "matchPackageNames": ["typescript"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ],
   "customManagers": [
