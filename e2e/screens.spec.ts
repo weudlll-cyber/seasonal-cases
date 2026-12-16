@@ -17,7 +17,7 @@
  *                 probe (sideways scroll, boxes past the window, cut text, controls under 44 px,
  *                 text outside the size tokens, a cut fitted screen) and axe, with the game's own
  *                 checks beside them (./measure.ts). `pnpm sweep` runs this spec alone, and
- *                 .github/workflows/sweep.yml runs that, by hand on GitHub only (D123), never for a push
+ *                 .github/workflows/sweep.yml runs that, nightly on master and by hand on GitHub only (D123, D171), never for a push
  *                 (`SK_SWEEP_CHECKS` narrows what a by-hand run checks, `SK_SWEEP_ONLY` which
  *                 screens it walks, `SK_SWEEP_SHARD` the part of three, which the kit applies). All findings are written to `findings.txt` and fail the run.
  *                 No screen has a `setup`: the game limits no page read per session, so no walk
@@ -26,7 +26,7 @@
  *                 chat (K138 for every game, 2026-12-03; no owner decision of the game's own).
  *                 Runs only as the project `screens`.
  * Depends on:     @playwright/test, @axe-core/playwright, @seasonal/kit/testing, node:fs,
- *                 ./helpers.ts, ./measure.ts, ./sweepSettings.ts
+ *                 ./helpers.ts, ./measure.ts, ./sweepKnown.ts, ./sweepSettings.ts
  */
 import { appendFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -44,6 +44,7 @@ import {
   OWN_PAGE,
 } from './helpers.js';
 import { ownFindings } from './measure.js';
+import { KNOWN, START_SCROLLS } from './sweepKnown.js';
 import { CHECKS, EDGES, ONLY, RESULT_FLOORS } from './sweepSettings.js';
 
 const DIR = fileURLToPath(new URL('../.local/screens/sc-n17/', import.meta.url));
@@ -77,21 +78,6 @@ const INTENDED_TEXT_SIZES = [{ selector: '.cp-number', decision: 'D100' }];
 // N whose targets are at least 24 px at every sweep size (D114, D118). A phone's is 44 px by the
 // plan (`phonePlan.ts` PHONE_LEAST).
 const INTENDED_TARGETS = [{ selector: '.case-body', decision: 'D114' }];
-
-// What the sweep may report and the game accepts, by part of the finding's text:
-const KNOWN = [
-  // A long name may end in an ellipsis past its first ten characters, wherever room is short; the full
-  // name stays its text and its title (D155). The kit should let a game declare intended ellipses
-  // (BACKLOG 107).
-  'cut text: [docked-screen] span.player-name-tail',
-  // Confetti falls past the stage's edge, the motion as built (D30); it is decoration.
-  'span.confetti-piece',
-];
-
-// The start page with registration open and ended shows under "All shows", which the two header screens
-// walk: at 1024x600 it scrolls as a whole, D141's last step (owner, 2026-12-14). The kit's `allow` names
-// no window, so it is declared on these screens alone.
-const START_SCROLLS = 'fitted screen scrolls in a window it should fit: [start-card]';
 
 // The kit counts the screens of a sweep in parts over all `sweep` calls in call order, so every
 // call stays in the one test below, on one worker (the config's `workers: 1`), never retried: a
