@@ -580,10 +580,10 @@ sudo bash ops/test/installer.test.sh
   and `ops/scases` against a temporary root with stub commands, both website proxies (nginx and
   Caddy) and their route files. It needs the kit's `ops/` from `node_modules` (or `KIT_OPS`).
 - On this PC only in an Ubuntu container as root, e.g.
-  `docker run --rm -v "C:/Users/weudl/seasonal-cases:/src" -w /src ubuntu:24.04 bash ops/test/installer.test.sh`
-  (not yet verified; earlier sheets ran it in `ubuntu:24.04`).
+  `docker run --rm -v "C:/Users/weudl/seasonal-cases:/src" -w /src mirror.gcr.io/library/ubuntu:24.04 bash ops/test/installer.test.sh`
+  (not yet verified; earlier sheets ran it in `mirror.gcr.io/library/ubuntu:24.04`).
 - shellcheck as CI runs it:
-  `docker run --rm -v "C:/Users/weudl/seasonal-cases:/mnt" -w /mnt koalaman/shellcheck:v0.10.0 -x ops/install.sh ops/scases ops/test/installer.test.sh`
+  `docker run --rm -v "C:/Users/weudl/seasonal-cases:/mnt" -w /mnt mirror.gcr.io/koalaman/shellcheck:v0.10.0 -x ops/install.sh ops/scases ops/test/installer.test.sh`
   (not yet verified).
 - Output: `FAIL [case]: …` lines and a count; every case removes its temporary root.
 - Verified 2026-12-09 on CI only (the `deploy` job of run 48187565378).

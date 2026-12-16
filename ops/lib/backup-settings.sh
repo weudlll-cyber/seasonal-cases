@@ -19,7 +19,7 @@ BACKUP_CONF="$ETC_DIR/backup.conf"
 BACKUP_DIR="$SC_ROOT/var/backups/seasonal-cases/prod"
 BACKUP_GROUP=cases-backup
 # The drill's throw-away PostgreSQL: the stack's own image (ops/compose.yml).
-BACKUP_PG_IMAGE=postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+BACKUP_PG_IMAGE=mirror.gcr.io/library/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
 
 backup_lines() {
   quoted SK_BACKUP_PREFIX cases

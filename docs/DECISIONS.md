@@ -950,3 +950,7 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   begins. The sweep declares it in `e2e/sweepKnown.ts`.
 - **D173 — A confetti piece may lie over a case's number (owner, 2026-12-16).** At the end of the ceremony a confetti piece
   may lie for a moment over a case's number (case 13). The sweep declares it in `e2e/sweepKnown.ts`.
+- **D175 — No image is pulled from Docker Hub (2026-12-16).** (D174 is on the open branch `fix/sc-n67`.) GitHub's runners
+  share addresses and hit its anonymous pull limit. The same tags and digests come from `mirror.gcr.io` (Postgres, Node,
+  ShellCheck, lychee) and `ghcr.io/axllent/mailpit`; no registry account. Renovate looks their versions up under the
+  original names (`renovate.json`).
