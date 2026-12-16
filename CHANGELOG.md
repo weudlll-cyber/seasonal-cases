@@ -5,7 +5,7 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
 ## Unreleased on `master` (D171)
 
-- **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin (v0.64.0 on master, v0.64.4 on `fix/sc-n67`) and a test holds every
+- **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin (v0.64.0 on master, v0.64.5 on `fix/sc-n67`) and a test holds every
   workflow pin equal to the package pin; Renovate moves them together in one "seasonal kit" PR. New nightly runs: the
   layout sweep, every CI job (with the dependency audit and the secret scan) and the kit's static analysis.
 - **No image pulls from Docker Hub** (D175): same tags and digests from `mirror.gcr.io` (Postgres, Node, ShellCheck,
@@ -24,8 +24,10 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   "All shows" appears with the current show, not before it.
 - **Registration board:** a rank stands on a line of its own.
 
-## Unreleased on `fix/sc-n67` (kit v0.64.4, D162 to D170; not merged)
+## Unreleased on `fix/sc-n67` (kit v0.64.5, D162 to D170; not merged)
 
+- **Kit v0.64.5:** a phone's result shows its first three placings without scrolling (the reveal follows them where
+  it would push them out); a screen that reached the fit's floor while loading grows again.
 - **Kit v0.64.4:** a list cut to whole rows is that much lower; a result shows one "More below"; the open phone
   chat sheet keeps its head and a message line at any text size.
 - **Kit v0.64.3:** a button is a block whose word breaks only where it is longer than the button. Every button
