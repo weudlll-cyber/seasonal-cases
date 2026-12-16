@@ -978,3 +978,9 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   begins. The sweep declares it in `e2e/sweepKnown.ts`.
 - **D173 — A confetti piece may lie over a case's number (owner, 2026-12-16).** At the end of the ceremony a confetti piece
   may lie for a moment over a case's number (case 13). The sweep declares it in `e2e/sweepKnown.ts`.
+- **D174 — The test rule (owner, 2026-12-16).** After a change only a small test of exactly what changed: the unit tests of
+  the touched files and the changed part on one screen in one window. Once, at the end of a task, the screens it touched at
+  the owner's three windows, every picture in full size; a fault seen only in another browser or size is checked once there.
+  Other sizes and browsers are the nightly runs' job. No second runs, no comparison measurements, no manual re-run of a
+  nightly workflow after a merge. This replaces the full sweep started by hand at the end of a chain (D123's run stays on
+  GitHub, by schedule).

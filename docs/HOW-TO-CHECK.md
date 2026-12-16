@@ -254,7 +254,7 @@ pnpm e2e --project=screens e2e/startFits.spec.ts --reporter=dot
 pnpm play
 ```
 
-- When: after a change that can alter a screen (CLAUDE.md "A played match proves it"). The test starts the
+- When: only when a task asks for it (D160 suspends it per change; nightly on GitHub). The test starts the
   e2e servers (3980/5480, the stand-in on 5380), signs in the roles, presses "Start demo show" (Admin, also
   there in `pnpm dev` for the owner to watch) and follows it from registration to the result.
 - Touches: nothing outside the process; the pictures and `index.html`, `summary.md`, `findings.json` go to
@@ -297,9 +297,13 @@ pnpm play
 | A player's name, anywhere     | to its holder's room   | its first ten characters, whole if up to eleven (D155, `PlayerName`)                      |
 | Guest's sign-in box           | its content's height   | what the lobby's least (three hit targets) leaves it, then it scrolls (D165); phone: page |
 
-## The working routine (D160)
+## The working routine (D160, test rule D174)
 
-### 25. One screen at the owner's three windows
+Between changes: the unit tests of the touched files and the changed screen in one window. All three
+windows only in the final test, once, at the end. No second runs, no comparisons, no manual re-run of a
+nightly workflow.
+
+### 25. One screen, one window (small test) or the owner's three (final test)
 
 ```sh
 env SK_SHOTS=C:/Users/weudl/seasonal-cases/.local/screens/<topic> SK_SCREENS=result,stage-player pnpm e2e --project=screens e2e/ownerScreens.spec.ts --reporter=dot
@@ -308,8 +312,9 @@ env SK_SHOTS=C:/Users/weudl/seasonal-cases/.local/screens/<topic> SK_SCREENS=res
 - Chromium only: it sets its windows through a DevTools session. For Firefox pictures, a scratch config adds a
   `firefox` project and a scratch copy uses `setViewportSize` with `deviceScaleFactor: 1.5` on each context; run
   one browser per run (two projects share one server and the second finds the first's show).
-- The small test of a change of a screen, beside the unit tests of the touched files (2): a show of 30
-  cases, all owned by the longest names, pictured at 1280x630 and 1279x663 at 150 % and at 390x844.
+- A show of 30 cases, all owned by the longest names. The small test names one window, beside the unit
+  tests of the touched files (2): `SK_WINDOW=390x844` (or `1280x630@1.5`, `1279x663@1.5`; a comma
+  list). The final test leaves it out and takes all three.
 - Screens: `registration-guest`, `registration-organiser`, `registration-player`, `start-loading`,
   `start-live`, `stage-player`, `stage-organiser`, `opened-player`, `owner-player`, `owner-organiser`,
   `ceremony-end`, `result`, `start-ended`. Without `SK_SCREENS`: all (the larger test at the end).
@@ -500,6 +505,7 @@ gh run list --workflow browsers.yml --limit 3 --json databaseId,event,conclusion
 ### 17. The full sweep
 
 ```sh
+# nightly by schedule; by hand only when a task asks for it (D174)
 gh workflow run sweep.yml --ref kit/v0.44-adoption
 ```
 

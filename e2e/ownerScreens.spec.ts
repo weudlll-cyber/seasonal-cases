@@ -10,6 +10,7 @@
  *                 names the folder. It asserts nothing about the pictures: they are looked at.
  *                 `SK_COUNT` makes the show smaller than 30 cases; `SK_BOXES` (a comma list of CSS
  *                 selectors) prints, per picture, each one's top, height, scroll height and client height.
+ *                 `SK_WINDOW` (a comma list of window names) takes only those: the small test (D174).
  * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./windows.ts, apps/server/src/demoShow.ts
  *                 (its names). Runs only as the project `screens`.
  */
@@ -26,13 +27,16 @@ const OUT = process.env['SK_SHOTS'] ?? '';
 const CASES = Math.min(Number(process.env['SK_COUNT'] ?? DEMO_CASES), DEMO_CASES);
 const WANTED = (process.env['SK_SCREENS'] ?? '').split(',').filter((v) => v !== '');
 
+const ONLY = (process.env['SK_WINDOW'] ?? '').split(',').filter((v) => v !== '');
+const SIZES = OWNER_WINDOWS.filter((w) => ONLY.length === 0 || ONLY.includes(w.name));
+
 const wanted = (screen: string): boolean => WANTED.length === 0 || WANTED.includes(screen);
 
 async function shoot(page: Page, screen: string): Promise<void> {
   if (!wanted(screen)) return;
   // The pointer of the last click would draw its hover ring on whatever lies under it in another window.
   await page.mouse.move(0, 0);
-  for (const size of OWNER_WINDOWS) {
+  for (const size of SIZES) {
     await setWindow(page, size);
     // The kit fits, the planner measures and the plates take their places.
     await page.waitForTimeout(900);
