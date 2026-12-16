@@ -34,14 +34,16 @@ async function revealCase(page: Page, caseNumber: number): Promise<void> {
   const front = page.locator(`.centre-case[data-case="${String(caseNumber)}"]`);
   await expect(front.locator('.cp-number')).toHaveText(String(caseNumber));
   // The case travelled from its place to the front, and shows nothing before "Open".
-  await page.waitForTimeout(900);
-  const atFront = await front.boundingBox();
   expect(atPlace).not.toBeNull();
-  expect(atFront).not.toBeNull();
-  if (atPlace !== null && atFront !== null) {
-    const moved = Math.hypot(atFront.x - atPlace.x, atFront.y - atPlace.y);
-    expect(moved).toBeGreaterThan(20);
-    expect(atFront.width).toBeGreaterThan(atPlace.width);
+  if (atPlace !== null) {
+    // Waited for, not timed: a slow renderer (WebKit on a CI runner) is still in flight after a fixed wait.
+    await expect
+      .poll(async () => {
+        const at = await front.boundingBox();
+        if (at === null || at.width <= atPlace.width) return 0;
+        return Math.hypot(at.x - atPlace.x, at.y - atPlace.y);
+      })
+      .toBeGreaterThan(20);
   }
   await expect(page.locator('.centre .artifact')).toHaveCount(0);
   // No meaning before "Open": only its room, held empty and hidden (`is-held`, ./apps/web/src/stage/front.css).
@@ -124,7 +126,8 @@ test('journey 1: Quick Test, four cases through the three steps, hand-over, veri
   // The ceremony: the winners one after another, the main prize last, then the way on.
   const ceremony = noah.getByRole('region', { name: 'The winners' });
   await expect(ceremony.getByRole('status')).toContainText(/Prize 3/);
-  await expect(ceremony.getByRole('status')).toContainText(/Prize 1/, { timeout: 8000 });
+  // Two ceremony steps of 2.5 s by design; a slow renderer stretches them.
+  await expect(ceremony.getByRole('status')).toContainText(/Prize 1/, { timeout: 20_000 });
   await ceremony.getByRole('link', { name: 'See the result' }).click();
 
   const seal = noah.locator('.result-seal');

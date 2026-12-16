@@ -29,6 +29,12 @@
       "enabled": false
     },
     {
+      "description": "Images are pulled from registries without Docker Hub's anonymous pull limit (D175). Their versions and release dates are still looked up under the original name; the written name and the digest (the same on both) stay.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mirror.gcr.io/**", "ghcr.io/axllent/mailpit"],
+      "overridePackageName": "{{{replace '^(mirror\\.gcr\\.io/(library/)?|ghcr\\.io/)' '' packageName}}}"
+    },
+    {
       "description": "Node 26 is held back until the image can run it: Node 25 and later ship without corepack and the Dockerfile enables pnpm through corepack (BACKLOG). The engines range stays >=22 and is never pinned to one version. Lifted in the task that adopts Node 26.",
       "matchDepNames": ["node"],
       "matchUpdateTypes": ["major"],

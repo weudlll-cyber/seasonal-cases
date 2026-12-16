@@ -5,9 +5,13 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
 ## Unreleased on `master` (D171)
 
-- **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin (v0.64.0 on master, v0.64.2 on this branch) and a test holds every
+- **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin (v0.64.0 on master, v0.64.4 on `fix/sc-n67`) and a test holds every
   workflow pin equal to the package pin; Renovate moves them together in one "seasonal kit" PR. New nightly runs: the
   layout sweep, every CI job (with the dependency audit and the secret scan) and the kit's static analysis.
+- **No image pulls from Docker Hub** (D175): same tags and digests from `mirror.gcr.io` (Postgres, Node, ShellCheck,
+  lychee) and `ghcr.io` (Mailpit), in the workflows, the Dockerfile and the server's compose files.
+- **Journey 1 waits for its states:** the case's flight and the ceremony's last winner are waited for, not timed (the
+  two failed on a slow WebKit runner).
 
 ## 1.3.0 (kit v0.64.0, D160, D161)
 

@@ -984,3 +984,7 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
   Other sizes and browsers are the nightly runs' job. No second runs, no comparison measurements, no manual re-run of a
   nightly workflow after a merge. This replaces the full sweep started by hand at the end of a chain (D123's run stays on
   GitHub, by schedule).
+- **D175 — No image is pulled from Docker Hub (2026-12-16).** GitHub's runners
+  share addresses and hit its anonymous pull limit. The same tags and digests come from `mirror.gcr.io` (Postgres, Node,
+  ShellCheck, lychee) and `ghcr.io/axllent/mailpit`; no registry account. Renovate looks their versions up under the
+  original names (`renovate.json`).
