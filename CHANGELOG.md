@@ -26,6 +26,7 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   row was pictured at the owner's three windows in Chromium and Firefox: no word breaks, none runs out.
 - **Firefox, closed cases:** a closed case looks closed; its front's art had been painted one case height up,
   where it read as an open lid.
+- **Firefox, the handle and clasps:** a closed case shows them, as in Chromium.
 - **My account:** "Download my data" and "Delete my account" no longer touch.
 - **Phone prize row:** whole plaques only, none cut at the edge; a chevron says there are more to swipe to.
 
