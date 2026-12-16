@@ -305,6 +305,9 @@ pnpm play
 env SK_SHOTS=C:/Users/weudl/seasonal-cases/.local/screens/<topic> SK_SCREENS=result,stage-player pnpm e2e --project=screens e2e/ownerScreens.spec.ts --reporter=dot
 ```
 
+- Chromium only: it sets its windows through a DevTools session. For Firefox pictures, a scratch config adds a
+  `firefox` project and a scratch copy uses `setViewportSize` with `deviceScaleFactor: 1.5` on each context; run
+  one browser per run (two projects share one server and the second finds the first's show).
 - The small test of a change of a screen, beside the unit tests of the touched files (2): a show of 30
   cases, all owned by the longest names, pictured at 1280x630 and 1279x663 at 150 % and at 390x844.
 - Screens: `registration-guest`, `registration-organiser`, `registration-player`, `start-loading`,

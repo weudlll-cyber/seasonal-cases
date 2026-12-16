@@ -168,7 +168,8 @@
   display: grid;
   place-items: center;
   transform: translateZ(calc(var(--cd) / 2));
-  transform-style: preserve-3d;
+  /* No 3D layer of its own (`preserve-3d`): Firefox then painted the front's art one case height above its
+     box, so every closed case looked open. The clasps flip the same way in a flat layer. */
 }
 
 .cp-art {

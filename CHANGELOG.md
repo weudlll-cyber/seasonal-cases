@@ -20,7 +20,13 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   "All shows" appears with the current show, not before it.
 - **Registration board:** a rank stands on a line of its own.
 
-## Unreleased on `fix/sc-n67` (kit v0.64.2, D162 to D170; not merged)
+## Unreleased on `fix/sc-n67` (kit v0.64.3, D162 to D170; not merged)
+
+- **Kit v0.64.3:** a button is a block whose word breaks only where it is longer than the button. Every button
+  row was pictured at the owner's three windows in Chromium and Firefox: no word breaks, none runs out.
+- **Firefox, closed cases:** a closed case looks closed; its front's art had been painted one case height up,
+  where it read as an open lid.
+- **My account:** "Download my data" and "Delete my account" no longer touch.
 
 - **The glide back to the stage runs as smoothly as the way there:** a holder's unopened cases no longer change
   from `div` to `button` when "Back to stage" lets them be selected, which made React draw all thirty pictures anew
@@ -43,7 +49,7 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   windows (its two link rows are one, its gaps the small spacing); the card and the development form are not drawn
   there; the lobby keeps its two rows (D165).
 - **Tools:** `e2e/glide.spec.ts` (frame timing and the machine's load per flight, `docs/notes/glide-2026-12-15.md`),
-  `SK_COUNT` and `SK_BOXES` for `e2e/ownerScreens.spec.ts`; the CI workflows pin the kit's v0.64.2; Renovate's
+  `SK_COUNT` and `SK_BOXES` for `e2e/ownerScreens.spec.ts`; the CI workflows pin the kit's v0.64.3; Renovate's
   fastify 5.12.9, eslint 10.17.0, knip 6.55.0 and setup-node 7.2.0.
 
 ## Unreleased (documents only)
