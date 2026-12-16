@@ -184,8 +184,11 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   the release. Closed by it: BACKLOG 139 (the sign under the last whole row), 140's game bar (0.75rem between the
   facts), 142 and 149. Still open as kit measurements: 145 (the fit still runs on every step, at about half the
   cost), 150 (the phone result still shows two "More below" signs: the floors are not over there), 151 (at 1280x630
-  about 130 px of empty room lie under the sign of the pick-a-case list). The played run: 2 new and 2 gone of the
-  decided D169 kind (a case's art over its number, cases 22 and 23), 176 stayed. The owner tests this branch next.
+  about 130 px of empty room lie under the sign of the pick-a-case list). The played run (the report that stays is
+  the second of two, 1 new, 2 gone, 176 stayed; the first had 2 new and 2 gone of the decided D169 kind, a case's art over
+  its number, cases 22 and 23): the new one is the development guest page that scrolls (D170, another moment) and one
+  confetti piece over case 13's number at the ceremony's end (`compare/2.jpg`, owner's question: decorative, proposal
+  to leave). The owner tests this branch next.
 - **SC-N70 (2026-12-15):** the same branch, not merged: kit v0.64.1 adopted (`pnpm kit:check`: pinned v0.64.1, newest
   v0.64.1, current). Cases does not take `sk-after-fit`: the kit sets its mark once per screen and never removes
   it, so it would not hold the case glides, which start long after the stage's first fit. The owner tests after
