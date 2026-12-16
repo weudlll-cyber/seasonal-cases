@@ -9,7 +9,8 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   workflow pin equal to the package pin; Renovate moves them together in one "seasonal kit" PR. New nightly runs: the
   layout sweep, every CI job (with the dependency audit and the secret scan) and the kit's static analysis.
 - **No image pulls from Docker Hub** (D175): same tags and digests from `mirror.gcr.io` (Postgres, Node, ShellCheck,
-  lychee) and `ghcr.io` (Mailpit), in the workflows, the Dockerfile and the server's compose files.
+  lychee) and `ghcr.io` (Mailpit), in the workflows and the dev compose file. The server keeps Docker Hub by default:
+  the Dockerfile and `ops/compose.yml` take the registry from a variable, and CI's image job passes the mirror.
 - **Journey 1 waits for its states:** the case's flight and the ceremony's last winner are waited for, not timed (the
   two failed on a slow WebKit runner).
 
