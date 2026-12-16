@@ -28,6 +28,8 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  # By hand on a branch (gh workflow run ci.yml --ref <branch>): every job, as the nightly run (D171).
+  workflow_dispatch:
   schedule:
     # Nightly, on master, every job (D171, kit K186, as the kit's own ci.yml does): the dependency audit, osv-scanner and
     # gitleaks catch an advisory that appears after the merge, and the journeys and the image run on the current state. No
