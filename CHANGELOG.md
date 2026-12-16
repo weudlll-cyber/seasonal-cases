@@ -20,8 +20,10 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   "All shows" appears with the current show, not before it.
 - **Registration board:** a rank stands on a line of its own.
 
-## Unreleased on `fix/sc-n67` (kit v0.64.3, D162 to D170; not merged)
+## Unreleased on `fix/sc-n67` (kit v0.64.4, D162 to D170; not merged)
 
+- **Kit v0.64.4:** a list cut to whole rows is that much lower; a result shows one "More below"; the open phone
+  chat sheet keeps its head and a message line at any text size.
 - **Kit v0.64.3:** a button is a block whose word breaks only where it is longer than the button. Every button
   row was pictured at the owner's three windows in Chromium and Firefox: no word breaks, none runs out.
 - **Firefox, closed cases:** a closed case looks closed; its front's art had been painted one case height up,
