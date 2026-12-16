@@ -263,7 +263,7 @@ see each table's row count and `drill passed`. On a Linux or macOS computer with
 works from a clone:
 
 ```sh
-SK_BACKUP_PREFIX=cases SK_BACKUP_ENV=prod SK_BACKUP_PG_IMAGE=mirror.gcr.io/library/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24 \
+SK_BACKUP_PREFIX=cases SK_BACKUP_ENV=prod SK_BACKUP_PG_IMAGE=postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24 \
   bash node_modules/@seasonal/kit/ops/backup.sh drill <file> --identity cases-backup-key.txt
 ```
 

@@ -13,8 +13,11 @@
 #                 disk (everything is in PostgreSQL), and its health check asks /readyz.
 # Used by:        ops/compose.yml (ops/install.sh builds it), .github/workflows/ci.yml (job image)
 
+# The base's registry: Docker Hub. GitHub's runners pass a mirror (D175, .github/actions/image).
+ARG SC_BASE_REGISTRY=docker.io/library
+
 # Base pinned by digest; Renovate keeps tag and digest current.
-FROM mirror.gcr.io/library/node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS base
+FROM ${SC_BASE_REGISTRY}/node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS base
 WORKDIR /app
 # CI=true keeps pnpm non-interactive and makes lefthook skip installing git hooks.
 ENV CI=true
@@ -46,7 +49,7 @@ RUN rm -rf node_modules \
   && find apps/server/src packages -name '*.test.ts' -delete
 
 # runtime: production files only, owned by root and therefore read-only for the app user.
-FROM mirror.gcr.io/library/node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS runtime
+FROM ${SC_BASE_REGISTRY}/node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS runtime
 ARG SC_MODE=local
 ARG SC_VERSION=unknown
 ARG SC_COMMIT=unknown

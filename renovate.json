@@ -36,7 +36,7 @@
     },
     {
       "description": "Node 26 is held back until the image can run it: Node 25 and later ship without corepack and the Dockerfile enables pnpm through corepack (BACKLOG). The engines range stays >=22 and is never pinned to one version. Lifted in the task that adopts Node 26.",
-      "matchDepNames": ["node"],
+      "matchDepNames": ["node", "docker.io/library/node", "mirror.gcr.io/library/node"],
       "matchUpdateTypes": ["major"],
       "enabled": false
     },
@@ -63,6 +63,16 @@
       ],
       "depNameTemplate": "weudlll-cyber/seasonal-kit",
       "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
+      "description": "The server's PostgreSQL image, whose registry is a variable with a Docker Hub default (D175): the built-in compose manager skips such a line.",
+      "managerFilePatterns": ["/^ops/compose\\.yml$/"],
+      "matchStrings": [
+        "\\$\\{SC_PG_REGISTRY:-docker\\.io/library\\}/postgres:(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]+)"
+      ],
+      "depNameTemplate": "postgres",
+      "datasourceTemplate": "docker"
     }
   ],
   "osvVulnerabilityAlerts": true,
