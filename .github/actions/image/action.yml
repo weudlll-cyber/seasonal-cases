@@ -15,7 +15,8 @@ runs:
   steps:
     - name: Build
       shell: bash
-      run: docker build --build-arg SC_MODE=local --build-arg SC_COMMIT="${GITHUB_SHA::7}" -t seasonal-cases:ci .
+      # The base from the mirror: GitHub's runners hit Docker Hub's pull limit (D175).
+      run: docker build --build-arg SC_BASE_REGISTRY=mirror.gcr.io/library --build-arg SC_MODE=local --build-arg SC_COMMIT="${GITHUB_SHA::7}" -t seasonal-cases:ci .
     # Only what runs is shipped: these development tools must not be in the image (D63).
     - name: No development tools
       shell: bash

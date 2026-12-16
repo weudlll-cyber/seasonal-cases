@@ -953,4 +953,7 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
 - **D175 — No image is pulled from Docker Hub (2026-12-16).** (D174 is on the open branch `fix/sc-n67`.) GitHub's runners
   share addresses and hit its anonymous pull limit. The same tags and digests come from `mirror.gcr.io` (Postgres, Node,
   ShellCheck, lychee) and `ghcr.io/axllent/mailpit`; no registry account. Renovate looks their versions up under the
-  original names (`renovate.json`).
+  original names (`renovate.json`). Corrected the same day (planner rule, 2026-12-16): what the owner's server pulls
+  stays on Docker Hub by default. The Dockerfile's `SC_BASE_REGISTRY` and `ops/compose.yml`'s `SC_PG_REGISTRY` default
+  to `docker.io/library`; only GitHub's runners pass `mirror.gcr.io/library`; the backup drill's image is Docker Hub's
+  again. Workflow service containers and tool images stay on the mirrors.
