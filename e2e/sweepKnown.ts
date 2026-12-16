@@ -28,8 +28,9 @@ export const KNOWN = [
     'span.cp-number.show-font "9" lies over', // the front case's own number (the sweep's selected case)
     'span.cp-lid-outer lies over',
     'span.cp-lid-lip lies over',
+    'span.cp-latch', // the lid's latch of an opened case (D169)
     'svg.cp-art lies over',
-    'svg.cp-art {row 1} lies over',
+    'svg.cp-art {row', // an opened case's artifact beside its own number at the ceremony (D169)
     'div.lower-third',
     'li "Prize',
     'a.sk-btn.sk-btn--primary "See the result" lies over',
