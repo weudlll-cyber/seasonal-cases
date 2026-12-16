@@ -9,7 +9,9 @@
  *                 kit's mark), the rest scrolling down in the row (`capLines`). Where that share is narrower
  *                 than the plaque's full state, the plaque shows the dot, the number, the name and the
  *                 short state (./plaques.css). The full state stays in the plaque's text, visually hidden,
- *                 so its width is measured in both forms. On a phone every plaque is short. Gives the screen the row's height (`--plaques-h`) for a phone's front layer.
+ *                 so its width is measured in both forms. On a phone every plaque is short and `--cols` is how many
+ *                 whole plaques the row shows at once, the others swiped to (SC-N74). Gives the screen the row's height
+ *                 (`--plaques-h`) for a phone's front layer.
  *                 Marks the row's scroll box while plaques lie beyond an edge (`data-more-left`,
  *                 `data-more-right`).
  *                 A phone's row that is half the scroll area or more is not pinned (`data-plaques="free"` on the
@@ -27,6 +29,10 @@ import { fullWidth, leastWidth } from '../lib/PlayerName.js';
 const HEAD_GAP = 4;
 // A plaque's least width in its font's em: the short form, "in play" beside the dot.
 const LEAST_EM = 5.4;
+// A phone plaque's least width in that em: its words wrap under the dot and the figure, a long one staying whole.
+const PHONE_EM = 7;
+// The body's border and padding around a phone plaque's text.
+const PHONE_FRAME = 12;
 // The layout is the kit's (K164, K167): a phone swipes its row sideways; a PC under the kit's low-strip height
 // (the mark `data-sk-low-strip` on <html>) gets one line.
 const root = (): HTMLElement => document.documentElement;
@@ -65,17 +71,27 @@ function headWidth(list: HTMLElement): number {
   );
 }
 
+/** A phone plaque's least width: `PHONE_EM`, or more where a winner's first ten characters need it (D155). */
+function phoneWidth(list: HTMLElement, fontSize: number): number {
+  const winners = [...list.querySelectorAll<HTMLElement>('.plaque-short .player-name')];
+  return Math.max(fontSize * PHONE_EM, ...winners.map((w) => leastWidth(w) + PHONE_FRAME));
+}
+
 /**
  * The row's columns: as many plaques as fit at their least width (the short form, or the number and name
  * whole where that is wider) side by side; where more do not fit, the lines are balanced (10 on 9 places: two
- * lines of 5), so every plaque has the same width.
+ * lines of 5), so every plaque has the same width. A phone's row is one line that swipes: its columns are the
+ * whole plaques that fit at once, so none is cut at the edge.
  */
 function columns(list: HTMLElement): number {
   const n = list.children.length;
   const style = getComputedStyle(list);
-  const least = Math.max(parseFloat(style.fontSize) * LEAST_EM, headWidth(list));
+  const phone = root().dataset['skView'] === 'phone';
+  const fontSize = parseFloat(style.fontSize);
+  const least = phone ? phoneWidth(list, fontSize) : Math.max(fontSize * LEAST_EM, headWidth(list));
   const gap = parseFloat(style.columnGap) || 0;
   const fit = Math.max(1, Math.floor((list.clientWidth + gap) / (least + gap)));
+  if (phone) return Math.max(1, Math.min(n, fit));
   const lines = Math.ceil(n / Math.max(1, Math.min(n, fit)));
   return Math.max(1, Math.ceil(n / lines));
 }
@@ -96,8 +112,8 @@ function capLines(list: HTMLElement): void {
   list.style.maxHeight = phone || next === undefined ? '' : `${String(next - first - gap)}px`;
 }
 
-/** Says on the row's scroll box whether plaques lie beyond its left or its right edge: a phone fades that edge
- * (./plaques.css). Less than a pixel of rounding is nothing. */
+/** Says on the row's scroll box whether plaques lie beyond its left or its right edge: a phone shows a chevron
+ * at that edge (./plaques.css). Less than a pixel of rounding is nothing. */
 function markMore(box: HTMLElement): void {
   box.dataset['moreLeft'] = String(box.scrollLeft > 1);
   box.dataset['moreRight'] = String(box.scrollWidth - box.clientWidth - box.scrollLeft > 1);

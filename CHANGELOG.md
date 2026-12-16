@@ -27,6 +27,7 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 - **Firefox, closed cases:** a closed case looks closed; its front's art had been painted one case height up,
   where it read as an open lid.
 - **My account:** "Download my data" and "Delete my account" no longer touch.
+- **Phone prize row:** whole plaques only, none cut at the edge; a chevron says there are more to swipe to.
 
 - **The glide back to the stage runs as smoothly as the way there:** a holder's unopened cases no longer change
   from `div` to `button` when "Back to stage" lets them be selected, which made React draw all thirty pictures anew
