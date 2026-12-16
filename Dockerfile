@@ -14,7 +14,7 @@
 # Used by:        ops/compose.yml (ops/install.sh builds it), .github/workflows/ci.yml (job image)
 
 # Base pinned by digest; Renovate keeps tag and digest current.
-FROM node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS base
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS base
 WORKDIR /app
 # CI=true keeps pnpm non-interactive and makes lefthook skip installing git hooks.
 ENV CI=true
@@ -46,7 +46,7 @@ RUN rm -rf node_modules \
   && find apps/server/src packages -name '*.test.ts' -delete
 
 # runtime: production files only, owned by root and therefore read-only for the app user.
-FROM node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS runtime
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS runtime
 ARG SC_MODE=local
 ARG SC_VERSION=unknown
 ARG SC_COMMIT=unknown
