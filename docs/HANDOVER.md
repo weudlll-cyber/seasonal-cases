@@ -11,7 +11,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 
 ## Where things stand
 
-- **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (the branch: v0.64.6) (PR #8 merged, D161; the SC-N66 entry below).
+- **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (the branch: v0.65.0) (PR #8 merged, D161; the SC-N66 entry below).
 - **Kit v0.64.3 on `fix/sc-n67` (2026-12-16):** adopted; every button row pictured at the owner's three windows in
   Chromium and Firefox. Found and fixed on the way: closed cases looked open in Firefox (BACKLOG 155), the account
   page's two buttons touched (156). Replaced by v0.64.4 the same day (SC-N74 piece 5); the owner
@@ -24,10 +24,15 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Then on `master` (PRs #28 and #29, merged into the branch): no CI image pull from Docker Hub, the server's images
   keep it by default (D175). And kit v0.64.5 on the branch: the phone result shows its first three placings without
   scrolling.
+- **SC-N77 (2026-12-17):** kit v0.65.0 adopted: the kit's least rows for "All shows" (BACKLOG 126 closed) and its
+  docked page for the shell (BACKLOG 112 says what stays). The played match seals each night's show from a seed of its
+  own and names it in its summary (D178, D179). v0.65.1 was not released: the two kit findings of this day (the phone
+  game bar's 4 px inset, the fold on a card's border of the result at 1280x630) are still open and come with it. The
+  owner tests this branch now.
 - **SC-N76 (2026-12-17):** kit v0.64.6 adopted; no Cases button or played-match variable needed a change; the chat
-  strip keeps the kit's setting (D177). The owner tests this branch now.
-- **SC-N75 (2026-12-17):** the kit decides the docked screen's height (D176): the shell keeps `flex: 1` only, which
-  the kit's `dock.css` does not give.
+  strip keeps the kit's setting (D177).
+- **SC-N75 (2026-12-17):** the kit decides the docked screen's height (D176): no rule of the game's sets it (since SC-N77 the
+  kit's docked page sizes the shell too).
 - **Dependencies (2026-12-16, SC-N73):** the weekly minor and patch updates (fastify, tsx, eslint, knip, minimatch,
   `actions/setup-node`) are on `master`; Node 26 (`node:26-alpine` has no corepack) and TypeScript 7 (typescript-eslint
   8.76.0 wants typescript <6.1.0) are held by rules in `renovate.json` and BACKLOG 152; the engines range stays `>=22`.
@@ -37,7 +42,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   (Chromium mobile, Firefox and WebKit at desktop and phone, the 150 % windows, the image), `sweep.yml` 03:13 (new),
   `knip.yml` 03:52, `static.yml` 04:08 (new: the kit's five static tools, report only), `ci.yml` 05:29 (new: every job,
   the dependency audit, osv-scanner and gitleaks among them), `codeql.yml` Mondays 04:23 (weekly as the kit's own is).
-  The kit pins of `ci.yml` and `play.yml` follow the package pin (v0.64.0 on master, v0.64.6 on this branch; they were v0.57.1 and v0.61.0); `tools/kitPins.test.ts` holds them
+  The kit pins of `ci.yml` and `play.yml` follow the package pin (v0.64.0 on master, v0.65.0 on this branch; they were v0.57.1 and v0.61.0); `tools/kitPins.test.ts` holds them
   equal to the package pin and `renovate.json` moves them together with it, in one "seasonal kit" PR, never automerged. The last nightly `browsers.yml` (2026-12-15) was red in `windows-150`:
   `noScroll.spec.ts` "dark 1920x950 flight 0" saw the stage `scroll` at `--fit` 0.6, the flight-trail cause of SC-N68; the
   stage got `overflow-x: clip` on master for it (`fb567be`); on this branch kit v0.64.2 counts a paint-contained part by its own box and the clip stays out (SC-N71). The first sweep on this state listed 28
@@ -510,7 +515,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.64.6, newest v0.64.6, current` (`pnpm kit:check`, 2026-12-17; v0.64.6 is adopted on `fix/sc-n67`, in place of v0.64.5; v0.64.5 is adopted on `fix/sc-n67`, in place of v0.64.4; v0.64.4 is adopted on `fix/sc-n67`, in place of v0.64.3; v0.64.3 is adopted on `fix/sc-n67`, in place of v0.64.2; v0.64.2 in place of v0.64.1; v0.64.1 in place of v0.64.0; v0.64.0 is
+- **Kit:** `kit: pinned v0.65.0, newest v0.65.0, current` (`pnpm kit:check`, 2026-12-17; v0.65.0 is adopted on `fix/sc-n67`, in place of v0.64.6; v0.64.6 is adopted on `fix/sc-n67`, in place of v0.64.5; v0.64.5 is adopted on `fix/sc-n67`, in place of v0.64.4; v0.64.4 is adopted on `fix/sc-n67`, in place of v0.64.3; v0.64.3 is adopted on `fix/sc-n67`, in place of v0.64.2; v0.64.2 in place of v0.64.1; v0.64.1 in place of v0.64.0; v0.64.0 is
   adopted, in place of v0.63.2; v0.63.2 in place of v0.63.1; v0.63.0 is adopted; v0.62.0 and v0.61.0 are adopted; v0.60.6 is adopted (SC-N57);
   v0.60.5 is adopted (SC-N54 entry); v0.60.4 is adopted (SC-N53 entry, D141); v0.60.3 is adopted (SC-N52 entry, D140); v0.60.2 is adopted (SC-N50 entry); v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is
