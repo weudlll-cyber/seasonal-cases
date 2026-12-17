@@ -994,3 +994,6 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
 - **D176 — The kit decides the docked screen's height (owner, 2026-12-17).** Cases sets no rule of its own on the
   height of the kit's docked screen or its parts, as Mini Games since 2026-12-16. Where a screen needs more than the
   window, the page scrolls as the kit lays it out.
+- **D177 — The stage's chat strip keeps the kit's own setting (owner, 2026-12-17).** Cases goes on setting the strip's
+  height on the stage through the kit's `--sk-dock-strip-height` (D134, D143); it is the kit's setting, not a game rule
+  on the docked screen (D176).

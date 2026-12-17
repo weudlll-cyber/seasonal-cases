@@ -257,7 +257,7 @@ pnpm play
 - When: only when a task asks for it (D160 suspends it per change; nightly on GitHub). The test starts the
   e2e servers (3980/5480, the stand-in on 5380), signs in the roles, presses "Start demo show" (Admin, also
   there in `pnpm dev` for the owner to watch) and follows it from registration to the result.
-- Touches: nothing outside the process; the pictures and `index.html`, `summary.md`, `findings.json` go to
+- Touches: nothing outside the process; the pictures and `index.html`, `report.css` (copied with it), `summary.md`, `findings.json` go to
   `SeasonalPlay/cases` in the home folder (`SK_PLAY_OUT` else). A new run deletes the previous one.
 - The port (5480) and the folder are the `"seasonalKit"` entry of the root `package.json` (kit K178); before
   measuring, sk-play and sk-compare read the client's build badge (`buildStamp('cases')`) and stop where it
