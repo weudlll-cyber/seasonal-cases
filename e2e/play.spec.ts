@@ -11,12 +11,10 @@
  *                 The run first reads the test server's build badge: game cases, this checkout's commit.
  *                 It says which seed sealed the show (./playSeed.ts), in its output and in the run's
  *                 summary.
- * Depends on:     node:child_process, node:fs, node:path, @playwright/test, @seasonal/kit/testing,
+ * Depends on:     node:child_process, @playwright/test, @seasonal/kit/testing,
  *                 ../apps/server/src/demoShow.js, ./helpers.js, ./playSeed.js
  */
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
 
 import { expect, test, type Page } from '@playwright/test';
 import { playMatch, type PlayScript } from '@seasonal/kit/testing';
@@ -112,15 +110,8 @@ function script(): PlayScript {
   };
 }
 
-/** The seed in the run's report: the kit's workflow shows `summary.md` on the run's page. */
-function sayTheSeed(): void {
-  const line = `Demo show seed: ${PLAY_SEED} (again: SC_PLAY_SEED=${PLAY_SEED} pnpm play)`;
-  process.stdout.write(`${line}\n`);
-  const out = process.env['SK_PLAY_OUT'];
-  if (out === undefined) return;
-  const summary = join(out, 'summary.md');
-  if (existsSync(summary)) appendFileSync(summary, `\n${line}\n`);
-}
+/** The seed's line under the report's table: the kit's workflow shows `summary.md` on the run's page. */
+const SEED_LINE = `Demo show seed: ${PLAY_SEED} (again: SC_PLAY_SEED=${PLAY_SEED} pnpm play)`;
 
 async function readDemo(page: Page): Promise<{ phase: DemoPhase; showId: string }> {
   const answer = await page.request.get('/api/dev/demo-show');
@@ -134,10 +125,10 @@ test('the demo show, played and watched', async ({ browser, baseURL, request }) 
   const badge: unknown = await (await request.get('http://127.0.0.1:3980/healthz')).json();
   const commit = execFileSync('git', ['rev-parse', 'HEAD']).toString().trim();
   expect(badge).toMatchObject({ game: 'cases', commit });
-  // playMatch throws on a new finding, after it has written its report.
-  try {
-    await playMatch(browser, script(), { context: { baseURL: baseURL ?? '' } });
-  } finally {
-    sayTheSeed();
-  }
+  // Said first: playMatch throws on a new finding (its report, with the line, is written by then).
+  process.stdout.write(`${SEED_LINE}\n`);
+  await playMatch(browser, script(), {
+    context: { baseURL: baseURL ?? '' },
+    summaryLines: () => [SEED_LINE],
+  });
 });
