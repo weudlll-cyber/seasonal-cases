@@ -1,30 +1,30 @@
 /**
  * @file   apps/web/src/stage/useArenaLayout.ts
- * @brief  Measures the stage's arena and returns the plan: where each case sits, how wide a case is, how
+ * @brief  Takes the stage's arena box from the kit and returns the plan: where each case sits, how wide a case is, how
  *         wide the case at the front is, and on a PC the stage set the rows stand on.
  *
  * Responsibility: hand what the screen is now (./arenaReading.ts) to the plan (./rowsPlan.ts on a PC, D126;
  *                 ./phonePlan.ts on a phone, D118), give the front case's width to ./front.css as
  *                 `--front-cw` on the stage (on a PC also its column's place, `--front-bottom`, and the
  *                 owner tag's box, `--tag-bottom`, `--tag-end`, `--tag-width`, D131), set the chat strip as much lower as the plan needs (D143, ./chatRoom.ts), and plan
- *                 again whenever any of it changes (a resize, the fit scale, the root font, `extra` plate levels for
- *                 ./useStandingPlates.ts). The plan needs no measuring of
+ *                 again when the kit's box changes (`useDrawingBox`: width, height, fit scale) or `extra` plate
+ *                 levels are asked for (./useStandingPlates.ts). On a phone the planned rows are the box's least
+ *                 height; `ref` goes on the arena's scroll area. The plan needs no measuring of
  *                 the cases themselves: a case's box follows from its size. A PC plan has two sets of spots, idle and
  *                 held (the back row stays, the front row makes room for the case at the front only where the floor in
  *                 front of it is not enough, D131), and the hook returns the one the stage's step asks for (D119), with
  *                 both for the plates. Returns the spots in px, the arena's height, the size to set as `--token`, and on
- *                 a phone the rows' shelves; null where nothing can be measured (a test's DOM has no size), so the
+ *                 a phone the rows' shelves; null where the box cannot be measured (a test's DOM has no size), so the
  *                 cases then stand in the middle.
- * Depends on:     react, @sc/ui, ./chatRoom.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
+ * Depends on:     react, react-dom, @seasonal/kit/react, ./chatRoom.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
  *                 ./arenaReading.js, ./frontBox.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js, ./stageMarks.js
  */
-import { useDockView } from '@seasonal/kit/react';
-import { onNextFrame } from '@sc/ui';
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { flushSync } from 'react-dom';
+import { useDockView, useDrawingBox } from '@seasonal/kit/react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import type { RefCallback, RefObject } from 'react';
 
 import type { Layout, Spot } from './spots.js';
-import { read, type Reading } from './arenaReading.js';
+import { read, stripGives, type ArenaBox, type Reading } from './arenaReading.js';
 import { FRONT_LEAST, preferredFront } from './frontBox.js';
 import { planPhone } from './phonePlan.js';
 import { PHONE_LEVELS, plateLevels } from './plateLevels.js';
@@ -181,6 +181,47 @@ const shifted = (l: Unmarked): Unmarked => ({
   spots: l.spots.map((s) => ({ x: s.x + l.reserve / 2, y: s.y })),
 });
 
+type BothPlans = { readonly idle: ArenaLayout; readonly held: ArenaLayout };
+
+/** Sets the plans' marks on the stage (the chat strip, the front case's place, the owner tag's) and
+ * returns the two layouts as drawn. */
+function marked(el: HTMLElement, made: Plans, reading: Reading): BothPlans {
+  const { idle, held, front, frontBottom, tag, height, give } = made;
+  const stage = el.closest<HTMLElement>('.stage');
+  giveChat(stage, give);
+  placeFront(stage, front, frontBottom);
+  // The owner tag's place on a PC (./ownerBadge.css); a phone's stands under the front case.
+  if (stage !== null) placeTag(stage, tag, height);
+  const planned = `${String(reading.width)}:${String(height)}:${String(reading.fit)}`;
+  return { idle: { ...shifted(idle), planned }, held: { ...shifted(held), planned } };
+}
+
+/** The arena's element with the kit's box of it: `ref` goes on the scroll area, `scroller` holds it for
+ * the others; `setRows` says a phone's rows' height, the box's least. */
+function useArenaBox(phone: boolean): {
+  scroller: RefObject<HTMLDivElement | null>;
+  ref: RefCallback<HTMLDivElement>;
+  box: ArenaBox | null;
+  setRows: (px: number) => void;
+} {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [rows, setRows] = useState(0);
+  const { ref: draw, box } = useDrawingBox({ least: phone ? rows : 0 });
+  const ref = useCallback(
+    (el: HTMLDivElement | null) => {
+      if (el === null) return undefined;
+      scroller.current = el;
+      const stop = draw(el);
+      return () => {
+        scroller.current = null;
+        if (typeof stop === 'function') stop();
+      };
+    },
+    [draw],
+  );
+  return { scroller, ref, box, setRows };
+}
+
 /** The layout for `count` cases: the idle plan, or while a case is at the front or on its way back (`held`) the
  * plan that clears the front case's box. */
 export function useArenaLayout(
@@ -189,56 +230,38 @@ export function useArenaLayout(
   extra: number,
 ): {
   scroller: RefObject<HTMLDivElement | null>;
+  ref: RefCallback<HTMLDivElement>;
   layout: ArenaLayout | null;
-  plans: { readonly idle: ArenaLayout; readonly held: ArenaLayout } | null;
+  plans: BothPlans | null;
 } {
-  const scroller = useRef<HTMLDivElement>(null);
   const phone = useDockView() === 'phone';
-  const [plans, setPlans] = useState<{ idle: ArenaLayout; held: ArenaLayout } | null>(null);
+  const { scroller, ref, box, setRows } = useArenaBox(phone);
+  const [plans, setPlans] = useState<BothPlans | null>(null);
   const seen = useRef('');
+  // What the chat strip gave when the box was measured: a plan made again for the same box (`extra`) must
+  // not read a strip the box does not know yet.
+  const strip = useRef<{ box: ArenaBox; given: number } | null>(null);
+  // Another screen keeps the kit's strip (D134); the stage that is left takes back what it gave.
   useLayoutEffect(() => {
-    const el = scroller.current;
-    if (el === null) return undefined;
-    const lay = (): void => {
-      const reading = read(el, count, phone);
-      const key = `${reading?.key ?? ''}:${String(extra)}`;
-      if (reading === null || key === seen.current) return;
-      seen.current = key;
-      const made = planFor(count, reading, extra);
-      const { idle, held: heldPlan, front, frontBottom, tag, height, give } = made;
-      const stage = el.closest<HTMLElement>('.stage');
-      giveChat(stage, give);
-      placeFront(stage, front, frontBottom);
-      // The owner tag's place on a PC (./ownerBadge.css); a phone's stands under the front case.
-      if (stage !== null) placeTag(stage, tag, height);
-      const planned = `${String(reading.width)}:${String(height)}:${String(reading.fit)}`;
-      setPlans({ idle: { ...shifted(idle), planned }, held: { ...shifted(heldPlan), planned } });
-    };
-    lay();
-    // A test's DOM has neither a size nor a ResizeObserver.
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    // Planned on the next frame, never where the change is seen: inside a resize delivery it resizes what others
-    // observe (the strip, the kit header's pending fold), an RO loop (D145). Committed whole, not at React's turn (SC-N49).
-    const later = onNextFrame(() => {
-      flushSync(lay);
-    });
-    const observer = new ResizeObserver(later.ask);
-    observer.observe(el);
-    // The screen's own height changes the room a phone's arena and front case have.
-    const screen = el.closest('.stage-screen');
-    if (screen !== null) observer.observe(screen);
-    // The fit scale (`--fit`, the kit's `useFitScale`) is set on the screen's style and changes the
-    // cases' size without changing the arena's box: plan again when the style changes.
-    const styled = typeof MutationObserver === 'undefined' ? null : new MutationObserver(later.ask);
-    if (screen !== null) styled?.observe(screen, { attributes: true, attributeFilter: ['style'] });
+    const stage = scroller.current?.closest<HTMLElement>('.stage') ?? null;
     return () => {
-      observer.disconnect();
-      later.cancel();
-      styled?.disconnect();
-      // Another screen keeps the kit's strip (D134); the stage that is left takes back what it gave.
-      giveChat(el.closest('.stage'), 0);
+      giveChat(stage, 0);
       seen.current = '';
     };
-  }, [count, phone, extra]);
-  return { scroller, layout: plans === null ? null : held ? plans.held : plans.idle, plans };
+  }, [scroller]);
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el === null || box === null) return;
+    if (strip.current?.box !== box) strip.current = { box, given: stripGives(el) };
+    const reading = read(el, strip.current, count, phone);
+    const key = `${reading?.key ?? ''}:${String(extra)}`;
+    if (reading === null || key === seen.current) return;
+    seen.current = key;
+    const made = marked(el, planFor(count, reading, extra), reading);
+    setPlans(made);
+    // A phone's box is never lower than its rows; the kit scales the least with the fit again.
+    setRows(phone ? Math.ceil(made.idle.height / box.fit) : 0);
+  }, [box, count, phone, extra, scroller, setRows]);
+  const layout = plans === null ? null : held ? plans.held : plans.idle;
+  return { scroller, ref, layout, plans };
 }

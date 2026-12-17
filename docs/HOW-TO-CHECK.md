@@ -339,6 +339,10 @@ env SK_GLIDE_OUT=C:/Users/weudl/seasonal-cases/.local/logs/<task>-glide.md pnpm 
   a table per flight (frames, interval median and 95th percentile, longest, over 33 and 50 ms, long tasks, the
   machine's busy share) with a line on how busy the machine was at rest first. Read that line before the table: a
   run beside another game's work is not a measurement of the game (SC-N67: 31 to 49 % at rest).
+- `SK_GLIDE_CASES=14` flies that case alone (a small test). Each case has three rows: `there`, `open`, `back`.
+- The phone stage: `SK_GLIDE_WINDOW=2` (390x844; the organiser, whose "Direction" panel the spec opens and closes
+  outside the measured windows). For where a long task goes, add `SK_GLIDE_TRACE=<absolute path>.json` and read the
+  `RunTask` events over 50 ms on the thread of the `leg …` time stamps with the profile's samples (about 400 MB).
 - `SK_GLIDE_WINDOW=1` takes the second owner window (1279x663; 0 is the default). A case that draws no frame for
   seconds shows as 13 to 16 frames in its `there` row; find its cause by logging what sets `--fit` (a fit that
   changes at the selection was the SC-N68 cause) before reading the planner.

@@ -5,13 +5,14 @@
  *
  * Responsibility: on a Quick Test show (seed `sc-n32-30`, 30 cases) at 1280x630 at 150 %, selects a case
  *                 (the others glide away), opens it, shows its owner and sends it back (the others glide
- *                 home), ten times with ten cases. In each flight it records the frames from
+ *                 home), ten times with ten cases. In each flight, and while the case opens, it records the frames from
  *                 `requestAnimationFrame` (count, interval's median and 95th percentile, the longest, those over 33
  *                 and 50 ms), the page's long tasks (over 50 ms, the browser's own count) and the whole machine's busy
  *                 share of its processors (`os.cpus` before and after the window). Writes one markdown table to
  *                 `SK_GLIDE_OUT`. Does nothing without it. It asserts nothing: the numbers are read, and the run
  *                 is only worth reading on a machine with no other game, build, test or compare running; every
- *                 number is read with the load beside it. "Back to stage" is pressed inside the page, and the
+ *                 number is read with the load beside it. "Open" and "Back to stage" are pressed inside the page (on a phone in the "Direction" panel, opened and
+ *                 closed outside the measured window), and the
  *                 run is made with `--trace off` (Playwright's own trace snapshots stand 230 to 550 ms inside
  *                 the window). `SK_GLIDE_TRACE` marks each leg with `console.timeStamp` in the browser trace.
  * Depends on:     @playwright/test, node:fs, node:os, ./helpers.ts, ./windows.ts. Runs only as the project
@@ -35,6 +36,8 @@ const CASES = (process.env['SK_GLIDE_CASES'] ?? '22,5,14,27,9,18,3,25,11,29')
 // A flight takes under 3 s (the front case's travel); the window runs past its end.
 const THERE_MS = 2600;
 const BACK_MS = 3200;
+// The case opens (the lid, the artifact, its label).
+const OPEN_MS = 3000;
 
 interface Leg {
   readonly frames: number;
@@ -144,6 +147,30 @@ async function flight(
   };
 }
 
+/** Presses a bar button inside the page: the tool's own role search of the whole page (Playwright's
+ * `visitNode`, 300 to 550 ms of the page's main thread at 30 cases) would stand inside the leg's window and
+ * be counted as the game's. */
+function press(page: Page, label: string): Promise<void> {
+  return page.evaluate((text) => {
+    const button = Array.from(document.querySelectorAll('.direction-bar button')).find(
+      (b) => b.textContent.trim() === text,
+    );
+    if (!(button instanceof HTMLElement)) throw new Error(`no ${text} button`);
+    button.click();
+  }, label);
+}
+
+/** A phone's direction bar is a panel behind the "Direction" button: opened or closed; a PC's stands. */
+async function phoneBar(page: Page, open: boolean): Promise<void> {
+  const toggle = page.getByRole('button', { name: 'Direction', exact: true });
+  if (!(await toggle.isVisible())) return;
+  const panel = page.getByRole('complementary', { name: 'direction' });
+  if ((await panel.isVisible()) === open) return;
+  if (open) await toggle.click();
+  else await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(open ? 1 : 0);
+}
+
 const row = (label: string, n: number, l: Leg): string =>
   `| ${label} | ${String(n)} | ${String(l.frames)} | ${String(l.median)} | ${String(l.p95)} | ${String(l.longest)} | ${String(l.over33)} | ${String(l.over50)} | ${String(l.longTasks)} | ${String(l.load)} |`;
 
@@ -196,21 +223,18 @@ test('the glide', async ({ page, browser }) => {
     );
     lines.push(row('there', n, there));
     slows.push(...there.slow.map((s) => `- there, case ${String(n)}: ${s}`));
-    await act('Open');
-    await page.waitForTimeout(3000);
+    await phoneBar(page, true);
+    const open = await flight(page, OPEN_MS, `open ${String(n)}`, () => press(page, 'Open'));
+    await phoneBar(page, false);
+    lines.push(row('open', n, open));
+    slows.push(...open.slow.map((s) => `- open, case ${String(n)}: ${s}`));
     await act('Owner');
     await page.waitForTimeout(1500);
-    // The button is pressed in the page: the tool's own role search of the whole page (Playwright's `visitNode`, 300 to
-    // 550 ms of the page's main thread at 30 cases) would stand inside the leg's window and be counted as the glide's.
+    await phoneBar(page, true);
     const back = await flight(page, BACK_MS, `back ${String(n)}`, () =>
-      page.evaluate(() => {
-        const button = Array.from(document.querySelectorAll('.direction-bar button')).find(
-          (b) => b.textContent.trim() === 'Back to stage',
-        );
-        if (!(button instanceof HTMLElement)) throw new Error('no Back to stage button');
-        button.click();
-      }),
+      press(page, 'Back to stage'),
     );
+    await phoneBar(page, false);
     lines.push(row('back', n, back));
     slows.push(...back.slow.map((s) => `- back, case ${String(n)}: ${s}`));
     await page.waitForTimeout(500 + i);

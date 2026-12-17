@@ -158,7 +158,7 @@ function Arena(props: {
   const { show, me, returning, motion, onSelect, holder } = props;
   // While a case is at the front or on its way back, the others stand clear of its box (D119).
   const held = show.live.selected !== null || returning !== null;
-  const { scroller, layout, plates } = useArenaPlates(show.id, show.caseCount, held);
+  const { scroller, ref, layout, plates } = useArenaPlates(show.id, show.caseCount, held);
   // The glide is the browser's alone: nothing here draws again while the cases move (SC-N40).
   useFlip(scroller, layout?.spots ?? null, held, motion);
   return (
@@ -167,7 +167,7 @@ function Arena(props: {
       role="region"
       aria-label="Cases"
       tabIndex={0}
-      ref={scroller}
+      ref={ref}
       data-plan={layout?.planned}
       data-fits={layout?.fits}
       data-limit={layout?.limit ?? undefined}
