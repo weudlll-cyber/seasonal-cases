@@ -17,7 +17,6 @@
   flex-direction: column;
   gap: var(--sk-space-1);
   /* The box the stage column leaves it, its second grid row (../shell/shell.css): no window measure of its own (D138). */
-  min-height: 0;
   padding: var(--sk-space-1) var(--sk-gutter);
 }
 

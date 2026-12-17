@@ -5,7 +5,7 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
 ## Unreleased on `master` (D171)
 
-- **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin (v0.64.0 on master, v0.64.6 on `fix/sc-n67`) and a test holds every
+- **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin (v0.64.0 on master, v0.65.0 on `fix/sc-n67`) and a test holds every
   workflow pin equal to the package pin; Renovate moves them together in one "seasonal kit" PR. New nightly runs: the
   layout sweep, every CI job (with the dependency audit and the secret scan) and the kit's static analysis.
 - **No image pulls from Docker Hub** (D175): same tags and digests from `mirror.gcr.io` (Postgres, Node, ShellCheck,
@@ -25,8 +25,11 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   "All shows" appears with the current show, not before it.
 - **Registration board:** a rank stands on a line of its own.
 
-## Unreleased on `fix/sc-n67` (kit v0.64.6, D162 to D170; not merged)
+## Unreleased on `fix/sc-n67` (kit v0.65.0, D162 to D170; not merged)
 
+- **Kit v0.65.0:** lists cut to whole rows fill their box (the registration board shows more of each card); the
+  fold of a scrolling screen no longer cuts a part's heading. The game's own least-rows hook and page sizing are
+  gone: the kit does both.
 - **Kit v0.64.6:** the website's chat on a phone is no longer one line high with the sheet open.
 - **The docked screen's height is the kit's** (D176): the shell's `min-height: 0` on it is gone.
 - **Kit v0.64.5:** a phone's result shows its first three placings without scrolling (the reveal follows them where

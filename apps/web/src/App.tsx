@@ -116,7 +116,7 @@ export function App() {
     />
   );
   return (
-    <div className="shell" data-screen={route.name} style={CHAT_STRIP}>
+    <div className="shell sk-docked-page" data-screen={route.name} style={CHAT_STRIP}>
       <ShellBar
         route={route.name}
         me={me}
