@@ -53,6 +53,21 @@ describe('the demo show', () => {
     expect(model?.owners?.every((o) => o !== null)).toBe(true);
   });
 
+  it('hides the prizes where its seed says, the same seed the same way', () => {
+    const sealed = (seed: string): string => {
+      const shows = service();
+      const demo = demoShow(shows, () => undefined, seed);
+      demo.start(OLGA);
+      for (let i = 0; i < 60; i += 1) {
+        vi.advanceTimersByTime(1000);
+        demo.state();
+      }
+      return JSON.stringify(shows.get(demo.state().showId ?? '')?.sealing?.assignment);
+    };
+    expect(sealed('night-1')).toBe(sealed('night-1'));
+    expect(sealed('night-2')).not.toBe(sealed('night-1'));
+  });
+
   it('stays in a part until a watcher has asked twice during it', () => {
     const demo = demoShow(service(), () => undefined);
     demo.start(OLGA);

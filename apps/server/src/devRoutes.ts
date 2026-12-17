@@ -28,7 +28,7 @@ const ROLE_OF: Record<string, AccountRole> = {
   admin: 'admin',
 };
 
-export function devRoutes(ctx: Ctx): void {
+export function devRoutes(ctx: Ctx, demoSeed?: string): void {
   const { app, auth, shows } = ctx;
 
   app.post('/api/dev/sign-in', async (request, reply) => {
@@ -59,9 +59,13 @@ export function devRoutes(ctx: Ctx): void {
     return summary(accepted(shows.quickTest({ ...setup, seed }, me)));
   });
 
-  const demo = demoShow(shows, (line) => {
-    app.log.warn(line);
-  });
+  const demo = demoShow(
+    shows,
+    (line) => {
+      app.log.warn(line);
+    },
+    demoSeed,
+  );
   app.post('/api/dev/demo-show', async (request) => {
     const me = await organiser(ctx, request);
     return summary(accepted(demo.start(me)));

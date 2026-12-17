@@ -5,7 +5,8 @@
 # Responsibility: call the kit's reusable workflow, which installs, runs `pnpm play` (e2e/play.spec.ts
 #                 on the tests' own servers, no database) with `SK_PLAY_SET=night` in four parts and
 #                 uploads each part's picture page. It never fails for a finding, and no pull request
-#                 calls it. Demo data only: the names are made up (apps/server/src/demoShow.ts).
+#                 calls it. Demo data only: the names are made up (apps/server/src/demoShow.ts). Each
+#                 night's show is sealed from a seed of its own, named in the summary (e2e/playSeed.ts).
 # Depends on:     weudlll-cyber/seasonal-kit/.github/workflows/play.yml, package.json "play"
 name: Played match
 

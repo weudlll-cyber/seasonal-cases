@@ -54,6 +54,8 @@ pnpm exec vitest run packages/domain --reporter=dot
 - The whole web app: `pnpm --filter @sc/web exec vitest run --reporter=dot --maxWorkers=4` (about 7 minutes on a
   busy PC). With the default of 14 workers on a busy PC (another game's run beside it) 14 first renders of the stage
   tests timed out at 5 s (SC-N71) and every one passed alone: a timeout across the stage files is the load, not the code.
+- A run of a few files from the root can end with "close timed out after 10000ms … 7 Vite servers from exiting"
+  after "passed": the runner's own teardown, the result stands (seen 2026-12-17).
 - Verified 2026-12-13.
 
 ### 2. Unit tests of a few files in the web app
@@ -272,7 +274,9 @@ pnpm play
   start one by mistake (a backtick in a double-quoted shell string runs it as a command).
 - Time: 10 to 13 min for the day's windows. Alone on the PC (twelve browser windows); stop a dev server on
   port 5380 first. The demo waits in a part until the run has looked at it (D149).
-- Nightly on GitHub: `.github/workflows/play.yml` (`SK_PLAY_SET=night`, the pictures kept one day).
+- Nightly on GitHub: `.github/workflows/play.yml` (`SK_PLAY_SET=night`, the pictures kept one day). Each night's
+  demo show is sealed from `night-<run id>`, named in the run's summary and log (D178); a night's case again:
+  `env SC_PLAY_SEED=night-<run id> pnpm play`. Other runs seal from `demo-show`.
 - Verified 2026-12-13 on the PC: all five parts pictured (registration, stage, play, ceremony, result). Short
   moments are missed, and a part's last picture can show the next one. The nightly run has not run yet.
 
@@ -404,9 +408,9 @@ curl -s http://127.0.0.1:3970/healthz
 - As an organiser or admin, `/admin`: set the case count and prizes, type a Quick Test seed (any
   text; the same seed gives the same bots and sealing), press "Quick Test". It creates the show,
   fills every case with a bot, seals and starts it with you holding the direction.
-- Seeds used so far: `sc-n1-01` (the default, sk-compare's captures), `sc-n32-30` (30 cases, 3
-  prizes); the case count comes from the form, not the seed. Owners show as the cases are opened
-  (Open, then Owner).
+- The fixed seeds of comparisons (D178): `sc-n32-30` (30 cases, 3 prizes), `sc-n40-24` (24 cases) and `sc-n1-01`
+  (12 cases; the default, sk-compare's captures), with the longest names. The case count comes from the form, not the
+  seed. Owners show as the cases are opened (Open, then Owner).
 - Development mode only (no Quick Test in website mode).
 - Not yet verified for this sheet.
 

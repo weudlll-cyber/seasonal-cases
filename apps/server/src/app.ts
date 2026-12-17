@@ -101,6 +101,8 @@ export interface Stores {
   readonly signInCap?: AddressLimit;
   // Where the seals draw from; by default `RANDOM`. A test server seals from a seed (e2e/websiteServer.ts).
   readonly random?: RandomSource;
+  // The development demo show's seed; the played match's nightly run sets one per night (D178).
+  readonly demoSeed?: string;
 }
 
 export interface BuiltServer {
@@ -178,7 +180,7 @@ async function routes(root: Ctx, stores: Stores, settings: CurrentSettings): Pro
       openRoundsRoutes(ctx);
       settingsRoutes(ctx, settings);
       healthRoutes(ctx, stores.probe ?? null);
-      if (config.dev) devRoutes(ctx);
+      if (config.dev) devRoutes(ctx, stores.demoSeed);
       if (config.website === null) {
         localRoutes(ctx, local);
         accountDataRoutes(ctx, local);

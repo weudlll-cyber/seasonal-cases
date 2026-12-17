@@ -997,3 +997,12 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
 - **D177 — The stage's chat strip keeps the kit's own setting (owner, 2026-12-17).** Cases goes on setting the strip's
   height on the stage through the kit's `--sk-dock-strip-height` (D134, D143); it is the kit's setting, not a game rule
   on the docked screen (D176).
+- **D178 — Fixed hard data for comparisons, one random case a night (owner, 2026-12-17).** A comparison after a change
+  uses fixed test data, the hardest there is: for Cases the most cases with the longest names, the Quick Test seeds
+  `sc-n32-30` and `sc-n40-24`, and `sc-n1-01` for 12 cases. The nightly runs play one random case per game a night; a
+  case they find goes into the fixed data. The fixed set stays small, and a nightly run stays within about one hour.
+  The played match's demo show is sealed from a seed of its own each night and names it in its summary
+  (`e2e/playSeed.ts`); `SC_PLAY_SEED` plays it again.
+- **D179 — A game asks the kit before building what it lacks (owner, 2026-12-17).** Cases changes only what belongs to
+  the game; a kit cause is measured and reported, never worked around; what Cases still needs from the kit is reported
+  as a kit finding before anything is built for it (kit K179, K194).

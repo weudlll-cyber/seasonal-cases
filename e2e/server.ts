@@ -8,8 +8,9 @@
  *                 its database are neither used nor touched. Mail goes
  *                 to Mailpit (SMTP 127.0.0.1:1170, ops/compose.dev.yml; CI's service), whose
  *                 links open the e2e client (5480); journey 5 reads it there. A standalone admin
- *                 per browser project (./rootAdmin.ts) is seeded for journey 6.
- * Depends on:     node:fs, node:url, ../apps/server/src/index.ts, ./rootAdmin.ts
+ *                 per browser project (./rootAdmin.ts) is seeded for journey 6. The demo show is
+ *                 sealed from the played match's seed (./playSeed.ts).
+ * Depends on:     node:fs, node:url, ../apps/server/src/index.ts, ./playSeed.ts, ./rootAdmin.ts
  */
 import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +22,7 @@ import {
   memoryAccounts,
   memoryCredentials,
 } from '../apps/server/src/index.js';
+import { PLAY_SEED } from './playSeed.js';
 import { ROOT_PROJECTS, rootFor } from './rootAdmin.js';
 
 const E2E_DIR = fileURLToPath(new URL('../.local/e2e/', import.meta.url));
@@ -67,6 +69,6 @@ for (const project of ROOT_PROJECTS) {
     passwordHash: await hashPassword(root.password),
   });
 }
-const { app } = await buildServer(config, { accounts, credentials });
+const { app } = await buildServer(config, { accounts, credentials, demoSeed: PLAY_SEED });
 await app.listen({ host: '127.0.0.1', port: config.port });
 console.log(`e2e server on http://127.0.0.1:${String(config.port)}`);

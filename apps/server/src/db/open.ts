@@ -23,7 +23,7 @@ import { pgTwoFactor } from './twoFactorStore.js';
 
 export interface Database {
   readonly pool: DbPool;
-  readonly stores: Required<Omit<Stores, 'mailer' | 'signInCap' | 'random'>> & {
+  readonly stores: Required<Omit<Stores, 'mailer' | 'signInCap' | 'random' | 'demoSeed'>> & {
     readonly events: PgEventStore;
   };
   /** Waits for pending event writes, then ends the pool. */

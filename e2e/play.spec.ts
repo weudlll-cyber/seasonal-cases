@@ -9,15 +9,21 @@
  *                 every page goes to the stage when the show starts and to the result after the
  *                 ceremony. sk-play probes and pictures; a finding does not fail the test.
  *                 The run first reads the test server's build badge: game cases, this checkout's commit.
- * Depends on:     node:child_process, @playwright/test, @seasonal/kit/testing, ../apps/server/src/demoShow.js, ./helpers.js
+ *                 It says which seed sealed the show (./playSeed.ts), in its output and in the run's
+ *                 summary.
+ * Depends on:     node:child_process, node:fs, node:path, @playwright/test, @seasonal/kit/testing,
+ *                 ../apps/server/src/demoShow.js, ./helpers.js, ./playSeed.js
  */
 import { execFileSync } from 'node:child_process';
+import { appendFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { expect, test, type Page } from '@playwright/test';
 import { playMatch, type PlayScript } from '@seasonal/kit/testing';
 
 import { DEMO_PLAYER_CASE, DEMO_PLAYER_NAME, type DemoPhase } from '../apps/server/src/demoShow.js';
 import { OWN_PAGE } from './helpers.js';
+import { PLAY_SEED } from './playSeed.js';
 
 const PHASES = ['registration', 'stage', 'play', 'ceremony', 'result'];
 // The ceremony stands this long before the pages go to the result.
@@ -106,6 +112,16 @@ function script(): PlayScript {
   };
 }
 
+/** The seed in the run's report: the kit's workflow shows `summary.md` on the run's page. */
+function sayTheSeed(): void {
+  const line = `Demo show seed: ${PLAY_SEED} (again: SC_PLAY_SEED=${PLAY_SEED} pnpm play)`;
+  process.stdout.write(`${line}\n`);
+  const out = process.env['SK_PLAY_OUT'];
+  if (out === undefined) return;
+  const summary = join(out, 'summary.md');
+  if (existsSync(summary)) appendFileSync(summary, `\n${line}\n`);
+}
+
 async function readDemo(page: Page): Promise<{ phase: DemoPhase; showId: string }> {
   const answer = await page.request.get('/api/dev/demo-show');
   return (await answer.json()) as { phase: DemoPhase; showId: string };
@@ -118,5 +134,10 @@ test('the demo show, played and watched', async ({ browser, baseURL, request }) 
   const badge: unknown = await (await request.get('http://127.0.0.1:3980/healthz')).json();
   const commit = execFileSync('git', ['rev-parse', 'HEAD']).toString().trim();
   expect(badge).toMatchObject({ game: 'cases', commit });
-  await playMatch(browser, script(), { context: { baseURL: baseURL ?? '' } });
+  // playMatch throws on a new finding, after it has written its report.
+  try {
+    await playMatch(browser, script(), { context: { baseURL: baseURL ?? '' } });
+  } finally {
+    sayTheSeed();
+  }
 });

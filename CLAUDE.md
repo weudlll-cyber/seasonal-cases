@@ -129,6 +129,11 @@ sheet already answers is a defect of the sheet: fix the sheet.
   - No second runs, no comparison or A/B measurements, no manual re-run of a nightly workflow after a
     merge. A solution that seems to need one of these is named in the report instead.
 - No played matches, no long runs; one game's test at a time on the machine, cores left free.
+- Comparisons after a change use the fixed, hardest test data (D178): the most cases with the longest names, the Quick
+  Test seeds `sc-n32-30` and `sc-n40-24`, and `sc-n1-01` for 12 cases. The nightly runs play one random case per game a
+  night; a case they find goes into the fixed data. The fixed set stays small; a nightly run stays within about one hour.
+- Cases changes only what belongs to the game: a kit cause is measured and reported, never worked around, and a need
+  the kit does not meet is reported as a kit finding before anything is built for it (D179).
 - What needs the owner (whether something is meant, or a change of how a screen looks by design) does not
   stop the work: leave that item, finish everything else, list it at the end with picture and proposal.
 - The owner's windows: 1280x630 and 1279x663 at 150 %, and 390x844.

@@ -65,7 +65,7 @@ interface Cue {
 
 const actorOf = (name: string): Actor => ({ id: `demo-${name}`, name });
 
-function registrationCues(shows: ShowService, id: string, by: Actor): Cue[] {
+function registrationCues(shows: ShowService, id: string, by: Actor, seed: string): Cue[] {
   const claim = (name: string, caseNumber: number, after: number): Cue => ({
     after,
     run: () => shows.claim(id, actorOf(name), caseNumber % 6, caseNumber),
@@ -86,8 +86,8 @@ function registrationCues(shows: ShowService, id: string, by: Actor): Cue[] {
     ...owners,
     lastOne,
     { after: 0, run: () => shows.closeRegistration(id, by.id) },
-    // Seeded: every demo show hides the same prizes in the same cases.
-    { after: 0, run: () => shows.seal(id, by.id, seededRandom('demo-show')) },
+    // Seeded: one seed hides the same prizes in the same cases.
+    { after: 0, run: () => shows.seal(id, by.id, seededRandom(seed)) },
     { after: 0, run: () => shows.start(id, by), phase: 'stage' },
   ];
 }
@@ -121,7 +121,11 @@ export interface DemoShow {
   stop(): void;
 }
 
-export function demoShow(shows: ShowService, log: (message: string) => void): DemoShow {
+export function demoShow(
+  shows: ShowService,
+  log: (message: string) => void,
+  seed = 'demo-show',
+): DemoShow {
   let phase: DemoPhase = 'idle';
   let showId: string | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -165,7 +169,7 @@ export function demoShow(shows: ShowService, log: (message: string) => void): De
       phase = 'registration';
       reads = 0;
       watched = false;
-      play([...registrationCues(shows, id, by), ...directionCues(shows, id, by)], 0);
+      play([...registrationCues(shows, id, by, seed), ...directionCues(shows, id, by)], 0);
       return opened;
     },
     state: () => {
