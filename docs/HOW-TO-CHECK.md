@@ -307,6 +307,29 @@ env SK_SHOTS=C:/Users/weudl/seasonal-cases/.local/screens/<topic> SK_SCREENS=res
   (11), the badge of the run's own server is the head's as it starts it.
 - One game's test at a time on this PC. No played match and no full sweep for a change.
 
+### 29. Review pictures for the kit (a fresh clone, the kit's own build)
+
+```sh
+pnpm review:pictures --kit <tarball|built folder> --scratch --screens <names|all> --out <folder> --port <number>
+```
+
+- When: the kit reviews a release in Cases (D180), or a kit finding is reproduced. The working branch, the screen names,
+  the windows and the fixed hard states (`--count 30 --seed sc-n32-30`, `--count 24 --seed sc-n40-24`,
+  `--count 12 --seed sc-n1-01`) are in CLAUDE.md "Review pictures for the kit"; this entry only says how it behaves.
+- It is `tools/reviewPictures.ts` over `e2e/ownerScreens.spec.ts` (25): in a fresh clone it puts the kit build in the four
+  `package.json` files (only with `--scratch`), installs, installs Chromium, and runs the spec's own servers (in memory,
+  `DATABASE_URL` empty; no `.env`) on `--port`, `--port` minus 1500, minus 1490 and plus 5 (`e2e/ports.ts`; `SK_E2E_PORT` for
+  any other browser test). It stops at once when one of the four is taken, and it never uses 3970, 5470, 3991, 4420 or
+  5486 unless they are what `--port` names.
+- A scratch clone beside a machine's own development servers: pick a `--port` whose four numbers are free (5620 is 5620,
+  4120, 4130, 5625). The docked strip comes from the kit's stand-in website on 5380; where a development client holds
+  that port, its stand-in answers (read only).
+- To pack the kit build to take: `npm pack <installed kit folder or kit clone> --pack-destination <folder>` (the folder
+  needs `dist/`).
+- Time: the install and the browser, about 3 minutes in a fresh clone, then 1 to 3 minutes for one screen at one
+  window, about 2.5 minutes for all screens at three windows. Output: the picture list and `badge.json` in `--out`.
+- Verified 2026-12-18 (SC-N82, one screen at one window).
+
 ## The servers on this PC
 
 The owner's development servers and the preview run hidden in the background (a tool's background
