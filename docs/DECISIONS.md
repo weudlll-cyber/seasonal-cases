@@ -1006,3 +1006,11 @@ worktree`, a forced `git push`, `git filter-branch`, `git filter-repo`, `git rep
 - **D179 — A game asks the kit before building what it lacks (owner, 2026-12-17).** Cases changes only what belongs to
   the game; a kit cause is measured and reported, never worked around; what Cases still needs from the kit is reported
   as a kit finding before anything is built for it (kit K179, K194).
+- **D180 — The kit reviews its releases in Cases; a kit adoption has no test of its own (owner, 2026-12-18).** Cases
+  keeps the section "Review pictures for the kit" in `CLAUDE.md`: the working branch (now `fix/sc-n67`) and one command
+  (`pnpm review:pictures`, `docs/HOW-TO-CHECK.md` 29) that writes pictures of named screens at the owner's three windows
+  from a local kit build, on its own demo data and ports. Adopting a kit release is the Renovate pull request or a bump
+  of the pins on the working branch; CI runs, and nothing is built or checked by hand for the adoption itself. Cases
+  tests only where it changes its own code: a small test of that spot, then once that spot at the owner's three
+  windows. A kit finding names the screen, the window, the branch and the commit, so the kit reproduces it with the
+  command before it fixes anything, and Cases builds nothing around a kit fault.

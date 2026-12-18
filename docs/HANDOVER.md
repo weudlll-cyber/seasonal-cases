@@ -24,6 +24,12 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Then on `master` (PRs #28 and #29, merged into the branch): no CI image pull from Docker Hub, the server's images
   keep it by default (D175). And kit v0.64.5 on the branch: the phone result shows its first three placings without
   scrolling.
+- **SC-N82 (2026-12-18):** the kit reviews its releases in Cases (D180): CLAUDE.md "Review pictures for the kit" names
+  the working branch (`fix/sc-n67`) and the one command, `pnpm review:pictures` (HOW-TO-CHECK 29), which puts a local
+  kit build into a scratch clone and writes pictures of named screens at the owner's three windows on its own demo
+  data and ports (`SK_E2E_PORT`). A kit adoption has no test of its own. Needs the owner's word: the pictures come from
+  the dev-mode test server with the kit's stand-in website's docked chat strip, not from a website-mode server (the
+  demo show has no website-mode path); say if true website mode is wanted.
 - **SC-N81 (2026-12-18):** kit v0.66.4 adopted (with v0.66.3: the phone stage stands at 1 at every step; the fit counts
   a part's bottom margin; the winners panel at 1280x630 shows its whole foot, the page's top gap there is 4 px). The
   plaque row takes the kit's `usePinFit` (`Plaques.tsx`, `usePlaqueFit.ts`): BACKLOG 112 is closed. Phone step
