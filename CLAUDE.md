@@ -29,6 +29,13 @@ The owner is addressed in German by the planning chat, never by files in this re
   `packages/ui/src/pending/` with a header line naming the kit backlog item it waits for, and
   listed in `docs/BACKLOG.md` as an adoption item.
 - The kit version changes only on the owner's word.
+- Adopting a kit release is the Renovate pull request or a bump of the pins on the working branch (D180): CI runs,
+  nothing is built or checked by hand for the adoption itself, and it gets no final test of its own: the kit checks
+  its releases in Cases (below). Cases tests only where it changes its own code: a small test of that spot, then
+  once that spot at the owner's three windows.
+- A kit finding names the screen (from the list in "Review pictures for the kit"), the window, the branch and the
+  commit, so the kit reproduces it with the command there before it fixes anything. Cases builds nothing around a
+  kit fault (D179, D180).
 - The kit's [Working principles](C:/Users/weudl/seasonal-kit/docs/HANDBOOK.md#working-principles-k169)
   (K169) apply to every topic here: one solution for everyone, the goal in numbers first, compute
   do not look, cause before fix, done means frozen.
@@ -122,6 +129,9 @@ sheet already answers is a defect of the sheet: fix the sheet.
 - After each change, a small test of exactly what changed: the unit tests of the touched files, and that
   screen at the three windows (HOW-TO-CHECK 25). One larger test at the end. No played matches, no long
   runs; one game's test at a time on the machine, cores left free.
+- A kit adoption gets no final test of its own (D180, "The kit"); where it comes with a change of Cases's own code,
+  that spot is tested as above. The working branch named in "Review pictures for the kit" is kept current: the same
+  commit that merges or moves the working branch changes that line.
 - What needs the owner (whether something is meant, or a change of how a screen looks by design) does not
   stop the work: leave that item, finish everything else, list it at the end with picture and proposal.
 - The owner's windows: 1280x630 and 1279x663 at 150 %, and 390x844.
@@ -255,6 +265,45 @@ Owner rule of 2026-12-14: several games run sessions on one machine, and a sessi
 - Before every measurement or played run, read the server's build badge (`/healthz`): `game` is `cases`
   and `commit` is the head under test (HOW-TO-CHECK 0). If not, nothing is measured, and the report says
   so. `pnpm play` checks it itself.
+
+## Review pictures for the kit
+
+The kit reviews its releases in Cases (D180): it clones the working branch, puts its own build in, and takes
+pictures of the screens it changed. Cases keeps this section current. (On `master` until `fix/sc-n67` merges: the command, `e2e/ownerScreens.spec.ts`, `e2e/ports.ts` and D178 to D180's sources are on that branch, which the kit clones.)
+
+**Working branch: `fix/sc-n67`.** Whenever the working branch changes (a merge, a new branch), this line is changed
+in the same commit (the working routine).
+
+One command, in a fresh clone of that branch (Node 22 or newer, pnpm), on a free port:
+
+```sh
+pnpm review:pictures --kit <tarball|built folder> --scratch --screens <names|all> --out <folder> --port <number>
+```
+
+- `--kit` puts that local kit build (an `npm pack` tarball, or a built kit folder) in place of the pinned one: it
+  rewrites the kit pin in the clone's four `package.json` files and installs again, so it runs only with `--scratch`,
+  in a clone made for it. Without `--kit` the pinned kit is used.
+- `--screens` is a comma list of the names below, or `all`; `--windows` narrows to some of the three (a comma list of
+  `1280x630@1.5`, `1279x663@1.5`, `390x844`; default all three); `--out` is the folder (created; the run does not
+  empty it); `--port` is the client's port, and the run needs three more beside it (`--port` minus 1500, minus 1490
+  and plus 5: 5480 means 5480, 3980, 3990, 5485), which it checks are free before it starts (`e2e/ports.ts`).
+- `--count 30|24|12` and `--seed <text>` make the fixed hard states of D178: `--count 30 --seed sc-n32-30`,
+  `--count 24 --seed sc-n40-24`, `--count 12 --seed sc-n1-01` (default: 30 cases, the demo show's seed). Every case is
+  owned by the demo show's longest names; the seed seals the show.
+- It is a thin wrapper (`tools/reviewPictures.ts`) over `e2e/ownerScreens.spec.ts`, which runs on its own in-memory
+  servers with fake demo data: `DATABASE_URL` is empty, no `.env` is read, no development database is touched, and
+  the pictures' server build badge (`/healthz`: `game` is `cases`, `commit`) is written beside them as `badge.json`.
+  The pages carry the kit's docked chat strip and call place from the kit's stand-in website (as in website mode);
+  the stand-in listens on 5380 (`apps/web/devSite.ts`), and where something already listens there, as a development
+  client does, that one answers.
+- The screens it can write, each at the three windows: `registration-guest`, `registration-organiser`,
+  `registration-player`, `start-loading`, `start-live`, `stage-player`, `stage-viewer`, `stage-organiser`,
+  `opened-player`, `owner-player`, `owner-organiser`, `owner-viewer`, `stage-loading`, `ceremony-end`, `result`,
+  `result-organiser`, `result-viewer`, `start-ended`. A picture is `<screen>-<window>.png`. A test
+  (`tools/reviewPictures.test.ts`) holds this list to what the spec writes.
+- Proof (2026-12-18): a fresh clone of `fix/sc-n67` at `067670b`, the kit v0.66.4 tarball, `--screens result --windows
+  1280x630@1.5 --count 30 --seed sc-n32-30 --port 5620`: wrote `result-1280x630@1.5.png` and `badge.json` (commit
+  `067670b`) in 1.5 minutes after the install.
 
 ## Working cheaply
 
