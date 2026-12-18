@@ -14,7 +14,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, endEarly, signInApi, signInUi, OWN_PAGE } from './helpers.js';
+import { direct, endEarly, signInApi, signIn, OWN_PAGE } from './helpers.js';
 
 const SEED = 'sc-n1-01';
 const TAKE = 'Take over the direction';
@@ -43,7 +43,7 @@ test('an organiser takes the direction over; the former holder loses the bar', a
 
   const noahContext = await browser.newContext();
   const noah = await noahContext.newPage();
-  await signInUi(noah, 'Noah', 'organiser');
+  await signIn(noah, 'Noah', 'organiser');
   await noah.goto('/show');
   const line = noah.getByRole('group', { name: 'Direction line' });
   await expect(line).toContainText('Mia directs this show.');
@@ -52,7 +52,7 @@ test('an organiser takes the direction over; the former holder loses the bar', a
   // A player and a guest watch too and are never offered it.
   const anaContext = await browser.newContext();
   const ana = await anaContext.newPage();
-  await signInUi(ana, 'Ana', 'player', 2);
+  await signIn(ana, 'Ana', 'player', 2);
   await ana.goto('/show');
   const guestContext = await browser.newContext();
   const guest = await guestContext.newPage();

@@ -20,7 +20,6 @@
 html,
 body {
   margin: 0;
-  min-height: 100%;
 }
 
 body {
@@ -106,6 +105,15 @@ textarea {
   padding: var(--sk-space-2) var(--sk-gutter);
 }
 
+/* A page waiting for its show says so, centred in the room the screen gives it (D164). */
+.page-loading {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  color: var(--sk-color-text-muted);
+  font-size: var(--sk-font-size-lead);
+}
+
 /* The short hash stays one piece inside its line; where the box is narrower than it, the end is an ellipsis (the whole
    value is in the title of the line that holds it, SC-N54). */
 .commitment {
@@ -118,15 +126,8 @@ textarea {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 
-/* Every screen sits in the kit's DockedScreen: the shell is one screen high, the DockedScreen takes
-   what the header leaves, the screens fill its upper part and keep no reserve of their own (the
-   dock is there, or `withoutChat` has none). On a phone the kit publishes the visible height, so
-   the page follows the keyboard (D62). */
-.shell {
-  display: flex;
-  flex-direction: column;
-  height: var(--sk-visible-height, 100dvh);
-}
+/* Every screen sits in the kit's DockedScreen and the shell is its page (`sk-docked-page`, ../App.tsx):
+   the kit sizes both, on a phone to the visible height (D62, D176). */
 
 /* The stage screen sets the kit's docked chat strip lower (D134): the chat stays visible and scrolls,
    and the stage gains height at every size. Set on the shell, a parent of the DockedScreen, so no other
@@ -141,11 +142,6 @@ textarea {
   gap: var(--sk-space-1);
 }
 
-.shell > .sk-docked {
-  flex: 1;
-  min-height: 0;
-}
-
 /* The start page fits its window (D137): its fixed parts keep their height and the board takes what is left;
    the cases scroll inside it (the kit's ScrollBox), not the page. */
 /* On a phone the page scrolls as a whole (the kit marks the layout on <html>, K164). */
@@ -154,15 +150,13 @@ textarea {
 }
 
 /* The lobby's list scrolls inside its own box (the kit's ScrollBox); beside the board it has at most a third.
-   The panel is never lower than its heading, its padding and two of its rows and, where more follow, the kit's "More
-   below" line (SC-N53, D141): `--least-rows`, measured from the rows (@sc/ui useLeastRows), never from the window.
+   The panel is never lower than two of its rows (D141): the kit's least rows (../screens/Lobby.tsx).
    The card gives way to it. Below the card the lobby gives way down to that only (its shrink factor is 8): a live show
    with three shows listed cut the card's last lines at 1280x720 while the list kept its height. */
 :root[data-sk-view='desktop'] .shell .start-page > .lobby {
   display: flex;
   flex: 0 8 auto;
   flex-direction: column;
-  min-height: var(--least-rows, 0px);
 }
 
 :root[data-sk-view='desktop'] .shell .start-page > .lobby > h2 {
@@ -177,14 +171,14 @@ textarea {
   .shell
   .start-page
   .start-top:not(.has-forms)
-  > .sk-start-card:not([data-sk-fit='scroll']) {
+  > .sk-start-card:not([data-sk-fit-floor]) {
   flex: 1 1 auto;
   min-height: 0;
 }
 
-/* Where even the kit's floors leave the card over its box, the card is as high as its words and the page scrolls
-   as a whole (the kit's fit: a screen at its floor scrolls, K168), instead of the card scrolling in a few lines. */
-:root[data-sk-view='desktop'] .shell .start-page .start-top > .sk-start-card[data-sk-fit='scroll'] {
+/* At the fit's floor (the kit's mark) the card is as high as its words and the page scrolls as a whole
+   (K168), instead of the card scrolling in a few lines. */
+:root[data-sk-view='desktop'] .shell .start-page .start-top > .sk-start-card[data-sk-fit-floor] {
   flex: 1 0 auto;
   min-height: min-content;
 }
@@ -213,17 +207,24 @@ textarea {
   .shell
   .start-page:has(.board-screen)
   > .start-top:not(.has-forms)
-  > .sk-start-card:not([data-sk-fit='scroll']) {
+  > .sk-start-card:not([data-sk-fit-floor]) {
   contain: size;
 }
 
-/* A guest of local mode has the sign-in forms above the card: that column takes its share of the page and scrolls
-   on its own, with the kit's "More below", so the forms never set the page's height and the board ends at the
-   window with whole rows. */
+/* A guest of local mode beside the board (D165): the column is the sign-in box and the lobby. The box takes the
+   height of its content, down to what the lobby's two rows leave it; only a form taller than that (creating an
+   account) scrolls in it, with the kit's "More below". The card and the development form are not rendered here
+   (D168, ../screens/StartPage.tsx `TopBlock`): the lobby's first row names the same show, and the header has the
+   development sign-in. */
+:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen):has(> .start-top.has-forms) {
+  /* The lobby's least is a token's multiple, never its content: a long show list must not squeeze the box
+     (CI, 1366x768, five shows: the lobby's min-content took the whole column and the box scrolled away). Its
+     list scrolls in the panel. Three targets hold the heading and a row's start. */
+  grid-template-rows: minmax(0, auto) minmax(calc(var(--sk-hit-target) * 3), 1fr);
+}
+
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .start-top.has-forms {
-  min-height: 0;
   overflow-y: auto;
-  contain: size;
 }
 
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .lobby {
@@ -239,12 +240,7 @@ textarea {
 }
 
 :root[data-sk-view='desktop'] .shell .start-page .lobby-scroll {
-  min-height: 0;
   overflow-y: auto;
-}
-
-:root[data-sk-view='desktop'] .shell .start-page > .board-screen {
-  min-height: 0;
 }
 
 /* The stage's column: the show's row (while the show is live) above the stage, which takes what the
@@ -254,7 +250,6 @@ textarea {
   display: grid;
   flex: 1;
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-  min-height: 0;
 }
 
 .shell .stage-column > .stage-screen {

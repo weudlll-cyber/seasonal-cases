@@ -63,5 +63,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // As apps/server: a first render on a machine that other projects load passed 5 s inside the
+    // full run (Stage and useAutoSteps, under 1 s each alone).
+    testTimeout: 20_000,
   },
 });

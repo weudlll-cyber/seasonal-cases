@@ -6,15 +6,17 @@
  *                 the members the stand-in knows: their website ids, names, hosting rights and
  *                 steps and figure (member 7's figure; member 9: a 32-character name and three steps, for the header's run; members 20
  *                 to 29: the owners of the all-sizes test, ./stageSizes.spec.ts).
- * Depends on:     @seasonal/kit/testing (types)
+ * Depends on:     @seasonal/kit/testing (types), ./ports.ts
  */
 import { figureCode, randomFigure } from '@seasonal/kit';
 import type { StandInMember } from '@seasonal/kit/testing';
 
-export const GAME_PORT = 3990;
+import { E2E_PORTS } from './ports.js';
+
+export const GAME_PORT = E2E_PORTS.websiteServer;
 // The website-mode client (Vite), which the stand-in website serves under /games/cases/; the game
 // server is told this address as its website's.
-const APP_PORT = 5485;
+const APP_PORT = E2E_PORTS.websiteClient;
 export const APP_ORIGIN = `http://127.0.0.1:${String(APP_PORT)}`;
 export const STUB_PROXY_SECRET = 'e2e-proxy-secret-not-for-production';
 

@@ -196,8 +196,10 @@ export function AccountPage({ me, website, onGone }: AccountPageProps) {
           </p>
         ) : (
           <>
-            <DownloadData />
-            <DeleteForm onGone={onGone} />
+            <div className="account-actions">
+              <DownloadData />
+              <DeleteForm onGone={onGone} />
+            </div>
             <p>
               <Link to="/privacy" className="tap">
                 What is stored, and why

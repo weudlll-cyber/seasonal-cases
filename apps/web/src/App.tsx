@@ -116,7 +116,7 @@ export function App() {
     />
   );
   return (
-    <div className="shell" data-screen={route.name} style={CHAT_STRIP}>
+    <div className="shell sk-docked-page" data-screen={route.name} style={CHAT_STRIP}>
       <ShellBar
         route={route.name}
         me={me}
@@ -191,9 +191,15 @@ function Routes(props: RoutesProps) {
   const show = feed.show;
   if (route.name === 'stage') {
     // "No show" only where the server answered that there is none; while it is asked, or the
-    // show's view is on its way, the page is empty.
+    // show's view is on its way, the page says it is loading (D164).
     if (show === null) {
-      if (current.id !== null) return <main className="page" aria-busy="true" />;
+      if (current.id !== null) {
+        return (
+          <main className="page page-loading" aria-busy="true">
+            Loading…
+          </main>
+        );
+      }
       return <main className="page">No show on the stage yet.</main>;
     }
     return (

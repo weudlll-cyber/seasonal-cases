@@ -168,7 +168,8 @@
   display: grid;
   place-items: center;
   transform: translateZ(calc(var(--cd) / 2));
-  transform-style: preserve-3d;
+  /* No 3D layer of its own (`preserve-3d`): Firefox then painted the front's art one case height above its
+     box, so every closed case looked open. The clasps flip the same way in a flat layer. */
 }
 
 .cp-art {
@@ -235,7 +236,9 @@
   left: -1px;
   display: block;
   width: calc(var(--cw) + 2px);
-  height: calc(var(--cd) + 2px);
+  /* As deep as the body, never past the front: a lid 2 px deeper crossed the front's plane, and Firefox, which
+     orders whole planes, painted the lid over the handle and the clasps (SC-N74). */
+  height: var(--cd);
   transform: translateZ(calc(var(--cd) / -2)) rotateX(90deg);
   transform-origin: top center;
   transform-style: preserve-3d;

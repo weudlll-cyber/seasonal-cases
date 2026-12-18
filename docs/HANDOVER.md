@@ -11,7 +11,49 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 
 ## Where things stand
 
-- **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (PR #8 merged, D161; the SC-N66 entry below).
+- **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (the branch: v0.66.5) (PR #8 merged, D161; the SC-N66 entry below).
+- **Kit v0.64.3 on `fix/sc-n67` (2026-12-16):** adopted; every button row pictured at the owner's three windows in
+  Chromium and Firefox. Found and fixed on the way: closed cases looked open in Firefox (BACKLOG 155), the account
+  page's two buttons touched (156). Replaced by v0.64.4 the same day (SC-N74 piece 5); the owner
+  tests this branch on that state.
+- **SC-N74 (2026-12-16):** the same branch, not merged. The test rule (D174: one screen in one window per change,
+  the owner's three windows once at the end, everything else nightly). The phone's prize row shows whole plaques only
+  (157, kept under a quarter of the screen's height); Firefox draws a closed case's handle and clasps (154); the probe workaround for the hidden artifact name is
+  gone (100). Open from the last nightly sweep: the cut text in the phone ceremony (153). `e2e/stageSizes.spec.ts`
+  seals each show from a fixed seed since SC-N75 (its own test server takes it, website mode has no Quick Test).
+  Then on `master` (PRs #28 and #29, merged into the branch): no CI image pull from Docker Hub, the server's images
+  keep it by default (D175). And kit v0.64.5 on the branch: the phone result shows its first three placings without
+  scrolling.
+- **SC-N83 (2026-12-18):** kit v0.66.5 adopted on this branch (the kit checked it in Cases at `a7d0443`: no fault). Pins
+  only, no Cases code, no test of its own (D180). `pnpm kit:check`: pinned v0.66.5, newest v0.66.5, current.
+- **SC-N82 (2026-12-18):** the kit reviews its releases in Cases (D180): CLAUDE.md "Review pictures for the kit" names
+  the working branch (`fix/sc-n67`) and the one command, `pnpm review:pictures` (HOW-TO-CHECK 29), which puts a local
+  kit build into a scratch clone and writes pictures of named screens at the owner's three windows on its own demo
+  data and ports (`SK_E2E_PORT`). A kit adoption has no test of its own. Needs the owner's word: the pictures come from
+  the dev-mode test server with the kit's stand-in website's docked chat strip, not from a website-mode server (the
+  demo show has no website-mode path); say if true website mode is wanted.
+- **SC-N81 (2026-12-18):** kit v0.66.4 adopted (with v0.66.3: the phone stage stands at 1 at every step; the fit counts
+  a part's bottom margin; the winners panel at 1280x630 shows its whole foot, the page's top gap there is 4 px). The
+  plaque row takes the kit's `usePinFit` (`Plaques.tsx`, `usePlaqueFit.ts`): BACKLOG 112 is closed. Phone step
+  numbers: SC-N81 report. The owner tests this branch now.
+- **SC-N80 (2026-12-18):** kit v0.66.2 adopted. The stage takes a phone's room in sight
+  from the kit's `box.inSight` (BACKLOG 112 says what stays: the plaque row's observer, the chat strip's value, text
+  parts and widths). Phone step, production build, 390x844, case 14, machine 37 % at rest: frames 117 to 150 ms,
+  longest task 76 to 111 ms. The owner tests this branch now.
+- **SC-N79 (2026-12-17):** kit v0.66.0 adopted: the stage takes its box from the kit's `useDrawingBox` (BACKLOG 112
+  says what it still measures itself). Measured, not fixed: on the phone stage a change of step holds the main
+  thread for 1 to 2 s at a time, mostly in the kit's fit (kit finding). The owner tests this branch now.
+- **SC-N78 (2026-12-17):** kit v0.65.1 adopted: both kit findings of this day are closed (the phone game bar is
+  inset like the screen; the third prize card of the result at 1280x630 is whole). The night seed goes through the
+  kit’s `summaryLines`.
+- **SC-N77 (2026-12-17):** kit v0.65.0 adopted: the kit's least rows for "All shows" (BACKLOG 126 closed) and its
+  docked page for the shell (BACKLOG 112 says what stays). The played match seals each night's show from a seed of its
+  own and names it in its summary (D178, D179). v0.65.1 was not released: the two kit findings of this day (the phone
+  game bar's 4 px inset, the fold on a card's border of the result at 1280x630) came with it (SC-N78).
+- **SC-N76 (2026-12-17):** kit v0.64.6 adopted; no Cases button or played-match variable needed a change; the chat
+  strip keeps the kit's setting (D177).
+- **SC-N75 (2026-12-17):** the kit decides the docked screen's height (D176): no rule of the game's sets it (since SC-N77 the
+  kit's docked page sizes the shell too).
 - **Dependencies (2026-12-16, SC-N73):** the weekly minor and patch updates (fastify, tsx, eslint, knip, minimatch,
   `actions/setup-node`) are on `master`; Node 26 (`node:26-alpine` has no corepack) and TypeScript 7 (typescript-eslint
   8.76.0 wants typescript <6.1.0) are held by rules in `renovate.json` and BACKLOG 152; the engines range stays `>=22`.
@@ -21,10 +63,10 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   (Chromium mobile, Firefox and WebKit at desktop and phone, the 150 % windows, the image), `sweep.yml` 03:13 (new),
   `knip.yml` 03:52, `static.yml` 04:08 (new: the kit's five static tools, report only), `ci.yml` 05:29 (new: every job,
   the dependency audit, osv-scanner and gitleaks among them), `codeql.yml` Mondays 04:23 (weekly as the kit's own is).
-  The kit pins of `ci.yml` and `play.yml` are v0.64.0 (they were v0.57.1 and v0.61.0); `tools/kitPins.test.ts` holds them
+  The kit pins of `ci.yml` and `play.yml` follow the package pin (v0.64.0 on master, v0.66.5 on this branch; they were v0.57.1 and v0.61.0); `tools/kitPins.test.ts` holds them
   equal to the package pin and `renovate.json` moves them together with it, in one "seasonal kit" PR, never automerged. The last nightly `browsers.yml` (2026-12-15) was red in `windows-150`:
   `noScroll.spec.ts` "dark 1920x950 flight 0" saw the stage `scroll` at `--fit` 0.6, the flight-trail cause of SC-N68; the
-  stage now says `overflow-x: clip` here too (`stage.css`, `stageClip.test.ts`, as in `fb567be`). The first sweep on this state listed 28
+  stage got `overflow-x: clip` on master for it (`fb567be`); on this branch kit v0.64.2 counts a paint-contained part by its own box and the clip stays out (SC-N71). The first sweep on this state listed 28
   `coveredParts` findings (kit v0.64.0): every one of a kind the owner decided on 2026-12-15 (D162, D167, D169, in
   DECISIONS on `fix/sc-n67`) is declared in `e2e/sweepKnown.ts`; one is not decided and stays red: at the opening at
   1920x950 the opening card's "Begin" button lies over case 18's number (the card is a veil over the stage by design;
@@ -188,6 +230,43 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   TypeScript below 6.1 only). The meaning under the front case appears last again (it showed at once at
   "Open", BACKLOG 132). The nightly `firefox-webkit` job passed on a860344 after four runs that lost their
   runner (BACKLOG 131, closes with the next green nightly).
+- **SC-N67 (2026-12-15):** branch `fix/sc-n67` on `master` 1.3.0, kit v0.64.0, **not merged**, the owner tests it.
+  The owner's answers of 2026-12-15 are D162 to D166: the owner plate, the ceremony's names and the studio emblem
+  stay; the result grid's cells are all one height (`Result.tsx`, `result.css`); the stage and the result page say
+  "Loading…" (`.page-loading`); a guest's sign-in box beside the board is whole (`AccountEntry.tsx` one link row,
+  `shell.css` the column's rows). Renovate's minor and patch updates taken without Node 26 (141). Kit measurements:
+  139, 140.
+- **SC-N71 (2026-12-16):** the same branch, not merged: kit v0.64.2 adopted (`pnpm kit:check`: pinned v0.64.2,
+  newest v0.64.2, current). `.stage` no longer says `overflow-x: clip` (the kit counts a paint-contained part by its
+  own box); the glide of cases 14, 27 and 29 did not stand still without it (`docs/notes/glide-2026-12-15.md`,
+  "SC-N71"), `stageClip.test.ts` is removed (BACKLOG 149 closed). Nothing in Cases worked around the other fixes of
+  the release. Closed by it: BACKLOG 139 (the sign under the last whole row), 140's game bar (0.75rem between the
+  facts), 142 and 149. Still open as kit measurements: 145 (the fit still runs on every step, at about half the
+  cost), 150 (the phone result still shows two "More below" signs: the floors are not over there), 151 (at 1280x630
+  about 130 px of empty room lie under the sign of the pick-a-case list). The played run (the report that stays is
+  the second of two, 1 new, 2 gone, 176 stayed; the first had 2 new and 2 gone of the decided D169 kind, a case's art over
+  its number, cases 22 and 23): the new one is the development guest page that scrolls (D170, another moment) and one
+  confetti piece over case 13's number at the ceremony's end (`compare/2.jpg`, owner's question: decorative, proposal
+  to leave). The owner tests this branch next.
+- **SC-N70 (2026-12-15):** the same branch, not merged: kit v0.64.1 adopted (`pnpm kit:check`: pinned v0.64.1, newest
+  v0.64.1, current). Cases does not take `sk-after-fit`: the kit sets its mark once per screen and never removes
+  it, so it would not hold the case glides, which start long after the stage's first fit. The owner tests after
+  v0.64.2 is adopted on this branch.
+- **SC-N69 (2026-12-15):** the same branch, not merged. The back glide stuttered because "Back to stage" turned a
+  holder's unopened cases from `div` into `button` (a step lets them be selected), so React drew all thirty pictures
+  anew in the middle of the glide (BACKLOG 146; `CaseToken` draws the button throughout, disabled while nothing can
+  be selected). The opened lid is shut to the row's angle during the flight home instead of snapping on landing (147,
+  `travel.ts` `closeLid`); spin and flip flights start and end upright (148, `flight.ts`). D169, D170: the covers
+  that show only for a while stay, the development guest page stays (143, 144 closed). Kit measurement: 145.
+  Corrects the SC-N68 line below: before D169 only the owner plate and the prize cards at the ceremony's end were
+  decided (D162), not the prize band during play. Tools: `e2e/flightFrames.spec.ts` (HOW-TO-CHECK 26).
+- **SC-N68 (2026-12-15):** the same branch. The glide's stand-still of cases 14, 27 and 29 (BACKLOG 137, closed): the
+  cause was not the planner's cost but its trigger. A prize case's flight trail (golden dots, `travel.ts`) lies out to
+  x = 1659 of a 1280 window; the stage hid it with `contain: paint`, but the kit's fit reads a fixed part's scroll
+  width, so `--fit` went 1 to 0.6 while the case stood at the front and the rows were planned twice (1.1 s each, no
+  frame drawn). `.stage` got `overflow-x: clip` (`stage.css`; taken out again in SC-N71 when kit v0.64.2 counts a paint-contained
+  part by its own box); the kit measurement was BACKLOG 142. D167: the front case over case 18 stays (138, closed). D168: a guest's card and development form are
+  not rendered beside the board (`StartPage.tsx`), no CSS hiding.
 - **SC-N66 (2026-12-15):** `1.3.0`, kit v0.64.0; PR #8 is merged into `master`. The known faults at the owner's
   three windows are fixed (prize row and plaques, the owner badge's moment, the start page for a guest and while
   loading, the board's rank line). The working routine is D160: after a change the touched files' tests and the
@@ -457,7 +536,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.64.0, newest v0.64.0, current` (`pnpm kit:check`, 2026-12-15, SC-N66; v0.64.0 is
+- **Kit:** `kit: pinned v0.66.4, newest v0.66.4, current` (`pnpm kit:check`, 2026-12-18; v0.66.4 is adopted on `fix/sc-n67`, in place of v0.66.0 (v0.66.1 with it); v0.66.0 is adopted on `fix/sc-n67`, in place of v0.65.1; v0.65.1 is adopted on `fix/sc-n67`, in place of v0.65.0; v0.65.0 is adopted on `fix/sc-n67`, in place of v0.64.6; v0.64.6 is adopted on `fix/sc-n67`, in place of v0.64.5; v0.64.5 is adopted on `fix/sc-n67`, in place of v0.64.4; v0.64.4 is adopted on `fix/sc-n67`, in place of v0.64.3; v0.64.3 is adopted on `fix/sc-n67`, in place of v0.64.2; v0.64.2 in place of v0.64.1; v0.64.1 in place of v0.64.0; v0.64.0 is
   adopted, in place of v0.63.2; v0.63.2 in place of v0.63.1; v0.63.0 is adopted; v0.62.0 and v0.61.0 are adopted; v0.60.6 is adopted (SC-N57);
   v0.60.5 is adopted (SC-N54 entry); v0.60.4 is adopted (SC-N53 entry, D141); v0.60.3 is adopted (SC-N52 entry, D140); v0.60.2 is adopted (SC-N50 entry); v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is
@@ -550,20 +629,10 @@ ops/compose.dev.yml up -d` (PostgreSQL 127.0.0.1:5570, Mailpit SMTP 1170, web
 
 ## Needs the owner's word
 
-- **SC-N66, what Cases left because it is meant so or changes a screen's design, each with a proposal:**
-  1. The "Case N belongs to …" plate covers front-row case numbers, and the end's prize cards cover numbers and
-     names; on a PC the plate cuts a long name with "…". Proposal: both may cover the dimmed rows for as long as
-     they stand, and the plate's name may wrap to two lines.
-  2. The result's grid has uneven rows: a prize's name under its gem makes its row twice as high (D148). With some
-     draws the panel's lower edge then lies under "More below" at 1280x630. Proposal: a cell carries the number,
-     the gem and the gold ring only, the names stand in the prize list, all rows alike.
-  3. At the ceremony's end the name plates under the cases stand at different heights and are cut. Proposal: one
-     plate a case wide, on two lines, directly under its case (changes D133, D153 and D155 there).
-  4. The stage and the start page draw nothing while the show is asked for. Proposal: "Loading…", as the result
-     page says it.
-  5. The studio screen is mostly empty. Proposal: the emblem larger on it.
-  6. The cases' glide stutters (BACKLOG 103). Proposal: plain boxes while they glide, or leave it.
-  7. To look at: for a guest on a PC the sign-in forms now scroll in their own column beside the board.
+- **SC-N69, what is left:** the glide's numbers were taken at 28 to 86 % machine load, never quiet
+  (`docs/notes/glide-2026-12-15.md`). Proposal: a run at a quiet moment of the owner's choosing (HOW-TO-CHECK 26) if
+  the numbers matter; the causes are gone either way. A spin or flip flight still turns the case through half a
+  turn in the middle of its way (meant, D116); proposal: keep, since both ends are upright now.
 
 - **SC-N62, forks taken, each to be confirmed or changed:** unticking "Auto" drops the waiting step at once
   (the step on screen stays); an opened case's symbol turns grey with its case; a revealed owner's plate takes at

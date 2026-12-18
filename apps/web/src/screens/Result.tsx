@@ -75,9 +75,9 @@ function Reveal({ result }: { result: ShowResult }) {
         >
           <span className="result-number show-font">{c.number}</span>
           <ArtifactGem artifact={c.artifact} />
-          {/* A blank's name ("Fallen Leaf") is read out and shown in the list below; only a prize's name
-              stands in its cell, so the reveal is lean enough to show every case at 1024x600 (SC-N51). */}
-          <ArtifactName artifact={c.artifact} hidden={c.artifact.prizeSlot === null} />
+          {/* No name stands in a cell, so every cell is the same height (D163): a prize's name is in the
+              placings above, a blank's in the list below; here it is only read out. */}
+          <ArtifactName artifact={c.artifact} hidden />
         </li>
       ))}
     </ol>
@@ -137,7 +137,7 @@ export function Result({ showId, call }: { showId: string; call: number | null }
       });
   }, [showId]);
   if (error !== null) return <main className="page sk-panel">{error}</main>;
-  if (show === null) return <main className="page">Loading…</main>;
+  if (show === null) return <main className="page page-loading">Loading…</main>;
   if (show.result === null)
     return <main className="page sk-panel">This show has not ended yet.</main>;
   return <ResultView result={show.result} call={call} />;

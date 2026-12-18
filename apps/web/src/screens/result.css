@@ -85,13 +85,11 @@
   list-style: none;
 }
 
-/* The number beside the gem, a prize's name under both: the grid stays low enough to stand whole in the
-   first part at the owner's windows (D148). */
+/* The number beside the gem, in a cell of one height for every case (D163, D148). A prize's gold ring
+   is the only mark that sets it apart. */
 .result-reveal li {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  align-content: center;
   justify-content: center;
   gap: 2px var(--sk-space-1);
   padding: 4px 2px;
@@ -103,13 +101,6 @@
 .result-reveal li.is-prize {
   background: var(--sk-color-surface);
   box-shadow: 0 0 0 2px var(--sk-color-autumn);
-}
-
-/* A prize's name takes its own line and wraps instead of being cut ("Halving Ston…" on a phone,
-   SC-N2 piece 10). A name only read out keeps the kit's hidden box. */
-.result-reveal .artifact-name:not(.sk-visually-hidden) {
-  flex-basis: 100%;
-  text-align: center;
 }
 
 .result-cases {

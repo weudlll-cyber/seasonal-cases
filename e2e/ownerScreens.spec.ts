@@ -8,19 +8,29 @@
  *                 names (a comma list; empty: all) as `<screen>-<window>.png` in `SK_SHOTS`, at
  *                 1280x630 and 1279x663 at 150 % and at 390x844. Does nothing unless `SK_SHOTS`
  *                 names the folder. It asserts nothing about the pictures: they are looked at.
- * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./windows.ts, apps/server/src/demoShow.ts
+ *                 `SK_COUNT` makes the show smaller than 30 cases; `SK_BOXES` (a comma list of CSS
+ *                 selectors) prints, per picture, each one's top, height, scroll height and client height.
+ *                 `SK_WINDOW` (a comma list of window names) takes only those: the small test (D174). The
+ *                 server's build badge (`/healthz`) is written to `badge.json` in `SK_SHOTS` (K178).
+ * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./ports.ts, ./windows.ts, apps/server/src/demoShow.ts
  *                 (its names). Runs only as the project `screens`.
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
 import { DEMO_CASES, DEMO_OWNERS, DEMO_PLAYER_NAME } from '../apps/server/src/demoShow.js';
 import { direct, openShow, OWN_PAGE, signInApi, type Role } from './helpers.js';
+import { E2E_PORTS } from './ports.js';
 import { OWNER_WINDOWS, setWindow } from './windows.js';
 
 const OUT = process.env['SK_SHOTS'] ?? '';
+// The show's size: the demo show's 30 cases, or fewer with `SK_COUNT` (at most the demo's 30).
+const CASES = Math.min(Number(process.env['SK_COUNT'] ?? DEMO_CASES), DEMO_CASES);
 const WANTED = (process.env['SK_SCREENS'] ?? '').split(',').filter((v) => v !== '');
+
+const ONLY = (process.env['SK_WINDOW'] ?? '').split(',').filter((v) => v !== '');
+const SIZES = OWNER_WINDOWS.filter((w) => ONLY.length === 0 || ONLY.includes(w.name));
 
 const wanted = (screen: string): boolean => WANTED.length === 0 || WANTED.includes(screen);
 
@@ -28,11 +38,20 @@ async function shoot(page: Page, screen: string): Promise<void> {
   if (!wanted(screen)) return;
   // The pointer of the last click would draw its hover ring on whatever lies under it in another window.
   await page.mouse.move(0, 0);
-  for (const size of OWNER_WINDOWS) {
+  for (const size of SIZES) {
     await setWindow(page, size);
     // The kit fits, the planner measures and the plates take their places.
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${OUT}/${screen}-${size.name}.png` });
+    for (const sel of (process.env['SK_BOXES'] ?? '').split(',').filter((v) => v !== '')) {
+      const r = await page.evaluate((s) => {
+        const el = document.querySelector(s);
+        if (el === null) return null;
+        const b = el.getBoundingClientRect();
+        return [Math.round(b.y), Math.round(b.height), el.scrollHeight, el.clientHeight];
+      }, sel);
+      console.log('BOX', screen, size.name, sel, JSON.stringify(r));
+    }
   }
 }
 
@@ -62,13 +81,13 @@ async function fill(browser: Browser, show: string): Promise<Page> {
     });
     expect(response.ok()).toBe(true);
   };
-  for (const [i, name] of DEMO_OWNERS.entries()) {
+  for (const [i, name] of DEMO_OWNERS.slice(0, CASES - 1).entries()) {
     const other = await actor(browser, name);
     await claim(other, i + 1);
     await other.context().close();
   }
   const player = await actor(browser, DEMO_PLAYER_NAME);
-  await claim(player, DEMO_CASES);
+  await claim(player, CASES);
   return player;
 }
 
@@ -107,10 +126,15 @@ test('the owner windows', async ({ browser }) => {
   test.skip(OUT === '', 'SK_SHOTS names the folder for the pictures');
   test.setTimeout(900_000);
   mkdirSync(OUT, { recursive: true });
+  // The build badge of the server the pictures come from (K178), kept beside them: `game` is `cases`, `commit`
+  // the head under test.
+  const badge = await (await fetch(`http://127.0.0.1:${String(E2E_PORTS.server)}/healthz`)).text();
+  expect(badge).toContain('"game":"cases"');
+  writeFileSync(`${OUT}/badge.json`, badge);
 
   const organiser = await actor(browser, 'Mia', 'organiser');
   const guest = await actor(browser, null);
-  const show = await openShow(organiser.request, DEMO_CASES, 3);
+  const show = await openShow(organiser.request, CASES, 3);
   const player = await fill(browser, show);
   await shoot(await open(guest, '/', '.board-screen'), 'registration-guest');
   await shoot(await open(organiser, '/', '.board-screen'), 'registration-organiser');
