@@ -11,7 +11,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 
 ## Where things stand
 
-- **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (the branch: v0.66.0) (PR #8 merged, D161; the SC-N66 entry below).
+- **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (the branch: v0.66.2) (PR #8 merged, D161; the SC-N66 entry below).
 - **Kit v0.64.3 on `fix/sc-n67` (2026-12-16):** adopted; every button row pictured at the owner's three windows in
   Chromium and Firefox. Found and fixed on the way: closed cases looked open in Firefox (BACKLOG 155), the account
   page's two buttons touched (156). Replaced by v0.64.4 the same day (SC-N74 piece 5); the owner
@@ -24,6 +24,10 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Then on `master` (PRs #28 and #29, merged into the branch): no CI image pull from Docker Hub, the server's images
   keep it by default (D175). And kit v0.64.5 on the branch: the phone result shows its first three placings without
   scrolling.
+- **SC-N80 (2026-12-18):** kit v0.66.2 adopted (v0.66.3 not released yet). The stage takes a phone's room in sight
+  from the kit's `box.inSight` (BACKLOG 112 says what stays: the plaque row's observer, the chat strip's value, text
+  parts and widths). Phone step, production build, 390x844, case 14, machine 37 % at rest: frames 117 to 150 ms,
+  longest task 76 to 111 ms. The owner tests this branch now.
 - **SC-N79 (2026-12-17):** kit v0.66.0 adopted: the stage takes its box from the kit's `useDrawingBox` (BACKLOG 112
   says what it still measures itself). Measured, not fixed: on the phone stage a change of step holds the main
   thread for 1 to 2 s at a time, mostly in the kit's fit (kit finding). The owner tests this branch now.
@@ -47,7 +51,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   (Chromium mobile, Firefox and WebKit at desktop and phone, the 150 % windows, the image), `sweep.yml` 03:13 (new),
   `knip.yml` 03:52, `static.yml` 04:08 (new: the kit's five static tools, report only), `ci.yml` 05:29 (new: every job,
   the dependency audit, osv-scanner and gitleaks among them), `codeql.yml` Mondays 04:23 (weekly as the kit's own is).
-  The kit pins of `ci.yml` and `play.yml` follow the package pin (v0.64.0 on master, v0.66.0 on this branch; they were v0.57.1 and v0.61.0); `tools/kitPins.test.ts` holds them
+  The kit pins of `ci.yml` and `play.yml` follow the package pin (v0.64.0 on master, v0.66.2 on this branch; they were v0.57.1 and v0.61.0); `tools/kitPins.test.ts` holds them
   equal to the package pin and `renovate.json` moves them together with it, in one "seasonal kit" PR, never automerged. The last nightly `browsers.yml` (2026-12-15) was red in `windows-150`:
   `noScroll.spec.ts` "dark 1920x950 flight 0" saw the stage `scroll` at `--fit` 0.6, the flight-trail cause of SC-N68; the
   stage got `overflow-x: clip` on master for it (`fb567be`); on this branch kit v0.64.2 counts a paint-contained part by its own box and the clip stays out (SC-N71). The first sweep on this state listed 28
@@ -520,7 +524,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   ([operator-guide.md](operator-guide.md), section 5, with the drills). **Needs the owner's
   hand on the VPS:** make the key on the own computer, give the installer the public key, pull the
   first backup and drill it.
-- **Kit:** `kit: pinned v0.66.0, newest v0.66.0, current` (`pnpm kit:check`, 2026-12-17; v0.66.0 is adopted on `fix/sc-n67`, in place of v0.65.1; v0.65.1 is adopted on `fix/sc-n67`, in place of v0.65.0; v0.65.0 is adopted on `fix/sc-n67`, in place of v0.64.6; v0.64.6 is adopted on `fix/sc-n67`, in place of v0.64.5; v0.64.5 is adopted on `fix/sc-n67`, in place of v0.64.4; v0.64.4 is adopted on `fix/sc-n67`, in place of v0.64.3; v0.64.3 is adopted on `fix/sc-n67`, in place of v0.64.2; v0.64.2 in place of v0.64.1; v0.64.1 in place of v0.64.0; v0.64.0 is
+- **Kit:** `kit: pinned v0.66.2, newest v0.66.2, current` (`pnpm kit:check`, 2026-12-18; v0.66.2 is adopted on `fix/sc-n67`, in place of v0.66.0 (v0.66.1 with it); v0.66.0 is adopted on `fix/sc-n67`, in place of v0.65.1; v0.65.1 is adopted on `fix/sc-n67`, in place of v0.65.0; v0.65.0 is adopted on `fix/sc-n67`, in place of v0.64.6; v0.64.6 is adopted on `fix/sc-n67`, in place of v0.64.5; v0.64.5 is adopted on `fix/sc-n67`, in place of v0.64.4; v0.64.4 is adopted on `fix/sc-n67`, in place of v0.64.3; v0.64.3 is adopted on `fix/sc-n67`, in place of v0.64.2; v0.64.2 in place of v0.64.1; v0.64.1 in place of v0.64.0; v0.64.0 is
   adopted, in place of v0.63.2; v0.63.2 in place of v0.63.1; v0.63.0 is adopted; v0.62.0 and v0.61.0 are adopted; v0.60.6 is adopted (SC-N57);
   v0.60.5 is adopted (SC-N54 entry); v0.60.4 is adopted (SC-N53 entry, D141); v0.60.3 is adopted (SC-N52 entry, D140); v0.60.2 is adopted (SC-N50 entry); v0.60.1 (K164 to K168) is adopted, the game's own size rules are gone, see the SC-N49 entry; v0.58.0 (K157 to K166) is adopted: the dock strip token, the grown fit (the stage and the registration board opt out with
   `grow: false`, two findings), the stand-in's figure, sk-compare `--root`; v0.57.1's route fix, K154, is

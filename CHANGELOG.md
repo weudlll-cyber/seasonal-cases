@@ -5,7 +5,7 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
 ## Unreleased on `master` (D171)
 
-- **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin (v0.64.0 on master, v0.66.0 on `fix/sc-n67`) and a test holds every
+- **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin (v0.64.0 on master, v0.66.2 on `fix/sc-n67`) and a test holds every
   workflow pin equal to the package pin; Renovate moves them together in one "seasonal kit" PR. New nightly runs: the
   layout sweep, every CI job (with the dependency audit and the secret scan) and the kit's static analysis.
 - **No image pulls from Docker Hub** (D175): same tags and digests from `mirror.gcr.io` (Postgres, Node, ShellCheck,
@@ -25,8 +25,11 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   "All shows" appears with the current show, not before it.
 - **Registration board:** a rank stands on a line of its own.
 
-## Unreleased on `fix/sc-n67` (kit v0.66.0, D162 to D170; not merged)
+## Unreleased on `fix/sc-n67` (kit v0.66.2, D162 to D170; not merged)
 
+- **Kit v0.66.2 (with v0.66.1):** a phone's stage follows a step without stalling (the kit refits from the floor);
+  the stage takes the phone's room in sight from the kit (`box.inSight`) and no longer reads the screen's height.
+  "All shows" and the tables Cases has are unchanged: Cases has no list area or count-line button of its own.
 - **Kit v0.66.0:** the stage takes its arena's box and scale from the kit (`useDrawingBox`) and no longer watches
   the page itself. Nothing visible changes.
 - **Kit v0.65.1:** the phone game bar is inset like the rest of the screen; the fold of the result no longer cuts

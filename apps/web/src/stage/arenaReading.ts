@@ -2,8 +2,8 @@
  * @file   apps/web/src/stage/arenaReading.ts
  * @brief  What the stage's screen is now, as ./useArenaLayout.ts plans for it.
  *
- * Responsibility: take the arena's box and the screen's fit scale from the kit (on a phone the width and the
- *                 screen's height in sight), read the root font and the front case's text parts, and on a PC
+ * Responsibility: take the arena's box, the screen's fit scale and on a phone the height in sight from the kit
+ *                 (`useDrawingBox`; less what stands above the stage in the docked screen), read the root font and the front case's text parts, and on a PC
  *                 take the arena's height with the chat strip at its full height (D143, ./chatRoom.ts). Gives
  *                 one key that changes when a plan would.
  * Depends on:     @seasonal/kit (+ /react types), ./chatRoom.js, ./frontBox.js, ./frontGhost.js
@@ -42,6 +42,17 @@ export function stripGives(scroller: HTMLElement): number {
   return CHAT_FULL - dockStripHeight(window.innerHeight, shell);
 }
 
+/** What stands above the stage in the docked screen's content (the host bar, the prize row, the screen's
+ * padding), px: the part of `box.inSight` the stage does not have. Scroll-free: the screens' scroll offsets
+ * are added back. */
+function above(stage: HTMLElement): number {
+  const main = stage.closest<HTMLElement>('.sk-docked-main');
+  const screen = stage.closest<HTMLElement>('.stage-screen');
+  if (main === null || screen === null) return stage.offsetTop;
+  const top = stage.getBoundingClientRect().top - main.getBoundingClientRect().top - main.clientTop;
+  return Math.round(top + main.scrollTop + screen.scrollTop);
+}
+
 /** The arena's box as the kit says it, and `stripGives` as of then. */
 export interface Measured {
   readonly box: ArenaBox;
@@ -59,10 +70,10 @@ export function read(
   // Only a phone's arena scrolls (down); the PC arena never does, so its whole box is planned (D120).
   const reserve = phone ? SCROLLBAR : 0;
   const width = box.width - reserve;
-  const screen = scroller.closest<HTMLElement>('.stage-screen');
   const stage = scroller.closest<HTMLElement>('.stage');
-  if (width <= 0 || screen === null || stage === null) return null;
-  const left = Math.round(screen.clientHeight - stage.offsetTop);
+  if (width <= 0 || stage === null) return null;
+  // A phone's room in sight under what stands above the stage: the kit's `inSight` (a PC does not need it).
+  const left = phone ? box.inSight - above(stage) : 0;
   // A phone's rows take the height they need: the screen scrolls (./phonePlan.ts). A PC's arena height is
   // the one with the strip at its full height.
   const height = phone ? left : box.height - given;

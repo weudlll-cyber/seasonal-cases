@@ -7,7 +7,7 @@
  *                 (the others glide away), opens it, shows its owner and sends it back (the others glide
  *                 home), ten times with ten cases. In each flight, and while the case opens, it records the frames from
  *                 `requestAnimationFrame` (count, interval's median and 95th percentile, the longest, those over 33
- *                 and 50 ms), the page's long tasks (over 50 ms, the browser's own count) and the whole machine's busy
+ *                 and 50 ms), the page's long tasks (over 50 ms, the browser's own count, and the longest) and the whole machine's busy
  *                 share of its processors (`os.cpus` before and after the window). Writes one markdown table to
  *                 `SK_GLIDE_OUT`. Does nothing without it. It asserts nothing: the numbers are read, and the run
  *                 is only worth reading on a machine with no other game, build, test or compare running; every
@@ -47,6 +47,8 @@ interface Leg {
   readonly over33: number;
   readonly over50: number;
   readonly longTasks: number;
+  // The longest of them, ms (0 where none).
+  readonly longestTask: number;
   readonly slow: readonly string[];
   readonly load: number;
 }
@@ -70,8 +72,13 @@ function watch(page: Page, ms: number, label: string): Promise<Omit<Leg, 'load'>
       console.timeStamp(`leg ${name}`);
       return new Promise<Omit<Leg, 'load'>>((resolve) => {
         let longTasks = 0;
+        let longestTask = 0;
         const observer = new PerformanceObserver((list) => {
-          longTasks += list.getEntries().filter((e) => e.duration > 50).length;
+          for (const e of list.getEntries()) {
+            if (e.duration <= 50) continue;
+            longTasks += 1;
+            longestTask = Math.max(longestTask, e.duration);
+          }
         });
         observer.observe({ entryTypes: ['longtask'] });
         // What a frame over half a second ran (the browser's long animation frames and their scripts).
@@ -119,6 +126,7 @@ function watch(page: Page, ms: number, label: string): Promise<Omit<Leg, 'load'>
             over33: sorted.filter((g) => g > 33).length,
             over50: sorted.filter((g) => g > 50).length,
             longTasks,
+            longestTask: Math.round(longestTask),
             slow,
           });
         };
@@ -172,7 +180,7 @@ async function phoneBar(page: Page, open: boolean): Promise<void> {
 }
 
 const row = (label: string, n: number, l: Leg): string =>
-  `| ${label} | ${String(n)} | ${String(l.frames)} | ${String(l.median)} | ${String(l.p95)} | ${String(l.longest)} | ${String(l.over33)} | ${String(l.over50)} | ${String(l.longTasks)} | ${String(l.load)} |`;
+  `| ${label} | ${String(n)} | ${String(l.frames)} | ${String(l.median)} | ${String(l.p95)} | ${String(l.longest)} | ${String(l.over33)} | ${String(l.over50)} | ${String(l.longTasks)} | ${String(l.longestTask)} | ${String(l.load)} |`;
 
 test('the glide', async ({ page, browser }) => {
   test.skip(OUT === '', 'SK_GLIDE_OUT names the file for the numbers');
@@ -247,8 +255,8 @@ test('the glide', async ({ page, browser }) => {
       '',
       `The machine was ${String(restLoad)} % busy over 5 s while the stage rested, before the first flight.`,
       '',
-      '| leg | case | frames | median ms | p95 ms | longest ms | over 33 ms | over 50 ms | long tasks | machine busy % |',
-      '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+      '| leg | case | frames | median ms | p95 ms | longest ms | over 33 ms | over 50 ms | long tasks | longest task ms | machine busy % |',
+      '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
       ...lines,
       '',
       "Frames over half a second (the browser's own account of what they ran):",

@@ -343,6 +343,14 @@ env SK_GLIDE_OUT=C:/Users/weudl/seasonal-cases/.local/logs/<task>-glide.md pnpm 
 - The phone stage: `SK_GLIDE_WINDOW=2` (390x844; the organiser, whose "Direction" panel the spec opens and closes
   outside the measured windows). For where a long task goes, add `SK_GLIDE_TRACE=<absolute path>.json` and read the
   `RunTask` events over 50 ms on the thread of the `leg …` time stamps with the profile's samples (about 400 MB).
+- The production build (React without its development checks; the kit's phone numbers are taken there, SC-N80): build it
+  with `pnpm --filter @sc/web build > .local/logs/<task>-build.txt 2>&1`, then run the glide with a scratch config
+  (git-ignored, `.local/probe/n80-prod.config.ts`) that keeps the e2e server on 3980 and replaces the dev client on 5480
+  with `.local/probe/n80-prod-client.mjs` (`vite preview` on 5480 with the dev server's proxy, and the kit's stand-in website
+  on 5380): `env SK_GLIDE_OUT=<file> SK_GLIDE_WINDOW=2 SK_GLIDE_CASES=14 pnpm exec playwright test -c .local/probe/n80-prod.config.ts --project=screens glide.spec.ts --trace off --reporter=dot > .local/logs/<task>-glide-run.txt 2>&1`.
+  The table's "longest task ms" is the longest long task in the leg. Stop the dev server and the preview's client first
+  (a leftover Vite process makes the e2e client fail to start: check `netstat -ano -p tcp` for 5470, 5480, 5486 and end
+  the PIDs of this repository only).
 - `SK_GLIDE_WINDOW=1` takes the second owner window (1279x663; 0 is the default). A case that draws no frame for
   seconds shows as 13 to 16 frames in its `there` row; find its cause by logging what sets `--fit` (a fit that
   changes at the selection was the SC-N68 cause) before reading the planner.

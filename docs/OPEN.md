@@ -25,7 +25,7 @@ A short page over [BACKLOG.md](BACKLOG.md), which is the authoritative list.
   first run on a real VPS (BACKLOG 34). The open-rounds listing
   and the member summary are built (BACKLOG 25, 26, closed); the website wires the card's origin
   (BACKLOG 33).
-- **Kit:** v0.64.0 (current; SC-N42, the route's ten identity headers K154 adopted, D129; SC-N41, the player figure K153; the test rounds of v0.50.0 are not built, planned as the next task, BACKLOG 93) on master (D56, D79, D86, D89, D93, D94, D96, D97, D161); v0.66.0 on `fix/sc-n67`, where no
+- **Kit:** v0.64.0 (current; SC-N42, the route's ten identity headers K154 adopted, D129; SC-N41, the player figure K153; the test rounds of v0.50.0 are not built, planned as the next task, BACKLOG 93) on master (D56, D79, D86, D89, D93, D94, D96, D97, D161); v0.66.2 on `fix/sc-n67`, where no
   piece is pending any more. The load check comes before production (D79, BACKLOG 64).
 - **The kit's handbook (v0.17.0), read against the game on 2026-11-24:** the owner's hand is needed for
   the GitHub settings (59, RELEASING.md); the steps before production (64, waits for the VPS; coverage (63) is decided: no target, D64). Replaced without a visible change: the season
