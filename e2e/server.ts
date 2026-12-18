@@ -9,7 +9,8 @@
  *                 to Mailpit (SMTP 127.0.0.1:1170, ops/compose.dev.yml; CI's service), whose
  *                 links open the e2e client (5480); journey 5 reads it there. A standalone admin
  *                 per browser project (./rootAdmin.ts) is seeded for journey 6. The demo show is
- *                 sealed from the played match's seed (./playSeed.ts).
+ *                 sealed from the played match's seed (./playSeed.ts). `SC_SEAL_SEED` seals every show from one
+ *                 seed (the review pictures' fixed hard states).
  * Depends on:     node:fs, node:url, ../apps/server/src/index.ts, ./playSeed.ts, ./ports.ts, ./rootAdmin.ts
  */
 import { rmSync } from 'node:fs';
@@ -21,6 +22,7 @@ import {
   hashPassword,
   memoryAccounts,
   memoryCredentials,
+  RANDOM,
 } from '../apps/server/src/index.js';
 import { PLAY_SEED } from './playSeed.js';
 import { E2E_PORTS } from './ports.js';
@@ -70,6 +72,18 @@ for (const project of ROOT_PROJECTS) {
     passwordHash: await hashPassword(root.password),
   });
 }
-const { app } = await buildServer(config, { accounts, credentials, demoSeed: PLAY_SEED });
+// `SC_SEAL_SEED` (review pictures: `pnpm review:pictures --seed`) seals every show from that seed, so a picture of a
+// fixed hard state is the same each time; without it a seal is chance, as every journey expects.
+const sealSeed = process.env['SC_SEAL_SEED'];
+const random =
+  sealSeed === undefined || sealSeed === ''
+    ? undefined
+    : { ...RANDOM, secure: () => RANDOM.seeded(sealSeed) };
+const { app } = await buildServer(config, {
+  accounts,
+  credentials,
+  demoSeed: PLAY_SEED,
+  ...(random === undefined ? {} : { random }),
+});
 await app.listen({ host: '127.0.0.1', port: config.port });
 console.log(`e2e server on http://127.0.0.1:${String(config.port)}`);

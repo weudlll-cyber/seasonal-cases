@@ -77,7 +77,7 @@ function pictures(review: Review): void {
     SK_WINDOW: review.windows.join(','),
     SK_COUNT: String(review.count),
     SK_E2E_PORT: String(review.port),
-    ...(review.seed === null ? {} : { SC_PLAY_SEED: review.seed }),
+    ...(review.seed === null ? {} : { SC_SEAL_SEED: review.seed }),
   };
   run('pnpm', ['exec', 'playwright', 'install', 'chromium']);
   run(
