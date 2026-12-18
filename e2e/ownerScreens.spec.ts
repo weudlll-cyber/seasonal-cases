@@ -10,11 +10,12 @@
  *                 names the folder. It asserts nothing about the pictures: they are looked at.
  *                 `SK_COUNT` makes the show smaller than 30 cases; `SK_BOXES` (a comma list of CSS
  *                 selectors) prints, per picture, each one's top, height, scroll height and client height.
- *                 `SK_WINDOW` (a comma list of window names) takes only those: the small test (D174).
+ *                 `SK_WINDOW` (a comma list of window names) takes only those: the small test (D174). The
+ *                 server's build badge (`/healthz`) is written to `badge.json` in `SK_SHOTS` (K178).
  * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./windows.ts, apps/server/src/demoShow.ts
  *                 (its names). Runs only as the project `screens`.
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
@@ -124,6 +125,11 @@ test('the owner windows', async ({ browser }) => {
   test.skip(OUT === '', 'SK_SHOTS names the folder for the pictures');
   test.setTimeout(900_000);
   mkdirSync(OUT, { recursive: true });
+  // The build badge of the server the pictures come from (K178), kept beside them: `game` is `cases`, `commit`
+  // the head under test.
+  const badge = await (await fetch('http://127.0.0.1:3980/healthz')).text();
+  expect(badge).toContain('"game":"cases"');
+  writeFileSync(`${OUT}/badge.json`, badge);
 
   const organiser = await actor(browser, 'Mia', 'organiser');
   const guest = await actor(browser, null);
