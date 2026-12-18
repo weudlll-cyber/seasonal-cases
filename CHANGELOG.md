@@ -5,7 +5,7 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
 
 ## Unreleased on `master` (D171)
 
-- **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin (v0.64.0 on master, v0.66.2 on `fix/sc-n67`) and a test holds every
+- **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin (v0.64.0 on master, v0.66.4 on `fix/sc-n67`) and a test holds every
   workflow pin equal to the package pin; Renovate moves them together in one "seasonal kit" PR. New nightly runs: the
   layout sweep, every CI job (with the dependency audit and the secret scan) and the kit's static analysis.
 - **No image pulls from Docker Hub** (D175): same tags and digests from `mirror.gcr.io` (Postgres, Node, ShellCheck,
@@ -25,8 +25,12 @@ reports are in [docs/NIGHT-RUN.md](docs/NIGHT-RUN.md).
   "All shows" appears with the current show, not before it.
 - **Registration board:** a rank stands on a line of its own.
 
-## Unreleased on `fix/sc-n67` (kit v0.66.2, D162 to D170; not merged)
+## Unreleased on `fix/sc-n67` (kit v0.66.4, D162 to D170; not merged)
 
+- **Kit v0.66.4 (with v0.66.3):** the phone stage stands at scale 1 at every step (it stood at 0.6); a part's bottom
+  margin counts in the fit; the winners panel of the result at 1280x630 at 150 % shows its whole foot and the page's
+  top gap there is 4 px; the phone game bar has the screen's gutter above it. The prize row takes the kit's
+  `usePinFit` for whether it stays pinned: nothing visible changes.
 - **Kit v0.66.2 (with v0.66.1):** a phone's stage follows a step without stalling (the kit refits from the floor);
   the stage takes the phone's room in sight from the kit (`box.inSight`) and no longer reads the screen's height.
   "All shows" and the tables Cases has are unchanged: Cases has no list area or count-line button of its own.

@@ -201,9 +201,9 @@
   flex-wrap: wrap;
 }
 
-/* A row that is half the scroll area or more (../stage/usePlaqueFit.ts) is not pinned: pinned it covered the whole
+/* A row that is half the room in sight or more (the kit's usePinFit, its mark `data-sk-pin`) is not pinned: pinned it covered the whole
    area and the cases could not be seen at 320x568 and a 32 px root font (SC-N54). */
-:root[data-sk-view='phone'] .stage-screen[data-plaques='free'] .plaques {
+:root[data-sk-view='phone'] .plaques[data-sk-pin='free'] {
   position: relative;
 }
 
