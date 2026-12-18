@@ -1,6 +1,6 @@
 /**
  * @file   e2e/server.ts
- * @brief  The browser tests' own server: a clean data folder, then the real server on 3980.
+ * @brief  The browser tests' own server: a clean data folder, then the real server on 3980 (`SK_E2E_PORT`, ./ports.ts).
  *
  * Responsibility: delete `.local/e2e/` (the previous run's event logs), then start the server
  *                 in development mode on 127.0.0.1:3980 with its logs under `.local/e2e/data`.
@@ -10,7 +10,7 @@
  *                 links open the e2e client (5480); journey 5 reads it there. A standalone admin
  *                 per browser project (./rootAdmin.ts) is seeded for journey 6. The demo show is
  *                 sealed from the played match's seed (./playSeed.ts).
- * Depends on:     node:fs, node:url, ../apps/server/src/index.ts, ./playSeed.ts, ./rootAdmin.ts
+ * Depends on:     node:fs, node:url, ../apps/server/src/index.ts, ./playSeed.ts, ./ports.ts, ./rootAdmin.ts
  */
 import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -23,10 +23,11 @@ import {
   memoryCredentials,
 } from '../apps/server/src/index.js';
 import { PLAY_SEED } from './playSeed.js';
+import { E2E_PORTS } from './ports.js';
 import { ROOT_PROJECTS, rootFor } from './rootAdmin.js';
 
 const E2E_DIR = fileURLToPath(new URL('../.local/e2e/', import.meta.url));
-const SERVER_PORT = 3980;
+const SERVER_PORT = E2E_PORTS.server;
 
 rmSync(E2E_DIR, { recursive: true, force: true });
 const config = configFrom({
@@ -39,7 +40,7 @@ const config = configFrom({
   SC_DATA_DIR: `${E2E_DIR}data`,
   SC_SMTP_HOST: '127.0.0.1',
   SC_SMTP_PORT: '1170',
-  SC_PUBLIC_ORIGIN: 'http://127.0.0.1:5480',
+  SC_PUBLIC_ORIGIN: `http://127.0.0.1:${String(E2E_PORTS.client)}`,
   // The docked chat and call place as production has them (D121): the e2e client starts the kit's
   // stand-in website on this origin, so what a test measures has the dock's height.
   SC_CHAT_ORIGIN: 'http://localhost:5380',

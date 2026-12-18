@@ -12,7 +12,7 @@
  *                 selectors) prints, per picture, each one's top, height, scroll height and client height.
  *                 `SK_WINDOW` (a comma list of window names) takes only those: the small test (D174). The
  *                 server's build badge (`/healthz`) is written to `badge.json` in `SK_SHOTS` (K178).
- * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./windows.ts, apps/server/src/demoShow.ts
+ * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./ports.ts, ./windows.ts, apps/server/src/demoShow.ts
  *                 (its names). Runs only as the project `screens`.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -21,6 +21,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 
 import { DEMO_CASES, DEMO_OWNERS, DEMO_PLAYER_NAME } from '../apps/server/src/demoShow.js';
 import { direct, openShow, OWN_PAGE, signInApi, type Role } from './helpers.js';
+import { E2E_PORTS } from './ports.js';
 import { OWNER_WINDOWS, setWindow } from './windows.js';
 
 const OUT = process.env['SK_SHOTS'] ?? '';
@@ -127,7 +128,7 @@ test('the owner windows', async ({ browser }) => {
   mkdirSync(OUT, { recursive: true });
   // The build badge of the server the pictures come from (K178), kept beside them: `game` is `cases`, `commit`
   // the head under test.
-  const badge = await (await fetch('http://127.0.0.1:3980/healthz')).text();
+  const badge = await (await fetch(`http://127.0.0.1:${String(E2E_PORTS.server)}/healthz`)).text();
   expect(badge).toContain('"game":"cases"');
   writeFileSync(`${OUT}/badge.json`, badge);
 
