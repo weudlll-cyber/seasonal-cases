@@ -1,6 +1,6 @@
 /**
  * @file   apps/server/src/securityPass2.test.ts
- * @brief  Tests the fixes of docs/security-pass.md's second pass (the numbers are its findings'):
+ * @brief  Tests the fixes of docs/archive/security-pass.md's second pass (the numbers are its findings'):
  *         the limits on watching and claiming, the address budget of claims beside sign-ins'
  *         (D45; sign-in's own limits: ./signInBrake.test.ts), and a socket that follows its session.
  */

@@ -1,6 +1,6 @@
 /**
  * @file   apps/server/src/securityPass.test.ts
- * @brief  Tests the fixes of docs/security-pass.md: each case reproduces a finding and shows it
+ * @brief  Tests the fixes of docs/archive/security-pass.md: each case reproduces a finding and shows it
  *         closed (the numbers are the findings').
  */
 import { memoryStore } from '@sc/application';

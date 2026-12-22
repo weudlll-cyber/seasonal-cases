@@ -195,11 +195,10 @@ describe('embedded in the website, only the website signs in (D187)', () => {
       ['POST', '/api/me/delete'],
       ['GET', '/api/me/export'],
     ] as const) {
-      const answer = await harness.server.app.inject({
-        method,
-        url: `/games/cases${url}`,
-        payload: method === 'POST' ? {} : undefined,
-      });
+      const target = `/games/cases${url}`;
+      const answer = await harness.server.app.inject(
+        method === 'POST' ? { method, url: target, payload: {} } : { method, url: target },
+      );
       expect(answer.statusCode, `${method} ${url}`).toBe(404);
     }
   });

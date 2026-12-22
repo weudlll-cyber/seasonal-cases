@@ -33,7 +33,7 @@ const feed = (show: ShowFeed['show']): ShowFeed => ({
 
 const mode: ServerMode = { mode: 'local', dev: false, chatOrigin: null, privacyContact: '' };
 
-const page = (showId: string | undefined, show: ShowFeed['show']) => (
+const page = (showId: string | null | undefined, show: ShowFeed['show']) => (
   <StartPage me={null} mode={mode} feed={feed(show)} showId={showId} onEnter={() => undefined} />
 );
 

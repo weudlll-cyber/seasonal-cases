@@ -5,8 +5,8 @@
  * Responsibility: the client's port is the number; the others stand at fixed distances from it, so one
  *                 number moves a whole stack: the game server (client - 1500: 3980 by default), the
  *                 website-mode server (client - 1490: 3990) and its client (client + 5: 5485). Review
- *                 pictures for the kit (`pnpm review:pictures --port`, CLAUDE.md "Review pictures for the
- *                 kit") run on a free number beside a machine's own development servers. The default
+ *                 pictures for the kit (`pnpm review:pictures --port`, HOW-TO-CHECK "Review pictures")
+ *                 run on a free number beside a machine's own development servers. The default
  *                 is what every browser test and CI have always used.
  * Depends on:     the environment (`SK_E2E_PORT`)
  */

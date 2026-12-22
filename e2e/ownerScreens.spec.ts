@@ -1,7 +1,7 @@
 /**
  * @file   e2e/ownerScreens.spec.ts
  * @brief  Pictures of named screens at the owner's three windows, on a full show: the small test of a
- *         change of a screen (CLAUDE.md "The working routine", HOW-TO-CHECK 25).
+ *         change of a screen (HOW-TO-CHECK "One screen, one window").
  *
  * Responsibility: brings one show of thirty cases, every one owned by the demo show's longest names,
  *                 through its states on an in-memory server and pictures the states `SK_SCREENS`

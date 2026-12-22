@@ -5,7 +5,7 @@
  *
  * The client test writes a small stand-in build (index.html, theme-init.js, one asset) into a
  * temporary folder and removes it afterwards; the real `pnpm build` was booted by hand and in
- * the play-through (docs/NIGHT-RUN.md).
+ * the play-through (docs/archive/NIGHT-RUN.md).
  */
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

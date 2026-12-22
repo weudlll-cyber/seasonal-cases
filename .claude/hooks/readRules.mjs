@@ -28,7 +28,7 @@ export function chainRule({ segments, chained, lines }) {
 }
 
 /** Whether one command of a chain only reads: a known reader, no redirection, no output option. */
-export function readsOnly(words) {
+function readsOnly(words) {
   if (words.some((w) => w.includes('>') || w === '-o' || w.startsWith('--output'))) return false;
   const git = gitCommand(words);
   if (git !== null) return READ_GIT.has(git.sub);

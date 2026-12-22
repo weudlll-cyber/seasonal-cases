@@ -9,7 +9,7 @@ owner's word (CLAUDE.md "Git").
   on the branch's last commit (`gh run list --branch <branch>`).
 - [CHANGELOG.md](../CHANGELOG.md) names the release; every `package.json` carries its version
   (`1.1.0` on master since 2026-12-01).
-- [security-pass.md](security-pass.md) has no open confirmed finding.
+- [security-pass.md](archive/security-pass.md) has no open confirmed finding.
 
 ## 2. Merge (with the owner's word)
 
