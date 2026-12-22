@@ -19,7 +19,7 @@ import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { playMatch, type PlayScript } from '@seasonal/kit/testing';
 
-import { DEMO_PLAYER_CASE, DEMO_PLAYER_NAME, type DemoPhase } from '../apps/server/src/demoShow.js';
+import { DEMO_CASES, DEMO_PLAYER_NAME, type DemoPhase } from '../apps/server/src/demoShow.js';
 import { OWN_PAGE } from './helpers.js';
 import { PLAY_SEED } from './playSeed.js';
 
@@ -87,7 +87,7 @@ function script(): PlayScript {
       if (demo.phase !== 'idle') last = demo.phase;
       const player = pages['player'] as Page;
       if (last === 'registration' && !claimed) {
-        const free = player.getByTitle(`Pick case ${String(DEMO_PLAYER_CASE)}`);
+        const free = player.getByTitle(`Pick case ${String(DEMO_CASES)}`);
         if (await free.isVisible()) {
           // The last of thirty: under the fold of the registration board's scroll box.
           await free.click();

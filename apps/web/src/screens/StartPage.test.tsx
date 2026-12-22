@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/screens/StartPage.test.tsx
- * @brief  Tests the start page's order of appearance and its guest column: "All shows" waits for the
- *         current show, and the sign-in forms mark the top block that scrolls on a PC.
+ * @brief  Tests the start page's order of appearance and its guest column: "Loading…" while the
+ *         current show is asked, "All shows" waits for it, and the sign-in forms mark the top block that scrolls on a PC.
  * Depends on:     ./StartPage.js, ../testing/views.js
  */
 import { cleanup, render, screen } from '@testing-library/react';
@@ -49,6 +49,15 @@ describe('the start page', () => {
     expect(screen.queryByRole('region', { name: 'All shows' })).toBeNull();
     rerender(page('show-1', liveView('idle')));
     expect(await screen.findByRole('region', { name: 'All shows' })).toBeTruthy();
+  });
+
+  it('says "Loading…" while the current show is asked, then the card or the line that there is none', () => {
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json([])));
+    const { rerender } = render(page(undefined, null));
+    expect(screen.getByText('Loading…')).toBeTruthy();
+    rerender(page(null, null));
+    expect(screen.queryByText('Loading…')).toBeNull();
+    expect(screen.getByText('There is no show yet.')).toBeTruthy();
   });
 
   it('marks the top block of a guest, whose sign-in forms scroll with it', () => {

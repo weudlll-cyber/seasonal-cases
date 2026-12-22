@@ -1,0 +1,123 @@
+/**
+ * @file   apps/web/src/screens/detailPages.css
+ * @brief  The two-factor setup, the chronicle and the settings pages.
+ *
+ * Responsibility: the pages of the account and the admin area that only list values and forms,
+ *                 split off ./screens.css (300-line limit). Colours only from the kit's tokens.
+ * Depends on:     @seasonal/kit/tokens.css, ./screens.css (loaded before it)
+ */
+
+/* Two-factor setup (../account/TwoFactorSetup.tsx): the key and the codes in a fixed font. */
+.two-factor form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sk-space-2);
+}
+
+.two-factor form p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.two-factor-secret,
+.recovery-codes code {
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+  letter-spacing: 0.05em;
+}
+
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--sk-space-1);
+  padding: 0;
+  list-style: none;
+}
+
+/* The chronicle (./Chronicle.tsx): one card per ended show. */
+.chronicle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-2);
+}
+
+.chronicle-entry h2 {
+  margin: 0;
+}
+
+.chronicle-winners {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.chronicle-winners li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sk-space-1) var(--sk-space-2);
+}
+
+.chronicle-proof {
+  margin: 0;
+  color: var(--sk-color-text-muted);
+}
+
+/* The settings (./SettingsAdmin.tsx): each value with its description and warning under it, at
+   the text floor. */
+.settings-admin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-2);
+}
+
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.setting small {
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  color: var(--sk-color-text-muted);
+}
+
+.setting .setting-warning {
+  color: var(--sk-color-danger);
+}
+
+.setting,
+.setting-artifact {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.setting-artifact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sk-space-1);
+}
+
+/* The name and the season share a row where there is room and take a row each where not, at the
+   largest text size too (D60). */
+.setting-artifact label {
+  /* Never wider than the row: 10 rem is 320 px at a 32 px root font, which made the admin page wider than a 320 px
+     window (SC-N54). */
+  flex: 1 1 min(10rem, 100%);
+}
+
+.setting label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+label.setting-check {
+  flex-direction: row;
+  align-items: center;
+  /* The label is the checkbox's target. */
+  min-height: var(--sk-hit-target);
+  gap: var(--sk-space-1);
+}

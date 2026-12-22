@@ -55,7 +55,7 @@
   height: calc(var(--cw, 80px) * 0.1);
   translate: -50% 0;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, #000 40%, transparent), transparent);
+  background: radial-gradient(closest-side, var(--sk-color-scrim), transparent);
 }
 
 /* The owner's name plate right under an opened case (./plates.ts, D127): a small card with the owner's

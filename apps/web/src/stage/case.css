@@ -1,35 +1,32 @@
 /**
  * @file   apps/web/src/stage/case.css
- * @brief  The case's picture (./CasePicture.tsx) in CSS 3D: walls, floor, front, a lid hinged at
- *         the back edge, the latches; closed (DECISIONS D49).
+ * @brief  The case's picture (./CasePicture.tsx) in CSS 3D: walls, floor, front, lid, latches (D49).
  *
  * Responsibility: geometry from one width, `--cw`, set by the place that shows the case, and the
- *                 picture's height-to-width ratio `--ratio`: the front is `--ratio` less 0.65 high
- *                 (0.5 at 1.15), the case half as deep, the lid's lip a tenth.
+ *                 ratio `--ratio`: the front is `--ratio` less 0.65 high (0.5 at 1.15), the case
+ *                 half as deep, the lid's lip a tenth.
  *                 `--above` keeps room over the body for the lid and the risen artifact. The
- *                 viewer looks a little from above (`perspective-origin`, the scene's tilt). The
- *                 trim and the lining take `--season-tint` (./stage.css); the lining is dark in
- *                 both themes. The open states and the opening's keyframes: ./caseOpening.css.
+ *                 viewer looks a little from above (`perspective-origin`, the scene's tilt). The trim
+ *                 and the lining take `--season-tint` (./stage.css); the lining is dark in both
+ *                 themes. Open states and keyframes: ./caseOpening.css.
  * Depends on:     @seasonal/kit/tokens.css, ./stage.css (`--season-tint`)
  */
 
 .case-picture {
   --cw: 120px;
-  /* The body's height: the picture's height-to-width ratio (`--ratio`, 1.15 unless the stage sets it)
-     less 0.65 for the lid, the risen artifact and the table's top over it. */
+  /* The body's height: the height-to-width ratio (`--ratio`, 1.15 unless set) less 0.65 for the lid, the
+     risen artifact and the table's top. */
   --ch: calc(var(--cw) * (var(--ratio, 1.15) - 0.65));
   --cd: calc(var(--cw) * 0.5);
   --ct: calc(var(--cw) * 0.1);
   --above: calc(var(--cw) * 0.16);
-  /* The front comes towards the viewer under the tilt and reaches below the scene's box. */
   --below: calc(var(--cw) * 0.09);
   --tilt: -14deg;
   --tint: var(--season-tint, var(--sk-color-autumn));
   --cp-body: color-mix(in srgb, var(--sk-color-surface) 88%, var(--tint));
   --cp-edge: color-mix(in srgb, var(--sk-color-text) 35%, var(--sk-color-surface));
   --cp-metal: color-mix(in srgb, var(--sk-color-text) 55%, var(--sk-color-surface));
-  /* The art's own tones, named once (arena tokens, not the kit's): the dark of the lining, the
-     light of the name over it, and black for shades. */
+  /* The art's own tones (no kit token fits): the lining's dark, the name's light, black for shades. */
   --cp-dark: #15110d;
   --cp-light: #fff8ee;
   --cp-black: #000;

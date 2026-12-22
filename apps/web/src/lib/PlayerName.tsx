@@ -10,7 +10,7 @@
  * Depends on:     ./playerName.css (imported by the app's main)
  */
 
-export const NAME_HEAD = 10;
+const NAME_HEAD = 10;
 
 export function PlayerName({ name, className }: { name: string; className?: string }) {
   const classes = className === undefined ? 'player-name' : `player-name ${className}`;

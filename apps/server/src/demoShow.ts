@@ -20,7 +20,7 @@ export const DEMO_CASES = 30;
 /** The name the watching player signs in with: it sorts after every other owner's. */
 export const DEMO_PLAYER_NAME = 'Zoe Wunderlich-Zimmermann-Zapfel';
 /** The case left free for that player; the director claims it under this name if nobody does. */
-export const DEMO_PLAYER_CASE = DEMO_CASES;
+const DEMO_PLAYER_CASE = DEMO_CASES;
 
 const FIRST_NAMES =
   'Alma Berta Carlo Dorit Edgar Frieda Gustl Hanne Ingo Jonne Karla Ludwig Mira Nils Oda Paula Quirin Rosa Silvan Tilda Urs Vroni Wanda Xaver Yara Anton Bruno Clara Dario';
@@ -34,7 +34,7 @@ export const DEMO_OWNERS: readonly string[] = FIRST_NAMES.split(' ').map((first)
 export type DemoPhase = 'idle' | 'registration' | 'stage' | 'play' | 'ceremony';
 
 /** How long each part stands, ms. */
-export const DEMO_TIMES = {
+const DEMO_TIMES = {
   claim: 250,
   registration: 20_000,
   stage: 12_000,

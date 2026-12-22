@@ -38,7 +38,7 @@ const SHRINK_STEP = 4;
 // Where nothing else is free: a dot and its padding.
 const MIN_WIDTH = 16;
 // A staggered row's low plate stands one plate line and this many px lower (D128).
-export const LOW_GAP = 2;
+const LOW_GAP = 2;
 // D129: a plate's top stands at most this many px under its case's foot (the all-sizes test allows 6).
 export const PLATE_TOP = 3;
 // A plate never grows beyond this many times its ten characters: the longest name has 32 (D136).
