@@ -179,7 +179,7 @@ const PICTURE_MOST = 120;
 const SIZE_PLAY = 0.1;
 
 /** The template's rule for a row case's picture width in this arena with `count` cases. */
-export function ruleOf(arena: ArenaRead, count: number): number {
+function ruleOf(arena: ArenaRead, count: number): number {
   const { box } = arena;
   const w = box.r - box.l;
   const h = box.b - box.t;

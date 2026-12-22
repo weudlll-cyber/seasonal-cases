@@ -5,31 +5,22 @@
  * Responsibility: read the hook's JSON from stdin and either pass (exit 0) or block (exit 2 with
  *                 one line on stderr that says what to do instead). Blocked: a Bash or PowerShell
  *                 command with `&&`, `||`, `;`, a pipe or a second command line outside quotes (a
- *                 heredoc is one command only if it is the only one); `git worktree`; a `git push`
+ *                 heredoc is one command only if it is the only one), unless every command in it only
+ *                 reads (./readRules.mjs, D185); `git worktree`; a `git push`
  *                 with `--force`, `-f`, `--force-with-lease` or a `+refspec`; `git filter-branch`,
  *                 `git filter-repo`, `git replace`; the Agent (or Task) tool with
  *                 `isolation: "worktree"`; the EnterWorktree tool; a command whose quotes do not
- *                 balance (it fails closed). The text of a `$(...)` or a pair of backticks is
- *                 judged as a command line of its own (kit v0.53.0), also inside double quotes.
- *                 Everything else passes, an input that is no JSON too.
- *                 Other quoted text is never judged, so `grep "a|b" file` passes. The rules are
- *                 CLAUDE.md "Git" and DECISIONS D102; a session loads the hook at its start.
- * Depends on:     node, ./gitRules.mjs (the git rules); runs the same on Windows and Linux.
+ *                 balance (it fails closed). A `$(...)` or a pair of backticks is judged as a command
+ *                 line of its own (kit v0.53.0). Everything else passes, other quoted text is never
+ *                 judged. Rules: CLAUDE.md "Git", D102; a session loads the hook at its start.
+ * Depends on:     node, ./gitRules.mjs (the git rules), ./readRules.mjs (read-only commands); runs the same on Windows and Linux.
  */
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
 
-import { gitCommand, gitRule } from './gitRules.mjs';
-
-const NAMES = {
-  separator: 'Run one command per tool call: split the steps into separate calls',
-  lines: 'Run one command per tool call: a command has one line (a heredoc only if it is the only command)',
-  quotes: 'Close every quote: the command has an unbalanced quote, so it cannot be read safely',
-  worktree: 'Work in the main checkout: do not use git worktrees',
-  force: 'Push without force: never force-push, never use a +refspec',
-  rewrite: 'Do not rewrite history: no filter-branch, filter-repo or replace',
-  isolation: 'Run the agent in the main checkout: do not use isolation "worktree"',
-};
+import { gitRuleOf } from './gitRules.mjs';
+import { NAMES } from './names.mjs';
+import { chainRule } from './readRules.mjs';
 
 const WORD_END = new Set([' ', '\t', '\r']);
 const HEREDOC_STOP = new Set([' ', '\t', '\r', '\n', ';', '|', '&', '<', '>', '(', ')']);
@@ -58,6 +49,8 @@ class Scanner {
     this.powershell = powershell;
     this.i = 0;
     this.words = [];
+    this.segments = [];
+    this.chained = false;
     this.cur = null;
     this.lines = 0;
     this.content = false;
@@ -83,8 +76,16 @@ class Scanner {
   }
 
   endLine() {
-    if (this.content && this.enforce) this.lines += 1;
+    if (this.content && this.enforce) {
+      this.lines += 1;
+      this.endSegment();
+    }
     this.content = false;
+  }
+
+  endSegment() {
+    if (this.words.length > 0) this.segments.push(this.words);
+    this.words = [];
   }
 
   /** Scans to the end, or, inside `$(...)`, to its closing parenthesis (true when it was found). */
@@ -134,8 +135,11 @@ class Scanner {
   }
 
   separator(c) {
-    if (this.enforce) this.flag('separator');
     this.endWord();
+    if (this.enforce) {
+      this.chained = true;
+      this.endSegment();
+    }
     const double = (c === '|' && at(this, 1) === '|') || c === '&';
     this.i += double ? 2 : 1;
   }
@@ -255,15 +259,17 @@ function shellRule(command, powershell, depth = 0) {
   scan.run(false);
   scan.endWord();
   scan.endLine();
+  scan.endSegment();
   if (scan.found !== null) return scan.found;
-  if (scan.lines > 1) return 'lines';
+  // A chain, a pipe or a second line passes only when every command in it only reads (D185).
+  const chain = chainRule(scan);
+  if (chain !== null) return chain;
   // What a substitution runs is judged by the same rules (a chain, a worktree, a force-push in it).
   for (const text of depth >= 3 ? [] : scan.inner) {
     const rule = shellRule(text, powershell, depth + 1);
     if (rule !== null) return rule;
   }
-  const git = gitCommand(scan.words);
-  return git === null ? null : gitRule(git);
+  return gitRuleOf(scan.segments);
 }
 
 /** The rule a hook call breaks, or null. */

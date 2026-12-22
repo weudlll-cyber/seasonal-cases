@@ -184,6 +184,26 @@ describe('the website sign-in', () => {
   });
 });
 
+describe('embedded in the website, only the website signs in (D187)', () => {
+  it('has none of the game-own account routes: sign-in, registration, second factor, deletion', async () => {
+    harness = await startHarness(true, WEBSITE);
+    for (const [method, url] of [
+      ['POST', '/api/auth/sign-in'],
+      ['POST', '/api/auth/register'],
+      ['POST', '/api/auth/confirm'],
+      ['GET', '/api/me/2fa'],
+      ['POST', '/api/me/delete'],
+      ['GET', '/api/me/export'],
+    ] as const) {
+      const target = `/games/cases${url}`;
+      const answer = await harness.server.app.inject(
+        method === 'POST' ? { method, url: target, payload: {} } : { method, url: target },
+      );
+      expect(answer.statusCode, `${method} ${url}`).toBe(404);
+    }
+  });
+});
+
 describe('the account feed', () => {
   it('reads only well-formed changes', () => {
     expect(

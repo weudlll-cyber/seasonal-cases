@@ -5,7 +5,7 @@
  * Responsibility: each choice a card with its radio button and a preview; the checked one is
  *                 outlined in the kit's accent colour. Sizes stay at the kit's touch floor (the card
  *                 is at least `--sk-floor-target` high and wide), text in the kit's tokens.
- * Depends on:     @seasonal/kit/tokens.css, ../stage/artifact.css (the preview), ./screens.css
+ * Depends on:     @seasonal/kit/tokens.css, ../stage/artifact.css (the preview), ./detailPages.css
  */
 
 .image-picker {
@@ -24,7 +24,7 @@
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
-/* More specific than the settings form's own label rules (./screens.css), which stack and grow. */
+/* More specific than the settings form's own label rules (./detailPages.css), which stack and grow. */
 .setting .image-picker .image-choice {
   /* A choice shrinks to the row and its name wraps at its spaces, so a long name never makes the page wider than the
      window (SC-N54). */

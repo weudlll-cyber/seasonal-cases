@@ -3,7 +3,7 @@
  * @brief  `pnpm review:pictures`: Cases on its own fake demo data, pictured at the owner's windows, for the kit.
  *
  * Responsibility: in a fresh clone, one command that writes review pictures of named screens into a folder
- *                 (CLAUDE.md "Review pictures for the kit"). Optionally puts a local kit build (a tarball or a
+ *                 (HOW-TO-CHECK "Review pictures"). Optionally puts a local kit build (a tarball or a
  *                 built folder) in place of the pinned kit (the four package.json files and a fresh install; only
  *                 with `--scratch`, as it rewrites them), installs the browser, then runs
  *                 `e2e/ownerScreens.spec.ts` (the project `screens`) on its own in-memory servers, whose ports

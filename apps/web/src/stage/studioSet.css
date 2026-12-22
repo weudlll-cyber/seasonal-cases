@@ -21,7 +21,7 @@
   --set-lens: #fffaf0;
   --set-beam: #fffaf0;
   --set-edge: #7a6e58;
-  --set-gloss: #ffffff;
+  --set-gloss: var(--sk-color-surface);
   --set-side: #6f6450;
   --set-screen-base: #fbf6ea;
   --set-screen-glow: 30%;

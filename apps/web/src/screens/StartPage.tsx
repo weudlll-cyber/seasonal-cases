@@ -123,7 +123,10 @@ function ShowCard({ show }: { show: PublicShowView }) {
   );
 }
 
-/** The current show's card, or the line that there is none; `hidden`: not rendered (D168). */
+/**
+ * The current show's card, the line that there is none, or "Loading…" while the server is still asked which show is
+ * current (`showId` undefined); `hidden`: not rendered (D168).
+ */
 function CurrentShow(props: {
   show: PublicShowView | null;
   showId: string | null | undefined;
@@ -132,6 +135,11 @@ function CurrentShow(props: {
   const { show, showId, hidden } = props;
   return (
     <>
+      {showId === undefined && !hidden && (
+        <p className="sk-panel" aria-busy="true">
+          Loading…
+        </p>
+      )}
       {showId === null && <p className="sk-panel">There is no show yet.</p>}
       {show !== null && !hidden && <ShowCard show={show} />}
     </>

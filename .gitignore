@@ -9,7 +9,7 @@ playwright-report/
 .env
 .env.*
 !.env.example
-# Night runs (docs/NIGHT-RUN.md): the run log and the task text stay local
+# Night runs (docs/archive/NIGHT-RUN.md): the run log and the task text stay local
 logs/
 night-task.md
 # One-off scripts of a run, deleted when the step is done

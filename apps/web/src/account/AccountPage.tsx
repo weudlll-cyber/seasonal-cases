@@ -14,7 +14,7 @@
  *                 ../lib/useAction.js, ../screens/fields.js, ./account.css
  */
 import { PASSWORD_LIMIT, type DeleteAccountRequest, type Me } from '@sc/contracts';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { api, post } from '../lib/base.js';
 import { roleText } from '../shell/ShellBar.js';
@@ -30,20 +30,16 @@ interface AccountPageProps {
   readonly onGone: () => Promise<void>;
 }
 
-/** Whether the second factor's code is asked: the server says so for this account. */
-function useSecondFactor(open: boolean): boolean {
-  const [second, setSecond] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    api<{ enabled: boolean }>('/me/2fa')
-      .then((answer) => {
-        setSecond(answer.enabled);
-      })
-      .catch(() => {
-        setSecond(false);
-      });
-  }, [open]);
-  return second;
+/**
+ * Whether the second factor's code is asked: the server says so for this account. Asked before the form opens, so
+ * the form stands with its final fields and never grows when the answer comes (it did, by a field, in some runs).
+ */
+async function asksSecondFactor(): Promise<boolean> {
+  try {
+    return (await api<{ enabled: boolean }>('/me/2fa')).enabled;
+  } catch {
+    return false;
+  }
 }
 
 interface FieldsProps {
@@ -96,18 +92,21 @@ function DeleteActions({ busy, onCancel }: { busy: boolean; onCancel: () => void
 }
 
 function DeleteForm({ onGone }: { onGone: () => Promise<void> }) {
-  const [open, setOpen] = useState(false);
+  // `second` is null until the form is asked for; the form opens only with the answer in hand.
+  const [second, setSecond] = useState<boolean | null>(null);
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const second = useSecondFactor(open);
   const action = useAction();
-  if (!open) {
+  if (second === null) {
     return (
       <button
         type="button"
         className="sk-btn sk-btn--danger"
+        disabled={action.busy}
         onClick={() => {
-          setOpen(true);
+          action.run(async () => {
+            setSecond(await asksSecondFactor());
+          });
         }}
       >
         Delete my account
@@ -141,7 +140,7 @@ function DeleteForm({ onGone }: { onGone: () => Promise<void> }) {
       <DeleteActions
         busy={action.busy}
         onCancel={() => {
-          setOpen(false);
+          setSecond(null);
         }}
       />
       {action.error !== null && <p role="alert">{action.error}</p>}

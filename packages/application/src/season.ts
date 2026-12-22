@@ -4,7 +4,7 @@
  *
  * Responsibility: meteorological seasons of the northern hemisphere by the UTC month:
  *                 December–February winter, March–May spring, June–August summer,
- *                 September–November autumn (night chain SC-N1 choice, NIGHT-RUN.md).
+ *                 September–November autumn (night chain SC-N1 choice).
  * Depends on:     @sc/contracts (types)
  */
 import type { Season } from '@sc/contracts';

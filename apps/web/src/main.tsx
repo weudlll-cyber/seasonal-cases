@@ -45,6 +45,7 @@ import './stage/plaques.css';
 import './stage/moments.css';
 import './board/board.css';
 import './screens/screens.css';
+import './screens/detailPages.css';
 import './screens/imagePicker.css';
 import './screens/result.css';
 import './lib/playerFigure.css';

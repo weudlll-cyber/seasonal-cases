@@ -38,7 +38,7 @@ pnpm dev   # server 127.0.0.1:3970, client 0.0.0.0:5470
 ## Commits
 
 [Conventional Commits](https://www.conventionalcommits.org/): `feat(stage): …`, `fix(seal): …`,
-`docs: …`, `chore(ci): …`, `test(domain): …`. Code, header comments, docs, `docs/BACKLOG.md` and
+`docs: …`, `chore(ci): …`, `test(domain): …`. Code, header comments, docs, `docs/BACKLOG.md`
 `docs/OPEN.md` change in the same commit.
 
 The pre-commit hook formats the staged files with Prettier and scans them with gitleaks (Docker).
