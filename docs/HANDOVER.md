@@ -11,7 +11,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
 
 ## Where things stand
 
-- **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (the branch: v0.66.8) (PR #8 merged, D161; the SC-N66 entry below).
+- **Now (2026-12-15):** `master` is `1.3.0` with kit v0.64.0 (the branch: v0.66.10) (PR #8 merged, D161; the SC-N66 entry below).
 - **Kit v0.64.3 on `fix/sc-n67` (2026-12-16):** adopted; every button row pictured at the owner's three windows in
   Chromium and Firefox. Found and fixed on the way: closed cases looked open in Firefox (BACKLOG 155), the account
   page's two buttons touched (156). Replaced by v0.64.4 the same day (SC-N74 piece 5); the owner
@@ -24,6 +24,9 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   Then on `master` (PRs #28 and #29, merged into the branch): no CI image pull from Docker Hub, the server's images
   keep it by default (D175). And kit v0.64.5 on the branch: the phone result shows its first three placings without
   scrolling.
+- **SC-N85 (2026-12-22):** kit v0.66.10 adopted (with v0.66.9; their notes ask nothing of Cases), then one thorough
+  check at the owner's three windows before the owner's test (the report names the result). `pnpm kit:check`: pinned
+  v0.66.10, newest v0.66.10, current.
 - **SC-N84 (2026-12-21):** kit v0.66.8 adopted on this branch (with v0.66.6 and v0.66.7; the kit checked them in Cases
   at `0048e80`: 18 screens at the owner's three windows, no fault). Pins only, no Cases code, no test of its own (D180).
 - **SC-N83 (2026-12-18):** kit v0.66.5 adopted on this branch (the kit checked it in Cases at `a7d0443`: no fault). Pins
@@ -65,7 +68,7 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   (Chromium mobile, Firefox and WebKit at desktop and phone, the 150 % windows, the image), `sweep.yml` 03:13 (new),
   `knip.yml` 03:52, `static.yml` 04:08 (new: the kit's five static tools, report only), `ci.yml` 05:29 (new: every job,
   the dependency audit, osv-scanner and gitleaks among them), `codeql.yml` Mondays 04:23 (weekly as the kit's own is).
-  The kit pins of `ci.yml` and `play.yml` follow the package pin (v0.64.0 on master, v0.66.8 on this branch; they were v0.57.1 and v0.61.0); `tools/kitPins.test.ts` holds them
+  The kit pins of `ci.yml` and `play.yml` follow the package pin (v0.64.0 on master, v0.66.10 on this branch; they were v0.57.1 and v0.61.0); `tools/kitPins.test.ts` holds them
   equal to the package pin and `renovate.json` moves them together with it, in one "seasonal kit" PR, never automerged. The last nightly `browsers.yml` (2026-12-15) was red in `windows-150`:
   `noScroll.spec.ts` "dark 1920x950 flight 0" saw the stage `scroll` at `--fit` 0.6, the flight-trail cause of SC-N68; the
   stage got `overflow-x: clip` on master for it (`fb567be`); on this branch kit v0.64.2 counts a paint-contained part by its own box and the clip stays out (SC-N71). The first sweep on this state listed 28
