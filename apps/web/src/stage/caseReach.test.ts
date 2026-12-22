@@ -29,7 +29,7 @@ describe('the drawing the reach is drawn from', () => {
     expect(CASE).toContain(`--below: calc(var(--cw) * ${String(d.below)});`);
     expect(CASE).toContain(`--tilt: -${String(d.tilt)}deg;`);
     expect(CASE).toContain(`perspective: calc(var(--cw) * ${String(d.perspective)});`);
-    expect(CASE).toContain(`height: calc(var(--cd) + ${String(d.lidMore)}px);`);
+    expect(CASE).toMatch(/\.cp-lid \{[^}]*height: var\(--cd\);/);
     expect(CASE).toMatch(
       new RegExp(
         `\\.cp-handle \\{[^}]*bottom: ${String(d.handleAt * 100)}%;[^}]*height: calc\\(var\\(--cw\\) \\* ${String(d.handle)}\\);`,
@@ -62,8 +62,7 @@ describe('rowReach', () => {
       const open = rowReach(cw, CASE_RATIO, LID_OPEN_DEG);
       expect(ajar).toBeGreaterThan(CLOSED_HIGH * cw);
       expect(ajar).toBeLessThan(open);
-      // An ajar lid stays within a quarter width over the closed case (the lid's 2 px more weigh on a small
-      // case); open it reaches about 1.15 widths (SC-N41 measured 1.16 at 1920x950).
+      // An ajar lid stays within a quarter width over the closed case; open it reaches about 1.15 widths (SC-N41 measured 1.16 at 1920x950).
       expect(ajar / cw).toBeLessThan(CLOSED_HIGH + 0.25);
       expect(open / cw).toBeLessThan(1.25);
     }

@@ -23,11 +23,14 @@
  *                 windows (D160). The project `play` is the played match (`play.spec.ts`, `pnpm play`, K171):
  *                 sk-play's windows and report, locally after a change that alters a screen and nightly on
  *                 GitHub (.github/workflows/play.yml).
- * Depends on:     @playwright/test, ./server.ts, ./websiteServer.ts, apps/web
+ *                 The four ports move together with `SK_E2E_PORT` (./ports.ts; default 5480, 3980, 3990, 5485).
+ * Depends on:     @playwright/test, ./ports.ts, ./server.ts, ./websiteServer.ts, apps/web
  */
 import { defineConfig, devices } from '@playwright/test';
 
-const CLIENT = 'http://127.0.0.1:5480';
+import { E2E_PORTS as P } from './ports.js';
+
+const CLIENT = `http://127.0.0.1:${String(P.client)}`;
 
 export default defineConfig({
   testDir: '.',
@@ -43,7 +46,7 @@ export default defineConfig({
     {
       command: 'node --import=tsx e2e/server.ts',
       cwd: '..',
-      url: 'http://127.0.0.1:3980/healthz',
+      url: `http://127.0.0.1:${String(P.server)}/healthz`,
       reuseExistingServer: false,
       timeout: 60_000,
     },
@@ -51,22 +54,26 @@ export default defineConfig({
       command: 'pnpm --filter @sc/web dev',
       cwd: '..',
       url: CLIENT,
-      env: { SC_WEB_PORT: '5480', SC_SERVER: 'http://127.0.0.1:3980' },
+      env: { SC_WEB_PORT: String(P.client), SC_SERVER: `http://127.0.0.1:${String(P.server)}` },
       reuseExistingServer: false,
       timeout: 120_000,
     },
     {
       command: 'node --import=tsx e2e/websiteServer.ts',
       cwd: '..',
-      url: 'http://127.0.0.1:3990/games/cases/healthz',
+      url: `http://127.0.0.1:${String(P.websiteServer)}/games/cases/healthz`,
       reuseExistingServer: false,
       timeout: 60_000,
     },
     {
       command: 'pnpm --filter @sc/web dev',
       cwd: '..',
-      url: 'http://127.0.0.1:5485/games/cases/',
-      env: { SC_MODE: 'website', SC_WEB_PORT: '5485', SC_SERVER: 'http://127.0.0.1:3990' },
+      url: `http://127.0.0.1:${String(P.websiteClient)}/games/cases/`,
+      env: {
+        SC_MODE: 'website',
+        SC_WEB_PORT: String(P.websiteClient),
+        SC_SERVER: `http://127.0.0.1:${String(P.websiteServer)}`,
+      },
       reuseExistingServer: false,
       timeout: 120_000,
     },
@@ -118,7 +125,7 @@ export default defineConfig({
     {
       name: 'screens',
       testMatch:
-        /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startFits|phonePlaques|lobbyRoom|signProbe|stageFill|ownerScreens)\.spec\.ts/,
+        /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startFits|phonePlaques|lobbyRoom|signProbe|stageFill|ownerScreens|glide|flightFrames)\.spec\.ts/,
       // The sweep walks ten screens at many sizes and takes about half an hour: the hour its spec
       // means. Without it the report said "Test timeout of 90000ms exceeded" (the file's 90 s
       // default) after the findings, although the spec sets one hour for the test itself.

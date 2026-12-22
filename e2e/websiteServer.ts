@@ -8,12 +8,14 @@
  *                 test) and 127.0.0.1 as the only trusted proxy, the session
  *                 cookie without Secure (the test-only mode: the stand-in is plain http). It
  *                 has no database; a running `pnpm dev` and its database are not touched.
+ *                 Website mode has no Quick Test, so the server alone offers `api/test/seed`: the next
+ *                 seal draws from the seed posted there (./stageSizes.spec.ts).
  * Depends on:     node:fs, node:url, ../apps/server/src/index.ts, ./stubShared.ts
  */
 import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { buildServer, configFrom } from '../apps/server/src/index.js';
+import { buildServer, configFrom, RANDOM } from '../apps/server/src/index.js';
 import { APP_ORIGIN, GAME_PORT, STUB_PROXY_SECRET } from './stubShared.js';
 
 const DATA = fileURLToPath(new URL('../.local/e2e/website/', import.meta.url));
@@ -34,6 +36,17 @@ const config = configFrom({
   NODE_ENV: 'test',
   SC_TEST_PLAIN_COOKIE: '1',
 });
-const { app } = await buildServer(config);
+// One seal, then chance again: the other specs of this server keep the server's own.
+let seed: string | null = null;
+const secure = () => {
+  const port = seed === null ? RANDOM.secure() : RANDOM.seeded(seed);
+  seed = null;
+  return port;
+};
+const { app } = await buildServer(config, { random: { ...RANDOM, secure } });
+app.post<{ Body: { seed: string } }>(`${config.basePath}api/test/seed`, (request) => {
+  seed = request.body.seed;
+  return {};
+});
 await app.listen({ host: '127.0.0.1', port: config.port });
 console.log(`e2e website-mode server on http://127.0.0.1:${String(config.port)}`);

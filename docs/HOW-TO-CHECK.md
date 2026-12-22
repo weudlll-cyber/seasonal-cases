@@ -51,6 +51,11 @@ pnpm exec vitest run packages/domain --reporter=dot
 - A failure: the `FAIL` block names the test and the assertion; fix the cause, do not re-run.
 - `Failed to start forks worker` or 5 s timeouts across unrelated files mean a loaded PC (Windows Defender
   scanning, or another project's run), not the change: start it alone (no typecheck or lint beside it) with `--maxWorkers=4`.
+- The whole web app: `pnpm --filter @sc/web exec vitest run --reporter=dot --maxWorkers=4` (about 7 minutes on a
+  busy PC). With the default of 14 workers on a busy PC (another game's run beside it) 14 first renders of the stage
+  tests timed out at 5 s (SC-N71) and every one passed alone: a timeout across the stage files is the load, not the code.
+- A run of a few files from the root can end with "close timed out after 10000ms … 7 Vite servers from exiting"
+  after "passed": the runner's own teardown, the result stands (seen 2026-12-17).
 - Verified 2026-12-13.
 
 ### 2. Unit tests of a few files in the web app
@@ -251,10 +256,10 @@ pnpm e2e --project=screens e2e/startFits.spec.ts --reporter=dot
 pnpm play
 ```
 
-- When: after a change that can alter a screen (CLAUDE.md "A played match proves it"). The test starts the
+- When: only when a task asks for it (D160 suspends it per change; nightly on GitHub). The test starts the
   e2e servers (3980/5480, the stand-in on 5380), signs in the roles, presses "Start demo show" (Admin, also
   there in `pnpm dev` for the owner to watch) and follows it from registration to the result.
-- Touches: nothing outside the process; the pictures and `index.html`, `summary.md`, `findings.json` go to
+- Touches: nothing outside the process; the pictures and `index.html`, `report.css` (copied with it), `summary.md`, `findings.json` go to
   `SeasonalPlay/cases` in the home folder (`SK_PLAY_OUT` else). A new run deletes the previous one.
 - The port (5480) and the folder are the `"seasonalKit"` entry of the root `package.json` (kit K178); before
   measuring, sk-play and sk-compare read the client's build badge (`buildStamp('cases')`) and stop where it
@@ -263,49 +268,115 @@ pnpm play
   `env SK_PLAY_PART=1/3 SK_PLAY_OUT=<scratch folder> pnpm play > .local/logs/<task>-play-one.txt 2>&1`
   (`1/3` is 1280x630 at 150 %; 10 min). A fault that only the played run shows (SC-N63: a lid painted over the
   front case's artifact) is reproduced and re-checked this way. Verified 2026-12-14.
+- The run ends red whenever it lists a finding (as it did every time here); read `compare.md` (NEW, GONE, STAYED).
+  Its pictures are inside `index.html` (about 75 MB, embedded), not files: a scratch script writes them out under
+  `.local/screens/<topic>/` (SC-N71, SC-N85): `index.html` holds one `<article><h3>time · role · window · part</h3><p><b>kind</b>
+finding</p><img src="data:image/jpeg;base64,…"></article>` per finding at rest (about 180 of them; the findings that
+  only show while moving use other markup), so a regex over that markup writes `NNN.jpeg` and a `list.txt`.
+  A second `pnpm play` deletes the previous report at its start, so never
+  start one by mistake (a backtick in a double-quoted shell string runs it as a command).
 - Time: 10 to 13 min for the day's windows. Alone on the PC (twelve browser windows); stop a dev server on
   port 5380 first. The demo waits in a part until the run has looked at it (D149).
-- Nightly on GitHub: `.github/workflows/play.yml` (`SK_PLAY_SET=night`, the pictures kept one day).
+- Nightly on GitHub: `.github/workflows/play.yml` (`SK_PLAY_SET=night`, the pictures kept one day). Each night's
+  demo show is sealed from `night-<run id>`, named in the run's summary and log (D178); a night's case again:
+  `env SC_PLAY_SEED=night-<run id> pnpm play`. Other runs seal from `demo-show`.
 - Verified 2026-12-13 on the PC: all five parts pictured (registration, stage, play, ceremony, result). Short
   moments are missed, and a part's last picture can show the next one. The nightly run has not run yet.
 
 #### Where a part stops shrinking or growing (Cases)
 
-| Part                          | Shrinks or grows       | Stops at                                                                 |
-| ----------------------------- | ---------------------- | ------------------------------------------------------------------------ |
-| Stage's fit (`Stage.tsx`)     | down only (D145)       | 0.6; still over, the stage scrolls                                       |
-| Every other screen's fit      | down and up (kit)      | 0.6 and 1.5                                                              |
-| Docked chat strip on stage    | down (D143)            | 100 px, the kit's least (`chatRoom.ts`); 120 px where room               |
-| Studio screen                 | down, then gone (D143) | half its full height, or not shown                                       |
-| Row cases on a PC             | down, after the screen | 20 px wide (`caseBox.ts` `TOKEN_LEAST`)                                  |
-| Cases on a phone              | with the shelves       | a 44 px button (`phonePlan.ts`)                                          |
-| Front case on a phone         | with the window        | 96 px wide (`frontBox.ts` `FRONT_LEAST`)                                 |
-| Owner plates                  | width, up to 3 levels  | ten characters (D133)                                                    |
-| Case number                   | with the case          | the kit's text floor, at most the display size (`case.css`)              |
-| "All shows" on the start page | gives way to the card  | two rows and the "More below" line (D141)                                |
-| Owner tag's medal             | with its name plate    | the plate's two lines, above the case number's title size (D156)         |
-| Prize plaques                 | share the row          | at most 24 rem each; number and artifact name whole, a name's ten (D155) |
-| Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                             |
-| Result page's first part      | not at all (D148)      | as tall as its content; taller than the screen, it scrolls               |
-| A player's name, anywhere     | to its holder's room   | its first ten characters, whole if up to eleven (D155, `PlayerName`)     |
-| Guest's sign-ins and card     | its share of the page  | scrolls with "More below" beside the board; phone: with the page         |
+| Part                          | Shrinks or grows       | Stops at                                                                                  |
+| ----------------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
+| Stage's fit (`Stage.tsx`)     | down only (D145)       | 0.6; still over, the stage scrolls                                                        |
+| Every other screen's fit      | down and up (kit)      | 0.6 and 1.5                                                                               |
+| Docked chat strip on stage    | down (D143)            | 100 px, the kit's least (`chatRoom.ts`); 120 px where room                                |
+| Studio screen                 | down, then gone (D143) | half its full height, or not shown                                                        |
+| Row cases on a PC             | down, after the screen | 20 px wide (`caseBox.ts` `TOKEN_LEAST`)                                                   |
+| Cases on a phone              | with the shelves       | a 44 px button (`phonePlan.ts`)                                                           |
+| Front case on a phone         | with the window        | 96 px wide (`frontBox.ts` `FRONT_LEAST`)                                                  |
+| Owner plates                  | width, up to 3 levels  | ten characters (D133)                                                                     |
+| Case number                   | with the case          | the kit's text floor, at most the display size (`case.css`)                               |
+| "All shows" on the start page | gives way to the card  | two rows and the "More below" line (D141)                                                 |
+| Owner tag's medal             | with its name plate    | the plate's two lines, above the case number's title size (D156)                          |
+| Prize plaques                 | share the row          | at most 24 rem each; number and artifact name whole, a name's ten (D155)                  |
+| Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                                              |
+| Result page's first part      | not at all (D148)      | as tall as its content; taller than the screen, it scrolls                                |
+| A player's name, anywhere     | to its holder's room   | its first ten characters, whole if up to eleven (D155, `PlayerName`)                      |
+| Guest's sign-in box           | its content's height   | what the lobby's least (three hit targets) leaves it, then it scrolls (D165); phone: page |
 
-## The working routine (D160)
+## The working routine (D160, test rule D174)
 
-### 25. One screen at the owner's three windows
+Between changes: the unit tests of the touched files and the changed screen in one window. All three
+windows only in the final test, once, at the end. No second runs, no comparisons, no manual re-run of a
+nightly workflow.
+
+### 25. One screen, one window (small test) or the owner's three (final test)
 
 ```sh
 env SK_SHOTS=C:/Users/weudl/seasonal-cases/.local/screens/<topic> SK_SCREENS=result,stage-player pnpm e2e --project=screens e2e/ownerScreens.spec.ts --reporter=dot
 ```
 
-- The small test of a change of a screen, beside the unit tests of the touched files (2): a show of 30
-  cases, all owned by the longest names, pictured at 1280x630 and 1279x663 at 150 % and at 390x844.
+- Chromium only: it sets its windows through a DevTools session. For Firefox pictures, a scratch config adds a
+  `firefox` project and a scratch copy uses `setViewportSize` with `deviceScaleFactor: 1.5` on each context; run
+  one browser per run (two projects share one server and the second finds the first's show).
+- A show of 30 cases, all owned by the longest names. The small test names one window, beside the unit
+  tests of the touched files (2): `SK_WINDOW=390x844` (or `1280x630@1.5`, `1279x663@1.5`; a comma
+  list). The final test leaves it out and takes all three.
 - Screens: `registration-guest`, `registration-organiser`, `registration-player`, `start-loading`,
   `start-live`, `stage-player`, `stage-organiser`, `opened-player`, `owner-player`, `owner-organiser`,
   `ceremony-end`, `result`, `start-ended`. Without `SK_SCREENS`: all (the larger test at the end).
+- `SK_COUNT=24` makes the show 24 cases (the Quick Test's other size); `"SK_BOXES=.start-top,.lobby"` (quote a
+  selector with brackets) prints each selector's top, height, scroll height and client height per picture, as
+  `BOX <screen> <window> <selector> [top,height,scrollHeight,clientHeight]` in the run's output (SC-N67).
 - `SK_SHOTS` is an absolute path; the run does not empty it. About 2 min; the dev server is stopped first
   (11), the badge of the run's own server is the head's as it starts it.
 - One game's test at a time on this PC. No played match and no full sweep for a change.
+
+### 26. The cases' glide (frame timing and the machine's load)
+
+```sh
+env SK_GLIDE_OUT=C:/Users/weudl/seasonal-cases/.local/logs/<task>-glide.md pnpm e2e --project=screens e2e/glide.spec.ts --headed --reporter=dot > .local/logs/<task>-glide-run.txt 2>&1
+```
+
+- Ten cases, each a flight there and back, at 1280x630 at 150 %, seed `sc-n32-30` (BACKLOG 103, D166). The file is
+  a table per flight (frames, interval median and 95th percentile, longest, over 33 and 50 ms, long tasks, the
+  machine's busy share) with a line on how busy the machine was at rest first. Read that line before the table: a
+  run beside another game's work is not a measurement of the game (SC-N67: 31 to 49 % at rest).
+- `SK_GLIDE_CASES=14` flies that case alone (a small test). Each case has three rows: `there`, `open`, `back`.
+- The phone stage: `SK_GLIDE_WINDOW=2` (390x844; the organiser, whose "Direction" panel the spec opens and closes
+  outside the measured windows). For where a long task goes, add `SK_GLIDE_TRACE=<absolute path>.json` and read the
+  `RunTask` events over 50 ms on the thread of the `leg …` time stamps with the profile's samples (about 400 MB).
+- The production build (React without its development checks; the kit's phone numbers are taken there, SC-N80): build it
+  with `pnpm --filter @sc/web build > .local/logs/<task>-build.txt 2>&1`, then run the glide with a scratch config
+  (git-ignored, `.local/probe/n80-prod.config.ts`) that keeps the e2e server on 3980 and replaces the dev client on 5480
+  with `.local/probe/n80-prod-client.mjs` (`vite preview` on 5480 with the dev server's proxy, and the kit's stand-in website
+  on 5380): `env SK_GLIDE_OUT=<file> SK_GLIDE_WINDOW=2 SK_GLIDE_CASES=14 pnpm exec playwright test -c .local/probe/n80-prod.config.ts --project=screens glide.spec.ts --trace off --reporter=dot > .local/logs/<task>-glide-run.txt 2>&1`.
+  The table's "longest task ms" is the longest long task in the leg. Stop the dev server and the preview's client first
+  (a leftover Vite process makes the e2e client fail to start: check `netstat -ano -p tcp` for 5470, 5480, 5486 and end
+  the PIDs of this repository only).
+- `SK_GLIDE_WINDOW=1` takes the second owner window (1279x663; 0 is the default). A case that draws no frame for
+  seconds shows as 13 to 16 frames in its `there` row; find its cause by logging what sets `--fit` (a fit that
+  changes at the selection was the SC-N68 cause) before reading the planner.
+- `SK_GLIDE_CASES=14,22` narrows it to those cases; `SK_GLIDE_TRACE=<file>.json` records Chromium's timeline, and a
+  scratch script lists its longest events by thread (the main thread's `FunctionCall` args name the function).
+- Run it with `--trace off` (instead of `--headed`) for numbers: "Back to stage" is pressed inside the page, and
+  Playwright's own trace snapshots would stand 230 to 550 ms inside the window. A back leg with many more frames
+  over 50 ms than its `there` leg points at React drawing the pictures anew (SC-N69: an element changing type);
+  count `CasePicture` renders in the leg before reading the planner.
+- About 3 min. One game's test at a time; the dev server and the preview's client stopped first (11).
+- Verified 2026-12-15 (the SC-N67 runs, `docs/notes/glide-2026-12-15.md`; SC-N69 runs d0, d1).
+
+### 27. A flight frame by frame (attitude and lid)
+
+```sh
+env SK_FRAMES_OUT=C:/Users/weudl/seasonal-cases/.local/logs/<task>-frames.md SK_FRAMES_CASES=19,22 pnpm e2e --project=screens e2e/flightFrames.spec.ts --trace off --reporter=line > .local/logs/<task>-frames-run.txt 2>&1
+```
+
+- Per case, at 1280x630 at 150 %, seed `sc-n32-30`: from every animation frame of the flight to the front and home
+  it records where the case stands (front or row), how it reads (up, down, side, mirror), the projected distance
+  of the lid's hinge to the body and the lid's transform; the file lists runs of equal state with their times and
+  every eighth frame of the way home (SC-N69). A case's flight kind is fixed per show and case, so name the cases.
+- About 1.5 min for five cases. One game's test at a time; the dev server and the preview's client stopped first (11).
 
 ### 29. Review pictures for the kit (a fresh clone, the kit's own build)
 
@@ -362,7 +433,9 @@ curl -s http://127.0.0.1:3970/healthz
 
 - In a development build the start page offers the development sign-in (`apps/server/src/devRoutes.ts`):
   any name, a role (viewer, player, organiser, admin) and a rank; the same name and role is the same
-  account. Development mode only (`SC_DEV=1`); website mode and production answer 404.
+  account. Development mode only (`SC_DEV=1`); website mode and production answer 404. For a guest on a PC
+  the form is not drawn while a registration board stands beside it (D165): a browser test signs in with
+  `signIn` in `e2e/helpers.ts` (the route, then the start page), the owner by hand with the header's "Dev sign-in".
 - A standalone account becomes an admin on the development database with
   `pnpm dev:sc admin promote <name>` (its sessions end; it writes the development database: only on
   the owner's word). An admin sets up 2FA before the accounts and settings open (README).
@@ -373,9 +446,9 @@ curl -s http://127.0.0.1:3970/healthz
 - As an organiser or admin, `/admin`: set the case count and prizes, type a Quick Test seed (any
   text; the same seed gives the same bots and sealing), press "Quick Test". It creates the show,
   fills every case with a bot, seals and starts it with you holding the direction.
-- Seeds used so far: `sc-n1-01` (the default, sk-compare's captures), `sc-n32-30` (30 cases, 3
-  prizes); the case count comes from the form, not the seed. Owners show as the cases are opened
-  (Open, then Owner).
+- The fixed seeds of comparisons (D178): `sc-n32-30` (30 cases, 3 prizes), `sc-n40-24` (24 cases) and `sc-n1-01`
+  (12 cases; the default, sk-compare's captures), with the longest names. The case count comes from the form, not the
+  seed. Owners show as the cases are opened (Open, then Owner).
 - Development mode only (no Quick Test in website mode).
 - Not yet verified for this sheet.
 
@@ -474,6 +547,7 @@ gh run list --workflow browsers.yml --limit 3 --json databaseId,event,conclusion
 ### 17. The full sweep
 
 ```sh
+# nightly by schedule; by hand only when a task asks for it (D174)
 gh workflow run sweep.yml --ref kit/v0.44-adoption
 ```
 
@@ -576,8 +650,9 @@ pnpm exec sk-compare --game cases --base <base-ref> --root C:/Users/weudl/Season
   `dist/testing/png.js` (`decodePng`) from a short `.mjs` script; Python here has no imaging library.
 - Output: the log's last lines list the changed screens; look at each `changed/*.png` (old left, new
   right).
-- After the merge only: the same `USERPROFILE=… pnpm exec sk-compare --clean cases` (not yet
-  verified).
+- After the merge only: `pnpm exec sk-compare --clean cases --root C:/Users/weudl/SeasonalCompare` (verified
+  2026-12-15; it deletes the folders of that root that carry the `.sk-compare` marker, notes included: copy any
+  note worth keeping out of `SeasonalCompare\cases` first).
 - Verified 2026-12-09.
 
 ### 20. Screenshots

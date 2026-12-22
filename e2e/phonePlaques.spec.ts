@@ -3,8 +3,8 @@
  * @brief  The phone prize row's plaques hold their numbers at both phone windows and both root fonts (SC-N52 piece 2).
  *
  * Responsibility: the goal, in numbers (K169 2), at 390x844 and 320x568, at the default root font and at 32 px, on the
- *                 idle, selected, open and owner screens of a show with 30 cases: every plaque is at most 85 % of the
- *                 row, its text is whole (the text box has nothing past its edge), and at the default font no word is
+ *                 idle, selected, open and owner screens of a show with 30 cases: every plaque stands whole inside the
+ *                 row or wholly beyond it (none cut at an edge, SC-N74), its text is whole (the text box has nothing past its edge), and at the default font no word is
  *                 broken in the middle of its letters. `PLAQUE_NEEDS` is the least a plaque may be (its dot and its
  *                 padding plus one letter), far above the 14 px the kit's probe once named for a collapsed plaque
  *                 (a `.plaque-body` 14 x 747 px). The row's swipe is looked at in the look-through's pictures.
@@ -17,11 +17,11 @@ import { setRootFont, setWindow } from './windows.js';
 
 // A plaque is never narrower than this many px: the body's border and padding, the dot and one letter at 16 px.
 const PLAQUE_NEEDS = 40;
-const SHARE = 0.85;
 
 interface Look {
   readonly plaque: number;
-  readonly row: number;
+  /** Part of the plaque is inside the row and part beyond an edge. */
+  readonly sliced: boolean;
   readonly cut: boolean;
   readonly broken: string[];
   readonly words: string;
@@ -30,8 +30,12 @@ interface Look {
 /** Each plaque's width, its row's, whether its text box holds more than it shows and which words break mid-letter. */
 function looks(page: Page): Promise<Look[]> {
   return page.evaluate(() => {
-    const row =
-      document.querySelector<HTMLElement>('.plaque-row')?.getBoundingClientRect().width ?? 0;
+    const row = document.querySelector<HTMLElement>('.plaque-row')?.getBoundingClientRect();
+    const sliced = (box: DOMRect): boolean => {
+      if (row === undefined) return false;
+      const inside = Math.min(box.right, row.right) - Math.max(box.left, row.left);
+      return inside > 1 && inside < box.width - 1;
+    };
     // A word whose letters stand on more than one line was broken in the middle.
     const broken = (el: Element): string[] => {
       const found: string[] = [];
@@ -52,7 +56,7 @@ function looks(page: Page): Promise<Look[]> {
       const text = p.querySelector<HTMLElement>('.plaque-text');
       return {
         plaque: p.getBoundingClientRect().width,
-        row,
+        sliced: sliced(p.getBoundingClientRect()),
         cut: text !== null && text.scrollWidth > text.clientWidth + 1,
         broken: text === null ? [] : broken(text),
         words: text?.innerText.replace(/\n/g, ' / ') ?? '',
@@ -78,10 +82,7 @@ async function expectHolds(page: Page, step: string): Promise<void> {
       expect(seen.length, `${at}: the plaques`).toBeGreaterThan(0);
       for (const p of seen) {
         expect(p.plaque, `${at}: "${p.words}" is wide enough`).toBeGreaterThanOrEqual(PLAQUE_NEEDS);
-        expect(
-          p.plaque,
-          `${at}: "${p.words}" is at most ${String(SHARE * 100)} % of the row`,
-        ).toBeLessThanOrEqual(p.row * SHARE + 0.5);
+        expect(p.sliced, `${at}: "${p.words}" is not cut at the row's edge`).toBe(false);
         expect(p.cut, `${at}: "${p.words}" is whole`).toBe(false);
         if (font === 16) expect(p.broken, `${at}: no word broken mid-letters`).toEqual([]);
       }

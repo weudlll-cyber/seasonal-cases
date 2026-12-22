@@ -9,8 +9,9 @@
  *                 the least plaque width take balanced lines, at most two (one on a screen under 700 px
  *                 high), the rest scrolling down inside the row: the row never scrolls sideways on a PC,
  *                 and the arena gets the rest. The commitment stands at the row's end. On a phone the row stays above the stage while the cases
- *                 scroll (sticky), every plaque is short and whole (at most 85 % of the row, words wrapped) and the row swipes sideways a plaque
- *                 at a time, an edge with more beyond it fading out (SC-N51, SC-N66). A pressed plaque
+ *                 scroll (sticky), every plaque is short and whole (words wrapped), the row shows whole plaques only
+ *                 and swipes sideways a plaque at a time, a chevron outside the plaques marking an edge with more
+ *                 beyond it (SC-N51, SC-N74). A pressed plaque
  *                 (`data-open`) shows its full state. A plaque in play is plain, a found one keeps its
  *                 colours, the one open at the front glows in Autumn's colour. Colours only from the
  *                 kit's tokens; text in the scaled tokens.
@@ -200,67 +201,82 @@
   flex-wrap: wrap;
 }
 
-/* A row that is half the scroll area or more (../stage/usePlaqueFit.ts) is not pinned: pinned it covered the whole
+/* A row that is half the room in sight or more (the kit's usePinFit, its mark `data-sk-pin`) is not pinned: pinned it covered the whole
    area and the cases could not be seen at 320x568 and a 32 px root font (SC-N54). */
-:root[data-sk-view='phone'] .stage-screen[data-plaques='free'] .plaques {
-  position: static;
+:root[data-sk-view='phone'] .plaques[data-sk-pin='free'] {
+  position: relative;
 }
 
 :root[data-sk-view='phone'] .plaques .stage-commitment {
   width: auto;
 }
 
-/* The row swipes sideways, a plaque at a time (SC-N51, D136 point 3): each plaque stays whole (it is at most 85 % of the
-   row, so the next one always shows its edge, and its words wrap instead of being cut), the row snaps to a plaque,
-   and an edge with plaques beyond it fades out, so the cut plaque reads as "more this way" (./usePlaqueFit.ts marks
-   the edges). The fade is a mask of the row itself: a shadow painted behind the plaques was hidden by them. */
+/* The row swipes sideways, a plaque at a time (SC-N51, D136 point 3): it shows whole plaques only, as many as fit at
+   their least width (`--cols`, ./usePlaqueFit.ts), so none is cut at the edge (SC-N74), and it always rests on one.
+   An edge with plaques beyond it shows a chevron in the row's own padding (./usePlaqueFit.ts marks the edges). */
 :root[data-sk-view='phone'] .plaque-row {
-  --fade-left: 0rem;
-  --fade-right: 0rem;
   flex: 1 1 100%;
   overflow-x: auto;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
   scrollbar-width: thin;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 var(--fade-left),
-    #000 calc(100% - var(--fade-right)),
-    transparent
-  );
 }
 
-:root[data-sk-view='phone'] .plaque-row[data-more-left='true'] {
-  --fade-left: 2.5rem;
+:root[data-sk-view='phone'] .plaques:has([data-more-left='true'])::before,
+:root[data-sk-view='phone'] .plaques:has([data-more-right='true'])::after {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--sk-color-accent);
+  font-size: calc(var(--sk-space-2) * 3);
+  font-weight: var(--sk-font-weight-strong);
+  line-height: 1;
 }
 
-:root[data-sk-view='phone'] .plaque-row[data-more-right='true'] {
-  --fade-right: 2.5rem;
+:root[data-sk-view='phone'] .plaques:has([data-more-left='true'])::before {
+  content: '‹' / '';
+  left: 0;
+}
+
+:root[data-sk-view='phone'] .plaques:has([data-more-right='true'])::after {
+  content: '›' / '';
+  right: 0;
 }
 
 :root[data-sk-view='phone'] .plaque-list {
-  display: flex;
-  width: 100%;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: calc((100% - (var(--cols, 1) - 1) * 6px) / var(--cols, 1));
 }
 
 :root[data-sk-view='phone'] .plaque {
-  flex: none;
-  max-width: 85%;
   scroll-snap-align: start;
 }
 
-/* A plaque with its owner's figure beside the text keeps the name whole: the text drops under the dot and the figure
-   where its longest word does not fit beside them ("Hal/ving" on 320x568 at a 32 px root font, SC-N54). */
+/* The text stands beside the dot and the figure while 6 em are left for it, so the row stays low (a taller row
+   pushed the front owner's badge off a 320x568 screen, SC-N74); below that it drops under them, so no word breaks
+   ("Hal/ving" at a 32 px root font, SC-N54). A winner's long name gives way in the plaque (D155). */
 :root[data-sk-view='phone'] .plaque-body {
   flex-wrap: wrap;
 }
 
 :root[data-sk-view='phone'] .plaque-text {
-  flex: 1 1 auto;
-  min-width: min-content;
+  flex: 1 1 6em;
 }
 
-/* Where a plaque is capped its name and state wrap, never cut. */
+/* The number and the name are one run of words, so the number never stands alone on a line (SC-N74). */
+:root[data-sk-view='phone'] .plaque-head {
+  display: block;
+}
+
+:root[data-sk-view='phone'] .plaque-number {
+  margin-inline-end: 4px;
+}
+
+:root[data-sk-view='phone'] .plaque-name {
+  display: inline;
+}
+
+/* In a narrow plaque the name and state wrap, never cut. */
 :root[data-sk-view='phone'] .plaque :is(.plaque-head, .plaque-name, .plaque-short) {
   flex-wrap: wrap;
   white-space: normal;

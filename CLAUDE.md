@@ -126,9 +126,21 @@ sheet already answers is a defect of the sheet: fix the sheet.
   old fault stays fixed and the new one is gone; never a patch on top.
 - Before repairing a spot, look in the git history whether it was repaired before. More than once: rework
   it at its cause instead of repairing it again (known: the registration page, the ceremony name plates).
-- After each change, a small test of exactly what changed: the unit tests of the touched files, and that
-  screen at the three windows (HOW-TO-CHECK 25). One larger test at the end. No played matches, no long
-  runs; one game's test at a time on the machine, cores left free.
+- The test rule (owner, 2026-12-16, D174), kept strictly:
+  - After each change: only a small test of exactly what changed (the unit tests of the touched files, and
+    the changed part on one screen in one window, HOW-TO-CHECK 25). No pass over all screens, windows or
+    browsers between changes.
+  - Once, at the very end: the final test of the screens the task touched, at the owner's three windows,
+    every picture looked at in full size. Other sizes and browsers are the nightly runs' job. A fault seen
+    only in another browser or size is checked once there at the end, that fault and nothing around it.
+  - No second runs, no comparison or A/B measurements, no manual re-run of a nightly workflow after a
+    merge. A solution that seems to need one of these is named in the report instead.
+- No played matches, no long runs; one game's test at a time on the machine, cores left free.
+- Comparisons after a change use the fixed, hardest test data (D178): the most cases with the longest names, the Quick
+  Test seeds `sc-n32-30` and `sc-n40-24`, and `sc-n1-01` for 12 cases. The nightly runs play one random case per game a
+  night; a case they find goes into the fixed data. The fixed set stays small; a nightly run stays within about one hour.
+- Cases changes only what belongs to the game: a kit cause is measured and reported, never worked around, and a need
+  the kit does not meet is reported as a kit finding before anything is built for it (D179).
 - A kit adoption gets no final test of its own (D180, "The kit"); where it comes with a change of Cases's own code,
   that spot is tested as above. The working branch named in "Review pictures for the kit" is kept current: the same
   commit that merges or moves the working branch changes that line.
@@ -213,20 +225,14 @@ offline. Long logs: "Working cheaply" below.
 A big move (a kit adoption, a migration, many known changes):
 
 1. Build all changes first; between them only the typecheck, the lint of the touched files and the
-   unit tests of the touched package. Then one round of the real checks, each once: the browser
-   specs that cover the changes, the sweep on GitHub, a rehearsal where ops changed, the draft PR's
-   CI. A fault is fixed and only what the fix can have changed is checked again.
-2. The full sweep runs on GitHub, never on the owner's PC (D123, owner rule of 2026-11-23: full checks
-   on GitHub only), once, at the end of a chain that changes screens: `gh workflow run sweep.yml
-   --ref <branch>`, then `gh run watch <id> --exit-status`. What it finds is fixed together and only
-   that is checked again (a colour: the contrast of the screens concerned; a shared part's size or
-   spacing: the screens that show it; anything else: the one screen). No further full run. A
-   narrowed re-check on GitHub is `gh workflow run sweep.yml -f checks=<kind>` (probe, floors, axe
-   or contrast); on the PC only a narrowed one: `SK_SWEEP_CHECKS=<kind> SK_SWEEP_ONLY=<screens>
-   pnpm sweep`.
+   unit tests of the touched package. Then the final test once (the test rule above): the browser specs
+   that cover the changes, the touched screens, a rehearsal where ops changed, the draft PR's CI.
+2. The full sweep is the nightly run's (`sweep.yml`, D174); it never runs on the owner's PC (D123).
+   What it finds is fixed by the next task. A narrowed probe on the PC, for one finding:
+   `SK_SWEEP_CHECKS=<kind> SK_SWEEP_ONLY=<screens> pnpm sweep`.
 3. No walks or measurements between the pieces; a walk of its own only for what the sweep cannot
    check, named with its reason.
-4. The report says how many full runs there were and why. An exemption names its reason: a kit
+4. An exemption names its reason: a kit
    part (`file:line` in the kit) or an owner decision (its number). Anything else is fixed.
 5. Line counts come once, at the hand-over, for the whole branch against `master`.
 6. One written report (the night sheet). The final message gives only the pushed commits, the CI
@@ -269,9 +275,9 @@ Owner rule of 2026-12-14: several games run sessions on one machine, and a sessi
 ## Review pictures for the kit
 
 The kit reviews its releases in Cases (D180): it clones the working branch, puts its own build in, and takes
-pictures of the screens it changed. Cases keeps this section current. (On `master` until `fix/sc-n67` merges: the command, `e2e/ownerScreens.spec.ts`, `e2e/ports.ts` and D178 to D180's sources are on that branch, which the kit clones.)
+pictures of the screens it changed. Cases keeps this section current.
 
-**Working branch: `fix/sc-n67`.** Whenever the working branch changes (a merge, a new branch), this line is changed
+**Working branch: `master`.** Whenever the working branch changes (a merge, a new branch), this line is changed
 in the same commit (the working routine).
 
 One command, in a fresh clone of that branch (Node 22 or newer, pnpm), on a free port:

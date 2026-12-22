@@ -4,7 +4,7 @@
  *         geometry: the one source of the room the plans keep over a row case (D129, D130).
  *
  * Responsibility: pure. The picture (./case.css) is a CSS 3D scene: the body `--ratio` less 0.65 widths
- *                 high and 0.5 deep, the lid as deep as the body (and 2 px) hinged at the top's back edge,
+ *                 high and 0.5 deep, the lid as deep as the body hinged at the top's back edge,
  *                 its lip 0.1 widths at the free edge, the handle 0.12 widths on the lid's outer face at 45 %
  *                 from its free edge; the scene tilted by 14 degrees in a perspective of 3.2 widths seen from
  *                 the picture's top, 0.44 widths of room over the body in a row (./stage.css) and 0.09 under
@@ -36,8 +36,6 @@ export const DRAWING = {
   // The handle: its foot this share of the lid from the hinge's far side, its height.
   handleAt: 0.45,
   handle: 0.12,
-  // The lid is this many px deeper than the body.
-  lidMore: 2,
 } as const;
 
 /** A point of the scene: `y` down from the body's top, `z` towards the viewer from the body's middle. */
@@ -51,12 +49,12 @@ const rad = (deg: number): number => (deg * Math.PI) / 180;
 /** How far (px) the free edge of a lid opened `deg` degrees stands over the closed lid, for a picture `cw`
  * px wide (in the scene, before the tilt and the perspective). */
 export const lidRise = (cw: number, deg = ROW_LID_DEG): number =>
-  (DRAWING.depth * cw + DRAWING.lidMore) * Math.sin(rad(deg));
+  DRAWING.depth * cw * Math.sin(rad(deg));
 
 /** The parts of a row case that may stand highest, in the scene, for a picture `cw` px wide. */
 function partsOf(cw: number, deg: number): Point[] {
   const d = DRAWING;
-  const lid = d.depth * cw + d.lidMore;
+  const lid = d.depth * cw;
   const open = rad(deg);
   // The lid swings about the top's back edge: closed it lies towards the viewer, open it rises.
   const hinge = { y: 0, z: (-d.depth * cw) / 2 };

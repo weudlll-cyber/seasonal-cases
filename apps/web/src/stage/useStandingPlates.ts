@@ -10,7 +10,8 @@
  *                 (`onShort`). A test's DOM has no sizes: the plates then all count as empty.
  * Depends on:     react, ../lib/PlayerName.js, ./useArenaLayout.js, ./plateStand.js, ./plates.js
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import type { RefCallback, RefObject } from 'react';
 
 import { fullWidth, leastWidth } from '../lib/PlayerName.js';
 import { standLevels, type Ground } from './plateStand.js';
@@ -122,11 +123,12 @@ export function useArenaPlates(
   held: boolean,
 ): {
   scroller: RefObject<HTMLDivElement | null>;
+  ref: RefCallback<HTMLDivElement>;
   layout: ArenaLayout | null;
   plates: (PlateSlot | null)[];
 } {
   const [crowded, setCrowded] = useState<string | null>(null);
-  const { scroller, layout, plans } = useArenaLayout(count, held, crowded === showId ? 1 : 0);
+  const { scroller, ref, layout, plans } = useArenaLayout(count, held, crowded === showId ? 1 : 0);
   const onShort = useCallback(() => {
     setCrowded(showId);
   }, [showId]);
@@ -134,5 +136,5 @@ export function useArenaPlates(
     () => (plans === null ? null : { idle: plans.idle.ground, held: plans.held.ground }),
     [plans],
   );
-  return { scroller, layout, plates: useStandingPlates(scroller, grounds, held, onShort) };
+  return { scroller, ref, layout, plates: useStandingPlates(scroller, grounds, held, onShort) };
 }

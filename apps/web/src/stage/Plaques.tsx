@@ -23,7 +23,7 @@
  */
 import { prizeTitle, winnerText, type Artifact, type PublicShowView } from '@sc/contracts';
 import { shortCommitment } from '@sc/ui';
-import { useScrollTabStop } from '@seasonal/kit/react';
+import { usePinFit, useScrollTabStop } from '@seasonal/kit/react';
 import { useState } from 'react';
 
 import { PlayerFigure } from '../lib/PlayerFigure.js';
@@ -172,12 +172,15 @@ export function Plaques({ show, shown = 0 }: { show: PublicShowView; shown?: num
   // `scrollable-region-focusable`); it names itself then.
   const row = useScrollTabStop(undefined, 'Prizes');
   const list = show.commitment === null ? [] : plaques(show, shown);
+  // Whether the row may stay pinned above the cases is the kit's answer (K200); the row carries its mark.
+  const { ref: pinned, pin } = usePinFit<HTMLElement>();
   const fit = usePlaqueFit(
     list.map((p) => `${p.artifact.name}|${p.status}|${p.figure ?? ''}`).join('/'),
+    pin,
   );
   if (show.commitment === null) return null;
   return (
-    <header className="plaques" data-sk-fit-fixed>
+    <header className="plaques" data-sk-fit-fixed ref={pinned}>
       {/* The scrolling box is its own element: the kit's hook gives it role "region" while it
           scrolls, which a list must not carry (axe `listitem`). */}
       <div className="plaque-row" ref={row}>
