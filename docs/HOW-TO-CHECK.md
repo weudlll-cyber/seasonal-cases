@@ -270,7 +270,10 @@ pnpm play
   front case's artifact) is reproduced and re-checked this way. Verified 2026-12-14.
 - The run ends red whenever it lists a finding (as it did every time here); read `compare.md` (NEW, GONE, STAYED).
   Its pictures are inside `index.html` (about 75 MB, embedded), not files: a scratch script writes them out under
-  `.local/screens/<topic>/` (SC-N71). A second `pnpm play` deletes the previous report at its start, so never
+  `.local/screens/<topic>/` (SC-N71, SC-N85): `index.html` holds one `<article><h3>time · role · window · part</h3><p><b>kind</b>
+finding</p><img src="data:image/jpeg;base64,…"></article>` per finding at rest (about 180 of them; the findings that
+  only show while moving use other markup), so a regex over that markup writes `NNN.jpeg` and a `list.txt`.
+  A second `pnpm play` deletes the previous report at its start, so never
   start one by mistake (a backtick in a double-quoted shell string runs it as a command).
 - Time: 10 to 13 min for the day's windows. Alone on the PC (twelve browser windows); stop a dev server on
   port 5380 first. The demo waits in a part until the run has looked at it (D149).

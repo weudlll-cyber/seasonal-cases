@@ -25,8 +25,14 @@ the cases: a click, then three steps (D19). [CONCEPT.md](CONCEPT.md) (its newest
   keep it by default (D175). And kit v0.64.5 on the branch: the phone result shows its first three placings without
   scrolling.
 - **SC-N85 (2026-12-22):** kit v0.66.10 adopted (with v0.66.9; their notes ask nothing of Cases), then one thorough
-  check at the owner's three windows before the owner's test (the report names the result). `pnpm kit:check`: pinned
-  v0.66.10, newest v0.66.10, current.
+  check at the owner's three windows before the owner's test. `pnpm kit:check`: pinned v0.66.10, newest v0.66.10,
+  current. The check, at `454e687`: `pnpm review:pictures --screens all` with `sc-n32-30` (30 cases) and `sc-n40-24`
+  (24 cases), 108 pictures, and one `pnpm play` (host, player with and without a case, viewer; 164 findings at rest:
+  NEW 2, GONE 15, STAYED 162 against the last run, all the opened case's lid or art over the numbers behind it, the
+  ceremony's prize pills over the names and the boards' scroll boxes). No fault of Cases' own. The nightly sweep of
+  2026-12-22 failed on `master` (ceremony 640x844, 16 px, light: cut text "Unclaimed"); the narrowed probe
+  `SK_SWEEP_CHECKS=probe SK_SWEEP_ONLY=ceremony pnpm sweep` on this branch passed (13.9 min). The pictures are in
+  `SeasonalPlay/cases/n85/` for the planner.
 - **SC-N84 (2026-12-21):** kit v0.66.8 adopted on this branch (with v0.66.6 and v0.66.7; the kit checked them in Cases
   at `0048e80`: 18 screens at the owner's three windows, no fault). Pins only, no Cases code, no test of its own (D180).
 - **SC-N83 (2026-12-18):** kit v0.66.5 adopted on this branch (the kit checked it in Cases at `a7d0443`: no fault). Pins
