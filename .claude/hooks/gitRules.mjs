@@ -23,8 +23,18 @@ export function gitCommand(words) {
 const forcing = (arg) =>
   arg.startsWith('--force') || /^-[A-Za-z]*f[A-Za-z]*$/.test(arg) || arg.startsWith('+') || arg.includes(':+');
 
+/** The rule any command of a word-list array breaks, or null. */
+export function gitRuleOf(segments) {
+  for (const words of segments) {
+    const git = gitCommand(words);
+    const rule = git === null ? null : gitRule(git);
+    if (rule !== null) return rule;
+  }
+  return null;
+}
+
 /** The rule a git command breaks, or null. */
-export function gitRule({ sub, args }) {
+function gitRule({ sub, args }) {
   if (sub === 'worktree') return 'worktree';
   if (sub === 'filter-branch' || sub === 'filter-repo' || sub === 'replace') return 'rewrite';
   if (sub === 'push' && args.some(forcing)) return 'force';

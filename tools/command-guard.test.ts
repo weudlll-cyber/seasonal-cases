@@ -4,7 +4,8 @@
  *
  * Responsibility: run the hook as a child process with the hook's JSON on stdin, as Claude Code
  *                 does, and check its exit code and its one line on stderr: a single command, quoted
- *                 `|`, `;` and `&&` and a lone heredoc pass; each separator, a second line, a git
+ *                 `|`, `;` and `&&` and a lone heredoc pass, and so does a chain, a pipe or a second
+ *                 line of read-only commands (D185); each other separator, a second line, a git
  *                 worktree, a forced push, a history rewrite, a worktree-isolated agent and an
  *                 unbalanced quote are blocked.
  * Depends on:     vitest, node:child_process, node:url, ../.claude/hooks/command-guard.mjs
@@ -95,14 +96,38 @@ describe('one command per call', () => {
     ['a ; b', /one command per tool call/],
     ['a;b', /one command per tool call/],
     ['a | b', /one command per tool call/],
-    ['git log | head', /one command per tool call/],
     ['a "x" && b', /one command per tool call/],
     ['echo $(a; b)', /one command per tool call/],
     ['a\nb', /one command per tool call/],
     ['a\n\nb', /one command per tool call/],
-    ["cat <<'EOF'\nbody\nEOF\nls", /one command per tool call/],
+    ['git status && git commit -m x', /one command per tool call/],
+    ['git log | tee out.txt', /one command per tool call/],
+    ['ls && rm -rf build', /one command per tool call/],
+    ['cat a > b && ls', /one command per tool call/],
+    ["cat <<'EOF'\nbody\nEOF\npnpm test", /one command per tool call/],
   ])('blocks %j', (command, says) => {
     expectBlocked(bash(command), says);
+  });
+
+  // D185: a chain, a pipe or a second line is fine when every command in it only reads.
+  it.each([
+    'git log | head',
+    'git status && git log --oneline -3',
+    'git diff --stat; git show HEAD',
+    'ls docs | wc -l',
+    'rg "a" src | head -5',
+    'cat a.txt\nls',
+    "cat <<'EOF'\nbody\nEOF\nls",
+    'cd apps && git grep -n foo',
+    'gh run list --limit 3 | head',
+    'gh pr view 24 && gh pr list',
+  ])('passes the read-only chain %j', (command) => {
+    expectPassed(bash(command));
+  });
+
+  it('still judges the git rules and a chain that sorts to a file', () => {
+    expectBlocked(bash('git log | sort -o out.txt'), /one command per tool call/);
+    expectBlocked(bash('git push --force origin x'), /without force/);
   });
 
   it('blocks the same in PowerShell', () => {
