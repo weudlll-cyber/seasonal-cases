@@ -277,7 +277,7 @@ Owner rule of 2026-12-14: several games run sessions on one machine, and a sessi
 The kit reviews its releases in Cases (D180): it clones the working branch, puts its own build in, and takes
 pictures of the screens it changed. Cases keeps this section current.
 
-**Working branch: `fix/sc-n67`.** Whenever the working branch changes (a merge, a new branch), this line is changed
+**Working branch: `master`.** Whenever the working branch changes (a merge, a new branch), this line is changed
 in the same commit (the working routine).
 
 One command, in a fresh clone of that branch (Node 22 or newer, pnpm), on a free port:
