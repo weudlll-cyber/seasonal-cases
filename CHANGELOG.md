@@ -5,7 +5,7 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.2.md](docs/a
 ## Unreleased on `master` (SC-N87, D181 to D188)
 
 - **Smaller:** the working rules are the kit's HANDBOOK with a short CLAUDE.md; settled documents moved to
-  `docs/archive/`; knip findings cleared; `screens.css` split.
+  `docs/archive/`; knip findings cleared; `screens.css` split; `pnpm sheets` (contact sheets) removed.
 - **Start page** says "Loading…" while the current show is asked; the account delete form opens with its final fields.
 - **Command guard:** read-only chains, pipes and second lines pass (D185).
 - **Kit v0.66.11** (pins only).

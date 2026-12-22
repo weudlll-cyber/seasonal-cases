@@ -31,7 +31,6 @@
     "e2e:sizes": "playwright test -c e2e/playwright.config.ts --project=chromium e2e/stageSizes.spec.ts",
     "sweep": "playwright test -c e2e/playwright.config.ts --project=screens e2e/screens.spec.ts",
     "kit:check": "node --import=tsx tools/kitVersion.ts",
-    "sheets": "node --import=tsx tools/contactSheets.ts",
     "review:pictures": "node --import=tsx tools/reviewPictures.ts",
     "bundle:check": "node --import=tsx tools/bundleCheck.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm kit:check"
