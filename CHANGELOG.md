@@ -3,16 +3,22 @@
 What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/archive/CHANGELOG-1.3.md) (1.3.0, SC-N67),
 [docs/archive/CHANGELOG-1.2.md](docs/archive/CHANGELOG-1.2.md).
 
-## Unreleased on `master` (SC-N87, D181 to D188)
+## Unreleased on `master` (SC-N88, D189 to D195)
+
+- **Registration board** gives up room to the prize legend: floor of one whole row, the legend does not shrink. At
+  1280x630 the player's page no longer scrolls, the legend stands whole and one "More below" shows (D189).
+- **Smaller:** one `Rect`/`meets` for the stage plans; one `quickTestShow` helper replaces 13 copies in the e2e specs.
+  The `sc` admin command line stays (D195).
+
+## SC-N87 (D181 to D188)
 
 - **Smaller:** the working rules are the kit's HANDBOOK with a short CLAUDE.md; settled documents moved to
   `docs/archive/`; knip findings cleared; `screens.css` split; `pnpm sheets` (contact sheets) removed.
 - **Start page** says "Loading…" while the current show is asked; the account delete form opens with its final fields.
 - **Command guard:** read-only chains, pipes and second lines pass (D185).
 - **Kit v0.67.0** (K218): "More below" is an overlay and a list shows whole rows with a half row under the sign (D188);
-  the game's calls lose `game`, `afterFonts` and `wholeRows`; the registration board declares `useLeastRows(2)`. At
-  1280x630 the player's registration board is 14 px taller than before and that page scrolls 5 px (a second "More below"
-  over the prize legend): a question for the owner.
+  the game's calls lose `game`, `afterFonts` and `wholeRows`; the registration board declared `useLeastRows(2)`
+  (SC-N88 changed it to 1, D189).
 - **Kit v0.66.11** (pins only).
 
 ## Unreleased on `master` (D171)
