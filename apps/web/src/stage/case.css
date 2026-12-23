@@ -26,10 +26,7 @@
   --cp-body: color-mix(in srgb, var(--sk-color-surface) 88%, var(--tint));
   --cp-edge: color-mix(in srgb, var(--sk-color-text) 35%, var(--sk-color-surface));
   --cp-metal: color-mix(in srgb, var(--sk-color-text) 55%, var(--sk-color-surface));
-  /* The art's own tones (no kit token fits): the lining's dark, the name's light, black for shades. */
-  --cp-dark: #15110d;
-  --cp-light: #fff8ee;
-  --cp-black: #000;
+  /* The art's own tones (`--cp-dark`, `--cp-light`, `--cp-black`): ./palette.css. */
   --cp-lining: color-mix(in srgb, var(--tint) 20%, var(--cp-dark));
   position: relative;
   display: block;

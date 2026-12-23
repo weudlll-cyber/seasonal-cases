@@ -37,6 +37,7 @@ import './stage/studioSet.css';
 import './stage/front.css';
 import './stage/case.css';
 import './stage/caseModels.css';
+import './stage/palette.css';
 import './stage/caseOpening.css';
 import './stage/glide.css';
 import './stage/stageParts.css';

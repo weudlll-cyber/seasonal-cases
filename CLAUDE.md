@@ -11,7 +11,7 @@ check may write, kit findings, security, hygiene. This file keeps only what is C
 
 - [docs/CONCEPT.md](docs/CONCEPT.md) governs what the show is; cite its sections. If it is silent, do not invent a
   rule: list the question under "needs the owner's word" in the report and in [docs/HANDOVER.md](docs/HANDOVER.md).
-- [docs/DECISIONS.md](docs/DECISIONS.md) holds the owner's decisions as dated facts (D1 to D159 in
+- [docs/DECISIONS.md](docs/DECISIONS.md) holds the owner's decisions as dated facts (D1 to D180 in
   [docs/archive/](docs/archive/DECISIONS-D1-D159.md); they still govern). Never quote the owner; do not reverse one
   without a task that says so.
 - Settings live in one catalogue (`packages/contracts`) with description, limits and a warning on delicate values;

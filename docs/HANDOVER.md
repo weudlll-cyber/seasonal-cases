@@ -8,7 +8,7 @@ chain is in [archive/HANDOVER-2026-12-22.md](archive/HANDOVER-2026-12-22.md) and
 
 A moderated community live show for the Seasonal Entertainment community: players claim numbered cases, the server
 seals an artifact into each case with a public commitment, and a moderator opens the cases: a click, then three steps
-(D19). [CONCEPT.md](CONCEPT.md) governs it; the owner's decisions are in [DECISIONS.md](DECISIONS.md) (D1 to D159 in the
+(D19). [CONCEPT.md](CONCEPT.md) governs it; the owner's decisions are in [DECISIONS.md](DECISIONS.md) (D1 to D180 in the
 archive).
 
 ## Where things stand (2026-12-22, SC-N87)
@@ -45,11 +45,10 @@ archive).
 
 - The pictures of the kit's review come from the development-mode test server with the kit's stand-in chat strip, not
   from a website-mode server (the demo show has no website-mode path); say if true website mode is wanted.
-- Colours without a kit token: the case materials (`caseModels.css`), the stage and studio sets (`stageSet.css`,
-  `studioSet.css`, `studio.css`), the lining and shades (`case.css`), the stage lights (`stage.css`), the gem
-  (`artifact.css`). The kit has season, text, surface and border tokens only; only `--sk-color-scrim` and
-  `--sk-color-surface` fit and replaced a literal each. Proposal: keep the art palettes as the game's own tokens, or ask
-  the kit for an art palette.
+- Colours without a kit token (cases' paint, stage and studio sets, lining, lights, gem) are the game's own palette, every
+  literal named once in `apps/web/src/stage/palette.css`. The kit has season, text, surface and border tokens only (they
+  flip with the theme, a suitcase's paint does not); only `--sk-color-scrim` and `--sk-color-surface` fit. Proposal: keep
+  it, or ask the kit for an art palette.
 - The development sign-in (name and role, no password) stays in development builds only (D63); production has the
   standalone accounts and the website's login. Say if it should go as well.
 - Older forks, each to be confirmed or changed: unticking "Auto" drops the waiting step at once; an opened case's symbol

@@ -5,28 +5,12 @@
  *
  * Responsibility: the stage follows the app's theme: a dark studio in dark mode, a light one in light
  *                 mode (`:root[data-theme='dark']`, as the kit sets it). The kit has no tokens for wall,
- *                 floor or velvet, so they are arena tokens here, each with a light and a dark value. A
+ *                 floor or velvet, so they are arena tokens (./palette.css), each with a light and a dark value. A
  *                 case stands on the stage without a table (D126): its stand is the picture's room (the
  *                 ratio less 0.12 widths, the closed case at its bottom, an opened lid's room over it) and
  *                 a soft shadow under it (./caseBox.ts `boxOf`).
  * Depends on:     @seasonal/kit/tokens.css, ./stage.css (`.stage`, `.case-token`), ./case.css (`--cw`)
  */
-
-.stage-screen {
-  --studio-wall: #efe6d4;
-  --studio-floor: #d8c7a8;
-  --studio-spot: #fffaf0;
-  --velvet: #8c2748;
-  --golden: #f2b630;
-}
-
-:root[data-theme='dark'] .stage-screen {
-  --studio-wall: #161b33;
-  --studio-floor: #0c0f20;
-  --studio-spot: #cfd8ff;
-  --velvet: #6b1d38;
-  --golden: #ffd466;
-}
 
 /* The case's stand: the picture's room, the closed case at its bottom, and the shadow's 0.06 widths
    under it. */
