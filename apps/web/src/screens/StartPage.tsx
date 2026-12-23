@@ -95,7 +95,6 @@ function ShowCard({ show }: { show: PublicShowView }) {
   const onStage = show.state === 'sealed' || show.state === 'live';
   return (
     <StartCard
-      game="cases"
       season={show.season}
       title={titleText(show)}
       icon={<BrandLogo emblemOnly />}
@@ -116,9 +115,8 @@ function ShowCard({ show }: { show: PublicShowView }) {
       }
       // One line, so the card needs no inner scroll on a low window (SC-N51): "12 cases · 3 prizes · 6 owners".
       facts={[factsLine(show)]}
-      // The card fits again when what it says changes (the picks come in while it is open) and once the fonts are in.
+      // The card fits again when what it says changes (the picks come in while it is open).
       signature={`${show.id}:${show.state}:${takenText(show)}:${titleText(show)}`}
-      fit={{ afterFonts: true }}
     />
   );
 }

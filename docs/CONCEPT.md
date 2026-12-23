@@ -380,7 +380,7 @@ ESLint, Prettier, lefthook. Layers as in Mini Games: `domain` (no I/O, no clock,
 injected ports) ← `application` ← `apps/server`; the client renders, the server decides.
 
 - **Kit:** `@seasonal/kit` pinned to one tag (v0.4.1 at bootstrap on 2026-11-21, v0.22.0 since 2026-11-25): tokens,
-  fonts, motion, theme, fit floors, `DockedScreen`, `ChatDock`, `BackLink`, `ThemeToggle`, website
+  fonts, motion, theme, fit floors, `DockedScreen`, `BackLink`, `ThemeToggle`, website
   sign-in helpers, chat embed, call slot. A game switches kit version only on the owner's word.
   Nothing the kit has is rebuilt in the game.
 - **Ports (local):** server **3970**; one client address **5470** for the game and `/admin`,
