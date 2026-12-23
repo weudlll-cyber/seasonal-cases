@@ -42,6 +42,8 @@ jobs:
     steps:
       # The ref the run was started for: master by the schedule, the chosen branch by hand.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Playwright browsers (Chromium, Firefox, WebKit)
         run: pnpm exec playwright install --with-deps chromium firefox webkit
@@ -66,6 +68,8 @@ jobs:
       SK_REVIEW_ONLY: 1280x630@1.5,1279x663@1.5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Playwright browser (Chromium)
         run: pnpm exec playwright install --with-deps chromium
@@ -87,4 +91,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/image

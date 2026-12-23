@@ -1,9 +1,11 @@
 # @file   .github/workflows/static.yml
-# @brief  Five static-analysis tools, nightly and by hand, report only (kit K165, docs/HANDBOOK.md
-#         "Check tiers", tier 3). Copied from the kit's docs/templates/static.yml.
+# @brief  Static-analysis tools, nightly and by hand, report only (kit K165, docs/HANDBOOK.md
+#         "Check tiers", tier 3). Copied from the kit's docs/templates/static.yml; the game adds
+#         gitleaks (history, redacted) and osv-scanner (SC-N88; knip has its own nightly run, knip.yml).
 #
 # Responsibility: zizmor and actionlint over the workflows, jscpd for copied code, Semgrep with its
-#                 default rules, dependency-cruiser with the game's .dependency-cruiser.cjs (from the
+#                 default, TypeScript, React, Node.js and secrets rules, gitleaks and osv-scanner,
+#                 dependency-cruiser with the game's .dependency-cruiser.cjs (from the
 #                 kit's docs/templates/dependency-cruiser.cjs). Each tool is its own job, pinned to an
 #                 exact version and installed for that run: no devDependency, no change to the
 #                 lockfile. A finding never fails a run (it goes to the run's summary); a job is red
@@ -84,8 +86,29 @@ jobs:
       # it exits 0 for findings.
       - name: Semgrep (report only)
         run: |
-          pipx run --spec semgrep==1.188.0 semgrep scan --config p/default --metrics off --quiet --exclude dist --exclude node_modules --text --output "$RUNNER_TEMP/semgrep.txt" .
+          pipx run --spec semgrep==1.188.0 semgrep scan --config p/default --config p/typescript --config p/react --config p/nodejs --config p/secrets --metrics off --quiet --exclude dist --exclude node_modules --text --output "$RUNNER_TEMP/semgrep.txt" .
           { echo '## Semgrep'; echo '```'; head -c 60000 "$RUNNER_TEMP/semgrep.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  # Secrets in the whole history (file and line only: --redact) and known advisories in the lockfile (OSV).
+  secrets-and-advisories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+      OSV_IMAGE: ghcr.io/google/osv-scanner:v2.7.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks (report only)
+        run: |
+          docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE" git /repo --redact --no-banner --exit-code 1 2>&1 | tee "$RUNNER_TEMP/gitleaks.txt" || true
+          { echo '## gitleaks'; echo '```'; head -c 60000 "$RUNNER_TEMP/gitleaks.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: osv-scanner (report only)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$OSV_IMAGE" scan source --lockfile pnpm-lock.yaml --format table 2>&1 | tee "$RUNNER_TEMP/osv.txt" || true
+          { echo '## osv-scanner'; echo '```'; head -c 60000 "$RUNNER_TEMP/osv.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   dependencies:
     runs-on: ubuntu-latest

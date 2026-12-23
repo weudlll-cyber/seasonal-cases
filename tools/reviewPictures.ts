@@ -49,7 +49,8 @@ function run(command: string, args: readonly string[], env: Record<string, strin
   const done = spawnSync(command, [...args], {
     cwd: ROOT,
     stdio: 'inherit',
-    // pnpm is a .cmd file on Windows.
+    // pnpm is a .cmd file on Windows; the arguments are this tool's own fixed lists, never input.
+    // nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true
     shell: process.platform === 'win32',
     env: { ...process.env, ...env },
   });
