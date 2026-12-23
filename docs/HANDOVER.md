@@ -24,9 +24,9 @@ archive).
   test in `apps/server/src/websiteRoutes.test.ts`).
 - **The last check at the owner's three windows** (SC-N87, kit v0.67.0, 54 pictures): no fault of Cases' own; what
   stays is the opened case's lid or art over the numbers behind it, the ceremony's prize pills over names, the boards'
-  scroll boxes (the played match lists them every night) and, new with the kit's overlay: the player's registration board
-  at 1280x630 is 14 px taller than before, so that page scrolls 5 px under a second "More below" over the prize legend
-  (needs the owner's word: accept, or give the board less).
+  scroll boxes (the played match lists them every night). The registration board's 14 px / second "More below" at
+  1280x630 is fixed (SC-N88, D189): one-row floor, the legend stands whole. The result page shows a "More below" over
+  little or nothing at 1280x630 and 1279x663 (kit finding, v0.67.1 is meant to cure it).
 
 ## What runs
 
@@ -47,12 +47,6 @@ archive).
 
 - The pictures of the kit's review come from the development-mode test server with the kit's stand-in chat strip, not
   from a website-mode server (the demo show has no website-mode path); say if true website mode is wanted.
-- Colours without a kit token (cases' paint, stage and studio sets, lining, lights, gem) are the game's own palette, every
-  literal named once in `apps/web/src/stage/palette.css`. The kit has season, text, surface and border tokens only (they
-  flip with the theme, a suitcase's paint does not); only `--sk-color-scrim` and `--sk-color-surface` fit. Proposal: keep
-  it, or ask the kit for an art palette.
-- The development sign-in (name and role, no password) stays in development builds only (D63); production has the
-  standalone accounts and the website's login. Say if it should go as well.
 - Older forks, each to be confirmed or changed: unticking "Auto" drops the waiting step at once; an opened case's symbol
   turns grey with its case; a revealed owner's plate takes at most two case places of width; a prize plaque's name stands
   on one line with an ellipsis; the screen reader hears the artifact at "Open" (D52), before it has risen.

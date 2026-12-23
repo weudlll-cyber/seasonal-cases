@@ -23,7 +23,7 @@ import { cpus } from 'node:os';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, OWN_PAGE, signInApi } from './helpers.js';
+import { direct, quickTestShow, signInApi } from './helpers.js';
 import { OWNER_WINDOWS, setWindow } from './windows.js';
 
 const OUT = process.env['SK_GLIDE_OUT'] ?? '';
@@ -189,11 +189,7 @@ test('the glide', async ({ page, browser }) => {
   if (size === undefined) throw new Error('no owner window');
   await setWindow(page, size);
   await signInApi(page.request, 'Mia', 'organiser');
-  const made = await page.request.post('/api/dev/quick-test', {
-    data: { cases: 30, winners: 3, labels: [], seed: 'sc-n32-30' },
-    ...OWN_PAGE,
-  });
-  expect(made.ok()).toBe(true);
+  await quickTestShow(page.request, { cases: 30, seed: 'sc-n32-30' });
   await page.goto('/show');
   await page.getByRole('button', { name: 'Begin' }).click();
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');

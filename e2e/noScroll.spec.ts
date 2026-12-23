@@ -14,7 +14,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { direct, signInApi, OWN_PAGE } from './helpers.js';
+import { direct, quickTestShow, signInApi } from './helpers.js';
 import { fitsOnDesktop, setWindow, WINDOWS } from './windows.js';
 
 // The windows where the kit promises a fit: its check sizes and the owner's from 1024x600 up (./windows.ts).
@@ -75,11 +75,7 @@ test('the PC stage never scrolls, idle, held, in flight and back (dock present)'
 }) => {
   test.setTimeout(600_000);
   await signInApi(page.request, 'Mia', 'organiser');
-  const made = await page.request.post('/api/dev/quick-test', {
-    data: { cases: 30, winners: 3, labels: [], seed: 'sc-n1-01' },
-    ...OWN_PAGE,
-  });
-  expect(made.ok()).toBe(true);
+  await quickTestShow(page.request, { cases: 30, seed: 'sc-n1-01' });
   await page.goto('/show');
   await page.getByRole('button', { name: 'Begin' }).click();
   // Each round selects another case: an opened case cannot be selected again (two themes times the PC windows

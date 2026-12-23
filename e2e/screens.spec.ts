@@ -40,6 +40,7 @@ import {
   deleteMailTo,
   openShow,
   quickTestSealing,
+  quickTestShow,
   signInApi,
   OWN_PAGE,
 } from './helpers.js';
@@ -268,11 +269,11 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
   await signInApi(page.request, 'Mia', 'organiser');
   const seed = 'sc-n1-01';
   const main = quickTestSealing(seed, 24, 3).get('prize-1');
-  const created = await page.request.post('/api/dev/quick-test', {
-    data: { cases: 24, winners: 3, labels: ['Golden Ticket', '', 'Signed Poster'], seed },
-    ...OWN_PAGE,
+  const id = await quickTestShow(page.request, {
+    cases: 24,
+    seed,
+    labels: ['Golden Ticket', '', 'Signed Poster'],
   });
-  const { id } = (await created.json()) as { id: string };
   await page.goto('/show');
   await expect(page.getByRole('button', { name: 'Begin' })).toBeVisible();
   await shoot(page, 'opening');

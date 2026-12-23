@@ -27,6 +27,7 @@ import {
   openMenu,
   openShow,
   quickTestSealing,
+  quickTestShow,
   signInApi,
   OWN_PAGE,
 } from './helpers.js';
@@ -47,13 +48,13 @@ const at =
 async function startShow(page: Page): Promise<string> {
   await page.setViewportSize({ width: 1280, height: 720 });
   await signInApi(page.request, 'Mia', 'organiser');
-  const created = await page.request.post('/api/dev/quick-test', {
-    data: { cases: 24, winners: 3, labels: ['Golden Ticket', '', 'Signed Poster'], seed: SEED },
-    ...OWN_PAGE,
+  const id = await quickTestShow(page.request, {
+    cases: 24,
+    seed: SEED,
+    labels: ['Golden Ticket', '', 'Signed Poster'],
   });
-  expect(created.ok()).toBe(true);
   await page.goto('/show');
-  return ((await created.json()) as { id: string }).id;
+  return id;
 }
 
 /** A fresh show driven to `step`. */

@@ -68,6 +68,20 @@ export async function openShow(request: APIRequestContext, cases: number, winner
   return id;
 }
 
+/** Creates a Quick Test show for the signed-in organiser (three winners unless told); returns its id. */
+export async function quickTestShow(
+  request: APIRequestContext,
+  setup: { cases: number; seed: string; winners?: number; labels?: string[] },
+): Promise<string> {
+  const { cases, seed, winners = 3, labels = [] } = setup;
+  const made = await request.post('/api/dev/quick-test', {
+    data: { cases, winners, labels, seed },
+    ...OWN_PAGE,
+  });
+  expect(made.ok()).toBe(true);
+  return ((await made.json()) as { id: string }).id;
+}
+
 /** Case number → sealed artifact id of a Quick Test with this seed and setup. */
 export function quickTestSealing(
   seed: string,

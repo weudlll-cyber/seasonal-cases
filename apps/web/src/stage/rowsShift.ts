@@ -24,7 +24,7 @@ import type { Block, Spot } from './spots.js';
 import { footOf, LID_HALF, type Box } from './caseBox.js';
 import { FRONT_FACE, frontShape, riseOf, type FrontParts, type FrontShape } from './frontBox.js';
 import { PC_LEVELS, plateLevels } from './plateLevels.js';
-import { platesFor } from './plates.js';
+import { meets, platesFor, type Rect } from './plates.js';
 import { spread } from './rowsShape.js';
 import { lowestOf, undersOf } from './rowsRoom.js';
 import { tagBeside, type TagBox } from './ownerTag.js';
@@ -60,17 +60,6 @@ const underFront = (parts: FrontParts): number => parts.meaning + 1.5 * parts.la
 
 /** The least room under the front case's column, px. */
 export const bottomLeast = (h: number): number => Math.max(4, 0.02 * h);
-
-/** A box another part must clear, px from the arena's top left. */
-interface Rect {
-  readonly x0: number;
-  readonly x1: number;
-  readonly y0: number;
-  readonly y1: number;
-}
-
-const meets = (a: Rect, b: Rect): boolean =>
-  a.x0 < b.x1 - 0.5 && b.x0 < a.x1 - 0.5 && a.y0 < b.y1 - 0.5 && b.y0 < a.y1 - 0.5;
 
 const blockRect = (b: Block, h: number): Rect => ({
   x0: b.x0,
