@@ -51,3 +51,14 @@ Settled decisions D1 to D159 are in [archive/DECISIONS-D1-D159.md](archive/DECIS
 - **D195 — The `sc` admin command line stays (owner, 2026-12-23).** `pnpm sc admin promote` and `reset-2fa` are the
   only way to make the first admin and to reset a locked-out account in a standalone install (D187).
   Code reduction goes on elsewhere.
+- **D196 — The four code-scanning alerts are dismissed as false positives (owner, 2026-12-23).** BACKLOG 154; each with
+  file:line and reason in `docs/archive/MORNING-SC-N90.md`.
+- **D197 — Dependabot alerts are on (owner, 2026-12-23).**
+- **D198 — pnpm `minimumReleaseAge` and `blockExoticSubdeps` are on (owner, 2026-12-23).** `pnpm-workspace.yaml`
+  (BACKLOG 156): a release is installed only when 3 days old, and no dependency of a dependency comes from a git URL or
+  a tarball link.
+- **D199 — A name on a registration card is never cut mid-letter (owner, 2026-12-23).** At the card's edge a long name
+  breaks onto the next line, or ends with "…" when the card has no room for another line; the card's height stays and the
+  first 10 characters always show.
+- **D200 — Two-factor accounts stay; no website-mode review pictures for now (owner, 2026-12-23).** Standalone
+  installation, D195.
