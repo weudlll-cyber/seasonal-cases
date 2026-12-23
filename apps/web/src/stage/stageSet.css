@@ -2,7 +2,7 @@
  * @file   apps/web/src/stage/stageSet.css
  * @brief  The colours of the PC stage set (./StageSet.tsx) in both themes, and its place under the cases.
  *
- * Responsibility: the set's tones are arena tokens (the kit has none for a stage): each has a light and a
+ * Responsibility: the set's tones are arena tokens (./palette.css; the kit has none for a stage): each has a light and a
  *                 dark value, calm enough that the cases, their numbers and the plates stay the clearest
  *                 things (the sweep checks the text over it). The screen and the pillars glow in
  *                 `--season-tint`, the show's season colour; the emblem keeps `--set-emblem`
@@ -11,30 +11,6 @@
  *                 `PhoneShelves`) take the same tones. Nothing here moves.
  * Depends on:     ./stage.css (`--season-tint`), ./studioSet.css (`--set-*` tokens), @seasonal/kit/tokens.css
  */
-
-.stage-screen {
-  --sg-level-back: #e2d3b6;
-  --sg-level-front: #cdb893;
-  --sg-bench-top: #efe3cb;
-  --sg-bench-face: #b08e62;
-  --sg-bench-end: #94744b;
-  --sg-panel: #7c5f3c;
-  --sg-shadow: #3c2c18;
-  --sg-skirting: #9c8a6b;
-  --sg-edge-light: #fffaf0;
-}
-
-:root[data-theme='dark'] .stage-screen {
-  --sg-level-back: #1b2247;
-  --sg-level-front: #121735;
-  --sg-bench-top: #2a3263;
-  --sg-bench-face: #161c3d;
-  --sg-bench-end: #10152f;
-  --sg-panel: #2f3870;
-  --sg-shadow: #000;
-  --sg-skirting: #39416d;
-  --sg-edge-light: #cfd8ff;
-}
 
 .stage-set {
   position: absolute;

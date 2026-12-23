@@ -1,0 +1,156 @@
+/**
+ * @file   apps/web/src/stage/palette.css
+ * @brief  The game's own palette: every literal colour of the stage, the studio and the cases, named once.
+ *
+ * Responsibility: the one place a colour value is written as a literal. These are art tones with no kit
+ *                 token (the kit has none for a wall of light, a stage bench, velvet, a suitcase or a gem's
+ *                 gloss; its tokens flip with the theme, a case's paint does not). Each variable has a light
+ *                 value and, where the studio follows the theme, a dark one
+ *                 (`:root[data-theme='dark']`). The other stage files read them with `var(--…)`; a colour
+ *                 that a kit token fits is not here. Loaded after ./case.css and ./caseModels.css, so a
+ *                 model's paint wins over the case's theme-derived defaults.
+ * Depends on:     nothing (declarations only)
+ */
+
+.artifact-gem {
+  --gem-gloss: color-mix(in srgb, #fff 85%, transparent);
+  --gem-shade: #000;
+}
+
+.stage-screen {
+  --stage-night: rgb(5 8 30);
+  --stage-dusk: rgb(92 58 24);
+  --stage-spot: rgb(255 248 220);
+  --studio-wall: #efe6d4;
+  --studio-floor: #d8c7a8;
+  --studio-spot: #fffaf0;
+  --velvet: #8c2748;
+  --golden: #f2b630;
+  --sg-level-back: #e2d3b6;
+  --sg-level-front: #cdb893;
+  --sg-bench-top: #efe3cb;
+  --sg-bench-face: #b08e62;
+  --sg-bench-end: #94744b;
+  --sg-panel: #7c5f3c;
+  --sg-shadow: #3c2c18;
+  --sg-skirting: #9c8a6b;
+  --sg-edge-light: #fffaf0;
+  --set-wall-top: #e6dcc8;
+  --set-wall-bottom: #f3ecdd;
+  --set-floor-top: #d9c9aa;
+  --set-floor-bottom: #bfae8f;
+  --set-truss: #8d8472;
+  --set-truss-line: #f7f1e4;
+  --set-lamp: #4d473d;
+  --set-lens: #fffaf0;
+  --set-beam: #fffaf0;
+  --set-edge: #7a6e58;
+  --set-side: #6f6450;
+  --set-screen-base: #fbf6ea;
+  --set-bezel: #8d8472;
+}
+
+:root[data-theme='dark'] .stage-screen {
+  --studio-wall: #161b33;
+  --studio-floor: #0c0f20;
+  --studio-spot: #cfd8ff;
+  --velvet: #6b1d38;
+  --golden: #ffd466;
+  --sg-level-back: #1b2247;
+  --sg-level-front: #121735;
+  --sg-bench-top: #2a3263;
+  --sg-bench-face: #161c3d;
+  --sg-bench-end: #10152f;
+  --sg-panel: #2f3870;
+  --sg-shadow: #000;
+  --sg-skirting: #39416d;
+  --sg-edge-light: #cfd8ff;
+  --set-wall-top: #0b0f22;
+  --set-wall-bottom: #1a2142;
+  --set-floor-top: #121833;
+  --set-floor-bottom: #070a18;
+  --set-truss: #4a5272;
+  --set-truss-line: #8c97c4;
+  --set-lamp: #20263f;
+  --set-lens: #e9eeff;
+  --set-beam: #cfd8ff;
+  --set-edge: #050713;
+  --set-gloss: #aab6ff;
+  --set-side: #02030a;
+  --set-screen-base: #0d1330;
+  --set-bezel: #4a5272;
+}
+
+.case-picture {
+  --cp-dark: #15110d;
+  --cp-light: #fff8ee;
+  --cp-black: #000;
+  --cp-paper: #fff8ee;
+  --cp-ink: #15110d;
+}
+
+.model-0 {
+  --cp-body: #aeb6bd;
+  --cp-edge: #5d666e;
+  --cp-metal: #3e454b;
+}
+
+.model-1 {
+  --cp-body: #8a5a34;
+  --cp-edge: #4a2f19;
+  --cp-metal: #d2a85a;
+  --cp-mark: #4a2f19;
+}
+
+.model-2 {
+  --cp-body: #c8362e;
+  --cp-edge: #6b1713;
+  --cp-metal: #d8d8d8;
+}
+
+.model-3 {
+  --cp-body: #25272b;
+  --cp-edge: #0c0d0f;
+  --cp-metal: #c9a24e;
+  --cp-mark: #6d7078;
+}
+
+.model-4 {
+  --cp-body: #2fb3a8;
+  --cp-edge: #14625b;
+  --cp-metal: #e4e9e8;
+}
+
+.model-5 {
+  --cp-body: #b48a55;
+  --cp-edge: #5a3d1c;
+  --cp-metal: #8c6a2c;
+  --cp-mark: #6a4a26;
+}
+
+.model-6 {
+  --cp-body: #2b4a7a;
+  --cp-edge: #14243d;
+  --cp-metal: #b9c3d2;
+  --cp-mark: #d9d2c0;
+}
+
+.model-7 {
+  --cp-body: #e4b02c;
+  --cp-edge: #7a5a0a;
+  --cp-metal: #5b5448;
+}
+
+.model-8 {
+  --cp-body: #3d6b47;
+  --cp-edge: #1b3322;
+  --cp-metal: #c9b27a;
+  --cp-mark: #26442d;
+}
+
+.model-9 {
+  --cp-body: #e48aa0;
+  --cp-edge: #8a3a52;
+  --cp-metal: #f3e6c4;
+  --cp-mark: #fff2d8;
+}

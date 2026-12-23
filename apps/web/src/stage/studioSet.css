@@ -2,7 +2,7 @@
  * @file   apps/web/src/stage/studioSet.css
  * @brief  The colours of the studio set (./StudioSet.tsx) in both themes, and its place under the cases.
  *
- * Responsibility: the set's tones are arena tokens (the kit has none for a wall of light): each has a
+ * Responsibility: the set's tones are arena tokens (./palette.css; the kit has none for a wall of light): each has a
  *                 light and a dark value, calm enough that the cases, their numbers and the plates stay
  *                 the clearest things (the sweep checks the text over it). The one studio screen glows in
  *                 `--season-tint`, the show's season colour; the side walls are darker, the beams soft, the
@@ -11,44 +11,17 @@
  */
 
 .stage-screen {
-  --set-wall-top: #e6dcc8;
-  --set-wall-bottom: #f3ecdd;
-  --set-floor-top: #d9c9aa;
-  --set-floor-bottom: #bfae8f;
-  --set-truss: #8d8472;
-  --set-truss-line: #f7f1e4;
-  --set-lamp: #4d473d;
-  --set-lens: #fffaf0;
-  --set-beam: #fffaf0;
-  --set-edge: #7a6e58;
   --set-gloss: var(--sk-color-surface);
-  --set-side: #6f6450;
-  --set-screen-base: #fbf6ea;
   --set-screen-glow: 30%;
   --set-screen-halo: 38%;
-  --set-bezel: #8d8472;
   /* The emblem on the screen is drawn at this opacity in both themes (D122, owner decision of 2026-12-06): a faint
      watermark, so the cases, numbers and plates stay clearly in front. The only place the value lives. */
   --set-emblem: 0.15;
 }
 
 :root[data-theme='dark'] .stage-screen {
-  --set-wall-top: #0b0f22;
-  --set-wall-bottom: #1a2142;
-  --set-floor-top: #121833;
-  --set-floor-bottom: #070a18;
-  --set-truss: #4a5272;
-  --set-truss-line: #8c97c4;
-  --set-lamp: #20263f;
-  --set-lens: #e9eeff;
-  --set-beam: #cfd8ff;
-  --set-edge: #050713;
-  --set-gloss: #aab6ff;
-  --set-side: #02030a;
-  --set-screen-base: #0d1330;
   --set-screen-glow: 42%;
   --set-screen-halo: 36%;
-  --set-bezel: #4a5272;
 }
 
 .studio-set {
