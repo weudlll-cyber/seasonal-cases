@@ -123,6 +123,8 @@ button.board-case-body:hover {
 }
 
 .artifact-table {
+  /* The prize legend stands whole: the cases box above it gives up room, never the legend (D189). */
+  flex: none;
   padding: var(--sk-space-1) var(--sk-space-2);
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);

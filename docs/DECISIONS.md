@@ -34,3 +34,17 @@ Settled decisions D1 to D159 are in [archive/DECISIONS-D1-D159.md](archive/DECIS
   a development build (D63).
 - **D188 — Lists show whole rows (owner, 2026-12-22, with kit v0.67.0).** A list's minimum rows show whole; a half
   row under "More below" is allowed; headings are never cut.
+- **D189 — The registration page stands without scrolling (owner, 2026-12-23).** For a player at 1280x630 the prize
+  legend stands whole under the cases board and the screen shows one "More below" at most. The board gives up room
+  (one whole row at least, the rest under its own "More below"); the legend does not
+  (`apps/web/src/board/RegistrationBoard.tsx`, `board.css`).
+- **D190 — The art palette stays Cases' own file (owner, 2026-12-23).** `apps/web/src/stage/palette.css`; the kit has
+  no art palette.
+- **D191 — The development sign-in stays in development builds only (owner, 2026-12-23).**
+- **D192 — Code reduction happens before the owner's test (owner, 2026-12-23).** The owner tests after the complete
+  audit (D182 stands).
+- **D193 — Half rows apply to lists only (owner, 2026-12-23).** The stage with its cases is always shown whole.
+- **D194 — Pictures per removal batch (owner, 2026-12-23).** One baseline of the review pictures at 1280x630@1.5 and
+  1279x663@1.5 before the first batch. After a batch only the screens whose code it touched are taken again, at the
+  same two windows, and compared with the baseline; a batch that touches no screen code gets none. A batch that made
+  a picture worse is reverted. The final check at the three windows stays once at the end.
