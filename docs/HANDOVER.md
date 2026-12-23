@@ -13,18 +13,20 @@ archive).
 
 ## Where things stand (2026-12-22, SC-N87)
 
-- **Everything is on `master`** (D183): version `1.3.0`, kit v0.66.11 (kit v0.67.0 follows when released). The owner
-  tests master. The server changes only when the owner runs his update.
-- **Kit:** `pnpm kit:check`: pinned v0.66.11. The kit reviews its releases in Cases on `master` (HOW-TO-CHECK "Review
+- **Everything is on `master`** (D183): version `1.3.0`, kit v0.67.0. The owner tests master. The server changes only
+  when the owner runs his update.
+- **Kit:** `pnpm kit:check`: pinned v0.67.0. The kit reviews its releases in Cases on `master` (HOW-TO-CHECK "Review
   pictures"); an adoption has no test of its own (D180).
 - **SC-N87 (night of 2026-12-22):** `fix/sc-n67` merged (PR #24); the project made smaller (D182): settled documents in
   `docs/archive/`, a short CLAUDE.md, `HOW-TO-CHECK` commands only, `OPEN.md` gone; knip findings cleared, `screens.css`
   split, the start page says "Loading…", the account delete form opens with its final fields; read-only chains pass the
   command guard (D185). Standalone accounts stay; embedded in the website only the website's login is reachable (D187,
   test in `apps/server/src/websiteRoutes.test.ts`).
-- **The last check at the owner's three windows** (SC-N85, kit v0.66.10): no fault of Cases' own; what stays is the
-  opened case's lid or art over the numbers behind it, the ceremony's prize pills over names, the boards' scroll boxes
-  (the played match lists them every night) and, from the kit, a small band above "More below" on the result screen.
+- **The last check at the owner's three windows** (SC-N87, kit v0.67.0, 54 pictures): no fault of Cases' own; what
+  stays is the opened case's lid or art over the numbers behind it, the ceremony's prize pills over names, the boards'
+  scroll boxes (the played match lists them every night) and, new with the kit's overlay: the player's registration board
+  at 1280x630 is 14 px taller than before, so that page scrolls 5 px under a second "More below" over the prize legend
+  (needs the owner's word: accept, or give the board less).
 
 ## What runs
 

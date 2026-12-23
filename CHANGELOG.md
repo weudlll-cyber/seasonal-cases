@@ -9,6 +9,10 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
   `docs/archive/`; knip findings cleared; `screens.css` split; `pnpm sheets` (contact sheets) removed.
 - **Start page** says "Loading…" while the current show is asked; the account delete form opens with its final fields.
 - **Command guard:** read-only chains, pipes and second lines pass (D185).
+- **Kit v0.67.0** (K218): "More below" is an overlay and a list shows whole rows with a half row under the sign (D188);
+  the game's calls lose `game`, `afterFonts` and `wholeRows`; the registration board declares `useLeastRows(2)`. At
+  1280x630 the player's registration board is 14 px taller than before and that page scrolls 5 px (a second "More below"
+  over the prize legend): a question for the owner.
 - **Kit v0.66.11** (pins only).
 
 ## Unreleased on `master` (D171)
