@@ -45,14 +45,15 @@ export const PLATE_TOP = 3;
 const NAME_TIMES = 3.2;
 const GROW_PLAY = 4;
 
-interface Rect {
+/** A box another part must clear, px from the arena's top left. */
+export interface Rect {
   readonly x0: number;
   readonly x1: number;
   readonly y0: number;
   readonly y1: number;
 }
 
-const meets = (a: Rect, b: Rect): boolean =>
+export const meets = (a: Rect, b: Rect): boolean =>
   a.x0 < b.x1 - 0.5 && b.x0 < a.x1 - 0.5 && a.y0 < b.y1 - 0.5 && b.y0 < a.y1 - 0.5;
 
 /** What every plate has to keep clear of: the arena's walls and the parts the front case takes. */

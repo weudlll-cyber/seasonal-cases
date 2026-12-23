@@ -19,7 +19,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, signInApi, OWN_PAGE } from './helpers.js';
+import { direct, quickTestShow, signInApi } from './helpers.js';
 import { setWindow, WINDOWS } from './windows.js';
 
 const RECORD = process.env['SK_OVERLAP_RECORD'] ?? '';
@@ -144,11 +144,7 @@ async function bringToFront(page: Page, n: number): Promise<void> {
 async function startShow(page: Page, cases: number): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 720 });
   await signInApi(page.request, 'Mia', 'organiser');
-  const created = await page.request.post('/api/dev/quick-test', {
-    data: { cases, winners: 3, labels: [], seed: SEED },
-    ...OWN_PAGE,
-  });
-  expect(created.ok()).toBe(true);
+  await quickTestShow(page.request, { cases, seed: SEED });
   await page.goto('/show');
   await page.getByRole('button', { name: 'Begin' }).click();
 }

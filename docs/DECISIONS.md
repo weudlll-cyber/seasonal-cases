@@ -48,3 +48,6 @@ Settled decisions D1 to D159 are in [archive/DECISIONS-D1-D159.md](archive/DECIS
   1279x663@1.5 before the first batch. After a batch only the screens whose code it touched are taken again, at the
   same two windows, and compared with the baseline; a batch that touches no screen code gets none. A batch that made
   a picture worse is reverted. The final check at the three windows stays once at the end.
+- **D195 — The `sc` admin command line stays (owner, 2026-12-23).** `pnpm sc admin promote` and `reset-2fa` are the
+  only way to make the first admin and to reset a locked-out account in a standalone install (D187).
+  Code reduction goes on elsewhere.

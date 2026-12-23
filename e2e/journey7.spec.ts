@@ -14,7 +14,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, endEarly, signInApi, signIn, OWN_PAGE } from './helpers.js';
+import { direct, endEarly, quickTestShow, signInApi, signIn } from './helpers.js';
 
 const SEED = 'sc-n1-01';
 const TAKE = 'Take over the direction';
@@ -30,11 +30,7 @@ test('an organiser takes the direction over; the former holder loses the bar', a
   browser,
 }) => {
   await signInApi(page.request, 'Mia', 'organiser');
-  const created = await page.request.post('/api/dev/quick-test', {
-    data: { cases: 12, winners: 3, labels: [], seed: SEED },
-    ...OWN_PAGE,
-  });
-  expect(created.ok()).toBe(true);
+  await quickTestShow(page.request, { cases: 12, seed: SEED });
   await page.goto('/show');
   await page.getByRole('button', { name: 'Begin' }).click();
   await direct(page, (bar) => expect(bar).toBeVisible());

@@ -12,7 +12,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, signInApi, OWN_PAGE } from './helpers.js';
+import { direct, quickTestShow, signInApi } from './helpers.js';
 import { setRootFont, setWindow } from './windows.js';
 
 // A plaque is never narrower than this many px: the body's border and padding, the dot and one letter at 16 px.
@@ -98,11 +98,7 @@ test('the phone prize row keeps its numbers at both phone windows and both fonts
 }) => {
   test.setTimeout(400_000);
   await signInApi(page.request, 'Mia', 'organiser');
-  const made = await page.request.post('/api/dev/quick-test', {
-    data: { cases: 30, winners: 3, labels: [], seed: 'sc-n32-30' },
-    ...OWN_PAGE,
-  });
-  expect(made.ok()).toBe(true);
+  await quickTestShow(page.request, { cases: 30, seed: 'sc-n32-30' });
   await page.goto('/show');
   await page.getByRole('button', { name: 'Begin' }).click();
   await expectHolds(page, 'idle');
