@@ -60,7 +60,7 @@ export function Lobby({ current }: { current: PublicShowView | null }) {
   return (
     <section className="sk-panel lobby" aria-label="All shows" ref={floor}>
       <h2>All shows</h2>
-      <ScrollBox className="lobby-scroll" boxRef={listBox} wholeRows>
+      <ScrollBox className="lobby-scroll" boxRef={listBox}>
         <ul className="lobby-list">
           {shows.map((s) => (
             <li key={s.id}>

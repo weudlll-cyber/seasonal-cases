@@ -11,7 +11,13 @@
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./ArtifactTable.js,
  *                 ../lib/PlayerFigure.js, ../stage/ownerRule.js
  */
-import { ScrollBox, StepBadges, useFitScale, useScrollTabStop } from '@seasonal/kit/react';
+import {
+  ScrollBox,
+  StepBadges,
+  useFitScale,
+  useLeastRows,
+  useScrollTabStop,
+} from '@seasonal/kit/react';
 import {
   ownerText,
   type BoardCase,
@@ -158,16 +164,18 @@ export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardP
   // The cases scroll inside their own box with the kit's "More below" sign; the box is a named Tab stop
   // while it scrolls (D137).
   const casesBox = useScrollTabStop(undefined, 'Cases');
-  const fitRef = useFitScale<HTMLElement>('cases', `${show.id}:${String(show.caseCount)}`, true, {
-    afterFonts: true,
-  });
+  const fitRef = useFitScale<HTMLElement>(`${show.id}:${String(show.caseCount)}`, true);
+  const floor = useLeastRows(2);
   const standings = new Map(personal?.standings.map((s) => [s.number, s.standing]) ?? []);
   const entries: Entry[] = show.board ?? owners(show, me);
   return (
     <section
       className="board-screen"
       data-sk-game="cases"
-      ref={fitRef}
+      ref={(el) => {
+        fitRef.current = el;
+        return floor(el);
+      }}
       aria-label="Registration board"
     >
       <header className="board-head" data-sk-fit-fixed>
@@ -181,7 +189,7 @@ export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardP
       </header>
       {/* Not a fixed part of the fit: the cases scroll in their own box, which takes what the head and the
           table leave, and what it holds beyond its box is no overflow of the screen. */}
-      <ScrollBox className="board-scroll" boxRef={casesBox} wholeRows>
+      <ScrollBox className="board-scroll" boxRef={casesBox}>
         <ol className="board-grid">
           {entries.map((entry) => (
             <BoardCaseCard

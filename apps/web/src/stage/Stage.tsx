@@ -10,7 +10,7 @@
  *                 direction holder gets the bar, "Begin" and clickable cases (once begun). The
  *                 screen scales down evenly where there is no room and never grows (D145) (the kit's `useFitScale`, the
  *                 cases' floors of `data-sk-game="cases"`, fitted again once the show font has
- *                 loaded: `afterFonts`) and takes the box the docked screen leaves it (D7, D138); the cases sit in a named area ("Cases"). On a phone the rows scroll
+ *                 loaded, which the kit always does) and takes the box the docked screen leaves it (D7, D138); the cases sit in a named area ("Cases"). On a phone the rows scroll
  *                 down with the screen and the front case with the owner's badge stands over them in
  *                 the part in sight (D126). On a phone the bar lives in the direction panel of the show's row above the stage
  *                 (`barInline`, ../shell/FocusBar.tsx, D110). An organiser or admin who does not
@@ -139,10 +139,7 @@ function holderActions(show: PublicShowView, isHolder: boolean, direct: Direct) 
  * organiser's.
  */
 function useStageFit(caseCount: number, step: string) {
-  return useFitScale<HTMLElement>('cases', `${String(caseCount)}:${step}`, true, {
-    afterFonts: true,
-    grow: false,
-  });
+  return useFitScale<HTMLElement>(`${String(caseCount)}:${step}`, true, { grow: false });
 }
 
 /** Every case on the half circle of the arena, in its named scroll area; the holder's click selects one. */
