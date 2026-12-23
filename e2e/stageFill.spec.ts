@@ -16,7 +16,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
-import { direct, signInApi, OWN_PAGE } from './helpers.js';
+import { direct, quickTestShow, signInApi } from './helpers.js';
 import { planSettled } from './stageReads.js';
 import { setWindow, type GameWindow } from './windows.js';
 
@@ -37,11 +37,7 @@ const SHOWS = [
 /** A Quick Test show on the organiser's stage with every case opened and its owner shown. */
 async function fullShow(page: Page, show: (typeof SHOWS)[number]): Promise<void> {
   await setWindow(page, { width: 1280, height: 720, scale: 1 });
-  const made = await page.request.post('/api/dev/quick-test', {
-    data: { cases: show.cases, winners: 3, labels: [], seed: show.seed },
-    ...OWN_PAGE,
-  });
-  expect(made.ok()).toBe(true);
+  await quickTestShow(page.request, { cases: show.cases, seed: show.seed });
   await page.goto('/show');
   await page.getByRole('button', { name: 'Begin' }).click();
   const stage = page.locator('.stage-screen');

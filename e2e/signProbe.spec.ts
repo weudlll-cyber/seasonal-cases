@@ -19,7 +19,7 @@ import { appendFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { probe } from '@seasonal/kit/testing';
 
-import { direct, endEarly, openShow, signInApi, OWN_PAGE } from './helpers.js';
+import { direct, endEarly, openShow, quickTestShow, signInApi, OWN_PAGE } from './helpers.js';
 import { setRootFont, setWindow, WINDOWS } from './windows.js';
 
 const OUT = process.env['SK_PROBE_OUT'] ?? '';
@@ -149,11 +149,7 @@ test('"More below" is clean on every screen that scrolls (kit v0.60.4 gate)', as
     await expect(who.page.locator('.lobby-scroll')).toBeVisible();
     await walk(who.page, `${name} registration`);
   }
-  const made = await org.context.request.post('/api/dev/quick-test', {
-    data: { cases: 30, winners: 3, labels: [], seed: 'sc-n32-30' },
-    ...OWN_PAGE,
-  });
-  expect(made.ok()).toBe(true);
+  await quickTestShow(org.context.request, { cases: 30, seed: 'sc-n32-30' });
   await org.page.goto('/');
   await expect(org.page.getByRole('link', { name: 'Go to the stage' })).toBeVisible();
   await walk(org.page, 'start organiser live');

@@ -19,7 +19,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { direct, signInApi, OWN_PAGE } from './helpers.js';
+import { direct, quickTestShow, signInApi } from './helpers.js';
 import { setWindow, WINDOWS } from './windows.js';
 
 const NAME = process.env['SK_MEASURE_NAME'] ?? 'n31-measure';
@@ -199,11 +199,7 @@ async function frames(page: Page, ms: number, jumps: boolean) {
 
 async function startShow(page: Page, cases: number): Promise<void> {
   await signInApi(page.request, 'Mia', 'organiser');
-  const created = await page.request.post('/api/dev/quick-test', {
-    data: { cases, winners: 3, labels: [], seed: SEED },
-    ...OWN_PAGE,
-  });
-  expect(created.ok()).toBe(true);
+  await quickTestShow(page.request, { cases, seed: SEED });
   await page.goto('/show');
   await page.getByRole('button', { name: 'Begin' }).click();
 }

@@ -165,7 +165,8 @@ export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardP
   // while it scrolls (D137).
   const casesBox = useScrollTabStop(undefined, 'Cases');
   const fitRef = useFitScale<HTMLElement>(`${show.id}:${String(show.caseCount)}`, true);
-  const floor = useLeastRows(2);
+  // One whole row at least: the box gives up room to the prize legend, the rest sits under its own "More below" (D189).
+  const floor = useLeastRows(1);
   const standings = new Map(personal?.standings.map((s) => [s.number, s.standing]) ?? []);
   const entries: Entry[] = show.board ?? owners(show, me);
   return (
