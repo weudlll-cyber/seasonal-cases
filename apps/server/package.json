@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@fastify/cookie": "11.1.5",
+    "@fastify/cookie": "11.1.6",
     "@fastify/static": "11.0.0",
     "@node-rs/argon2": "2.2.2",
     "@sc/application": "workspace:*",
@@ -21,8 +21,8 @@
     "@sc/domain": "workspace:*",
     "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.67.0",
     "@zxcvbn-ts/language-common": "4.2.0",
-    "fastify": "5.12.9",
-    "nodemailer": "10.6.6",
+    "fastify": "5.12.10",
+    "nodemailer": "10.6.8",
     "pg": "8.23.1",
     "socket.io": "4.8.4",
     "tsx": "4.23.16",

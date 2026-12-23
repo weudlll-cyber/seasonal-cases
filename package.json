@@ -4,7 +4,7 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.30.1",
   "seasonalKit": {
     "game": "cases",
     "port": 5480,
@@ -38,7 +38,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@sc/application": "workspace:*",
     "@sc/domain": "workspace:*",
     "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.67.0",
@@ -48,13 +48,13 @@
     "eslint-config-prettier": "10.2.0",
     "eslint-import-resolver-typescript": "4.4.6",
     "eslint-plugin-boundaries": "7.4.5",
-    "knip": "6.55.0",
-    "lefthook": "2.3.2",
-    "prettier": "3.10.2",
+    "knip": "6.57.0",
+    "lefthook": "2.3.3",
+    "prettier": "3.10.3",
     "tsx": "4.23.16",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.75.0",
-    "vite": "8.4.2",
+    "typescript-eslint": "8.76.0",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   }
 }

@@ -82,7 +82,7 @@ services:
 
   postgres:
     # Docker Hub unless SC_PG_REGISTRY names a mirror (D175; renovate.json follows this line).
-    image: ${SC_PG_REGISTRY:-docker.io/library}/postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    image: ${SC_PG_REGISTRY:-docker.io/library}/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     # The hardening of the kit's OPERATIONS.md: the four capabilities are what the image needs to
     # start (apps/server/src/compose.test.ts holds the file to it).
     read_only: true
