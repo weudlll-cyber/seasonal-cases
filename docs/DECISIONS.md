@@ -62,3 +62,5 @@ Settled decisions D1 to D159 are in [archive/DECISIONS-D1-D159.md](archive/DECIS
   first 10 characters always show.
 - **D200 — Two-factor accounts stay; no website-mode review pictures for now (owner, 2026-12-23).** Standalone
   installation, D195.
+- **D201 — A code-scanning alert that reads as a false positive is dismissed by CC after the owner's yes (owner, 2026-12-23).** A new alert goes into the morning sheet with file:line and reason; after the owner's yes CC dismisses it as a false positive with that reason as the comment. CodeQL's queries stay as they are. The command is in HOW-TO-CHECK; `.claude/settings.json` allows `gh api` on `code-scanning/alerts` only.
+- **D202 — Read-only allow rules for Dependabot and secret-scanning alerts (owner, 2026-12-23).** `.claude/settings.json` allows `gh api` on `dependabot/alerts` and `secret-scanning/alerts`, path first; both are read only, never PATCHed. The nightly static-analysis run stays as it is; no new workflow.
