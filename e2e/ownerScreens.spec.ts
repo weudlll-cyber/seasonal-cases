@@ -9,7 +9,8 @@
  *                 1280x630 and 1279x663 at 150 % and at 390x844. Does nothing unless `SK_SHOTS`
  *                 names the folder. It asserts nothing about the pictures: they are looked at.
  *                 `SK_COUNT` makes the show smaller than 30 cases; `SK_BOXES` (a comma list of CSS
- *                 selectors) prints, per picture, each one's top, height, scroll height and client height.
+ *                 selectors) prints, per picture, each one's top, height, scroll height, client height, scroll
+ *                 width and client width.
  *                 `SK_WINDOW` (a comma list of window names) takes only those: the small test (D174). The
  *                 server's build badge (`/healthz`) is written to `badge.json` in `SK_SHOTS` (K178).
  * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./ports.ts, ./windows.ts, apps/server/src/demoShow.ts
@@ -48,7 +49,14 @@ async function shoot(page: Page, screen: string): Promise<void> {
         const el = document.querySelector(s);
         if (el === null) return null;
         const b = el.getBoundingClientRect();
-        return [Math.round(b.y), Math.round(b.height), el.scrollHeight, el.clientHeight];
+        return [
+          Math.round(b.y),
+          Math.round(b.height),
+          el.scrollHeight,
+          el.clientHeight,
+          el.scrollWidth,
+          el.clientWidth,
+        ];
       }, sel);
       console.log('BOX', screen, size.name, sel, JSON.stringify(r));
     }
