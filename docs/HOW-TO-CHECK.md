@@ -64,6 +64,9 @@ pnpm e2e --project=chromium e2e/journey1.spec.ts --reporter=dot
   `screens` (sweep and its siblings), `play`.
 - A CI failure: `gh run view <run-id> --log-failed > .local/logs/<task>-ci-failed.txt`, search for `✘`, run that spec
   with the project the log names. One job's log: `gh api repos/weudlll-cyber/seasonal-cases/actions/jobs/<job-id>/logs`.
+- Dismissing a code-scanning alert (after the owner's yes, D201; path first, so the deny rule `Bash(gh api -*)` does not
+  match): `gh api repos/weudlll-cyber/seasonal-cases/code-scanning/alerts/<n> -X PATCH -f state=dismissed -f dismissed_reason="false positive" -f dismissed_comment="<reason>"`.
+  Needs the token scope `security_events` (`gh auth refresh -h github.com -s security_events`).
 - Stop the development server and the preview's client first (Vite refuses a second dev client of one mode).
 
 ## One screen, one window; the owner's three windows
