@@ -11,11 +11,15 @@ seals an artifact into each case with a public commitment, and a moderator opens
 (D19). [CONCEPT.md](CONCEPT.md) governs it; the owner's decisions are in [DECISIONS.md](DECISIONS.md) (D1 to D180 in the
 archive).
 
-## Where things stand (2026-12-22, SC-N87)
+## Where things stand (2026-12-23, SC-N90)
 
-- **Everything is on `master`** (D183): version `1.3.0`, kit v0.67.0. The owner tests master. The server changes only
+- **SC-N90:** kit v0.67.1 adopted (the result page's "More below" is correct); pnpm `minimumReleaseAge` and `blockExoticSubdeps` on (D198). The four code-scanning alerts are still open (no `security_events` scope, BACKLOG 154); Dependabot alerts still off (the command is blocked, BACKLOG 155). Details: [archive/MORNING-SC-N90.md](archive/MORNING-SC-N90.md).
+
+### Earlier (2026-12-22, SC-N87)
+
+- **Everything is on `master`** (D183): version `1.3.0`, kit v0.67.1. The owner tests master. The server changes only
   when the owner runs his update.
-- **Kit:** `pnpm kit:check`: pinned v0.67.0. The kit reviews its releases in Cases on `master` (HOW-TO-CHECK "Review
+- **Kit:** `pnpm kit:check`: pinned v0.67.1. The kit reviews its releases in Cases on `master` (HOW-TO-CHECK "Review
   pictures"); an adoption has no test of its own (D180).
 - **SC-N87 (night of 2026-12-22):** `fix/sc-n67` merged (PR #24); the project made smaller (D182): settled documents in
   `docs/archive/`, a short CLAUDE.md, `HOW-TO-CHECK` commands only, `OPEN.md` gone; knip findings cleared, `screens.css`

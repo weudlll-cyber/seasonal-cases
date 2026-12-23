@@ -3,7 +3,13 @@
 What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/archive/CHANGELOG-1.3.md) (1.3.0, SC-N67),
 [docs/archive/CHANGELOG-1.2.md](docs/archive/CHANGELOG-1.2.md).
 
-## Unreleased on `master` (SC-N88, D189 to D195)
+## Unreleased on `master` (SC-N90, D196 to D200)
+
+- **pnpm** refuses releases younger than 3 days (`minimumReleaseAge`) and exotic sub-dependencies (`blockExoticSubdeps`) (D198).
+- **Kit v0.67.1** (K219 to K222, pins only): "More below" on the result screens is correct; the `SK_BOXES` print now also gives scroll and client width.
+- **Registration names:** measured, the card clips nothing; the cut look is the demo data (names sliced at 32 letters).
+
+## SC-N88 (D189 to D195)
 
 - **Registration board** gives up room to the prize legend: floor of one whole row, the legend does not shrink. At
   1280x630 the player's page no longer scrolls, the legend stands whole and one "More below" shows (D189).
