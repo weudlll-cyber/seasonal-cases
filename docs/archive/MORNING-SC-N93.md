@@ -26,12 +26,11 @@
   > Seasonal Cases, chromium-mobile (Pixel 7, 412x839), screen `/show` (the stage, opening, 12 cases, 3 prizes), branch
   > fix/sc-n93 (master beba843), kit v0.67.1 (nightly Browsers 2026-12-24) and v0.67.5 (local, same result). The phone stage
   > never settles: Playwright's click on "Begin" waits 90 s ("element is not stable"); two screencast frames 32 ms apart
-  > show two layouts; the main thread stops answering `page.evaluate`. A debugger pause lands in `fitFollow.ts` `mutated`
-  >
-  > > `changed` > `bounded` > `atOnce` > `fit` > `once` > fit `settle` > `search` > `probe` over and over, also in
-  > > `watchDrawingBox` `flushSync`. The bound on echoes (`MAX_OWN` 3 within `OWN_MS` 1000 ms) does not stop it when each
-  > > fitting takes longer than a second. The Cases side writes no style property at that rate. No workaround in Cases.
-  > > Journey 7 of Cases (`e2e/journey7.spec.ts`) reproduces it.
+  > show two layouts; the main thread stops answering `page.evaluate`. A debugger pause lands in `fitFollow.ts` `mutated`,
+  > `changed`, `bounded`, `atOnce`, `fit`, `once`, then the fit's `settle`, `search` and `probe`, over and over, and in
+  > `watchDrawingBox` `flushSync`. The bound on echoes (`MAX_OWN` 3 within `OWN_MS` 1000 ms) does not stop it when each
+  > fitting takes longer than a second. The Cases side writes no style property at that rate. No workaround in Cases.
+  > Journey 7 of Cases (`e2e/journey7.spec.ts`) reproduces it.
 
 - **Fallout.** The test hangs leave a live show, which makes the next projects' journeys 1 and 2 fail on the
   ceremony. Fixing the kit's loop removes both; Cases changes nothing.
