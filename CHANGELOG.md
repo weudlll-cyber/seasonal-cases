@@ -3,8 +3,12 @@
 What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/archive/CHANGELOG-1.3.md) (1.3.0, SC-N67),
 [docs/archive/CHANGELOG-1.2.md](docs/archive/CHANGELOG-1.2.md).
 
-## Unreleased on `master` (SC-N92, D201 and D202)
+## Unreleased on `master` (SC-N92 and SC-N93, D201 to D204)
 
+- **Registration names (D203):** a holder's name on a card stands on one line and ends with "…" after at least its first
+  10 characters where it does not fit (`PlayerName`, the plaques' rule); it replaces the break onto a next line (D199).
+- **Kit v0.67.6** (K247 to K249, pins only): the "More below" fade is a pixel mask; no blank band on the registration and
+  result screens (BACKLOG 161 closed). The Browsers failure of 2026-12-24 is a kit finding (BACKLOG 160, D204).
 - **Kit v0.67.2 to v0.67.5** (K227 to K246, pins only): no cause named in Cases.
 
 ## SC-N90 (D196 to D200)

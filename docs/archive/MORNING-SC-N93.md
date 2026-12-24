@@ -40,3 +40,32 @@
 - Before: a long name broke onto the next line at a space (D199). After: one line, figure, name, badges; a name that does
   not fit ends with "…" after its first ten characters (`PlayerName`, D155, the same rule as the plaques); the rank
   stays on its own line below. Real names up to 32 characters.
+
+## Kit version
+
+- Finished on **v0.67.6** (pins only, D180; `pnpm kit:check`: current). Tag appeared 2026-12-24; CHANGELOG: K247 the fade
+  is a pixel mask, K248 probe, K249 pinned copy; "games change nothing". Nothing for Cases to do.
+- Nightly runs of 2026-12-25 had not run when I finished; the list above is the last one read.
+
+## What is visible (final check once, game mode, v0.67.6, every picture viewed at full size)
+
+- **registration-player**, 1280x630@1.5: three rows of cards, the third cut by the sign, no blank band; names end with
+  "…" after their first ten characters ("Alma Oberha…"); prize legend whole. 1279x663@1.5: same, the third row half
+  faded. 390x844: card 1 half under the sign, its name faded with it, no blank band.
+- **result**, 1280x630@1.5 and 1279x663@1.5: the winners card whole, the sign under it over real content. 390x844: three
+  prize plaques whole, the case grid cut by the sign at its fourth row, no blank band. The 32-letter demo names wrap
+  as before on the result (D203 is the registration card only).
+- BACKLOG 161 (blank bands) is closed by v0.67.6. Pictures: `SeasonalPlay\cases\n93\` with `badge.json` (n92 removed).
+
+## Preview
+
+- Start page `http://127.0.0.1:4420/preview/`; registration as player
+  `http://127.0.0.1:4420/login?next=%2Fgames%2Fcases%2Fauth%2Fwebsite&as=1002`; stage as host `…&as=1001`. A show is
+  in open registration. Build badge and merge SHA with its CI are in the task report (they exist only after the merge).
+
+## Questions
+
+1. Send the kit block (Browsers failure) to the kit? Proposal: yes; it removes BACKLOG 160.
+2. Journeys that leave a live show behind when they time out make later projects fail too. Proposal: after the kit
+   fix, end leftover live shows in a shared `afterEach`; not done now (D204: fix only at the cause).
+3. The result screen's 32-letter names wrap on two lines at 390x844. Proposal: leave (D203 names the registration card).
