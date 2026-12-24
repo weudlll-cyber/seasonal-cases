@@ -185,7 +185,10 @@ async function endShow(): Promise<void> {
   await expect(page.getByRole('region', { name: 'The winners' })).toBeVisible();
 }
 
-/** Waits until the plan is the arena's now and no finite animation runs. */
+/**
+ * Waits until the plan is the arena's now and no finite animation runs. A scroll-driven animation (the kit's fade
+ * of an item half under "More below", v0.67.4) follows the scroll, not the clock, and is no motion to wait for.
+ */
 async function settled(page: Page): Promise<void> {
   await expect.poll(() => planSettled(page), { timeout: 15_000 }).toBe(true);
   await expect
@@ -195,7 +198,10 @@ async function settled(page: Page): Promise<void> {
           document
             .getAnimations()
             .every(
-              (a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity,
+              (a) =>
+                a.playState !== 'running' ||
+                !(a.timeline instanceof DocumentTimeline) ||
+                a.effect?.getTiming().iterations === Infinity,
             ),
         ),
       { timeout: 15_000 },
