@@ -8,8 +8,10 @@
  *                 board shows no owner but the viewer's own, until a case's Owner step (D103). A holder's
  *                 player figure stands before their name (D128). The screen scales down evenly and keeps the
  *                 dock's height free (DECISIONS D7); the cases sit in a named scroll area.
+ *                 A holder's name stands on one line and, where the card is too narrow, ends with "…" after its
+ *                 first ten characters (../lib/PlayerName.tsx, D155, D203).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./ArtifactTable.js,
- *                 ../lib/PlayerFigure.js, ../stage/ownerRule.js
+ *                 ../lib/PlayerFigure.js, ../lib/PlayerName.js, ../stage/ownerRule.js
  */
 import {
   ScrollBox,
@@ -29,6 +31,7 @@ import {
 import { formatTime } from '@sc/ui';
 
 import { PlayerFigure } from '../lib/PlayerFigure.js';
+import { PlayerName } from '../lib/PlayerName.js';
 import { isOwnCase, ownerRevealed } from '../stage/ownerRule.js';
 import { ArtifactTable } from './ArtifactTable.js';
 
@@ -76,9 +79,11 @@ function Claimants({ entry, closed }: { entry: Entry; closed: boolean }) {
   return (
     <>
       <span className="board-holder" title={`Picked ${formatTime(entry.holder.at)}`}>
-        <PlayerFigure code={entry.holder.figure} name={entry.holder.name} />
-        {entry.holder.name}
-        <StepBadges steps={entry.holder.steps} />{' '}
+        <span className="board-holder-line">
+          <PlayerFigure code={entry.holder.figure} name={entry.holder.name} />
+          <PlayerName name={entry.holder.name} />
+          <StepBadges steps={entry.holder.steps} />
+        </span>{' '}
         {entry.holder.rank > 0 && <span className="board-rank">rank {entry.holder.rank}</span>}
       </span>
       {entry.others.length > 0 && (
