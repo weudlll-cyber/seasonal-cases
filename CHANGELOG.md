@@ -3,7 +3,11 @@
 What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/archive/CHANGELOG-1.3.md) (1.3.0, SC-N67),
 [docs/archive/CHANGELOG-1.2.md](docs/archive/CHANGELOG-1.2.md).
 
-## Unreleased on `master` (SC-N90, D196 to D200)
+## Unreleased on `master` (SC-N92, D201 and D202)
+
+- **Kit v0.67.2 to v0.67.5** (K227 to K246, pins only): no cause named in Cases.
+
+## SC-N90 (D196 to D200)
 
 - **pnpm** refuses releases younger than 3 days (`minimumReleaseAge`) and exotic sub-dependencies (`blockExoticSubdeps`) (D198).
 - **Kit v0.67.1** (K219 to K222, pins only): "More below" on the result screens is correct; the `SK_BOXES` print now also gives scroll and client width.
