@@ -41,7 +41,7 @@
     "@playwright/test": "1.66.1",
     "@sc/application": "workspace:*",
     "@sc/domain": "workspace:*",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.67.3",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.67.4",
     "@types/node": "22.20.8",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
