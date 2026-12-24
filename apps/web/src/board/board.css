@@ -91,7 +91,21 @@ button.board-case-body:hover {
 }
 
 .board-holder {
+  min-width: 0;
+  max-width: 100%;
   font-weight: var(--sk-font-weight-strong);
+}
+
+/* One line: the figure, the name (its tail gives way, "…" after the first ten characters, D203) and the badges. */
+.board-holder-line {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.board-holder-line > :not(.player-name) {
+  flex: none;
 }
 
 /* On a line of its own: beside the name on one card and below it on the next read as two different things. */

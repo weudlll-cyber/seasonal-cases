@@ -11,7 +11,11 @@ seals an artifact into each case with a public commitment, and a moderator opens
 (D19). [CONCEPT.md](CONCEPT.md) governs it; the owner's decisions are in [DECISIONS.md](DECISIONS.md) (D1 to D180 in the
 archive).
 
-## Where things stand (2026-12-24, SC-N92)
+## Where things stand (2026-12-24, SC-N93)
+
+- **SC-N93:** kit v0.67.6 adopted (pins only; the fade is a pixel mask, BACKLOG 161 closed). A registration card's name ends with "…" after its first 10 characters (D203). The nightly Browsers failure is the kit's fit loop on the phone stage (BACKLOG 160, kit block in [archive/MORNING-SC-N93.md](archive/MORNING-SC-N93.md)). Needs the owner's word: send the kit block.
+
+### Earlier (2026-12-24, SC-N92)
 
 - **SC-N92:** kit v0.67.5 adopted (pins only). Nightly Browsers red since kit v0.67.1 (BACKLOG 160); the kit's fade leaves blank bands over "More below" (BACKLOG 161). Details: [archive/MORNING-SC-N92.md](archive/MORNING-SC-N92.md).
 
