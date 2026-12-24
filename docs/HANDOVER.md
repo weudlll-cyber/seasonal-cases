@@ -11,7 +11,11 @@ seals an artifact into each case with a public commitment, and a moderator opens
 (D19). [CONCEPT.md](CONCEPT.md) governs it; the owner's decisions are in [DECISIONS.md](DECISIONS.md) (D1 to D180 in the
 archive).
 
-## Where things stand (2026-12-24, SC-N93)
+## Where things stand (2026-12-24, SC-N95)
+
+- **Hold until the kit's list and fit rebuild is released:** Cases changes only red CI, security and dependency updates, and real game faults. No layout work on signs, fades, "More below" or pinned copies, and no picture runs. SC-N94 is cancelled (D205).
+
+### Earlier (2026-12-24, SC-N93)
 
 - **SC-N93:** kit v0.67.6 adopted (pins only; the fade is a pixel mask, BACKLOG 161 closed). A registration card's name ends with "…" after its first 10 characters (D203). The nightly Browsers failure is the kit's fit loop on the phone stage (BACKLOG 160, kit block in [archive/MORNING-SC-N93.md](archive/MORNING-SC-N93.md)). Needs the owner's word: send the kit block.
 
