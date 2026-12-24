@@ -1,48 +1,38 @@
 # Handover
 
-The state of Seasonal Cases for a new planning chat. Updated at the end of every piece. The history of every earlier
-chain is in [archive/HANDOVER-2026-12-22.md](archive/HANDOVER-2026-12-22.md) and the other files of
-[archive/](archive/).
+The state of Seasonal Cases for a new planning chat or a fresh CC session. Updated at the end of every piece. History:
+[archive/HANDOVER-2026-12-24.md](archive/HANDOVER-2026-12-24.md) (SC-N87 to SC-N93),
+[archive/HANDOVER-2026-12-22.md](archive/HANDOVER-2026-12-22.md) and the other files of [archive/](archive/).
 
 ## What the project is
 
 A moderated community live show for the Seasonal Entertainment community: players claim numbered cases, the server
 seals an artifact into each case with a public commitment, and a moderator opens the cases: a click, then three steps
 (D19). [CONCEPT.md](CONCEPT.md) governs it; the owner's decisions are in [DECISIONS.md](DECISIONS.md) (D1 to D180 in the
-archive).
+archive; latest D205).
 
-## Where things stand (2026-12-24, SC-N95)
+## Where things stand (2026-12-24, SC-N96)
 
-- **Hold until the kit's list and fit rebuild is released:** Cases changes only red CI, security and dependency updates, and real game faults. No layout work on signs, fades, "More below" or pinned copies, and no picture runs. SC-N94 is cancelled (D205).
-
-### Earlier (2026-12-24, SC-N93)
-
-- **SC-N93:** kit v0.67.6 adopted (pins only; the fade is a pixel mask, BACKLOG 161 closed). A registration card's name ends with "…" after its first 10 characters (D203). The nightly Browsers failure is the kit's fit loop on the phone stage (BACKLOG 160, kit block in [archive/MORNING-SC-N93.md](archive/MORNING-SC-N93.md)). Needs the owner's word: send the kit block.
-
-### Earlier (2026-12-24, SC-N92)
-
-- **SC-N92:** kit v0.67.5 adopted (pins only). Nightly Browsers red since kit v0.67.1 (BACKLOG 160); the kit's fade leaves blank bands over "More below" (BACKLOG 161). Details: [archive/MORNING-SC-N92.md](archive/MORNING-SC-N92.md).
-
-### Earlier (2026-12-23, SC-N90)
-
-- **SC-N90:** kit v0.67.1 adopted (the result page's "More below" is correct); pnpm `minimumReleaseAge` and `blockExoticSubdeps` on (D198). The four code-scanning alerts are still open (no `security_events` scope, BACKLOG 154); Dependabot alerts still off (the command is blocked, BACKLOG 155). Details: [archive/MORNING-SC-N90.md](archive/MORNING-SC-N90.md).
-
-### Earlier (2026-12-22, SC-N87)
-
-- **Everything is on `master`** (D183): version `1.3.0`, kit v0.67.5. The owner tests master. The server changes only
-  when the owner runs his update.
-- **Kit:** `pnpm kit:check`: pinned v0.67.5. The kit reviews its releases in Cases on `master` (HOW-TO-CHECK "Review
-  pictures"); an adoption has no test of its own (D180).
-- **SC-N87 (night of 2026-12-22):** `fix/sc-n67` merged (PR #24); the project made smaller (D182): settled documents in
-  `docs/archive/`, a short CLAUDE.md, `HOW-TO-CHECK` commands only, `OPEN.md` gone; knip findings cleared, `screens.css`
-  split, the start page says "Loading…", the account delete form opens with its final fields; read-only chains pass the
-  command guard (D185). Standalone accounts stay; embedded in the website only the website's login is reachable (D187,
-  test in `apps/server/src/websiteRoutes.test.ts`).
-- **The last check at the owner's three windows** (SC-N87, kit v0.67.0, 54 pictures): no fault of Cases' own; what
-  stays is the opened case's lid or art over the numbers behind it, the ceremony's prize pills over names, the boards'
-  scroll boxes (the played match lists them every night). The registration board's 14 px / second "More below" at
-  1280x630 is fixed (SC-N88, D189): one-row floor, the legend stands whole. The result page shows a "More below" over
-  little or nothing at 1280x630 and 1279x663 (kit finding, v0.67.1 is meant to cure it).
+- **State:** everything is on `master` (D183), version 1.3.0, kit v0.67.6 (`pnpm kit:check`). Nightly runs of
+  2026-12-24: Browsers red (BACKLOG 160, the kit's fit loop on the phone stage; kit block in
+  [archive/MORNING-SC-N93.md](archive/MORNING-SC-N93.md)), Sweep red (BACKLOG 159), the rest green. Code-scanning,
+  Dependabot and secret-scanning alerts: 0 open. The server changes only when the owner runs his update.
+- **Hold until the kit's list and fit rebuild is released (D205):** Cases changes only red CI, security and dependency
+  updates, and real game faults. No layout work on signs, fades, "More below" or pinned copies; no picture runs on the
+  old state; no new work on Cases' own account code (the kit's accounts module replaces it after the owner's test,
+  Cases first). SC-N94 is cancelled.
+- **The plan:** "Umbau-Plan für Kit, Webseite und Spiele", <https://claude.ai/artifact/RqiEhKs4HYp6MNzcaz4gNt>. Kit steps 1
+  to 4 come before the owner's test: the list and fit rebuild; the test tools reduced to two, with a night-to-night
+  comparison; header and bars by container queries; the kit's CSS cleanup. After the test: the accounts module and
+  points, settings from one value list, one installer.
+- **When the kit releases the rebuild, Cases:** adopts it (pins only, D180); removes its own workarounds for the sign and
+  the pinned copy; replaces the review helper's use of `data-sk-scrolls`; sets `--sk-list-ground` where a list sits on a
+  picture or gradient; runs journey 7 again (BACKLOG 160); then does one final picture run in game mode and website
+  mode.
+- **Nightly:** the nightly run covers game mode and website mode (D205, BACKLOG 162); today it runs game mode only.
+- **Where things are:** commands and the preview in [HOW-TO-CHECK.md](HOW-TO-CHECK.md) (preview 4420, game server 3991,
+  client 5486; members Preview Host, Preview Player, Preview Tester); decisions in [DECISIONS.md](DECISIONS.md); open
+  items in [BACKLOG.md](BACKLOG.md); the last pictures in `C:\Users\weudl\SeasonalPlay\cases\n93\`.
 
 ## What runs
 
@@ -61,8 +51,7 @@ archive).
 
 ## Needs the owner's word
 
-- The pictures of the kit's review come from the development-mode test server with the kit's stand-in chat strip, not
-  from a website-mode server (the demo show has no website-mode path); say if true website mode is wanted.
+- Send the kit block for the fit loop (BACKLOG 160, [archive/MORNING-SC-N93.md](archive/MORNING-SC-N93.md)).
 - Older forks, each to be confirmed or changed: unticking "Auto" drops the waiting step at once; an opened case's symbol
   turns grey with its case; a revealed owner's plate takes at most two case places of width; a prize plaque's name stands
   on one line with an ellipsis; the screen reader hears the artifact at "Open" (D52), before it has risen.
