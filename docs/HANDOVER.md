@@ -8,8 +8,8 @@ The state of Seasonal Cases for a new planning chat or a fresh CC session. Updat
 
 A moderated community live show for the Seasonal Entertainment community: players claim numbered cases, the server
 seals an artifact into each case with a public commitment, and a moderator opens the cases: a click, then three steps
-(D19). [CONCEPT.md](CONCEPT.md) governs it; the owner's decisions are in [DECISIONS.md](DECISIONS.md) (D1 to D180 in the
-archive; latest D205).
+(D19). [CONCEPT.md](CONCEPT.md) governs it; the owner's decisions are in [DECISIONS.md](DECISIONS.md) (D1 to D180 in
+[DECISIONS-D1-D159.md](DECISIONS-D1-D159.md) and [DECISIONS-D160-D180.md](DECISIONS-D160-D180.md); latest D205).
 
 ## Where things stand (2026-12-24, SC-N96)
 

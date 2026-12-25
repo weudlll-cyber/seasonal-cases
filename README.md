@@ -73,7 +73,8 @@ preview (three processes and a database of its own) is in [docs/HOW-TO-CHECK.md]
 ## Docs
 
 - [docs/CONCEPT.md](docs/CONCEPT.md): what the show is and does (the source of truth).
-- [docs/DECISIONS.md](docs/DECISIONS.md): the decisions, as dated facts.
+- [docs/DECISIONS.md](docs/DECISIONS.md): the decisions, as dated facts (D1 to D180 in
+  [docs/DECISIONS-D1-D159.md](docs/DECISIONS-D1-D159.md) and [docs/DECISIONS-D160-D180.md](docs/DECISIONS-D160-D180.md)).
 - [docs/BACKLOG.md](docs/BACKLOG.md): what is open (closed items and older documents: docs/archive/).
 - [docs/HANDOVER.md](docs/HANDOVER.md): where things stand.
 - [docs/CONFIG.md](docs/CONFIG.md), [docs/operator-guide.md](docs/operator-guide.md) and

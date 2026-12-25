@@ -3,8 +3,8 @@
 The decisions that govern Seasonal Cases, as dated facts. Only the owner makes them; a change to
 one is a new dated entry here, in the same commit as the work it governs ([CLAUDE.md](../CLAUDE.md)).
 Proposals are listed in [CONCEPT.md](CONCEPT.md) §14 and in [HANDOVER.md](HANDOVER.md) until the
-Settled decisions D1 to D159 are in [archive/DECISIONS-D1-D159.md](archive/DECISIONS-D1-D159.md), D160 to D180 in
-[archive/DECISIONS-D160-D180.md](archive/DECISIONS-D160-D180.md); they still govern.
+Decisions D1 to D159 are in [DECISIONS-D1-D159.md](DECISIONS-D1-D159.md), D160 to D180 in
+[DECISIONS-D160-D180.md](DECISIONS-D160-D180.md); all three files govern.
 
 ## 2026-12-22, task SC-N87: fewer rules, smaller project
 
