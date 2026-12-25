@@ -51,7 +51,6 @@ seals an artifact into each case with a public commitment, and a moderator opens
 
 ## Needs the owner's word
 
-- Send the kit block for the fit loop (BACKLOG 160, [archive/MORNING-SC-N93.md](archive/MORNING-SC-N93.md)).
 - Older forks, each to be confirmed or changed: unticking "Auto" drops the waiting step at once; an opened case's symbol
   turns grey with its case; a revealed owner's plate takes at most two case places of width; a prize plaque's name stands
   on one line with an ellipsis; the screen reader hears the artifact at "Open" (D52), before it has risen.
