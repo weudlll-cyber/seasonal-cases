@@ -3,7 +3,7 @@
  * @brief  Reading the environment with every problem collected, not only the first.
  *
  * Responsibility: `EnvReader` reads one variable at a time and checks its form (text, number in a
- *                 range, an http(s) origin, a postgres URL, 64 hex digits, a list). A missing
+ *                 range, an http(s) origin, a postgres URL, 64 hex digits (not one repeated byte where a key must be random), a list). A missing
  *                 required value or a malformed one is noted with the variable's name and the mode
  *                 that needs it; `finish` throws one `ConfigError` naming all of them, so the
  *                 server refuses to start with one message (SC-N3 piece 2). ./config.ts says
@@ -69,6 +69,11 @@ export class EnvReader {
     if (raw === '' || /^[0-9a-f]{64}$/i.test(raw)) return raw;
     this.note(`${name} must be 64 hex digits (openssl rand -hex 32)`);
     return '';
+  }
+
+  /** Notes a key of one repeated byte (a copied placeholder, not a random key); the kit refuses it too. */
+  refuseRepeatedByte(name: string, hex: string): void {
+    if (/^([0-9a-f]{2})\1{31}$/i.test(hex)) this.note(`${name} must not repeat one byte`);
   }
 
   /** A comma-separated list without empty entries. */
