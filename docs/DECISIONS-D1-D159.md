@@ -1,7 +1,7 @@
 # Decisions D1 to D159
 
-Settled; archived on 2026-12-22 (SC-N87). They still govern: the owner's product decisions
-stand until a new dated entry in [../DECISIONS.md](../DECISIONS.md) changes one.
+Part of the current decisions, with [DECISIONS-D160-D180.md](DECISIONS-D160-D180.md) and [DECISIONS.md](DECISIONS.md)
+(D181 on). The owner's product decisions stand until a new dated entry in [DECISIONS.md](DECISIONS.md) changes one.
 
 ## 2026-11-21
 

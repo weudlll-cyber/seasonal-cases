@@ -1,6 +1,7 @@
 # Decisions D160 to D180
 
-Settled; they still govern. Moved out of [../DECISIONS.md](../DECISIONS.md) on 2026-12-23 (SC-N87).
+Part of the current decisions, with [DECISIONS-D1-D159.md](DECISIONS-D1-D159.md) and [DECISIONS.md](DECISIONS.md)
+(D181 on). Split out of [DECISIONS.md](DECISIONS.md) on 2026-12-23 (SC-N87).
 
 ## From 2026-12-14
 

@@ -3,8 +3,8 @@
 The decisions that govern Seasonal Cases, as dated facts. Only the owner makes them; a change to
 one is a new dated entry here, in the same commit as the work it governs ([CLAUDE.md](../CLAUDE.md)).
 Proposals are listed in [CONCEPT.md](CONCEPT.md) §14 and in [HANDOVER.md](HANDOVER.md) until the
-Settled decisions D1 to D159 are in [archive/DECISIONS-D1-D159.md](archive/DECISIONS-D1-D159.md), D160 to D180 in
-[archive/DECISIONS-D160-D180.md](archive/DECISIONS-D160-D180.md); they still govern.
+owner confirms them. Decisions D1 to D159 are in [DECISIONS-D1-D159.md](DECISIONS-D1-D159.md), D160 to D180 in
+[DECISIONS-D160-D180.md](DECISIONS-D160-D180.md); all three files govern.
 
 ## 2026-12-22, task SC-N87: fewer rules, smaller project
 
@@ -67,3 +67,7 @@ Settled decisions D1 to D159 are in [archive/DECISIONS-D1-D159.md](archive/DECIS
 - **D203 — A name on a registration card that does not fit ends with "…" (owner, 2026-12-24).** It ends with "…" after at least its first 10 characters; no whole-word cut. Real names may have up to 32 characters. It replaces D199's break onto a next line.
 - **D204 — The Browsers failure is fixed only at its cause (owner, 2026-12-24).** The cause is found in the trace; a kit cause becomes a finding for the kit.
 - **D205 — The nightly run covers both modes (owner, 2026-12-24).** The nightly run covers game mode and website mode; other tests and checks do not have to run in both modes. Cases' nightly run takes website mode when the nightly workflow is next touched, at the latest with the kit's test-tool step (BACKLOG 162). SC-N94 is cancelled; its work is replaced by the kit's list and fit rebuild.
+
+## 2026-12-25
+
+- **D206 — Governing decision files sit next to DECISIONS.md (owner, 2026-12-25).** DECISIONS-D1-D159.md and DECISIONS-D160-D180.md moved from docs/archive/ to docs/; together with DECISIONS.md they are the current decisions. docs/archive/ holds only history. This replaces the archive sentence in D182 and D186.
