@@ -7,7 +7,8 @@
  *                   (D36); the account exists once the mail's link is used (D42).
  *                 - Sign-in by name or e-mail; a wrong name and a wrong password answer the same
  *                   and take as long (the dummy hash). An admin with two-factor sign-in gets
- *                   `{ twoFactor: true }` until a TOTP or recovery code comes with the password.
+ *                   `{ twoFactor: true }` until a TOTP or recovery code comes with the password;
+ *                   10 code tries per 15 minutes for one account at one address.
  *                   Limits, in this order: the brake against guessing (./auth/failureBrake.ts,
  *                   DECISIONS D51, D55), failures only, per 15 minutes: 20 at one address for
  *                   one account, 100 for an account everywhere, 20 at an address for every
@@ -86,19 +87,21 @@ const resetText = (link: string): string =>
 
 /**
  * True when the account has two-factor sign-in and no code came yet; a wrong code is a 401.
- * Codes are limited to 10 per 15 minutes per account (Mini Games' twoFactor rule).
+ * Codes are limited to 10 per 15 minutes per account and address together (Mini Games' twoFactor
+ * rule, but per address, so someone who knows the password cannot use up the real admin's tries
+ * from another address; audit server2-11).
  */
 async function secondFactorMissing(
   ctx: Ctx,
   account: Account,
   code: string | undefined,
-  perAccount: RateLimiter,
+  countTry: (accountId: string) => void,
 ): Promise<boolean> {
   if (!needsTwoFactor(account)) return false;
   const found = await ctx.auth.twoFactor.get(account.id);
   if (found?.enabled !== true) return false;
   if (code === undefined) return true;
-  limited(perAccount, account.id);
+  countTry(account.id);
   if (
     !(await codeAccepted(
       { store: ctx.auth.twoFactor, recoveryKey: ctx.auth.recoveryKey },
@@ -140,7 +143,7 @@ function entryRoutes(ctx: Ctx, { credentials, perAddress }: LocalAccounts): void
   const { app, auth } = ctx;
   // The brake against guessing (D55): failed sign-ins only, per pair, account and address.
   const brake = new SignInBrake();
-  const perAccount = new RateLimiter({ limit: 10, windowMs: 15 * MINUTE });
+  const codeTries = new RateLimiter({ limit: 10, windowMs: 15 * MINUTE });
 
   app.post('/api/auth/sign-in', async (request, reply) => {
     const address = `address:${addressKey(request.ip)}`;
@@ -162,7 +165,10 @@ function entryRoutes(ctx: Ctx, { credentials, perAddress }: LocalAccounts): void
       const known = found === undefined ? undefined : await auth.accounts.byId(found.accountId);
       return matches && known?.deleted === false ? known : undefined;
     });
-    if (await secondFactorMissing(ctx, account, code, perAccount)) return { twoFactor: true };
+    const countTry = (accountId: string): void => {
+      limited(codeTries, `${accountId}:${addressKey(request.ip)}`);
+    };
+    if (await secondFactorMissing(ctx, account, code, countTry)) return { twoFactor: true };
     return signIn(ctx, request, reply, account);
   });
 }
