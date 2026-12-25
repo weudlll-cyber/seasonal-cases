@@ -180,6 +180,8 @@ pnpm exec vitest run apps/server/src/websiteRoutes.test.ts --reporter=dot
 
 - The installer harness runs on CI (`deploy`); on this PC only in an Ubuntu container:
   `docker run --rm -v "C:/Users/weudl/seasonal-cases:/src" -w /src mirror.gcr.io/library/ubuntu:24.04 bash ops/test/installer.test.sh`.
+  In Git Bash put `env MSYS_NO_PATHCONV=1` before `docker`, and where `node_modules/@seasonal/kit` is a Windows link
+  pass the kit's real folder: `-e KIT_OPS=/src/node_modules/.pnpm/<the @seasonal+kit@… folder>/node_modules/@seasonal/kit/ops`.
 
 ## Where a part stops shrinking or growing
 

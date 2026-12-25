@@ -145,6 +145,10 @@ put_file() {
   info "wrote ${path#"$SC_ROOT"}"
 }
 
+# A tag or branch name. Never starts with "-", so git cannot read it as an option (SC_REF reaches
+# `git checkout`).
+REF_PATTERN='^[A-Za-z0-9._][A-Za-z0-9._/-]*$'
+
 # Checks an answer against a pattern; the message names the variable, never the value.
 must_match() {
   local var=$1 pattern=$2 what=$3

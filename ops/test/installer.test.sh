@@ -390,6 +390,9 @@ case_refusals() {
   check '[[ $CODE != 0 && $OUT == *"not a plain e-mail address"* ]]' "a wrong address went on: $OUT"
   installer "${LOCAL[@]}" --repo -u
   check '[[ $CODE != 0 && $OUT == *"SC_REPO must be"* ]]' "a repository option went on: $OUT"
+  : >"$ROOT/calls.log"
+  installer "${LOCAL[@]}" --ref -x
+  check '[[ $CODE != 0 && $OUT == *"SC_REF must be"* ]] && ! grep -qE "^git .*(checkout|clone|fetch)" "$ROOT/calls.log"' "a ref starting with - went on: $OUT"
   local answers="$ROOT/answers"
   printf 'SC_INSTALL_MODE=local\nSC_PORT=3980\nSC_EDGE_SUBNET=172.30.99.0/24\nSC_PUBLIC_ORIGIN=https://c.example.org\nSC_REF=master\n' >"$answers"
   installer --answers "$answers" --yes

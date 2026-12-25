@@ -30,7 +30,7 @@ Part of the current decisions, with [DECISIONS-D1-D159.md](DECISIONS-D1-D159.md)
   account" and "Forgotten password" are all visible, with no scrolling and no "More below", at 1280x630 and
   1279x663 at 150 % and at 390x844.
 - **D166 — The glide stutter is measured first (owner, 2026-12-15).** It is measured on an unloaded machine
-  before anything is changed; the numbers go to `docs/notes`.
+  before anything is changed; the numbers go to `docs/notes` [now `docs/archive/notes`].
 - **D167 — The front case may stand over another case's number (owner, 2026-12-15).** The case that comes to
   the front when opened may stand over another case's number (case 18 at 24 cases, 1280x630) for as long as it
   stands in front, as the owner plate does (D162). No planner rule changes.
@@ -93,8 +93,9 @@ Part of the current decisions, with [DECISIONS-D1-D159.md](DECISIONS-D1-D159.md)
   the game; a kit cause is measured and reported, never worked around; what Cases still needs from the kit is reported
   as a kit finding before anything is built for it (kit K179, K194).
 - **D180 — The kit reviews its releases in Cases; a kit adoption has no test of its own (owner, 2026-12-18).** Cases
-  keeps the section "Review pictures for the kit" in `CLAUDE.md`: the working branch (now `fix/sc-n67`) and one command
-  (`pnpm review:pictures`, `docs/HOW-TO-CHECK.md` 29) that writes pictures of named screens at the owner's three windows
+  keeps the section "Review pictures for the kit" in `CLAUDE.md` [today: the line in "The kit" and the section "Review
+  pictures" of `docs/HOW-TO-CHECK.md`]: the working branch (now `fix/sc-n67` [today `master`, D183]) and one command
+  (`pnpm review:pictures`, `docs/HOW-TO-CHECK.md` 29 [a line number of then]) that writes pictures of named screens at the owner's three windows
   from a local kit build, on its own demo data and ports. Adopting a kit release is the Renovate pull request or a bump
   of the pins on the working branch; CI runs, and nothing is built or checked by hand for the adoption itself. Cases
   tests only where it changes its own code: a small test of that spot, then once that spot at the owner's three

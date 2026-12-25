@@ -123,6 +123,8 @@ function databaseFrom(read: EnvReader, production: boolean): ServerConfig['datab
   const url = read.postgres('DATABASE_URL', production ? 'production' : undefined);
   const needKey = production ? 'production' : url === '' ? undefined : 'a run with DATABASE_URL';
   const keyHex = read.hexKey('SC_DATA_KEY', needKey);
+  // Only production: the committed apps/server/dev.env holds a placeholder key that a development run uses.
+  if (production) read.refuseRepeatedByte('SC_DATA_KEY', keyHex);
   return url === '' || keyHex === '' ? null : { url, keyHex };
 }
 
@@ -144,7 +146,7 @@ function recoveryKeyFrom(
   if (hex !== '' && hex.toLowerCase() === database?.keyHex.toLowerCase()) {
     read.note('SC_RECOVERY_KEY must not be SC_DATA_KEY');
   }
-  if (/^([0-9a-f]{2})\1{31}$/i.test(hex)) read.note('SC_RECOVERY_KEY must not repeat one byte');
+  read.refuseRepeatedByte('SC_RECOVERY_KEY', hex);
   return hex === '' ? randomBytes(32) : Buffer.from(hex, 'hex');
 }
 

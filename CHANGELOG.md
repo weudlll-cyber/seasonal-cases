@@ -3,7 +3,13 @@
 What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/archive/CHANGELOG-1.3.md) (1.3.0, SC-N67),
 [docs/archive/CHANGELOG-1.2.md](docs/archive/CHANGELOG-1.2.md).
 
-## Unreleased on `master` (SC-N92 and SC-N93, D201 to D204)
+## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D206)
+
+- **Security fixes of the audit of 2026-12-25 (SC-N97):** a production start refuses an `SC_DATA_KEY` of one repeated
+  byte (the committed development key); an installer or `scases` version may not start with "-"; the two-factor code
+  tries (10 per 15 minutes) count per account and address; the admin accounts block shows a failed two-factor status
+  call instead of taking it for "not asked" (only a 404 does). Stale repository facts in the decision files corrected;
+  BACKLOG 163 to 165 added.
 
 - **Registration names (D203):** a holder's name on a card stands on one line and ends with "…" after at least its first
   10 characters where it does not fit (`PlayerName`, the plaques' rule); it replaces the break onto a next line (D199).

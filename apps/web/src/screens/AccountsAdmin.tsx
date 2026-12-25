@@ -7,9 +7,12 @@
  *                 set up can make new recovery codes (../account/RecoveryReissue.tsx). Website accounts take
  *                 both from the website and show them read-only; the server refuses changes to
  *                 them and to the admin's own admin role, and ends a changed role's sessions.
+ *                 Only a 404 of the two-factor status (website mode) means "not asked"; any
+ *                 other failure is shown as its sentence and the accounts stay hidden.
  * Depends on:     react, @sc/contracts, ../account/RecoveryReissue.js,
  *                 ../account/TwoFactorSetup.js, ../lib/*, ./SettingsAdmin.js
  */
+import { ApiError } from '@seasonal/kit';
 import {
   ACCOUNT_ROLES,
   RANK_MAX,
@@ -21,7 +24,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 
 import { api, post } from '../lib/base.js';
-import { useAction } from '../lib/useAction.js';
+import { sentenceOf, useAction } from '../lib/useAction.js';
 import { RecoveryReissue } from '../account/RecoveryReissue.js';
 import { TwoFactorSetup } from '../account/TwoFactorSetup.js';
 import { SettingsAdmin } from './SettingsAdmin.js';
@@ -78,20 +81,25 @@ function AccountItem({ account: a, self, busy, change }: ItemProps) {
   );
 }
 
-// Website mode has no two-factor routes: the website signs its admins in.
+// Website mode has no two-factor routes (the server answers 404): the website signs its admins in.
 const NOT_ASKED: TwoFactorStatus = { required: false, enabled: false };
 
 /** The settings and the accounts, after two-factor sign-in is set up where it is required. */
 export function AdminAccounts({ me }: { me: Me }) {
   const [status, setStatus] = useState<TwoFactorStatus | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const load = useCallback(() => {
+    setProblem(null);
     api<TwoFactorStatus>('/me/2fa')
       .then(setStatus)
-      .catch(() => {
-        setStatus(NOT_ASKED);
+      .catch((e: unknown) => {
+        // Only a missing route (404) means "not asked"; any other failure is shown, not taken for it.
+        if (e instanceof ApiError && e.status === 404) setStatus(NOT_ASKED);
+        else setProblem(sentenceOf(e));
       });
   }, []);
   useEffect(load, [load]);
+  if (problem !== null) return <p role="alert">{problem}</p>;
   if (status === null) return null;
   if (status.required && !status.enabled) return <TwoFactorSetup onEnabled={load} />;
   return (

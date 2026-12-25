@@ -7,7 +7,8 @@
  * temporary folder and removes it afterwards; the real `pnpm build` was booted by hand and in
  * the play-through (docs/archive/NIGHT-RUN.md).
  */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -18,7 +19,7 @@ import { buildServer } from './app.js';
 import { configFrom } from './config.js';
 import { ConfigError } from './configRead.js';
 
-const KEY = 'ab'.repeat(32);
+const KEY = 'ab'.repeat(31) + 'cd';
 // One key given twice: as the data key and as the recovery key.
 const SHARED = '12'.repeat(31) + '34';
 const PRODUCTION = {
@@ -75,6 +76,24 @@ describe('the settings check', () => {
     expect(problemsOf({ ...PRODUCTION, SC_RECOVERY_KEY: 'cd'.repeat(32) })).toEqual([
       'SC_RECOVERY_KEY must not repeat one byte',
     ]);
+  });
+
+  it('refuses the committed development data key in production, and takes a random one', () => {
+    // The value is read from the file and never printed.
+    const line = readFileSync(new URL('../dev.env', import.meta.url), 'utf8')
+      .split('\n')
+      .find((l) => l.startsWith('SC_DATA_KEY='));
+    const devKey = (line ?? '').slice('SC_DATA_KEY='.length).trim();
+    expect(devKey).toMatch(/^[0-9a-f]{64}$/i);
+    expect(problemsOf({ ...PRODUCTION, SC_DATA_KEY: devKey })).toEqual([
+      'SC_DATA_KEY must not repeat one byte',
+    ]);
+    expect(problemsOf({ ...PRODUCTION, SC_DATA_KEY: randomBytes(32).toString('hex') })).toEqual([]);
+  });
+
+  it('keeps a development run on the committed development data key working', () => {
+    const env = { DATABASE_URL: PRODUCTION.DATABASE_URL, SC_DATA_KEY: '00'.repeat(32) };
+    expect(problemsOf({ ...env, SC_RECOVERY_KEY: PRODUCTION.SC_RECOVERY_KEY })).toEqual([]);
   });
 
   it('refuses a recovery key that is the data key (kit K20)', () => {
