@@ -13,12 +13,12 @@ seals an artifact into each case with a public commitment, and a moderator opens
 
 ## Where things stand (2026-12-25, SC-N97)
 
-- **SC-N97 (branch `fix/sc-n97-security`, pull request open, not merged):** the audit's security fixes (data key,
+- **SC-N97 (merged, PR #45, 2026-12-25):** the audit's security fixes (data key,
   version argument, two-factor tries per address, admin page on a network error) and the stale facts in the decision
   files; BACKLOG 163 to 165 hold the audit's larger themes. The full audit (448 files read, 230 findings) is on
   `audit/simpler-2026-12-25` (`docs/audit/SIMPLER-2026-12-25.md`), not merged. The audit's `.claude/settings.json`
   findings (infra-01 to infra-03) go to the owner through the kit planner.
-- **State:** everything else is on `master` (D183), version 1.3.0, kit v0.67.6 (`pnpm kit:check`). Nightly runs of
+- **State:** everything is on `master` (D183), version 1.3.0, kit v0.67.6 (`pnpm kit:check`). Nightly runs of
   2026-12-24: Browsers red (BACKLOG 160, the kit's fit loop on the phone stage; kit block in
   [archive/MORNING-SC-N93.md](archive/MORNING-SC-N93.md)), Sweep red (BACKLOG 159), the rest green. Code-scanning,
   Dependabot and secret-scanning alerts: 0 open. The server changes only when the owner runs his update.

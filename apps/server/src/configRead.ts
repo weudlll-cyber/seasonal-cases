@@ -3,11 +3,12 @@
  * @brief  Reading the environment with every problem collected, not only the first.
  *
  * Responsibility: `EnvReader` reads one variable at a time and checks its form (text, number in a
- *                 range, an http(s) origin, a postgres URL, 64 hex digits (not one repeated byte where a key must be random), a list). A missing
- *                 required value or a malformed one is noted with the variable's name and the mode
- *                 that needs it; `finish` throws one `ConfigError` naming all of them, so the
- *                 server refuses to start with one message (SC-N3 piece 2). ./config.ts says
- *                 which variable each mode needs; docs/CONFIG.md lists them all.
+ *                 range, an http(s) origin, a postgres URL, 64 hex digits (not one repeated byte
+ *                 where a key must be random), a list). A missing required value or a malformed
+ *                 one is noted with the variable's name and the mode that needs it; `finish`
+ *                 throws one `ConfigError` naming all of them, so the server refuses to start
+ *                 with one message (SC-N3 piece 2). ./config.ts says which variable each mode
+ *                 needs; docs/CONFIG.md lists them all.
  * Depends on:     nothing
  */
 
