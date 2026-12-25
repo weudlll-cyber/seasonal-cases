@@ -68,7 +68,7 @@ game_backup_settings() {
 
 game_build() {
   SC_REF=$2
-  [[ $SC_REF =~ ^[A-Za-z0-9._/-]+$ ]] || die "a tag or branch name is expected"
+  must_match SC_REF "$REF_PATTERN" "a tag or branch name"
   fetch_code
   build_image
   SK_ADMIN_NEW_IMAGE=$SC_IMAGE

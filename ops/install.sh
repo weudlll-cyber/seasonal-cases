@@ -114,7 +114,7 @@ ask_common() {
   ask SC_REPO "where to fetch the code from" "$(git -C "$HERE/.." remote get-url origin 2>/dev/null || true)"
   must_match SC_REPO '^(https://|git@|/)[^[:space:]]+$' "an https://, git@ or /path address"
   ask SC_REF "the tag or branch to run" "$(git -C "$HERE/.." rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
-  must_match SC_REF '^[A-Za-z0-9._/-]+$' "a tag or branch name"
+  must_match SC_REF "$REF_PATTERN" "a tag or branch name"
   SC_EDGE_SUBNET=${SC_EDGE_SUBNET:-172.30.251.0/24}
   must_match SC_EDGE_SUBNET '^([0-9]{1,3}\.){3}0/24$' "a /24 network such as 172.30.251.0/24"
   ask_backup
