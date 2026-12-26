@@ -36,7 +36,6 @@ import {
   type RandomSource,
   type ShowService,
 } from '@sc/application';
-import type { ClientToServerEvents, ServerToClientEvents } from '@sc/contracts';
 import { seededRandom } from '@sc/domain';
 import Fastify, { LogController, type FastifyInstance } from 'fastify';
 import { Server } from 'socket.io';
@@ -65,7 +64,7 @@ import { memberSummaryRoutes } from './memberSummaryRoutes.js';
 import { smtpMailer, type Mailer } from './mail.js';
 import { openRoundsRoutes } from './openRoundsRoutes.js';
 import { organiserRoutes } from './organiserRoutes.js';
-import { attachRealtime } from './realtime.js';
+import { attachRealtime, type IoServer } from './realtime.js';
 import { seasonSource } from './seasonSource.js';
 import type { Auth } from './session.js';
 import { CurrentSettings, memorySettings, type SettingsStore } from './settings.js';
@@ -109,7 +108,7 @@ export interface BuiltServer {
   readonly app: FastifyInstance;
   readonly shows: ShowService;
   readonly auth: Auth;
-  readonly io: Server<ClientToServerEvents, ServerToClientEvents>;
+  readonly io: IoServer;
 }
 
 /**
@@ -236,7 +235,7 @@ export async function buildServer(config: ServerConfig, stores: Stores = {}): Pr
   await app.register(cookie, { secret: config.cookieSecret });
   handleRefusals(app);
   const auth = await authOf(app, config, stores);
-  const io = new Server<ClientToServerEvents, ServerToClientEvents>(app.server, {
+  const io: IoServer = new Server(app.server, {
     path: `${config.basePath}socket.io`,
     allowRequest: (request, callback) => {
       callback(null, ownSite(check, request));
