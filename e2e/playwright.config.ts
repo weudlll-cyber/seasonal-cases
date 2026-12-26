@@ -9,18 +9,16 @@
  *                 the other (they share the start page's "current show") in Chromium (`chromium`,
  *                 CI and merge), and at desktop and phone sizes in all three browsers
  *                 (`chromium-mobile`, `firefox`, `firefox-mobile`, `webkit`, `webkit-mobile`,
- *                 nightly in browsers.yml). The project
- *                 `screens` takes the pictures of CONCEPT §7's check sizes into
- *                 .local/screens/proto-v5/ and the opening's frames into
- *                 .local/screens/opening-frames/, and runs only when named. The same project runs
- *                 `compare.spec.ts`, the capture test of the kit's `sk-compare` (K140), and
- *                 `stageOverlap.spec.ts`, which measures whether a case covers another's number, and
- *                 `phonePlaques.spec.ts`, which holds the phone prize row to its numbers (SC-N52).
- *                 `lobbyRoom.spec.ts`, which holds the start page's "All shows" box to two whole rows (SC-N53).
- *                 `signProbe.spec.ts`, which holds every scrolling screen to the kit's "More below" gate and to no
- *                 ResizeObserver loop notice (SC-N53), and `stageFill.spec.ts`, which measures how a full stage uses
- *                 its height (SC-N57). `ownerScreens.spec.ts` pictures named screens at the owner's three
- *                 windows (D160). The project `play` is the played match (`play.spec.ts`, `pnpm play`, K171):
+ *                 nightly in browsers.yml); the `chromium` project also runs `access.spec.ts` (the
+ *                 accessibility check, axe) and `stageSizes.spec.ts` (the all-sizes stage test, D128).
+ *                 The project `screens` runs only when named; its specs are the regex of the project:
+ *                 `screens.spec.ts` (the pictures of CONCEPT §7's check sizes into .local/screens/proto-v5/),
+ *                 `openingFrames` (the opening's frames into .local/screens/opening-frames/), `compare`
+ *                 (the capture test of the kit's `sk-compare`, K140), `review`, `ownerScreens` (named screens at
+ *                 the owner's three windows, D160), and the measuring specs `stageOverlap`, `ownerView`,
+ *                 `noScroll`, `startFits`, `phonePlaques`, `lobbyRoom`, `signProbe`, `stageFill`, `glide`,
+ *                 `flightFrames` and `headerSteps`. A new spec of this kind is added to that regex and named here.
+ *                 The project `play` is the played match (`play.spec.ts`, `pnpm play`, K171):
  *                 sk-play's windows and report, locally after a change that alters a screen and nightly on
  *                 GitHub (.github/workflows/play.yml).
  *                 The four ports move together with `SK_E2E_PORT` (./ports.ts; default 5480, 3980, 3990, 5485).
@@ -126,7 +124,7 @@ export default defineConfig({
       name: 'screens',
       testMatch:
         /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startFits|phonePlaques|lobbyRoom|signProbe|stageFill|ownerScreens|glide|flightFrames)\.spec\.ts/,
-      // The sweep walks ten screens at many sizes and takes about half an hour: the hour its spec
+      // `screens.spec.ts`'s sweep walks ten screens at many sizes and takes about half an hour: the hour its spec
       // means. Without it the report said "Test timeout of 90000ms exceeded" (the file's 90 s
       // default) after the findings, although the spec sets one hour for the test itself.
       timeout: 3_600_000,

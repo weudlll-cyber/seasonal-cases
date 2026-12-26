@@ -3,7 +3,7 @@
 Everything in this repository is English: code, comments, commits, docs, UI strings. The owner is addressed in German
 by the planning chat, never by files here.
 
-**The shared rules are the kit's HANDBOOK** (`C:\Users\weudl\seasonal-kit\docs\HANDBOOK.md`, D181): working principles,
+**The shared rules are the kit's HANDBOOK** (`docs/HANDBOOK.md` in the sibling folder `seasonal-kit`, D181): working principles,
 the working routine for faults, nightly runs, check tiers, the played match, where a part stops shrinking, where a
 check may write, kit findings, security, hygiene. This file keeps only what is Cases's own.
 

@@ -43,7 +43,7 @@ seals an artifact into each case with a public commitment, and a moderator opens
 - **Nightly:** the nightly run covers game mode and website mode (D205, BACKLOG 162); today it runs game mode only.
 - **Where things are:** commands and the preview in [HOW-TO-CHECK.md](HOW-TO-CHECK.md) (preview 4420, game server 3991,
   client 5486; members Preview Host, Preview Player, Preview Tester); decisions in [DECISIONS.md](DECISIONS.md); open
-  items in [BACKLOG.md](BACKLOG.md); the last pictures in `C:\Users\weudl\SeasonalPlay\cases\n93\`.
+  items in [BACKLOG.md](BACKLOG.md); the last pictures in `~/SeasonalPlay/cases/n93/`.
 
 ## What runs
 
