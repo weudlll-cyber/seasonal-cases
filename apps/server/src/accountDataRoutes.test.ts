@@ -10,7 +10,7 @@ import { memoryStore } from '@sc/application';
 import { figureCode, randomFigure } from '@seasonal/kit';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { memoryAccounts, type Account } from './auth/accounts.js';
+import { memoryAccounts } from './auth/accounts.js';
 import { memoryCredentials } from './auth/credentials.js';
 import { memoryPending } from './auth/pending.js';
 import { startHarness, type Harness } from './testing/harness.js';
@@ -51,16 +51,27 @@ const call = (
     ...(rest[1] ? { payload: rest[1] } : {}),
   });
 
+/** Signs in; the answer, whose cookie carries the role the account has now. */
+const signIn = (h: Harness, form: typeof ANA) =>
+  call(h, 'POST', '/api/auth/sign-in', '', { login: form.name, password: form.password });
+
+const cookieOf = (answer: Awaited<ReturnType<typeof signIn>>) => {
+  const raw = answer.headers['set-cookie'];
+  return (Array.isArray(raw) ? raw[0] : raw)?.split(';')[0] ?? '';
+};
+
 /** Registers through the confirmation link, signs in; the cookie and the account's id. */
 async function member(h: Harness, form: typeof ANA) {
   expect(await h.register(form)).toBe(200);
-  const answer = await call(h, 'POST', '/api/auth/sign-in', '', {
-    login: form.name,
-    password: form.password,
-  });
-  const raw = answer.headers['set-cookie'];
-  const cookie = (Array.isArray(raw) ? raw[0] : raw)?.split(';')[0] ?? '';
-  return { cookie, id: answer.json<{ id: string }>().id };
+  const answer = await signIn(h, form);
+  return { cookie: cookieOf(answer), id: answer.json<{ id: string }>().id };
+}
+
+type Stores = Awaited<ReturnType<typeof started>>['stores'];
+
+async function makeAdmin(stores: Stores, id: string) {
+  const found = await stores.accounts.byId(id);
+  if (found !== undefined) await stores.accounts.save({ ...found, role: 'admin' });
 }
 
 /** A sealed show with Ana on case 3 and the registration closed. */
@@ -80,7 +91,7 @@ function showWith(h: Harness, who: { id: string; name: string }): string {
   return id;
 }
 
-const everything = (stores: Awaited<ReturnType<typeof started>>['stores']) =>
+const everything = (stores: Stores) =>
   JSON.stringify([[...stores.events.loadAll()], stores.accounts.all()]);
 
 describe('deleting the account (D61)', () => {
@@ -158,49 +169,29 @@ describe('deleting the account (D61)', () => {
   it('refuses the last admin and says why; with another admin it goes through', async () => {
     const { h, stores } = await started();
     const ada = await member(h, ANA);
-    const save = async (id: string, role: Account['role']) => {
-      const found = await stores.accounts.byId(id);
-      if (found !== undefined) await stores.accounts.save({ ...found, role });
-    };
-    await save(ada.id, 'admin');
+    await makeAdmin(stores, ada.id);
     // The role is read at sign-in: a new session carries it.
-    const again = await call(h, 'POST', '/api/auth/sign-in', '', {
-      login: ANA.name,
-      password: PASSWORD,
-    });
-    const raw = again.headers['set-cookie'];
-    const cookie = (Array.isArray(raw) ? raw[0] : raw)?.split(';')[0] ?? '';
+    const cookie = cookieOf(await signIn(h, ANA));
     const refused = await call(h, 'POST', '/api/me/delete', cookie, { password: PASSWORD });
     expect(refused.statusCode).toBe(409);
     expect(refused.json<{ error: string }>().error).toContain('last admin');
     expect((await stores.accounts.byId(ada.id))?.deleted).toBe(false);
     const bo = await member(h, BO);
-    await save(bo.id, 'admin');
+    await makeAdmin(stores, bo.id);
     expect(
       (await call(h, 'POST', '/api/me/delete', cookie, { password: PASSWORD })).statusCode,
     ).toBe(200);
   });
 });
 
-describe('what the security pass 6 found', () => {
+describe('deleting at the same time, the cache header and the start-up repair (security pass 6)', () => {
   it('lets two admins delete themselves together only once: one admin always stays', async () => {
     const { h, stores } = await started();
     const ada = await member(h, ANA);
     const bo = await member(h, BO);
-    for (const id of [ada.id, bo.id]) {
-      const found = await stores.accounts.byId(id);
-      if (found !== undefined) await stores.accounts.save({ ...found, role: 'admin' });
-    }
+    for (const id of [ada.id, bo.id]) await makeAdmin(stores, id);
     // The role is read at sign-in: new sessions carry it.
-    const again = async (form: typeof ANA) => {
-      const r = await call(h, 'POST', '/api/auth/sign-in', '', {
-        login: form.name,
-        password: PASSWORD,
-      });
-      const raw = r.headers['set-cookie'];
-      return (Array.isArray(raw) ? raw[0] : raw)?.split(';')[0] ?? '';
-    };
-    const [adaCookie, boCookie] = [await again(ANA), await again(BO)];
+    const [adaCookie, boCookie] = [cookieOf(await signIn(h, ANA)), cookieOf(await signIn(h, BO))];
     // A slow store, as PostgreSQL is: both deletions have asked "is there another admin" before
     // either has erased anything. Without the queue both would pass.
     const all = stores.accounts.all.bind(stores.accounts);
