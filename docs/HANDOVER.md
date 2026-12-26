@@ -21,7 +21,7 @@ seals an artifact into each case with a public commitment, and a moderator opens
   committed dev recovery key and cookie secret (digests in `config.ts`; `production.test.ts` fails if `dev.env`
   changes without a new digest); the direction guard answers and logs every error of a command (SC-N101). Merged so far:
   #54, #55 (patch-on-patch: four fixes, the rest of the theme is "needs the owner's word", "needs a migration" or left
-  to the block plan and layout; the table is in the PR), #56 (other: four fixes; two findings go with the kit's accounts module, one is stage layout; the table is in the PR).
+  to the block plan and layout; the table is in the PR), #56 (other: four fixes; two findings go with the kit's accounts module, one is stage layout; the table is in the PR), #57 (config-ci-ops: three comment and doc fixes; the other three findings need the owner's word).
 - **SC-N98 (merged, PR #47):** two-factor code tries also limited to 30 per 15 minutes per account across
   all addresses (D208); D207 (coverage thresholds, living documents, merges) and the "What holds today" list at the top
   of DECISIONS.md; RELEASING asks for the owner's word for releases and tags only.
@@ -49,7 +49,7 @@ seals an artifact into each case with a public commitment, and a moderator opens
 - **Nightly:** the nightly run covers game mode and website mode (D205, BACKLOG 162); today it runs game mode only.
 - **Where things are:** commands and the preview in [HOW-TO-CHECK.md](HOW-TO-CHECK.md) (preview 4420, game server 3991,
   client 5486; members Preview Host, Preview Player, Preview Tester); decisions in [DECISIONS.md](DECISIONS.md); open
-  items in [BACKLOG.md](BACKLOG.md); the last pictures in `C:\Users\weudl\SeasonalPlay\cases\n93\`.
+  items in [BACKLOG.md](BACKLOG.md); the last pictures in `~/SeasonalPlay/cases/n93/`.
 
 ## What runs
 
