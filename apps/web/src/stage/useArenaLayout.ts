@@ -24,7 +24,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { RefCallback, RefObject } from 'react';
 
 import type { Layout, Spot } from './spots.js';
-import { read, stripGives, type ArenaBox, type Reading } from './arenaReading.js';
+import { read, type ArenaBox, type Reading } from './arenaReading.js';
 import { FRONT_LEAST, preferredFront } from './frontBox.js';
 import { planPhone } from './phonePlan.js';
 import { PHONE_LEVELS, plateLevels } from './plateLevels.js';
@@ -238,9 +238,6 @@ export function useArenaLayout(
   const { scroller, ref, box, setRows } = useArenaBox(phone);
   const [plans, setPlans] = useState<BothPlans | null>(null);
   const seen = useRef('');
-  // What the chat strip gave when the box was measured: a plan made again for the same box (`extra`) must
-  // not read a strip the box does not know yet.
-  const strip = useRef<{ box: ArenaBox; given: number } | null>(null);
   // Another screen keeps the kit's strip (D134); the stage that is left takes back what it gave.
   useLayoutEffect(() => {
     const stage = scroller.current?.closest<HTMLElement>('.stage') ?? null;
@@ -252,8 +249,7 @@ export function useArenaLayout(
   useLayoutEffect(() => {
     const el = scroller.current;
     if (el === null || box === null) return;
-    if (strip.current?.box !== box) strip.current = { box, given: stripGives(el) };
-    const reading = read(el, strip.current, count, phone);
+    const reading = read(el, box, count, phone);
     const key = `${reading?.key ?? ''}:${String(extra)}`;
     if (reading === null || key === seen.current) return;
     seen.current = key;

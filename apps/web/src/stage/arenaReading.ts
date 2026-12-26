@@ -36,8 +36,9 @@ export interface Reading {
 }
 
 /** What the chat strip gives the stage now, px (D143, ./chatRoom.ts; the kit's "choosing the strip height
- * before a plan"). Read while the box is new: the box was measured with the strip as it is then. */
-export function stripGives(scroller: HTMLElement): number {
+ * before a plan"). It goes with the arena's height read at the same moment (`read`): the kit's box may have
+ * been measured before the strip was last set, and the two would not belong together. */
+function stripGives(scroller: HTMLElement): number {
   const shell = scroller.closest<HTMLElement>('.shell') ?? undefined;
   return CHAT_FULL - dockStripHeight(window.innerHeight, shell);
 }
@@ -53,20 +54,13 @@ function above(stage: HTMLElement): number {
   return Math.round(top + main.scrollTop + screen.scrollTop);
 }
 
-/** The arena's box as the kit says it, and `stripGives` as of then. */
-export interface Measured {
-  readonly box: ArenaBox;
-  readonly given: number;
-}
-
 /** What the screen is now, or null where there is nothing to measure. */
 export function read(
   scroller: HTMLElement,
-  measured: Measured,
+  box: ArenaBox,
   count: number,
   phone: boolean,
 ): Reading | null {
-  const { box, given } = measured;
   // Only a phone's arena scrolls (down); the PC arena never does, so its whole box is planned (D120).
   const reserve = phone ? SCROLLBAR : 0;
   const width = box.width - reserve;
@@ -75,8 +69,10 @@ export function read(
   // A phone's room in sight under what stands above the stage: the kit's `inSight` (a PC does not need it).
   const left = phone ? box.inSight - above(stage) : 0;
   // A phone's rows take the height they need: the screen scrolls (./phonePlan.ts). A PC's arena height is
-  // the one with the strip at its full height.
-  const height = phone ? left : box.height - given;
+  // the one with the strip at its full height: the arena's height as it is now less what the strip gives as
+  // it is now. The kit's `box.height` may come from before the strip was last set (a plan made for another
+  // window sets it), and then the two would not belong together: the plan would be one strip too high.
+  const height = phone ? left : scroller.clientHeight - stripGives(scroller);
   if (height <= 0) return null;
   const fontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const { fit } = box;
