@@ -10,6 +10,11 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
   is not loopback requires TLS; a production start refuses the committed development recovery key and cookie secret
   (by digest). Normal use is unchanged; each only acts when the database fails or a setting is wrong.
 
+- **Audit patch-on-patch theme, second chain (SC-N100):** website mode no longer builds local mode's stores and
+  limit (`localDeps`), one owner lookup per case in the projection, the app derives the signed-in user once, the
+  settings form is driven by the catalogue's entries (no fallbacks, a missing entry or limit throws). No change in
+  behaviour.
+
 - **Two-factor code tries per account (SC-N98, D208):** besides 10 per 15 minutes per account and address, 30 per 15
   minutes for one account across all addresses, then 429 until the window passes. D207 and a "What holds today" list
   in DECISIONS.md; RELEASING asks the owner's word for releases and tags only.
