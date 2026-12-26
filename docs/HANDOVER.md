@@ -9,14 +9,15 @@ The state of Seasonal Cases for a new planning chat or a fresh CC session. Updat
 A moderated community live show for the Seasonal Entertainment community: players claim numbered cases, the server
 seals an artifact into each case with a public commitment, and a moderator opens the cases: a click, then three steps
 (D19). [CONCEPT.md](CONCEPT.md) governs it; the owner's decisions are in [DECISIONS.md](DECISIONS.md) (D1 to D180 in
-[DECISIONS-D1-D159.md](DECISIONS-D1-D159.md) and [DECISIONS-D160-D180.md](DECISIONS-D160-D180.md); latest D208).
+[DECISIONS-D1-D159.md](DECISIONS-D1-D159.md) and [DECISIONS-D160-D180.md](DECISIONS-D160-D180.md); latest D209).
 
 ## Where things stand (2026-12-26, SC-N98 and SC-N99 chain)
 
-- **SC-N99 audit themes (merged one by one in SC-N100):** the security, two-mechanisms, duplicate-code, dead-code,
-  stale-comment-doc and magic-numbers themes of `audit/simpler-2026-12-25`; the sheet with a row per finding is in each PR description.
-
-- **SC-N98 (draft PR open, not merged):** two-factor code tries also limited to 30 per 15 minutes per account across
+- **SC-N99 audit themes (merged one by one in SC-N100, PRs #48 to #53):** the security, two-mechanisms,
+  duplicate-code, dead-code, stale-comment-doc and magic-numbers themes of `audit/simpler-2026-12-25`; the sheet with a
+  row per finding is in each PR description. The owner's answers to the audit questions are D209; the findings that
+  remain are worked off in SC-N100's second chain (`chore/audit2-*`, draft PRs).
+- **SC-N98 (merged, PR #47):** two-factor code tries also limited to 30 per 15 minutes per account across
   all addresses (D208); D207 (coverage thresholds, living documents, merges) and the "What holds today" list at the top
   of DECISIONS.md; RELEASING asks for the owner's word for releases and tags only.
 - **SC-N97 (merged, PR #45, 2026-12-25):** the audit's security fixes (data key,
