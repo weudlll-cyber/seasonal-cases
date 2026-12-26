@@ -8,7 +8,10 @@
  *                 or admin makes for themselves whether or not the holder is connected (D111).
  *                 A take-over names the caller only: the server puts in the id and name of the
  *                 session, never what the client says.
- * Depends on:     socket.io (types), @sc/application (types), @sc/contracts
+ *                 A command that throws is caught in the one guard every message passes: the host
+ *                 gets an ack (the broken event log says so, any other error stays general), the
+ *                 error is logged once, nothing is rethrown (D209).
+ * Depends on:     socket.io (types), @sc/application (types), @sc/contracts, ./db/eventStore.js
  */
 import type { Outcome, ShowService } from '@sc/application';
 import {
@@ -25,6 +28,8 @@ import {
 } from '@sc/contracts';
 import type { Socket } from 'socket.io';
 
+import { EventLogBroken } from './db/eventStore.js';
+
 type IoSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 
 // The session as it stands now, and whether the one the socket connected with has ended.
@@ -38,14 +43,38 @@ const ackOf = (outcome: Outcome): Ack => (outcome.ok ? { ok: true } : refused(ou
 
 type Guard = (ack: (a: Ack) => void, act: (me: Me) => Ack) => void;
 
+// The socket's way to the session as it stands now, and where an error of a command is logged.
+export interface Seat {
+  readonly current: () => Promise<Current>;
+  readonly log: (error: unknown) => void;
+}
+
+// What the host learns when a command throws; nothing of the error itself leaves the server.
+const COULD_NOT = 'the server could not do that, try again';
+
+/** The answer to a command that threw: the broken log says so, anything else stays general. */
+function failed(error: unknown, log: Seat['log']): Ack {
+  log(error);
+  return refused(error instanceof EventLogBroken ? error.message : COULD_NOT);
+}
+
 /** Runs `act` for a signed-in organiser or admin only, as the session stands now. */
-function guardOf(socket: IoSocket, current: () => Promise<Current>): Guard {
+function guardOf(socket: IoSocket, { current, log }: Seat): Guard {
   // Only a signed-in organiser or admin, as the session stands now, gets past this; the holder
-  // check is the domain's.
+  // check is the domain's. Every error of `act` ends in an ack: this runs in a promise callback,
+  // where a throw would be an unhandled rejection and stop the server (D209).
+  const answer = (me: Me | null, act: (me: Me) => Ack): Ack => {
+    if (me === null || !canDirect(me.role)) return refused('only an organiser can direct');
+    try {
+      return act(me);
+    } catch (error) {
+      return failed(error, log);
+    }
+  };
   return (ack, act) => {
     current().then(
       ({ me, ended }) => {
-        ack(me === null || !canDirect(me.role) ? refused('only an organiser can direct') : act(me));
+        ack(answer(me, act));
         // After the answer, so the client still learns why.
         if (ended) socket.disconnect(true);
       },
@@ -117,11 +146,11 @@ function moveHandlers(
 /** The direction's messages; each is answered with an ack before anything else. */
 export function directionHandlers(
   socket: IoSocket,
-  current: () => Promise<Current>,
+  seat: Seat,
   shows: () => ShowService,
   organisersOf: (showId: string) => OrganiserRef[],
 ): void {
-  const guard = guardOf(socket, current);
+  const guard = guardOf(socket, seat);
   revealHandlers(socket, guard, shows);
   moveHandlers(socket, guard, shows, organisersOf);
 }

@@ -25,6 +25,11 @@ as they are; this list is a finding aid, not a decision.
   review of the diff (D183)." (D207).
 - Coverage: "The coverage thresholds in vitest.config.ts are binding" (D207; replaces D64).
 - Decision files: "DECISIONS-D1-D159.md and DECISIONS-D160-D180.md moved from docs/archive/ to docs/" (D206).
+- Event log: "A failed write of the event log stops the server from taking changes instead of leaving a gap" (D209;
+  replaces the earlier behaviour that reported the error and went on).
+- Mail relay: "Mail to a relay that is not loopback goes only encrypted, or not at all" (D209).
+- Production keys: "A production start refuses the committed development keys of apps/server/dev.env" (D209).
+- Release tag: "Version 1.3.0 is tagged only after the owner's test" (D209).
 
 ## 2026-12-22, task SC-N87: fewer rules, smaller project
 
@@ -93,3 +98,7 @@ as they are; this list is a finding aid, not a decision.
 - **D206 — Governing decision files sit next to DECISIONS.md (owner, 2026-12-25).** DECISIONS-D1-D159.md and DECISIONS-D160-D180.md moved from docs/archive/ to docs/; together with DECISIONS.md they are the current decisions. docs/archive/ holds only history. This replaces the archive sentence in D182 and D186.
 - **D207 — Coverage thresholds, living documents, merges (owner, 2026-12-25).** The coverage thresholds in vitest.config.ts are binding; this replaces D64's 'no coverage target'. The living documents named in D182 include docs/DECISIONS-D1-D159.md and docs/DECISIONS-D160-D180.md (D206). The owner's word is needed for releases and tags only; an ordinary merge follows green CI and the planner's review of the diff (D183).
 - **D208 — Two-factor code tries are also limited per account across all addresses (owner, 2026-12-25).** 30 code tries per 15 minutes for one account, then 429 until the window passes; the limit of 10 per 15 minutes per account and address stays.
+
+## 2026-12-26
+
+- **D209 — Answers to the audit questions of 2026-12-25 (owner, 2026-12-26).** A failed write of the event log stops the server from taking changes instead of leaving a gap (server1-07). Mail to a relay that is not loopback goes only encrypted, or not at all (server2-12). A production start refuses the committed development keys of apps/server/dev.env (server1-12, docsroot-12). Not built: a cache for the chronicle and the open rounds (server2-14, server3-05); keeping expired registrations past a start (server2-01). Waiting: the legacy recovery-code hash goes with the kit's version that drops it (server1-15); the two second mechanisms go with the block plan (e2e2-01, packages-22). Version 1.3.0 is tagged only after the owner's test (docsroot-02).

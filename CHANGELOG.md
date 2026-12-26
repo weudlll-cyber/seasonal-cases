@@ -3,7 +3,12 @@
 What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/archive/CHANGELOG-1.3.md) (1.3.0, SC-N67),
 [docs/archive/CHANGELOG-1.2.md](docs/archive/CHANGELOG-1.2.md).
 
-## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D206; SC-N98 on its branch, D207, D208)
+## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D209; SC-N98 and SC-N99 merged in SC-N100)
+
+- **The owner's answers to the audit questions (SC-N100, D209):** a failed write of the event log breaks the store: the
+  rows queued behind it are dropped, later changes are refused with a 503, `/readyz` is not ready; mail to a relay that
+  is not loopback requires TLS; a production start refuses the committed development recovery key and cookie secret
+  (by digest). Normal use is unchanged; each only acts when the database fails or a setting is wrong.
 
 - **Audit patch-on-patch theme, second chain (SC-N100):** website mode no longer builds local mode's stores and
   limit (`localDeps`), one owner lookup per case in the projection, the app derives the signed-in user once, the
