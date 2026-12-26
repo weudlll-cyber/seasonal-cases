@@ -6,6 +6,26 @@ Proposals are listed in [CONCEPT.md](CONCEPT.md) §14 and in [HANDOVER.md](HANDO
 owner confirms them. Decisions D1 to D159 are in [DECISIONS-D1-D159.md](DECISIONS-D1-D159.md), D160 to D180 in
 [DECISIONS-D160-D180.md](DECISIONS-D160-D180.md); all three files govern.
 
+## What holds today
+
+Where a later decision replaced an earlier one, the newest rule, word for word, with its number. The old entries stay
+as they are; this list is a finding aid, not a decision.
+
+- Highest number of cases: "The most cases is 36" (D126; replaces D3, D114, D118 to D120, D122).
+- Stage: "No tables on any size. One composition for every PC size, scaled to the arena's box." (D126; replaces D122).
+- Sign-in brake: "20 per 15 minutes brake that pair only. Per account across all addresses the brake starts at 100
+  failures per 15 minutes. Per address across all accounts it stays at 20 failures per 15 minutes." (D55; replaces D51).
+- Name on a registration card: "It ends with "…" after at least its first 10 characters; no whole-word cut." (D203;
+  replaces D199).
+- Development sign-in: "returns the same account for the same name and role" (D112; replaces D24).
+- Dev stack: "shows everything production shows" (D121; replaces D105).
+- Test rule: "After a change only a small test of exactly what changed: the unit tests of the touched files and the changed
+  part on one screen in one window." (D174; replaces the sweep started by hand of D123).
+- Merges: "The owner's word is needed for releases and tags only; an ordinary merge follows green CI and the planner's
+  review of the diff (D183)." (D207).
+- Coverage: "The coverage thresholds in vitest.config.ts are binding" (D207; replaces D64).
+- Decision files: "DECISIONS-D1-D159.md and DECISIONS-D160-D180.md moved from docs/archive/ to docs/" (D206).
+
 ## 2026-12-22, task SC-N87: fewer rules, smaller project
 
 - **D181 — The kit HANDBOOK is the one shared rule page (owner, 2026-12-22).** Only rules that apply to all projects
@@ -71,4 +91,5 @@ owner confirms them. Decisions D1 to D159 are in [DECISIONS-D1-D159.md](DECISION
 ## 2026-12-25
 
 - **D206 — Governing decision files sit next to DECISIONS.md (owner, 2026-12-25).** DECISIONS-D1-D159.md and DECISIONS-D160-D180.md moved from docs/archive/ to docs/; together with DECISIONS.md they are the current decisions. docs/archive/ holds only history. This replaces the archive sentence in D182 and D186.
+- **D207 — Coverage thresholds, living documents, merges (owner, 2026-12-25).** The coverage thresholds in vitest.config.ts are binding; this replaces D64's 'no coverage target'. The living documents named in D182 include docs/DECISIONS-D1-D159.md and docs/DECISIONS-D160-D180.md (D206). The owner's word is needed for releases and tags only; an ordinary merge follows green CI and the planner's review of the diff (D183).
 - **D208 — Two-factor code tries are also limited per account across all addresses (owner, 2026-12-25).** 30 code tries per 15 minutes for one account, then 429 until the window passes; the limit of 10 per 15 minutes per account and address stays.
