@@ -51,10 +51,8 @@ function record(page: Page, ms: number, number: number): Promise<Frame[]> {
       };
       const reading = (m: DOMMatrix): string => {
         const mirrored = m.a * m.d - m.b * m.c < 0;
-        if (mirrored || !m.is2D) {
-          // A flip: the case's front faces away when its x axis, seen from the viewer, is reversed.
-          if (mirrored) return 'mirror';
-        }
+        // A flip: the case's front faces away when its x axis, seen from the viewer, is reversed.
+        if (mirrored) return 'mirror';
         if (Math.abs(m.b) > Math.abs(m.a)) return 'side';
         return m.a > 0 ? 'up' : 'down';
       };

@@ -5,6 +5,10 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 
 ## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D206)
 
+- **Audit dead-code theme (SC-N99):** unused exports of the domain package removed, a failed rollback no longer hides
+  the real error and drops its connection, dead `.lobby-state` CSS rule, dead `.gitattributes` and `.dockerignore` lines,
+  a dead branch in a browser-test spec. No change in behaviour.
+
 - **Security fixes of the audit of 2026-12-25 (SC-N97):** a production start refuses an `SC_DATA_KEY` of one repeated
   byte (the committed development key); an installer or `scases` version may not start with "-"; the two-factor code
   tries (10 per 15 minutes) count per account and address; the admin accounts block shows a failed two-factor status
