@@ -153,23 +153,26 @@ async function authOf(app: FastifyInstance, config: ServerConfig, stores: Stores
   };
 }
 
-// Every route under the base path, each group only in the mode it belongs to.
-async function routes(root: Ctx, stores: Stores, settings: CurrentSettings): Promise<void> {
+// What local mode's routes share: the credential stores, the mail, and the sign-ins' budget per
+// address (its own, apart from the claims', D45). Built only in local mode.
+function localDeps(root: Ctx, stores: Stores) {
   const { config } = root;
-  const mailer = stores.mailer ?? (config.smtp === null ? null : smtpMailer(config.smtp));
-  // A budget per address for sign-ins and one for claims, each its own (D45).
-  const signIns = stores.signInCap ?? addressLimit(SIGN_IN_ADDRESS_LIMIT);
-  const claims = addressLimit(CLAIM_ADDRESS_LIMIT);
-  const local = {
+  return {
     credentials: stores.credentials ?? memoryCredentials(),
     pending: stores.pending ?? memoryPending(),
-    perAddress: signIns,
-    mailer,
+    perAddress: stores.signInCap ?? addressLimit(SIGN_IN_ADDRESS_LIMIT),
+    mailer: stores.mailer ?? (config.smtp === null ? null : smtpMailer(config.smtp)),
     publicOrigin: config.publicOrigin,
     log: (error: unknown) => {
       root.app.log.error(error);
     },
   };
+}
+
+// Every route under the base path, each group only in the mode it belongs to.
+async function routes(root: Ctx, stores: Stores, settings: CurrentSettings): Promise<void> {
+  const { config } = root;
+  const claims = addressLimit(CLAIM_ADDRESS_LIMIT);
   await root.app.register(
     (scope, _options, done) => {
       const ctx: Ctx = { ...root, app: scope };
@@ -181,6 +184,7 @@ async function routes(root: Ctx, stores: Stores, settings: CurrentSettings): Pro
       healthRoutes(ctx, stores.probe ?? null);
       if (config.dev) devRoutes(ctx, stores.demoSeed);
       if (config.website === null) {
+        const local = localDeps(root, stores);
         localRoutes(ctx, local);
         accountDataRoutes(ctx, local);
         twoFactorRoutes(ctx, local.credentials);
