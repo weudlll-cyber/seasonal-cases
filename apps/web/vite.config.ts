@@ -30,7 +30,9 @@ const PORT = Number(process.env['SC_WEB_PORT'] ?? 5470);
 const SERVER = process.env['SC_SERVER'] ?? 'http://127.0.0.1:3970';
 const WEBSITE = process.env['SC_MODE'] === 'website';
 const BASE = WEBSITE ? '/games/cases/' : '/';
-const CHAT_ORIGIN = WEBSITE ? '' : (process.env['SC_CHAT_ORIGIN'] ?? 'http://localhost:5380');
+const CHAT_ORIGIN = WEBSITE
+  ? ''
+  : (process.env['SC_CHAT_ORIGIN'] ?? `http://localhost:${String(SITE_PORT)}`);
 // Every local-mode client (`pnpm dev`, the browser tests') runs the kit's stand-in website beside it, so
 // the dock and the call place show as in production (D121); website mode has the real frames.
 const DEV_SITE = !WEBSITE;
