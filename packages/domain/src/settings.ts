@@ -14,7 +14,6 @@ export type ShowSettings = Pick<
   Settings,
   'prizeArtifacts' | 'relicName' | 'blankName' | 'blankImage' | 'presentation'
 >;
-export type PrizeArtifactSetting = Settings['prizeArtifacts'][number];
 
-// The catalogue's defaults (proposals, CONCEPT §14).
+// The catalogue's defaults.
 export const DEFAULT_SETTINGS: ShowSettings = CATALOGUE_DEFAULTS;
