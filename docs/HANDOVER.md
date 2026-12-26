@@ -16,6 +16,10 @@ seals an artifact into each case with a public commitment, and a moderator opens
 - **SC-N99 audit themes (merged one by one in SC-N100):** the security, two-mechanisms, duplicate-code, dead-code,
   stale-comment-doc and magic-numbers themes of `audit/simpler-2026-12-25`; the sheet with a row per finding is in each PR description.
 
+- **SC-N100 remaining findings (`chore/audit2-rest`, draft):** the findings of the audit's earlier themes that were "not
+  reached", built where nothing visible changes (direction handlers, limits table, one `DEFAULT_SETTINGS`, comments); the
+  rest are listed in the PR with their reason (mostly e2e changes that only a CI e2e run can prove).
+
 - **SC-N98 (draft PR open, not merged):** two-factor code tries also limited to 30 per 15 minutes per account across
   all addresses (D208); D207 (coverage thresholds, living documents, merges) and the "What holds today" list at the top
   of DECISIONS.md; RELEASING asks for the owner's word for releases and tags only.
