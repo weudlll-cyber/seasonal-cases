@@ -190,7 +190,7 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     # The journeys in Chromium on every pull request and every push to master; Firefox and WebKit
-    # run nightly in ./browsers.yml (CLAUDE.md "Tests and checks").
+    # run nightly in ./browsers.yml (docs/HOW-TO-CHECK.md).
     runs-on: ubuntu-latest
     # Journey 5 reads the forgotten-password mail from Mailpit's API, as on the dev machine
     # (ops/compose.dev.yml: SMTP 1170, API 8570).

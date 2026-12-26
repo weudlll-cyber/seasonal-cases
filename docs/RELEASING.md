@@ -1,17 +1,17 @@
 # Releasing
 
-How a release goes from the branch to a server. Every step that merges or tags waits for the
-owner's word (CLAUDE.md "Git").
+How a release goes from the branch to a server. A release and its tag wait for the owner's word;
+an ordinary merge goes after green CI and the planner's review of the diff (D207).
 
 ## 1. Ready
 
 - `pnpm verify` green, the journeys green in Chromium (`pnpm e2e --project=chromium`), CI green
   on the branch's last commit (`gh run list --branch <branch>`).
 - [CHANGELOG.md](../CHANGELOG.md) names the release; every `package.json` carries its version
-  (`1.1.0` on master since 2026-12-01).
+  (they are bumped together by hand). Tags are cut only on the owner's word; [TAGS.md](TAGS.md) lists them.
 - [security-pass.md](archive/security-pass.md) has no open confirmed finding.
 
-## 2. Merge (with the owner's word)
+## 2. Merge (a release's merge with the owner's word; an ordinary merge after green CI and review, D207)
 
 ```sh
 gh pr create --base master --head <branch> --title "<release>" --body-file <notes>

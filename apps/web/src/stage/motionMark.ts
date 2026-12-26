@@ -8,7 +8,7 @@
  *                 component while `what` is set, anew each time `what` changes. The mark must go when
  *                 the motion ends: sk-play sees a new motion only where none was marked before.
  * Depends on:     react
- * Used by:        ./CentreStage.tsx, ./Confetti.tsx, ./flip.ts, ./Stage.tsx, ./travel.ts
+ * Used by:        ./CentreStage.tsx, ./Confetti.tsx, ./Stage.tsx, ./travel.ts
  */
 import { useEffect, type RefObject } from 'react';
 

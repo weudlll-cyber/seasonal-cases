@@ -9,7 +9,7 @@
  *                 Every direction message (./directionHandlers.ts) is checked against the session as
  *                 it stands now and, in the domain, against the direction holder, and acknowledged
  *                 at once. A change of a show is pushed to its watchers,
- *                 with the players' current names and badges. A socket whose session ends (sign-out,
+ *                 with the players' current names and steps. A socket whose session ends (sign-out,
  *                 a new sign-in, the website's account feed) is disconnected at once. Anyone
  *                 watching a live show may applaud, guests too, limited per account or per
  *                 address (./applause.ts, ./socketAddress.ts); the count goes to the show's

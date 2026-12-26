@@ -8,7 +8,7 @@
  * Depends on:     the modules re-exported below
  */
 export { decide, decideCreate, type CreateCommand, type ShowCommand } from './commands.js';
-export type { Actor, ShowEvent, ShowEventType } from './events.js';
+export type { Actor, ShowEvent } from './events.js';
 export type { Decision } from './live.js';
 export { applyEvent, foldShow, type Sealing, type ShowModel } from './model.js';
 export {
@@ -23,6 +23,6 @@ export {
 export { seededRandom, type RandomPort } from './random.js';
 export { redactPlayer } from './redact.js';
 export { botId, currentClaims, type Claim } from './registration.js';
-export { canonicalJson, commitmentOf, verify } from './sealing.js';
-export { DEFAULT_SETTINGS, type PrizeArtifactSetting, type ShowSettings } from './settings.js';
-export { CASE_LIMITS, setupProblem, type SetupInput } from './setup.js';
+export { verify } from './sealing.js';
+export { DEFAULT_SETTINGS, type ShowSettings } from './settings.js';
+export { setupProblem, type SetupInput } from './setup.js';

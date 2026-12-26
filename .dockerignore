@@ -11,14 +11,10 @@ node_modules
 .claude
 docs
 e2e
-deploy
 **/dist
 coverage
 test-results
 playwright-report
 # Env files hold secrets, the development ones too.
-.env
-.env.*
-**/.env
-**/.env.*
+**/.env*
 **/*.env
