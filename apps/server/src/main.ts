@@ -43,7 +43,7 @@ const database =
         ...config.database,
         // A lost event must not leave a show going on in memory that the database no longer
         // matches (a sealing written twice, two commitments): stop; systemd restarts the
-        // server from the database's state (security pass 2, finding 6).
+        // server from the database's state.
         onError: (e) => {
           early('an event could not be written; stopping', e);
           process.exit(1);

@@ -7,7 +7,7 @@
  *                 where a key must be random), a list). A missing required value or a malformed
  *                 one is noted with the variable's name and the mode that needs it; `finish`
  *                 throws one `ConfigError` naming all of them, so the server refuses to start
- *                 with one message (SC-N3 piece 2). ./config.ts says which variable each mode
+ *                 with one message. ./config.ts says which variable each mode
  *                 needs; docs/CONFIG.md lists them all.
  * Depends on:     nothing
  */

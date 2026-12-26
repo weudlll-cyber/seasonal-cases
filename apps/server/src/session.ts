@@ -37,7 +37,7 @@ export interface Auth {
   readonly ends: SessionEnds;
   readonly cookie: SessionCookie;
   // Whether development accounts may sign in: only while the development features are on, so
-  // a database that once ran in development keeps no back door (security pass, finding 12).
+  // a database that once ran in development keeps no back door.
   readonly devAccounts: boolean;
   readonly now: () => number;
 }

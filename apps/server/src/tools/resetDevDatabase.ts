@@ -12,7 +12,7 @@ import { migrate } from '../db/migrator.js';
 import { createPool, SCHEMA } from '../db/pool.js';
 
 // The development database of ops/compose.dev.yml only: this machine, port 5570. NODE_ENV alone
-// is no guard, since dev.env sets it (security pass, finding 8).
+// is no guard, since dev.env sets it.
 const DEV_PORT = '5570';
 const url = process.env['DATABASE_URL'] ?? '';
 const target = url === '' ? null : new URL(url);

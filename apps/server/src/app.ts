@@ -145,7 +145,7 @@ async function authOf(app: FastifyInstance, config: ServerConfig, stores: Stores
     }),
     cookie: sessionCookie({
       name: 'sc_session',
-      // Secure whenever the game is served over https (security pass, finding 4).
+      // Secure whenever the game is served over https.
       secure: servedOverHttps(config),
       basePath: config.basePath,
     }),
@@ -221,7 +221,7 @@ function launchFeed(ctx: Ctx, stores: Stores): () => void {
 
 export async function buildServer(config: ServerConfig, stores: Stores = {}): Promise<BuiltServer> {
   // JSON lines without cookies, tokens or bodies (./web.ts); the visitor's address from
-  // X-Forwarded-For, trusted only from the configured proxies (security pass, 1 and 5).
+  // X-Forwarded-For, trusted only from the configured proxies.
   const app = Fastify({
     logger: loggerOptions(config),
     // One line per request in production only; development stays readable.
@@ -266,7 +266,7 @@ export async function buildServer(config: ServerConfig, stores: Stores = {}): Pr
   // A crash between a deletion's two steps leaves a name in the log: do the second again (D61).
   await forgetDeleted(auth.accounts, (playerId, name) => shows.forget(playerId, name));
   await routes({ app, auth, shows, config }, stores, settings);
-  // In production the same process serves the built client (SC-N3 piece 2).
+  // In production the same process serves the built client.
   await serveClient(app, config);
   const stopFeed = launchFeed({ app, auth, shows, config }, stores);
   app.addHook('onClose', async () => {

@@ -99,7 +99,7 @@ const resetText = (link: string): string =>
  * True when the account has two-factor sign-in and no code came yet; a wrong code is a 401.
  * Codes are limited to 10 per 15 minutes per account and address together (Mini Games' twoFactor
  * rule, but per address, so someone who knows the password cannot use up the real admin's tries
- * from another address; audit server2-11).
+ * from another address).
  */
 async function secondFactorMissing(
   ctx: Ctx,

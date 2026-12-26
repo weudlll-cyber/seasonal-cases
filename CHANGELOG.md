@@ -68,7 +68,7 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
   (SC-N88 changed it to 1, D189).
 - **Kit v0.66.11** (pins only).
 
-## Unreleased on `master` (D171)
+## Nightly runs and the kit pins (D171)
 
 - **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin and a test holds every
   workflow pin equal to the package pin; Renovate moves them together in one "seasonal kit" PR. New nightly runs: the

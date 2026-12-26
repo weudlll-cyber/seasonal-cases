@@ -4,8 +4,8 @@
  *         the screens show.
  *
  * Responsibility: an account is a player, an organiser or an admin, with a rank, website steps
- *                 and its kind: `dev` (the development sign-in), `local` (standalone accounts,
- *                 piece 6 of SC-N2) or `website` (keyed by website origin and user id, never by
+ *                 and its kind: `dev` (the development sign-in), `local` (standalone accounts)
+ *                 or `website` (keyed by website origin and user id, never by
  *                 name or e-mail, GAME-INTEGRATION §3). A deleted website account keeps its id
  *                 and shows as "deleted player" plus its short id everywhere (§4), without a
  *                 figure. `figureOf` gives the player figure (kit K153, D128). `Directory`

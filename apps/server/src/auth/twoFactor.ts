@@ -27,7 +27,7 @@ export interface TwoFactorStore {
   // A new secret, not yet enabled; replaces an earlier one that was never confirmed.
   setUp(accountId: string, secret: Uint8Array): Promise<void>;
   // Enables the secret at `step` with these recovery code hashes, once: answers false when it
-  // was already enabled (two confirmations at once, security pass finding 6).
+  // was already enabled (two confirmations at once).
   enable(accountId: string, step: number, codeHashes: readonly Buffer[]): Promise<boolean>;
   // Moves the last step forward; answers false if `step` is not after the stored one.
   useStep(accountId: string, step: number): Promise<boolean>;

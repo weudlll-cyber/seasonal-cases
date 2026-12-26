@@ -34,7 +34,7 @@ interface IdParams {
 }
 
 // Which show the start page and the stage follow: the newest live one, else the newest sealed,
-// in registration, in setup, and only then the newest ended (night chain SC-N2, fix A).
+// in registration, in setup, and only then the newest ended.
 const FOLLOW_ORDER: readonly ShowState[] = ['live', 'sealed', 'registration', 'setup', 'ended'];
 
 /** The show the start page and the stage follow; `shows.list()` is newest first. */
@@ -110,7 +110,7 @@ export function showRoutes(ctx: Ctx, perAddress: AddressLimit): void {
     return publicView(model, people, await viewerOf(request));
   });
 
-  // At most 20 claims a minute per player: a real pick needs a few (security pass 2, finding 3).
+  // At most 20 claims a minute per player: a real pick needs a few.
   const claims = new RateLimiter({ limit: 20, windowMs: MINUTE });
   app.post<{ Params: IdParams }>('/api/shows/:id/claim', async (request) => {
     const me = await signedIn(ctx, request);

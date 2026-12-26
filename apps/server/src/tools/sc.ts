@@ -5,7 +5,7 @@
  *         (`pnpm dev:sc …` on the development database, with dev.env).
  *
  * Responsibility: open the server's own database (DATABASE_URL, SC_DATA_KEY from the shell,
- *                 never a file's development key, security pass 14), run one command of
+ *                 never a file's development key), run one command of
  *                 ./adminCommands.ts and print its answer. Further roles are set by an admin in
  *                 the admin area. As seasonal-mini-games' `smg admin …`.
  * Depends on:     ../config.js, ../db/open.js, ./adminCommands.js

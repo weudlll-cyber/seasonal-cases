@@ -84,8 +84,7 @@ function reissueRoute(ctx: Ctx, credentials: CredentialStore, limiter: RateLimit
     if (!(await auth.twoFactor.replaceRecovery(account.id, hashes))) {
       throw new Refusal(409, 'two-factor sign-in is not set up');
     }
-    // New codes are a recovery step: a session opened elsewhere with a leaked code ends too
-    // (security pass 3, finding 4).
+    // New codes are a recovery step: a session opened elsewhere with a leaked code ends too.
     const ended = await auth.sessions.removeOthers(account.id, current.session.id);
     if (ended.length > 0) void auth.ends.end(ended);
     request.log.info({ event: 'recovery-codes-reissued', accountId: account.id });
@@ -106,7 +105,7 @@ export function twoFactorRoutes(ctx: Ctx, credentials: CredentialStore): void {
 
   app.post('/api/me/2fa/setup', async (request): Promise<TwoFactorSetup> => {
     const account = await signedInAccount(ctx, request);
-    // Only for those the sign-in asks it of (security pass, finding 10).
+    // Only for those the sign-in asks it of.
     if (!needsTwoFactor(account)) throw new Refusal(409, 'this account has no two-factor sign-in');
     if ((await auth.twoFactor.get(account.id))?.enabled === true) {
       throw new Refusal(409, 'two-factor sign-in is already set up');
@@ -132,8 +131,7 @@ export function twoFactorRoutes(ctx: Ctx, credentials: CredentialStore): void {
     if (!(await auth.twoFactor.enable(account.id, step, hashes))) {
       throw new Refusal(409, 'two-factor sign-in is already set up');
     }
-    // A session opened with the password alone elsewhere ends now; this one proved the code
-    // (security pass, finding 2).
+    // A session opened with the password alone elsewhere ends now; this one proved the code.
     const ended = await auth.sessions.removeOthers(account.id, current.session.id);
     if (ended.length > 0) void auth.ends.end(ended);
     return { recoveryCodes: [...recoveryCodes] };

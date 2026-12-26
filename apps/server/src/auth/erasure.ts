@@ -53,7 +53,7 @@ const tombstone = (account: Account): Account => ({
 /**
  * Takes the name of every deleted account out of the shows again, at start: the tombstone is saved
  * before the logs are rewritten, so a crash in between would leave a name in the log for good, and
- * a deleted account cannot ask again (security pass 6, finding 3). Answers how many shows changed.
+ * a deleted account cannot ask again. Answers how many shows changed.
  */
 export async function forgetDeleted(
   accounts: AccountStore,
