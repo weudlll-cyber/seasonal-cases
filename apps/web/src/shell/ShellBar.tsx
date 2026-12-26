@@ -20,7 +20,7 @@
  *                 below). It stays during a live show (D110); the show's own
  *                 buttons are the row above the stage (./FocusBar.tsx).
  * Depends on:     react, @seasonal/kit, @seasonal/kit/react, @sc/contracts,
- *                 assets/brand/emblem.webp, ../lib/base.js, ../lib/router.js,
+ *                 assets/brand/emblem.webp, ../lib/base.js, ../lib/roleText.js, ../lib/router.js,
  *                 ./DevBoundary.js, ./DevTools.js (lazy, development only)
  */
 import { websiteLoginHref } from '@seasonal/kit';
@@ -31,6 +31,7 @@ import { lazy, Suspense, type MouseEvent, type ReactElement } from 'react';
 import emblem from '../../../../assets/brand/emblem.webp';
 import { appPathOf, BASE, pagePath } from '../lib/base.js';
 import type { DevSignInFn } from '../lib/devSignIn.js';
+import { roleText } from '../lib/roleText.js';
 import { navigate, type Route } from '../lib/router.js';
 import { DevBoundary } from './DevBoundary.js';
 
@@ -70,11 +71,6 @@ export function linksOf(route: Route['name'], me: Me | null): readonly HeaderLin
     ...(me !== null && canDirect(me.role) ? [link('/admin', 'Admin', route === 'admin')] : []),
     link('/privacy', 'Privacy', route === 'privacy'),
   ];
-}
-
-/** The role as an account is described: "player · rank 2", "player" (no rank yet, D137), "organiser". */
-export function roleText(me: Me): string {
-  return me.role === 'player' && me.rank > 0 ? `player · rank ${String(me.rank)}` : me.role;
 }
 
 /** The signed-in account as the chip shows it: "Ana (player · rank 2)", "Olga (organiser)". */

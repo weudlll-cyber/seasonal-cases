@@ -30,15 +30,26 @@ import {
 import { organiserView, personalView, publicView, type People, type ShowModel } from '@sc/domain';
 import { RateLimiter } from '@seasonal/kit/server';
 import type { FastifyInstance } from 'fastify';
-import type { Server, Socket } from 'socket.io';
+import type { DefaultEventsMap, Server, Socket } from 'socket.io';
 
 import { applauseCounter } from './applause.js';
 import { directionHandlers, refused, type Current } from './directionHandlers.js';
 import { clappers } from './socketAddress.js';
 import { sessionFromHeader, type Auth } from './session.js';
 
-type IoServer = Server<ClientToServerEvents, ServerToClientEvents>;
-type IoSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
+/** What every socket carries from its connection: the user and the session it connected with. */
+export interface SocketData {
+  me: Me | null;
+  sessionId: string | null;
+}
+
+export type IoServer = Server<
+  ClientToServerEvents,
+  ServerToClientEvents,
+  DefaultEventsMap,
+  SocketData
+>;
+type IoSocket = Socket<ClientToServerEvents, ServerToClientEvents, DefaultEventsMap, SocketData>;
 
 interface Watcher {
   readonly socket: IoSocket;
@@ -61,45 +72,65 @@ interface Watching {
   readonly leave: (socket: IoSocket) => void;
 }
 
+const directs = (me: Me | null): boolean => me !== null && canDirect(me.role);
+
+/** The organisers among some watchers, each once. */
+function organisersIn(watchers: Iterable<Watcher>): OrganiserRef[] {
+  const refs = new Map<string, OrganiserRef>();
+  for (const { me } of watchers) {
+    if (me !== null && directs(me)) refs.set(me.id, { id: me.id, name: me.name });
+  }
+  return [...refs.values()];
+}
+
+// One watcher's projection: never more than its role may see.
+function sendView(
+  { socket, me }: Watcher,
+  model: ShowModel,
+  organisers: OrganiserRef[],
+  people: People,
+) {
+  if (directs(me)) {
+    socket.emit('show:organiser', organiserView(model, organisers, people));
+    return;
+  }
+  // A viewer's own case is whole to them; every other owner is secret until their Owner step.
+  socket.emit('show:public', publicView(model, people, { id: me?.id ?? null, direction: false }));
+  if (me?.role === 'player') socket.emit('show:personal', personalView(model, me));
+}
+
 /** Who watches which show, and how each of them gets the show's state. */
 function watchingOf(shows: () => ShowService, people: People): Watching {
   // showId → socket id → watcher.
   const watching = new Map<string, Map<string, Watcher>>();
 
-  const organisersOf = (showId: string): OrganiserRef[] => {
-    const refs = new Map<string, OrganiserRef>();
-    for (const { me } of watching.get(showId)?.values() ?? []) {
-      if (me !== null && canDirect(me.role)) refs.set(me.id, { id: me.id, name: me.name });
-    }
-    return [...refs.values()];
-  };
+  const organisersOf = (showId: string): OrganiserRef[] =>
+    organisersIn(watching.get(showId)?.values() ?? []);
 
-  // One watcher's projection: never more than its role may see.
-  const send = ({ socket, me }: Watcher, model: ShowModel): void => {
-    if (me !== null && canDirect(me.role)) {
-      socket.emit('show:organiser', organiserView(model, organisersOf(model.id), people));
-      return;
-    }
-    // A viewer's own case is whole to them; every other owner is secret until their Owner step.
-    socket.emit('show:public', publicView(model, people, { id: me?.id ?? null, direction: false }));
-    if (me?.role === 'player') socket.emit('show:personal', personalView(model, me));
+  const send = (watcher: Watcher, model: ShowModel): void => {
+    sendView(watcher, model, directs(watcher.me) ? organisersOf(model.id) : [], people);
   };
 
   const push = (model: ShowModel): void => {
     for (const watcher of watching.get(model.id)?.values() ?? []) send(watcher, model);
   };
 
-  const directs = (me: Me | null): boolean => me !== null && canDirect(me.role);
+  // socket id → the show it watches (one at a time), so a leave goes straight to its watchers.
+  const watched = new Map<string, string>();
 
   const leave = (socket: IoSocket): void => {
-    for (const [showId, watchers] of watching) {
-      const was = watchers.get(socket.id);
-      if (was === undefined) continue;
-      watchers.delete(socket.id);
-      const model = shows().get(showId);
-      // Only an organiser leaving changes what the others see (the hand-over list).
-      if (model !== undefined && directs(was.me)) push(model);
-    }
+    const showId = watched.get(socket.id);
+    if (showId === undefined) return;
+    watched.delete(socket.id);
+    const watchers = watching.get(showId);
+    const was = watchers?.get(socket.id);
+    if (watchers === undefined || was === undefined) return;
+    watchers.delete(socket.id);
+    // A show nobody watches keeps no entry.
+    if (watchers.size === 0) watching.delete(showId);
+    const model = shows().get(showId);
+    // Only an organiser leaving changes what the others see (the hand-over list).
+    if (model !== undefined && directs(was.me)) push(model);
   };
 
   // A socket watches one show at a time; joining another leaves the first. Only an organiser
@@ -111,6 +142,7 @@ function watchingOf(shows: () => ShowService, people: People): Watching {
     const watcher = { socket, me };
     watchers.set(socket.id, watcher);
     watching.set(model.id, watchers);
+    watched.set(socket.id, model.id);
     if (directs(me)) push(model);
     else send(watcher, model);
   };
@@ -130,11 +162,6 @@ export interface RealtimeDeps {
   readonly shows: () => ShowService;
   // SC_TRUSTED_PROXIES, to find a guest's address behind the proxy (./socketAddress.ts).
   readonly proxies: readonly string[];
-}
-
-interface SocketData {
-  me: Me | null;
-  sessionId: string | null;
 }
 
 // Every message takes a request and an ack; one without the ack would make the handler call
@@ -167,9 +194,8 @@ function followSessions({ app, auth, io }: Pick<RealtimeDeps, 'app' | 'auth' | '
   io.use((socket, next) => {
     sessionFromHeader(app, auth, socket.handshake.headers.cookie)
       .then((current) => {
-        const data = socket.data as SocketData;
-        data.me = current?.me ?? null;
-        data.sessionId = current?.session.id ?? null;
+        socket.data.me = current?.me ?? null;
+        socket.data.sessionId = current?.session.id ?? null;
         next();
       })
       .catch(next);
@@ -177,7 +203,7 @@ function followSessions({ app, auth, io }: Pick<RealtimeDeps, 'app' | 'auth' | '
   auth.ends.onEnd((ended) => {
     const gone = new Set(ended);
     for (const socket of io.sockets.sockets.values()) {
-      const { sessionId } = socket.data as SocketData;
+      const { sessionId } = socket.data;
       if (sessionId !== null && gone.has(sessionId)) socket.disconnect(true);
     }
   });
@@ -191,7 +217,7 @@ export function attachRealtime({ app, auth, io, shows, proxies }: RealtimeDeps):
   followSessions({ app, auth, io });
 
   io.on('connection', (socket) => {
-    const { me } = socket.data as SocketData;
+    const { me } = socket.data;
     dropWithoutAck(socket);
     // At most 10 watches in 10 s per socket (security pass 2, finding 3).
     const watches = new RateLimiter({ limit: 10, windowMs: 10_000 });
