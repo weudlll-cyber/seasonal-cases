@@ -10,10 +10,9 @@
  *                 place on all three keys, so guesses sent at the same moment are held to the
  *                 limits too (kit K92), and is ended `failed()` for a wrong password, else
  *                 `passed()`. Keys are an account and an address range (./../addressKey.ts), never
- *                 a raw login. The counting itself is the kit's `FailureBrake` (v0.15.0, which
- *                 grew out of this file's own class: BACKLOG 49): a sliding window per key, a map
- *                 of at most 100 000 keys; with a full map the kit refuses a new key and keeps
- *                 every held key's count (this repository's own class evicted the oldest key).
+ *                 a raw login. The counting itself is the kit's `FailureBrake`: a sliding window
+ *                 per key, a map of at most 100 000 keys; with a full map it refuses a new key and
+ *                 keeps every held key's count.
  * Depends on:     @seasonal/kit/server; the clock is passed in.
  */
 import { FailureBrake, type Attempt } from '@seasonal/kit/server';

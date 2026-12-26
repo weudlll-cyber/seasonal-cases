@@ -5,6 +5,7 @@
  * Responsibility: the forgotten-password mail is the only mail (DECISIONS D24). SMTP comes from
  *                 SC_SMTP_HOST and SC_SMTP_PORT (development: Mailpit of ops/compose.dev.yml);
  *                 without them there is no mailer and the reset route says so. Plain text only.
+ *                 A relay that is not loopback is used only with TLS (D209).
  * Depends on:     nodemailer
  */
 import nodemailer from 'nodemailer';
@@ -25,15 +26,32 @@ export interface SmtpConfig {
   readonly from: string;
 }
 
-export function smtpMailer(config: SmtpConfig): Mailer {
-  // A plain connection on the local relay; a real server's relay settings come with the
-  // installer (BACKLOG 11). The host is assumed to be loopback or a private relay: the link in a
-  // mail would travel in the clear to any other host.
-  const transport = nodemailer.createTransport({
+// The relay of this machine: 127.0.0.0/8, ::1 or localhost, with or without the brackets of an IPv6 literal.
+const isLoopback = (host: string): boolean =>
+  /^127\./.test(host) || ['localhost', '::1', '[::1]'].includes(host.toLowerCase());
+
+/**
+ * A plain connection on the loopback relay (development: Mailpit). Any other relay must give
+ * TLS (`requireTLS`: STARTTLS or nothing, never a downgrade), so a mail goes encrypted or fails:
+ * the link in it must not travel in the clear (D209). A real server's relay settings come with
+ * the installer (BACKLOG 11).
+ */
+export function transportOptions(config: SmtpConfig): {
+  readonly host: string;
+  readonly port: number;
+  readonly secure: boolean;
+  readonly requireTLS: boolean;
+} {
+  return {
     host: config.host,
     port: config.port,
     secure: false,
-  });
+    requireTLS: !isLoopback(config.host),
+  };
+}
+
+export function smtpMailer(config: SmtpConfig): Mailer {
+  const transport = nodemailer.createTransport(transportOptions(config));
   return {
     async send(mail) {
       await transport.sendMail({ from: config.from, ...mail });

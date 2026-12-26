@@ -72,7 +72,7 @@ pnpm e2e --project=chromium e2e/journey1.spec.ts --reporter=dot
 ## One screen, one window; the owner's three windows
 
 ```sh
-env SK_SHOTS=C:/Users/weudl/seasonal-cases/.local/screens/<topic> SK_SCREENS=result,stage-player SK_WINDOW=390x844 pnpm e2e --project=screens e2e/ownerScreens.spec.ts --reporter=dot
+env SK_SHOTS=.local/screens/<topic> SK_SCREENS=result,stage-player SK_WINDOW=390x844 pnpm e2e --project=screens e2e/ownerScreens.spec.ts --reporter=dot
 ```
 
 - Windows: `1280x630@1.5`, `1279x663@1.5`, `390x844`; leave `SK_WINDOW` out for all three. `SK_COUNT=24` for 24 cases.
@@ -85,7 +85,7 @@ env SK_SHOTS=C:/Users/weudl/seasonal-cases/.local/screens/<topic> SK_SCREENS=res
 ## Review pictures (for the kit, and the final test)
 
 ```sh
-pnpm review:pictures --screens all --out C:/Users/weudl/seasonal-cases/.local/screens/<topic> --count 30 --seed sc-n32-30 --port 5480
+pnpm review:pictures --screens all --out .local/screens/<topic> --count 30 --seed sc-n32-30 --port 5480
 ```
 
 - Fixed hard data (D178): `--count 30 --seed sc-n32-30`, `--count 24 --seed sc-n40-24`, `--count 12 --seed sc-n1-01`.
@@ -165,11 +165,11 @@ pnpm exec sk-preview --slug cases --app http://127.0.0.1:5486 --secret-header X-
 ## Comparing
 
 ```sh
-pnpm exec sk-compare --game cases --base <base-ref> --root C:/Users/weudl/SeasonalCompare --run "pnpm e2e --project=screens e2e/compare.spec.ts" > .local/logs/<task>-compare.log 2>&1
+pnpm exec sk-compare --game cases --base <base-ref> --root ~/SeasonalCompare --run "pnpm e2e --project=screens e2e/compare.spec.ts" > .local/logs/<task>-compare.log 2>&1
 ```
 
 - Name a helper the base lacks with `--capture e2e/compare.spec.ts,<helper>,e2e/playwright.config.ts`. After a merge:
-  `pnpm exec sk-compare --clean cases --root C:/Users/weudl/SeasonalCompare`. Nothing under `SeasonalCompare` is
+  `pnpm exec sk-compare --clean cases --root ~/SeasonalCompare`. Nothing under `SeasonalCompare` is
   deleted or moved by hand.
 
 ## Server, website, installer
@@ -179,7 +179,7 @@ pnpm exec vitest run apps/server/src/websiteRoutes.test.ts --reporter=dot
 ```
 
 - The installer harness runs on CI (`deploy`); on this PC only in an Ubuntu container:
-  `docker run --rm -v "C:/Users/weudl/seasonal-cases:/src" -w /src mirror.gcr.io/library/ubuntu:24.04 bash ops/test/installer.test.sh`.
+  `docker run --rm -v "$PWD:/src" -w /src mirror.gcr.io/library/ubuntu:24.04 bash ops/test/installer.test.sh`.
   In Git Bash put `env MSYS_NO_PATHCONV=1` before `docker`, and where `node_modules/@seasonal/kit` is a Windows link
   pass the kit's real folder: `-e KIT_OPS=/src/node_modules/.pnpm/<the @seasonal+kit@… folder>/node_modules/@seasonal/kit/ops`.
 

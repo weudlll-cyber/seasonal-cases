@@ -36,7 +36,6 @@ import {
   type RandomSource,
   type ShowService,
 } from '@sc/application';
-import type { ClientToServerEvents, ServerToClientEvents } from '@sc/contracts';
 import { seededRandom } from '@sc/domain';
 import Fastify, { LogController, type FastifyInstance } from 'fastify';
 import { Server } from 'socket.io';
@@ -65,7 +64,7 @@ import { memberSummaryRoutes } from './memberSummaryRoutes.js';
 import { smtpMailer, type Mailer } from './mail.js';
 import { openRoundsRoutes } from './openRoundsRoutes.js';
 import { organiserRoutes } from './organiserRoutes.js';
-import { attachRealtime } from './realtime.js';
+import { attachRealtime, type IoServer } from './realtime.js';
 import { seasonSource } from './seasonSource.js';
 import type { Auth } from './session.js';
 import { CurrentSettings, memorySettings, type SettingsStore } from './settings.js';
@@ -109,7 +108,7 @@ export interface BuiltServer {
   readonly app: FastifyInstance;
   readonly shows: ShowService;
   readonly auth: Auth;
-  readonly io: Server<ClientToServerEvents, ServerToClientEvents>;
+  readonly io: IoServer;
 }
 
 /**
@@ -154,23 +153,26 @@ async function authOf(app: FastifyInstance, config: ServerConfig, stores: Stores
   };
 }
 
-// Every route under the base path, each group only in the mode it belongs to.
-async function routes(root: Ctx, stores: Stores, settings: CurrentSettings): Promise<void> {
+// What local mode's routes share: the credential stores, the mail, and the sign-ins' budget per
+// address (its own, apart from the claims', D45). Built only in local mode.
+function localDeps(root: Ctx, stores: Stores) {
   const { config } = root;
-  const mailer = stores.mailer ?? (config.smtp === null ? null : smtpMailer(config.smtp));
-  // A budget per address for sign-ins and one for claims, each its own (D45).
-  const signIns = stores.signInCap ?? addressLimit(SIGN_IN_ADDRESS_LIMIT);
-  const claims = addressLimit(CLAIM_ADDRESS_LIMIT);
-  const local = {
+  return {
     credentials: stores.credentials ?? memoryCredentials(),
     pending: stores.pending ?? memoryPending(),
-    perAddress: signIns,
-    mailer,
+    perAddress: stores.signInCap ?? addressLimit(SIGN_IN_ADDRESS_LIMIT),
+    mailer: stores.mailer ?? (config.smtp === null ? null : smtpMailer(config.smtp)),
     publicOrigin: config.publicOrigin,
     log: (error: unknown) => {
       root.app.log.error(error);
     },
   };
+}
+
+// Every route under the base path, each group only in the mode it belongs to.
+async function routes(root: Ctx, stores: Stores, settings: CurrentSettings): Promise<void> {
+  const { config } = root;
+  const claims = addressLimit(CLAIM_ADDRESS_LIMIT);
   await root.app.register(
     (scope, _options, done) => {
       const ctx: Ctx = { ...root, app: scope };
@@ -182,6 +184,7 @@ async function routes(root: Ctx, stores: Stores, settings: CurrentSettings): Pro
       healthRoutes(ctx, stores.probe ?? null);
       if (config.dev) devRoutes(ctx, stores.demoSeed);
       if (config.website === null) {
+        const local = localDeps(root, stores);
         localRoutes(ctx, local);
         accountDataRoutes(ctx, local);
         twoFactorRoutes(ctx, local.credentials);
@@ -236,7 +239,7 @@ export async function buildServer(config: ServerConfig, stores: Stores = {}): Pr
   await app.register(cookie, { secret: config.cookieSecret });
   handleRefusals(app);
   const auth = await authOf(app, config, stores);
-  const io = new Server<ClientToServerEvents, ServerToClientEvents>(app.server, {
+  const io: IoServer = new Server(app.server, {
     path: `${config.basePath}socket.io`,
     allowRequest: (request, callback) => {
       callback(null, ownSite(check, request));

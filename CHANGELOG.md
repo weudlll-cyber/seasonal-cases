@@ -3,11 +3,35 @@
 What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/archive/CHANGELOG-1.3.md) (1.3.0, SC-N67),
 [docs/archive/CHANGELOG-1.2.md](docs/archive/CHANGELOG-1.2.md).
 
-## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D206; SC-N98 on its branch, D207, D208)
+## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D209; SC-N98 and SC-N99 merged in SC-N100)
+
+- **The owner's answers to the audit questions (SC-N100, D209):** a failed write of the event log breaks the store: the
+  rows queued behind it are dropped, later changes are refused with a 503, `/readyz` is not ready; mail to a relay that
+  is not loopback requires TLS; a production start refuses the committed development recovery key and cookie secret
+  (by digest). A direction command that throws (such as the broken log) is answered with an ack and logged, not left as
+  an unhandled rejection (SC-N101). Normal use is unchanged; each only acts when the database fails or a setting is wrong.
+
+- **Audit patch-on-patch theme, second chain (SC-N100):** website mode no longer builds local mode's stores and
+  limit (`localDeps`), one owner lookup per case in the projection, the app derives the signed-in user once, the
+  settings form is driven by the catalogue's entries (no fallbacks, a missing entry or limit throws). No change in
+  behaviour.
+
+- **Audit other theme, second chain (SC-N100):** the show service no longer has a private `Step` that meant something
+  else than the contract's `Step`; a socket leaves its show in one step (no scan of every show) and an unwatched show
+  keeps no entry; socket data is typed instead of cast; `roleText` moved from the header to `lib/`. No change in
+  behaviour.
+
+- **Audit config-ci-ops theme, second chain (SC-N100):** the pnpm override comments say what they mean, the shared
+  docs name no machine-specific path, the Playwright header lists every spec group. Comments and docs only.
+
+- **Tests only (SC-N100, test complexity):** seeded registration fuzz; the sign-in brake, account-feed, start-card and
+  take-over tests sit with their code and share fixtures; one sign-in/cookie/admin helper in accountDataRoutes.test.ts.
+  No visible change.
 
 - **Cleanups from the audit's remaining findings (SC-N100):** one helper for the direction's socket messages, one limits
   table in localRoutes.ts, one `DEFAULT_SETTINGS`, named limits in the settings catalogue, comments that give the reason
   and not the audit pass. No visible change.
+
 - **Two-factor code tries per account (SC-N98, D208):** besides 10 per 15 minutes per account and address, 30 per 15
   minutes for one account across all addresses, then 429 until the window passes. D207 and a "What holds today" list
   in DECISIONS.md; RELEASING asks the owner's word for releases and tags only.

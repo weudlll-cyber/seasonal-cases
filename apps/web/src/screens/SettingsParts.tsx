@@ -15,7 +15,13 @@ import type { ReactNode } from 'react';
 import { ChoiceField, NumberField, TextField } from './fields.js';
 import { ImagePicker } from './ImagePicker.js';
 
-export const entry = (key: string) => SETTINGS_CATALOGUE.find((e) => e.key === key);
+const find = (key: string) => SETTINGS_CATALOGUE.find((e) => e.key === key);
+/** The catalogue's entry for a key the form names: one that is missing is a fault of the form, loud at once. */
+export function entry(key: string) {
+  const found = find(key);
+  if (found === undefined) throw new Error(`the settings catalogue has no entry ${key}`);
+  return found;
+}
 // Every season, 'all' (the main prize's four colours), 'none' (muted) and the show's own.
 const SEASON_CHOICES: { value: PrizeArtifact['season']; text: string }[] = [
   ...SEASONS.map((s) => ({ value: s, text: s })),
@@ -34,16 +40,17 @@ function withImage(artifact: PrizeArtifact, image: ArtifactImage | undefined): P
 
 /** One value with the catalogue's description and warning under it. */
 export function Setting({ name, children }: { name: string; children: ReactNode }) {
-  const e = entry(name);
+  const { description, warning } = entry(name);
   return (
     <div className="setting" data-setting={name}>
       {children}
-      {e !== undefined && <small>{e.description}</small>}
-      {e?.warning !== undefined && <small className="setting-warning">{e.warning}</small>}
+      <small>{description}</small>
+      {warning !== undefined && <small className="setting-warning">{warning}</small>}
     </div>
   );
 }
 
+/** A number with its catalogue entry's words and limits; an entry without limits is a fault of the form. */
 export function Num({
   name,
   value,
@@ -53,14 +60,16 @@ export function Num({
   value: number;
   onChange: (v: number) => void;
 }) {
-  const e = entry(name);
+  const { label, description, min, max } = entry(name);
+  if (min === undefined || max === undefined)
+    throw new Error(`the settings entry ${name} has no limits`);
   return (
     <Setting name={name}>
       <NumberField
-        label={e?.label ?? name}
-        tip={e?.description ?? ''}
-        min={e?.min ?? 0}
-        max={e?.max ?? 99_999}
+        label={label}
+        tip={description}
+        min={min}
+        max={max}
         value={value}
         onChange={onChange}
       />
@@ -116,7 +125,7 @@ export function Artifacts({
   return (
     <Setting name="prizeArtifacts">
       <fieldset className="admin-labels">
-        <legend>{entry('prizeArtifacts')?.label}</legend>
+        <legend>{entry('prizeArtifacts').label}</legend>
         {list.map((a, i) => (
           <span key={i} className="setting-artifact">
             <TextField

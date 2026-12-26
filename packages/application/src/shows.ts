@@ -53,8 +53,6 @@ export interface ShowDeps {
   readonly onChange?: (model: ShowModel) => void;
 }
 
-type Step = DirectionStep;
-
 export interface ShowService {
   list(): ShowModel[];
   get(showId: string): ShowModel | undefined;
@@ -67,7 +65,7 @@ export interface ShowService {
   start(showId: string, by: Actor): Outcome;
   begin(showId: string, by: string): Outcome;
   select(showId: string, by: string, caseNumber: number): Outcome;
-  step(showId: string, by: string, step: Step): Outcome;
+  step(showId: string, by: string, step: DirectionStep): Outcome;
   handOver(showId: string, by: string, to: Actor): Outcome;
   takeOver(showId: string, by: Actor): Outcome;
   endShow(showId: string, by: string): Outcome;

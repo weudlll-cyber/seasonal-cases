@@ -10,7 +10,9 @@
  *                 - Development features only with NODE_ENV=development and SC_DEV=1, local mode.
  *                 - Production (NODE_ENV=production): DATABASE_URL, SC_DATA_KEY and
  *                   SC_COOKIE_SECRET (32 characters at least) are required; the built client is
- *                   served from apps/web/dist unless SC_CLIENT_DIR names another folder.
+ *                   served from apps/web/dist unless SC_CLIENT_DIR names another folder. SC_DATA_KEY,
+ *                   SC_RECOVERY_KEY and SC_COOKIE_SECRET must not be the development values of
+ *                   apps/server/dev.env (D209; by digest, one repeated byte for the data key).
  *                 - DATABASE_URL needs SC_DATA_KEY (secrets at rest) and SC_RECOVERY_KEY (the
  *                   recovery codes' HMAC key); production needs both too.
  *                 - Website mode: SC_PROXY_SECRET, SC_WEBSITE_ORIGIN, SC_TRUSTED_PROXIES; the
@@ -128,10 +130,18 @@ function databaseFrom(read: EnvReader, production: boolean): ServerConfig['datab
   return url === '' || keyHex === '' ? null : { url, keyHex };
 }
 
+// SHA-256 digests of the development values committed in apps/server/dev.env (D209): a production
+// start refuses them without the server holding the values. production.test.ts reads dev.env and fails
+// if a digest here no longer matches it, so a changed dev value needs a new digest.
+const PUBLISHED_RECOVERY_KEY = ['c386d8e8d07342f2e39e189c8e6c57bb205bb373fe4e3a6f69404a8bb767b417'];
+const PUBLISHED_COOKIE_SECRET = [
+  '2235e56fcb44f6943d4112272ae04ce2e67793b1601ee5fcb26bb7ec4b146605',
+];
+
 // The recovery codes' key is its own secret, never SC_DATA_KEY, so losing one leaves the other
 // working (kit HANDBOOK "Security"). Needed wherever codes outlive the process; a run without a
 // database keeps them in memory and takes a new random key per start. The kit refuses a key of
-// one repeated byte, so the start does too.
+// one repeated byte, so the start does too; production also refuses the published development key.
 function recoveryKeyFrom(
   read: EnvReader,
   production: boolean,
@@ -147,6 +157,8 @@ function recoveryKeyFrom(
     read.note('SC_RECOVERY_KEY must not be SC_DATA_KEY');
   }
   read.refuseRepeatedByte('SC_RECOVERY_KEY', hex);
+  if (production)
+    read.refusePublished('SC_RECOVERY_KEY', hex.toLowerCase(), PUBLISHED_RECOVERY_KEY);
   return hex === '' ? randomBytes(32) : Buffer.from(hex, 'hex');
 }
 
@@ -155,6 +167,7 @@ function cookieSecretFrom(read: EnvReader, production: boolean): string {
   if (secret !== '' && secret.length < COOKIE_SECRET_MIN) {
     read.note(`SC_COOKIE_SECRET must have ${String(COOKIE_SECRET_MIN)} characters at least`);
   }
+  if (production) read.refusePublished('SC_COOKIE_SECRET', secret, PUBLISHED_COOKIE_SECRET);
   // Development and tests without one: a new random secret per start.
   return secret === '' ? randomBytes(32).toString('hex') : secret;
 }
