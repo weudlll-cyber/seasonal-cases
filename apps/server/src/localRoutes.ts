@@ -8,7 +8,8 @@
  *                 - Sign-in by name or e-mail; a wrong name and a wrong password answer the same
  *                   and take as long (the dummy hash). An admin with two-factor sign-in gets
  *                   `{ twoFactor: true }` until a TOTP or recovery code comes with the password;
- *                   10 code tries per 15 minutes for one account at one address.
+ *                   10 code tries per 15 minutes for one account at one address, and 30 for one
+ *                   account across all addresses (D208); every try counts on both.
  *                   Limits, in this order: the brake against guessing (./auth/failureBrake.ts,
  *                   DECISIONS D51, D55), failures only, per 15 minutes: 20 at one address for
  *                   one account, 100 for an account everywhere, 20 at an address for every
@@ -53,6 +54,8 @@ import { signIn } from './session.js';
 const MINUTE = 60_000;
 const RESET_MS = 60 * MINUTE;
 const SIGN_IN_FAILED = 'Wrong name, e-mail or password.';
+// Code tries for one account across all addresses per 15 minutes (D208, owner, 2026-12-25).
+const CODE_TRIES_PER_ACCOUNT = 30;
 
 export interface LocalAccounts {
   readonly credentials: CredentialStore;
@@ -144,6 +147,10 @@ function entryRoutes(ctx: Ctx, { credentials, perAddress }: LocalAccounts): void
   // The brake against guessing (D55): failed sign-ins only, per pair, account and address.
   const brake = new SignInBrake();
   const codeTries = new RateLimiter({ limit: 10, windowMs: 15 * MINUTE });
+  const accountCodeTries = new RateLimiter({
+    limit: CODE_TRIES_PER_ACCOUNT,
+    windowMs: 15 * MINUTE,
+  });
 
   app.post('/api/auth/sign-in', async (request, reply) => {
     const address = `address:${addressKey(request.ip)}`;
@@ -166,7 +173,10 @@ function entryRoutes(ctx: Ctx, { credentials, perAddress }: LocalAccounts): void
       return matches && known?.deleted === false ? known : undefined;
     });
     const countTry = (accountId: string): void => {
-      limited(codeTries, `${accountId}:${addressKey(request.ip)}`);
+      // Both limits take the try before either refuses, so a refused try counts on both.
+      const atAddress = codeTries.take(`${accountId}:${addressKey(request.ip)}`).allowed;
+      const everywhere = accountCodeTries.take(accountId).allowed;
+      if (!atAddress || !everywhere) throw new Refusal(429, TOO_MANY_TRIES);
     };
     if (await secondFactorMissing(ctx, account, code, countTry)) return { twoFactor: true };
     return signIn(ctx, request, reply, account);
