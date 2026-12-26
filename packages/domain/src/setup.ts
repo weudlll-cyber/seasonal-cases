@@ -18,7 +18,7 @@ import type { ShowSettings } from './settings.js';
 
 // 2 ≤ N ≤ 36 and 1 ≤ W ≤ N (DECISIONS D3; the largest N is measured, D114, D120, D126, and lives in the settings
 // catalogue, @sc/contracts `CASES_RANGE`).
-export const CASE_LIMITS = {
+const CASE_LIMITS = {
   minCases: CASES_RANGE.min,
   maxCases: CASES_RANGE.max,
   minWinners: 1,
