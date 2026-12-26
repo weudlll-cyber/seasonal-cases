@@ -23,6 +23,8 @@ const SEASON_CHOICES: { value: PrizeArtifact['season']; text: string }[] = [
   { value: 'none', text: 'muted' },
   { value: 'current', text: 'the show’s season' },
 ];
+// An artifact of "the show's season" has no season of its own here; its image picker shows autumn.
+const PREVIEW_SEASON = 'autumn';
 
 /** An artifact with the image set, or with none (the default of its slot). */
 function withImage(artifact: PrizeArtifact, image: ArtifactImage | undefined): PrizeArtifact {
@@ -140,7 +142,7 @@ export function Artifacts({
               name={`prize-image-${String(i + 1)}`}
               label={`Image of prize ${String(i + 1)}`}
               prizeSlot={i + 1}
-              season={a.season === 'current' ? 'autumn' : a.season}
+              season={a.season === 'current' ? PREVIEW_SEASON : a.season}
               value={a.image}
               onChange={(image) => {
                 onChange(list.map((x, j) => (j === i ? withImage(x, image) : x)));

@@ -55,8 +55,7 @@ export function devRoutes(ctx: Ctx, demoSeed?: string): void {
 
   app.post('/api/dev/quick-test', async (request) => {
     const me = await organiser(ctx, request);
-    const { seed, ...setup } = parseBody(QuickTestRequestSchema, request.body);
-    return summary(accepted(shows.quickTest({ ...setup, seed }, me)));
+    return summary(accepted(shows.quickTest(parseBody(QuickTestRequestSchema, request.body), me)));
   });
 
   const demo = demoShow(

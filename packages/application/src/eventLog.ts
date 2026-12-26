@@ -8,10 +8,17 @@
  *                 (DECISIONS D17; with a database the server uses apps/server/src/db, D26).
  *                 Lines are only ever appended, but for `redact`: a player's deletion takes their
  *                 name out of the logs (D61), through `redactLogs`, which the database store uses
- *                 as well.
+ *                 as well; it writes the new log beside the old one and renames it over.
  * Depends on:     node:fs, node:path, @sc/domain, ./ports.js
  */
-import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 import { redactPlayer, type ShowEvent } from '@sc/domain';
@@ -55,6 +62,9 @@ export function memoryStore(): EventStore {
 const SAFE_ID = /^[A-Za-z0-9_-]+$/;
 const EXTENSION = '.jsonl';
 
+const toLines = (events: readonly ShowEvent[]): string =>
+  events.map((e) => `${JSON.stringify(e)}\n`).join('');
+
 /** A store of append-only JSON-lines files, one per show, under `dir`. */
 export function jsonlStore(dir: string): EventStore {
   mkdirSync(dir, { recursive: true });
@@ -75,15 +85,16 @@ export function jsonlStore(dir: string): EventStore {
   return {
     append(showId, events) {
       if (!SAFE_ID.test(showId)) throw new Error(`unsafe show id ${showId}`);
-      const lines = events.map((e) => `${JSON.stringify(e)}\n`).join('');
-      appendFileSync(join(dir, `${showId}${EXTENSION}`), lines, 'utf8');
+      appendFileSync(join(dir, `${showId}${EXTENSION}`), toLines(events), 'utf8');
     },
     loadAll: load,
     redact(playerId, name) {
       const changed = redactLogs(load(), playerId, name);
       for (const [showId, events] of changed) {
-        const lines = events.map((e) => `${JSON.stringify(e)}\n`).join('');
-        writeFileSync(join(dir, `${showId}${EXTENSION}`), lines, 'utf8');
+        // Written beside the log and renamed over it, so a crash never leaves a half-written log.
+        const file = join(dir, `${showId}${EXTENSION}`);
+        writeFileSync(`${file}.tmp`, toLines(events), 'utf8');
+        renameSync(`${file}.tmp`, file);
       }
       return [...changed.keys()];
     },

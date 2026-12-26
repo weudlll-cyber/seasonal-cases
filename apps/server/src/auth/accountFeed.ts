@@ -27,11 +27,11 @@ import type { SessionStore } from './sessions.js';
 import type { TwoFactorStore } from './twoFactor.js';
 
 const FEED_EVERY_MS = 15_000;
-const KINDS = new Set(['deleted', 'locked', 'unlocked', 'rights']);
+const KINDS = ['deleted', 'locked', 'unlocked', 'rights'] as const;
 
 export interface AccountChange {
   readonly id: number;
-  readonly kind: 'deleted' | 'locked' | 'unlocked' | 'rights';
+  readonly kind: (typeof KINDS)[number];
 }
 
 export interface FeedDeps {
@@ -65,7 +65,7 @@ export function parsePage(body: unknown): { changes: AccountChange[]; next: stri
       typeof c === 'object' &&
       c !== null &&
       Number.isSafeInteger((c as { id?: unknown }).id) &&
-      KINDS.has(String((c as { kind?: unknown }).kind)),
+      KINDS.some((kind) => kind === (c as { kind?: unknown }).kind),
   );
   return { changes: valid, next };
 }
