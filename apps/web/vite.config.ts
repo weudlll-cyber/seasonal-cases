@@ -5,7 +5,8 @@
  *
  * Responsibility: run the React dev server on 0.0.0.0:5470 (with the kit's stand-in website beside it
  *                 on 5380 for the chat dock and call place, ./devSite.ts, D121), so the owner's phone reaches it over
- *                 the LAN, and proxy `<base>api`, `<base>socket.io` and `<base>auth` to the
+ *                 the LAN (so the LAN can also reach the development sign-in, which the server
+ *                 refuses outside development), and proxy `<base>api`, `<base>socket.io` and `<base>auth` to the
  *                 server on 127.0.0.1:3970. The base path is `/` locally and `/games/cases/` in
  *                 website mode (SC_MODE, GAME-INTEGRATION §1). A browser-test run passes its own
  *                 port and server in SC_WEB_PORT and SC_SERVER. Pages may frame only this site

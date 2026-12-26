@@ -9,6 +9,10 @@ playwright-report/
 .env
 .env.*
 !.env.example
+# Any other file named *.env (a copied prod.env) stays out too; only the development one is tracked
+*.env
+!dev.env
+!compose.dev.env
 # Night runs (docs/archive/NIGHT-RUN.md): the run log and the task text stay local
 logs/
 night-task.md

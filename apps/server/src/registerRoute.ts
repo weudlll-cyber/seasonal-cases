@@ -49,7 +49,9 @@ import { tokenHash } from './auth/sessions.js';
 import { parseBody, Refusal, type Ctx } from './http.js';
 import type { LocalAccounts } from './localRoutes.js';
 
-// Every answer takes at least this long: the slower path's work plus room (D36).
+// Every answer takes at least this long: the slower path's work plus room (D36). A floor, not a
+// constant: the paths look alike only while the slowest one (the password hash and the store
+// writes) stays under it, which a heavily loaded server may not keep.
 export const REGISTER_MIN_MS = 1000;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
