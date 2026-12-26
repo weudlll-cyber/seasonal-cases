@@ -37,6 +37,14 @@ const WEBSITE = {
   SC_TRUSTED_PROXIES: '127.0.0.1',
 };
 
+// A value of the committed development file, read here only and never printed.
+function devValue(name: string): string {
+  const line = readFileSync(new URL('../dev.env', import.meta.url), 'utf8')
+    .split('\n')
+    .find((l) => l.startsWith(`${name}=`));
+  return (line ?? '').slice(name.length + 1).trim();
+}
+
 function problemsOf(env: NodeJS.ProcessEnv): readonly string[] {
   try {
     configFrom(env);
@@ -79,16 +87,44 @@ describe('the settings check', () => {
   });
 
   it('refuses the committed development data key in production, and takes a random one', () => {
-    // The value is read from the file and never printed.
-    const line = readFileSync(new URL('../dev.env', import.meta.url), 'utf8')
-      .split('\n')
-      .find((l) => l.startsWith('SC_DATA_KEY='));
-    const devKey = (line ?? '').slice('SC_DATA_KEY='.length).trim();
+    const devKey = devValue('SC_DATA_KEY');
     expect(devKey).toMatch(/^[0-9a-f]{64}$/i);
     expect(problemsOf({ ...PRODUCTION, SC_DATA_KEY: devKey })).toEqual([
       'SC_DATA_KEY must not repeat one byte',
     ]);
     expect(problemsOf({ ...PRODUCTION, SC_DATA_KEY: randomBytes(32).toString('hex') })).toEqual([]);
+  });
+
+  it('refuses the committed development recovery key and cookie secret in production (D209)', () => {
+    const recovery = devValue('SC_RECOVERY_KEY');
+    const cookie = devValue('SC_COOKIE_SECRET');
+    expect(recovery).toMatch(/^[0-9a-f]{64}$/i);
+    expect(cookie.length).toBeGreaterThanOrEqual(32);
+    const dev = 'must not be the development value of apps/server/dev.env; set your own';
+    expect(problemsOf({ ...PRODUCTION, SC_RECOVERY_KEY: recovery })).toEqual([
+      `SC_RECOVERY_KEY ${dev}`,
+    ]);
+    // Upper case is the same key.
+    expect(problemsOf({ ...PRODUCTION, SC_RECOVERY_KEY: recovery.toUpperCase() })).toEqual([
+      `SC_RECOVERY_KEY ${dev}`,
+    ]);
+    expect(problemsOf({ ...PRODUCTION, SC_COOKIE_SECRET: cookie })).toEqual([
+      `SC_COOKIE_SECRET ${dev}`,
+    ]);
+    const random = { SC_RECOVERY_KEY: randomBytes(32).toString('hex') };
+    expect(
+      problemsOf({ ...PRODUCTION, ...random, SC_COOKIE_SECRET: randomBytes(32).toString('hex') }),
+    ).toEqual([]);
+  });
+
+  it('keeps a development run on every committed development value working', () => {
+    const env = {
+      DATABASE_URL: PRODUCTION.DATABASE_URL,
+      SC_DATA_KEY: devValue('SC_DATA_KEY'),
+      SC_RECOVERY_KEY: devValue('SC_RECOVERY_KEY'),
+      SC_COOKIE_SECRET: devValue('SC_COOKIE_SECRET'),
+    };
+    expect(problemsOf(env)).toEqual([]);
   });
 
   it('keeps a development run on the committed development data key working', () => {

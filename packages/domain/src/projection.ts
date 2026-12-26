@@ -128,13 +128,14 @@ function foundPrize(
 ): FoundPrize | null {
   const slot = model.prizeSlots.find((s) => s.slot === artifact.prizeSlot);
   if (slot === undefined) return null;
+  const owner = ownerOf(model, caseNumber);
   return {
     slot: slot.slot,
     label: slot.label.trim(),
     artifact,
     caseNumber,
-    ownerName: nameOf(people, ownerOf(model, caseNumber)),
-    ownerFigure: figureOf(people, ownerOf(model, caseNumber)),
+    ownerName: nameOf(people, owner),
+    ownerFigure: figureOf(people, owner),
   };
 }
 
@@ -148,12 +149,15 @@ function allPrizesFound(model: ShowModel): boolean {
 export function showResult(model: ShowModel, people: People = nobody): ShowResult | null {
   const { sealing, endedAt } = model;
   if (model.state !== 'ended' || sealing === null || endedAt === null) return null;
-  const cases = Array.from({ length: model.caseCount }, (_, i) => ({
-    number: i + 1,
-    ownerName: nameOf(people, ownerOf(model, i + 1)),
-    ownerFigure: figureOf(people, ownerOf(model, i + 1)),
-    artifact: sealedArtifact(model, i + 1),
-  }));
+  const cases = Array.from({ length: model.caseCount }, (_, i) => {
+    const owner = ownerOf(model, i + 1);
+    return {
+      number: i + 1,
+      ownerName: nameOf(people, owner),
+      ownerFigure: figureOf(people, owner),
+      artifact: sealedArtifact(model, i + 1),
+    };
+  });
   const winners = cases
     .map((c) => foundPrize(model, c.number, c.artifact, people))
     .filter((f): f is FoundPrize => f !== null)

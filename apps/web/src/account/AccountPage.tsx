@@ -10,14 +10,14 @@
  *                 the privacy page; it offers no button the server would refuse. The server checks
  *                 everything again; a refusal (wrong password, the last admin) is shown as the
  *                 sentence it comes with.
- * Depends on:     react, @sc/contracts, ../lib/base.js, ../lib/router.js,
+ * Depends on:     react, @sc/contracts, ../lib/base.js, ../lib/roleText.js, ../lib/router.js,
  *                 ../lib/useAction.js, ../screens/fields.js, ./account.css
  */
 import { PASSWORD_LIMIT, type DeleteAccountRequest, type Me } from '@sc/contracts';
 import { useState } from 'react';
 
 import { api, post } from '../lib/base.js';
-import { roleText } from '../shell/ShellBar.js';
+import { roleText } from '../lib/roleText.js';
 import { Link } from '../lib/router.js';
 import { useAction } from '../lib/useAction.js';
 import { TextField } from '../screens/fields.js';

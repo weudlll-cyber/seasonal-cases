@@ -30,7 +30,7 @@ function Names({ draft, change, setBlank }: PartProps & { setBlank: (s: Settings
     <>
       <Setting name="relicName">
         <TextField
-          label={entry('relicName')?.label ?? ''}
+          label={entry('relicName').label}
           tip="{n} becomes the prize number"
           maxLength={40}
           required
@@ -42,7 +42,7 @@ function Names({ draft, change, setBlank }: PartProps & { setBlank: (s: Settings
       </Setting>
       <Setting name="blankName">
         <TextField
-          label={entry('blankName')?.label ?? ''}
+          label={entry('blankName').label}
           tip="The artifact of an empty case"
           maxLength={40}
           required
@@ -68,6 +68,11 @@ function Names({ draft, change, setBlank }: PartProps & { setBlank: (s: Settings
   );
 }
 
+// The numbers of a new show and of its motion, in the order the form shows them: each is a field
+// of the catalogue's entry of the same name.
+const SHOW_NUMBERS = ['defaultCases', 'defaultWinners'] as const;
+const MOTION_NUMBERS = ['travelMs', 'openMs', 'autoSeconds', 'volume'] as const;
+
 // The show's motion, the host's pause and confetti.
 function Motion({ draft, change }: PartProps) {
   const motion = (c: Partial<Settings['presentation']>) => {
@@ -75,34 +80,16 @@ function Motion({ draft, change }: PartProps) {
   };
   return (
     <>
-      <Num
-        name="presentation.travelMs"
-        value={draft.presentation.travelMs}
-        onChange={(travelMs) => {
-          motion({ travelMs });
-        }}
-      />
-      <Num
-        name="presentation.openMs"
-        value={draft.presentation.openMs}
-        onChange={(openMs) => {
-          motion({ openMs });
-        }}
-      />
-      <Num
-        name="presentation.autoSeconds"
-        value={draft.presentation.autoSeconds}
-        onChange={(autoSeconds) => {
-          motion({ autoSeconds });
-        }}
-      />
-      <Num
-        name="presentation.volume"
-        value={draft.presentation.volume}
-        onChange={(volume) => {
-          motion({ volume });
-        }}
-      />
+      {MOTION_NUMBERS.map((key) => (
+        <Num
+          key={key}
+          name={`presentation.${key}`}
+          value={draft.presentation[key]}
+          onChange={(value) => {
+            motion({ [key]: value });
+          }}
+        />
+      ))}
       <Setting name="presentation.confetti">
         <label className="setting-check">
           <input
@@ -113,7 +100,7 @@ function Motion({ draft, change }: PartProps) {
               motion({ confetti: e.target.checked });
             }}
           />
-          {entry('presentation.confetti')?.label}
+          {entry('presentation.confetti').label}
         </label>
       </Setting>
     </>
@@ -123,20 +110,16 @@ function Motion({ draft, change }: PartProps) {
 function Fields({ draft, change, replace }: PartProps & { replace: (s: Settings) => void }) {
   return (
     <>
-      <Num
-        name="defaultCases"
-        value={draft.defaultCases}
-        onChange={(defaultCases) => {
-          change({ defaultCases });
-        }}
-      />
-      <Num
-        name="defaultWinners"
-        value={draft.defaultWinners}
-        onChange={(defaultWinners) => {
-          change({ defaultWinners });
-        }}
-      />
+      {SHOW_NUMBERS.map((key) => (
+        <Num
+          key={key}
+          name={key}
+          value={draft[key]}
+          onChange={(value) => {
+            change({ [key]: value });
+          }}
+        />
+      ))}
       <Artifacts
         list={draft.prizeArtifacts}
         onChange={(prizeArtifacts) => {
