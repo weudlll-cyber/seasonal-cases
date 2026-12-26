@@ -168,6 +168,31 @@ describe('two-factor sign-in for a standalone admin', { timeout: 40_000 }, () =>
     expect((await signInFrom(h, wrong, '10.0.0.4')).statusCode).toBe(429);
   });
 
+  it('counts the code tries per account across all addresses too (D208)', async () => {
+    const h = await startHarness(false);
+    harness = h;
+    const cookie = await localAdmin(h);
+    const setup = (await post(h, '/api/me/2fa/setup', {}, cookie)).json<{ secret: string }>();
+    const secret = base32Decode(setup.secret);
+    if (secret === null) throw new Error('not base32');
+    const step = stepAt(Date.now());
+    await post(h, '/api/me/2fa/confirm', { code: hotp(secret, step - 1) }, cookie);
+    const wrong = { ...LOGIN, code: hotp(secret, step + 50) };
+    // 30 wrong codes from four addresses, none over its limit of 10.
+    const tries = [
+      ['10.0.1.1', 8],
+      ['10.0.1.2', 8],
+      ['10.0.1.3', 7],
+      ['10.0.1.4', 7],
+    ] as const;
+    for (const [address, count] of tries) {
+      for (let i = 0; i < count; i += 1) {
+        expect((await signInFrom(h, wrong, address)).statusCode).toBe(401);
+      }
+    }
+    expect((await signInFrom(h, wrong, '10.0.1.5')).statusCode).toBe(429);
+  });
+
   it('is not asked of a player', async () => {
     const h = await startHarness(false);
     harness = h;

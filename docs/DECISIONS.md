@@ -71,3 +71,4 @@ owner confirms them. Decisions D1 to D159 are in [DECISIONS-D1-D159.md](DECISION
 ## 2026-12-25
 
 - **D206 — Governing decision files sit next to DECISIONS.md (owner, 2026-12-25).** DECISIONS-D1-D159.md and DECISIONS-D160-D180.md moved from docs/archive/ to docs/; together with DECISIONS.md they are the current decisions. docs/archive/ holds only history. This replaces the archive sentence in D182 and D186.
+- **D208 — Two-factor code tries are also limited per account across all addresses (owner, 2026-12-25).** 30 code tries per 15 minutes for one account, then 429 until the window passes; the limit of 10 per 15 minutes per account and address stays.
