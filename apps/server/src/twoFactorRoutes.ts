@@ -14,7 +14,8 @@
  *                 shown once, and the log says it
  *                 happened, never the codes. Confirmations and re-issues are limited to 10 per 15
  *                 minutes per account (Mini Games' twoFactor rule).
- * Depends on:     @seasonal/kit/server, @sc/contracts, ./auth/*, ./http.js, ./session.js
+ * Depends on:     @seasonal/kit/server, @sc/contracts, ./auth/*, ./http.js, ./session.js,
+ *                 ./timeUnits.js
  */
 import {
   base32Encode,
@@ -39,9 +40,9 @@ import { passwordMatches } from './auth/passwords.js';
 import { needsTwoFactor, RECOVERY_STYLE } from './auth/twoFactor.js';
 import { parseBody, Refusal, signedIn, type Ctx } from './http.js';
 import { sessionOf } from './session.js';
+import { MINUTE } from './timeUnits.js';
 
 const ISSUER = 'Seasonal Cases';
-const MINUTE = 60_000;
 
 /** The signed-in account behind the session, or a 401 refusal. */
 async function signedInAccount(ctx: Ctx, request: FastifyRequest): Promise<Account> {

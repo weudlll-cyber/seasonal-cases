@@ -12,13 +12,15 @@
  *                 listens (./main.ts), so a listening server has them. Both work in every mode,
  *                 without a sign-in. Readiness asks the database, so it is limited to 60 a minute
  *                 per address (the kit's note on the public route).
- * Depends on:     @seasonal/kit/server, ./addressKey.js, ./config.js, ./http.js (types)
+ * Depends on:     @seasonal/kit/server, ./addressKey.js, ./config.js, ./http.js (types),
+ *                 ./timeUnits.js
  */
 import { HEALTH_PATHS, RateLimiter, readiness } from '@seasonal/kit/server';
 
 import { addressKey } from './addressKey.js';
 import { GAME_SLUG } from './config.js';
 import type { Ctx } from './http.js';
+import { MINUTE } from './timeUnits.js';
 
 export type Probe = () => Promise<boolean>;
 
@@ -36,7 +38,7 @@ export function healthRoutes(ctx: Ctx, probe: Probe | null): void {
     commit: config.commit,
   }));
 
-  const perAddress = new RateLimiter({ limit: 60, windowMs: 60_000 });
+  const perAddress = new RateLimiter({ limit: 60, windowMs: MINUTE });
   app.get(HEALTH_PATHS.ready, async (request, reply) => {
     if (!perAddress.take(addressKey(request.ip)).allowed) {
       return reply.code(429).send({ status: 'unavailable', reason: 'too many requests' });
