@@ -50,4 +50,27 @@ describe('the admin accounts block and the two-factor status', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('the server did not answer');
     expect(screen.queryByRole('heading', { name: 'Accounts' })).toBeNull();
   });
+
+  it('shows the failure of the account list, and the list when the read succeeds (D210)', async () => {
+    const answer = (accounts: () => Promise<Response>) => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((path: string) => {
+          if (path.endsWith('/me/2fa')) return reply(404, { error: 'not found' });
+          return path.endsWith('/admin/accounts')
+            ? accounts()
+            : reply(200, path.endsWith('/settings') ? DEFAULT_SETTINGS : []);
+        }),
+      );
+    };
+    answer(() => reply(500, {}));
+    const { unmount } = render(<AdminAccounts me={MIA} />);
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts.map((a) => a.textContent)).toEqual(['the server answered 500']);
+    unmount();
+    answer(() => reply(200, [{ id: 'a1', name: 'Zed', kind: 'local', role: 'player', rank: 1 }]));
+    render(<AdminAccounts me={MIA} />);
+    expect(await screen.findByText('Zed')).toBeDefined();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });

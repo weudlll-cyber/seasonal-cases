@@ -41,6 +41,13 @@ describe('the lobby', () => {
     expect(screen.getByText('Show')).toBeTruthy();
   });
 
+  it('shows the failure of a read instead of an empty place (D210)', async () => {
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json({}, { status: 500 })));
+    render(<Lobby current={null} />);
+    expect((await screen.findByRole('alert')).textContent).toBe('the server answered 500');
+    expect(screen.queryByRole('heading', { name: 'All shows' })).toBeNull();
+  });
+
   it('says of the current show what its live view says, before the list is read again', async () => {
     vi.stubGlobal('fetch', () => Promise.resolve(Response.json([show('a', 'Gala', 'autumn')])));
     const view = { ...liveView('idle'), id: 'a', name: 'Gala' };

@@ -53,6 +53,20 @@ describe('the admin page', () => {
     expect((cases as HTMLInputElement).value).toBe('30');
   });
 
+  it('says so when the defaults or the show list cannot be read, and still offers the form (D210)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 500 }))),
+    );
+    render(<Admin me={MIA} onShowChanged={() => Promise.resolve()} dev={false} />);
+    // One alert for the defaults, one for the list.
+    expect((await screen.findAllByRole('alert')).map((a) => a.textContent)).toEqual([
+      'the server answered 500',
+      'the server answered 500',
+    ]);
+    expect(await screen.findByLabelText('Cases (N)')).toBeDefined();
+  });
+
   it('offers "Fill with bots" in development only', async () => {
     stubServer()();
     const { unmount } = render(

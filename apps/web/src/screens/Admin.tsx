@@ -9,17 +9,19 @@
  *                 the rules. The Quick Test (a live show with bots in one click, the caller
  *                 holding the direction) and "Fill with bots" exist in a development build only
  *                 (D34, D63): their parts are loaded on demand under Vite's DEV flag, so a
- *                 production bundle has neither their words nor their paths.
+ *                 production bundle has neither their words nor their paths. A failed read of the
+ *                 defaults or of the list of shows shows its sentence (`useApi`, D210).
  * Depends on:     react, @sc/contracts, @sc/ui, ../lib/base.js, ../lib/router.js,
- *                 ../lib/useAction.js, ../shell/DevBoundary.js, ./AccountsAdmin.js,
+ *                 ../lib/useAction.js, ../lib/useApi.js, ../shell/DevBoundary.js, ./AccountsAdmin.js,
  *                 ./QuickTestParts.js (lazy, development only), ./SetupForm.js
  */
 import { canDirect, counted, type Me, type Settings, type ShowSummary } from '@sc/contracts';
 import { formatTime } from '@sc/ui';
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 
-import { api, post } from '../lib/base.js';
+import { post } from '../lib/base.js';
 import { useAction } from '../lib/useAction.js';
+import { useApi } from '../lib/useApi.js';
 import { DevBoundary } from '../shell/DevBoundary.js';
 import { AdminAccounts } from './AccountsAdmin.js';
 import type { Act } from './QuickTestParts.js';
@@ -96,22 +98,18 @@ type Defaults = { cases: number; winners: number } | null;
 
 /**
  * The settings' default N and W for an organiser or admin: undefined while asked, null when not
- * to be had (the form then starts from the catalogue's).
+ * to be had (the form then starts from the catalogue's), with the failure's sentence when the
+ * read failed.
  */
-function useDefaults(me: Me | null): Defaults | undefined {
-  const [defaults, setDefaults] = useState<Defaults>();
+function useDefaults(me: Me | null): { defaults: Defaults | undefined; error: string | null } {
   const may = me !== null && canDirect(me.role);
-  useEffect(() => {
-    if (!may) return;
-    api<Settings>('/settings')
-      .then((s) => {
-        setDefaults({ cases: s.defaultCases, winners: s.defaultWinners });
-      })
-      .catch(() => {
-        setDefaults(null);
-      });
-  }, [may]);
-  return may ? defaults : null;
+  const { data, error } = useApi<Settings>(may ? '/settings' : null);
+  const defaults = useMemo<Defaults | undefined>(
+    () => (data === null ? undefined : { cases: data.defaultCases, winners: data.defaultWinners }),
+    [data],
+  );
+  if (!may) return { defaults: null, error: null };
+  return error === null ? { defaults, error } : { defaults: null, error };
 }
 
 export interface AdminProps {
@@ -123,15 +121,10 @@ export interface AdminProps {
 }
 
 export function Admin({ me, onShowChanged, dev }: AdminProps) {
-  const [shows, setShows] = useState<ShowSummary[]>([]);
-  const defaults = useDefaults(me);
+  const { data: listed, error: listError, reload: refresh } = useApi<ShowSummary[]>('/shows');
+  const shows = listed ?? [];
+  const { defaults, error: defaultsError } = useDefaults(me);
   const action = useAction();
-  const refresh = useCallback(() => {
-    api<ShowSummary[]>('/shows')
-      .then(setShows)
-      .catch(() => undefined);
-  }, []);
-  useEffect(refresh, [refresh]);
   const act: Act = (call, then) => {
     action.run(async () => {
       await call();
@@ -172,10 +165,13 @@ export function Admin({ me, onShowChanged, dev }: AdminProps) {
           onCreate={create}
         />
       )}
-      {action.error !== null && (
-        <p className="admin-error" role="alert">
-          {action.error}
-        </p>
+      {Object.entries({ defaultsError, listError, actionError: action.error }).map(
+        ([which, error]) =>
+          error !== null && (
+            <p key={which} className="admin-error" role="alert">
+              {error}
+            </p>
+          ),
       )}
       <ShowList shows={shows} busy={action.busy} act={act} dev={dev} />
       {me.role === 'admin' && <AdminAccounts me={me} />}

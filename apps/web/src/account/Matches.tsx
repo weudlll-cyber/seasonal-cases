@@ -4,15 +4,15 @@
  *
  * Responsibility: one row per show with the case, whether it is owned or only asked for, and the
  *                 prize once its case is open (the server never sends it earlier), linking to the
- *                 result of an ended show.
+ *                 result of an ended show. A failed read shows its sentence, not an empty list
+ *                 (`useApi`, D210).
  * Depends on:     react, @sc/contracts (types), @sc/ui, ../lib/*
  */
 import type { Match, Me } from '@sc/contracts';
 import { formatTime } from '@sc/ui';
-import { useEffect, useState } from 'react';
 
-import { api } from '../lib/base.js';
 import { Link } from '../lib/router.js';
+import { useApi } from '../lib/useApi.js';
 
 function prizeText(match: Match): string {
   if (match.prize !== null) return match.prize;
@@ -20,20 +20,13 @@ function prizeText(match: Match): string {
 }
 
 export function Matches({ me }: { me: Me | null }) {
-  const [matches, setMatches] = useState<Match[] | null>(null);
-  useEffect(() => {
-    if (me === null) return;
-    api<Match[]>('/me/matches')
-      .then(setMatches)
-      .catch(() => {
-        setMatches([]);
-      });
-  }, [me]);
+  const { data: matches, error } = useApi<Match[]>(me === null ? null : '/me/matches', me?.id);
   if (me === null) return <main className="page sk-panel">Sign in to see your matches.</main>;
   return (
     <main className="page">
       <section className="sk-panel" aria-label="My matches">
         <h1>My matches</h1>
+        {error !== null && <p role="alert">{error}</p>}
         {matches?.length === 0 && <p>You have not picked a case yet.</p>}
         <ul className="match-list">
           {(matches ?? []).map((m) => (

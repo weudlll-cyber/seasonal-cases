@@ -53,6 +53,13 @@ describe('the settings form', () => {
     }
   });
 
+  it('shows the failure of the read, and no form (D210)', async () => {
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response('{}', { status: 500 })));
+    render(<SettingsAdmin />);
+    expect((await screen.findByRole('alert')).textContent).toBe('the server answered 500');
+    expect(screen.queryByRole('form', { name: 'Settings' })).toBeNull();
+  });
+
   it('saves a changed number of the show and one of the motion', async () => {
     const server = stubServer();
     render(<SettingsAdmin />);
