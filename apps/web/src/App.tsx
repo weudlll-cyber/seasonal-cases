@@ -103,7 +103,6 @@ export function App() {
   const content = (
     <Routes
       route={route}
-      me={me}
       mode={mode}
       feed={feed}
       current={current}
@@ -133,7 +132,6 @@ export function App() {
 
 interface RoutesProps {
   readonly route: Route;
-  readonly me: ReturnType<typeof useSession>['me'];
   readonly mode: ServerMode;
   readonly feed: ReturnType<typeof useShowFeed>;
   readonly current: ReturnType<typeof useCurrentShow>;
@@ -185,8 +183,8 @@ function plainPage(
 }
 
 function Routes(props: RoutesProps) {
-  const { route, me, mode, feed, current, session, phone, call, sound, reveal } = props;
-  const signedIn = me ?? null;
+  const { route, mode, feed, current, session, phone, call, sound, reveal } = props;
+  const signedIn = session.me ?? null;
   const show = feed.show;
   if (route.name === 'stage') {
     // "No show" only where the server answered that there is none; while it is asked, or the

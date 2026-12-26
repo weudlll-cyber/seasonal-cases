@@ -4,9 +4,10 @@
  *
  * Responsibility: one way to answer a bad body (400), a missing sign-in (401), a missing
  *                 right (403), an unknown show (404) and a refused command (409), each with
- *                 `{ error }`; the context every route gets; the summary a show is listed with.
+ *                 `{ error }` (and 503 when the event log is broken, D209); the context every route
+ *                 gets; the summary a show is listed with.
  * Depends on:     fastify, zod, @sc/application (types), @sc/contracts, @sc/domain (types),
- *                 ./config.js (types), ./session.js
+ *                 ./config.js (types), ./db/eventStore.js, ./session.js
  */
 import type { Outcome, ShowService } from '@sc/application';
 import { canDirect, SEASONS, type Me, type ShowSummary } from '@sc/contracts';
@@ -15,6 +16,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { z } from 'zod';
 
 import type { ServerConfig } from './config.js';
+import { EventLogBroken } from './db/eventStore.js';
 import { sessionOf, type Auth } from './session.js';
 
 export class Refusal extends Error {
@@ -82,6 +84,11 @@ export function summary(model: ShowModel): ShowSummary {
 export function handleRefusals(app: FastifyInstance): void {
   app.setErrorHandler((error, _request, reply: FastifyReply) => {
     if (error instanceof Refusal) return reply.code(error.status).send({ error: error.message });
+    // The event log cannot be written: no change is taken until a restart (D209).
+    if (error instanceof EventLogBroken) {
+      app.log.error(error);
+      return reply.code(503).send({ error: error.message });
+    }
     // Fastify's own refusals of a request (broken JSON, a body that is not JSON) keep their 4xx.
     const status = (error as { statusCode?: unknown }).statusCode;
     if (typeof status === 'number' && status >= 400 && status < 500) {
