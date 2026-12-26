@@ -9,10 +9,13 @@ The state of Seasonal Cases for a new planning chat or a fresh CC session. Updat
 A moderated community live show for the Seasonal Entertainment community: players claim numbered cases, the server
 seals an artifact into each case with a public commitment, and a moderator opens the cases: a click, then three steps
 (D19). [CONCEPT.md](CONCEPT.md) governs it; the owner's decisions are in [DECISIONS.md](DECISIONS.md) (D1 to D180 in
-[DECISIONS-D1-D159.md](DECISIONS-D1-D159.md) and [DECISIONS-D160-D180.md](DECISIONS-D160-D180.md); latest D206).
+[DECISIONS-D1-D159.md](DECISIONS-D1-D159.md) and [DECISIONS-D160-D180.md](DECISIONS-D160-D180.md); latest D208).
 
-## Where things stand (2026-12-25, SC-N97)
+## Where things stand (2026-12-26, SC-N98)
 
+- **SC-N98 (draft PR open, not merged):** two-factor code tries also limited to 30 per 15 minutes per account across
+  all addresses (D208); D207 (coverage thresholds, living documents, merges) and the "What holds today" list at the top
+  of DECISIONS.md; RELEASING asks for the owner's word for releases and tags only.
 - **SC-N97 (merged, PR #45, 2026-12-25):** the audit's security fixes (data key,
   version argument, two-factor tries per address, admin page on a network error) and the stale facts in the decision
   files; BACKLOG 163 to 165 hold the audit's larger themes. The full audit (448 files read, 230 findings) is on
