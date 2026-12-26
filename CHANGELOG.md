@@ -28,6 +28,10 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
   exist (CLAUDE.md "Architecture rules" and "Tests and checks", kit v0.11.0, D37, "badges", D105), the image tag
   example, a garbled journey header. Comments and docs only.
 
+- **Audit magic-numbers theme (SC-N99):** `MINUTE` and `HOUR` are defined once (`apps/server/src/timeUnits.ts`) instead
+  of in four route files and inline; the artifact images are two named lists instead of a slice at 8. No change in
+  behaviour.
+
 - **Security fixes of the audit of 2026-12-25 (SC-N97):** a production start refuses an `SC_DATA_KEY` of one repeated
   byte (the committed development key); an installer or `scases` version may not start with "-"; the two-factor code
   tries (10 per 15 minutes) count per account and address; the admin accounts block shows a failed two-factor status

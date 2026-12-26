@@ -25,7 +25,7 @@
  *                 mail set up registration answers 503, as the forgotten password does: no link
  *                 could reach anyone.
  * Depends on:     node:crypto, @seasonal/kit/server, @sc/contracts, ./auth/*, ./http.js,
- *                 ./localRoutes.js (types), ./addressKey.js
+ *                 ./localRoutes.js (types), ./addressKey.js, ./timeUnits.js
  */
 import { randomBytes, randomUUID } from 'node:crypto';
 
@@ -48,13 +48,12 @@ import { PENDING_MS, RESEND_MS, type Pending } from './auth/pending.js';
 import { tokenHash } from './auth/sessions.js';
 import { parseBody, Refusal, type Ctx } from './http.js';
 import type { LocalAccounts } from './localRoutes.js';
+import { HOUR, MINUTE } from './timeUnits.js';
 
 // Every answer takes at least this long: the slower path's work plus room (D36). A floor, not a
 // constant: the paths look alike only while the slowest one (the password hash and the store
 // writes) stays under it, which a heavily loaded server may not keep.
 export const REGISTER_MIN_MS = 1000;
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
 const NAME_TAKEN = 'This name is already taken.';
 
 const confirmText = (link: string, name: string): string =>

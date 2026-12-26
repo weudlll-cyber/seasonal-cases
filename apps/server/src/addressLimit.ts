@@ -10,12 +10,13 @@
  *                 cannot add their allowances up. Claims and sign-ins each have their own
  *                 budget, and the one never uses up the other. One of each per server
  *                 (./app.ts); a refusal is 429 with one sentence.
- * Depends on:     @seasonal/kit/server, ./addressKey.js, ./http.js
+ * Depends on:     @seasonal/kit/server, ./addressKey.js, ./http.js, ./timeUnits.js
  */
 import { RateLimiter } from '@seasonal/kit/server';
 
 import { addressKey } from './addressKey.js';
 import { Refusal } from './http.js';
+import { MINUTE } from './timeUnits.js';
 
 export const SIGN_IN_ADDRESS_LIMIT = 20;
 export const CLAIM_ADDRESS_LIMIT = 300;
@@ -26,7 +27,7 @@ export type AddressLimit = (ip: string) => void;
 
 /** A budget of `limit` requests a minute per address. */
 export function addressLimit(limit: number): AddressLimit {
-  const limiter = new RateLimiter({ limit, windowMs: 60_000 });
+  const limiter = new RateLimiter({ limit, windowMs: MINUTE });
   return (ip) => {
     if (!limiter.take(addressKey(ip)).allowed) throw new Refusal(429, ADDRESS_LIMIT_TEXT);
   };
