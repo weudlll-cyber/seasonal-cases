@@ -3,8 +3,9 @@
  * @brief  The accounts and sessions in PostgreSQL, behind the ports of ../auth.
  *
  * Responsibility: `pgAccounts` and `pgSessions` fill the AccountStore and SessionStore ports with
- *                 the tables of migration 0001 (a website member's steps: 0004, figure: 0006); a session row holds the token's sha256, never the
- *                 token. Rows map to the ports' shapes here and nowhere else.
+ *                 the accounts and sessions tables (./migrations); a session row holds the
+ *                 token's sha256, never the token. Rows map to the ports' shapes here and
+ *                 nowhere else.
  * Depends on:     @seasonal/kit/server (types), ../auth/accounts.js (types), ../auth/sessions.js (types), ./pool.js
  */
 import type { Step } from '@seasonal/kit/server';

@@ -8,7 +8,7 @@ owner's word (CLAUDE.md "Git").
 - `pnpm verify` green, the journeys green in Chromium (`pnpm e2e --project=chromium`), CI green
   on the branch's last commit (`gh run list --branch <branch>`).
 - [CHANGELOG.md](../CHANGELOG.md) names the release; every `package.json` carries its version
-  (`1.1.0` on master since 2026-12-01).
+  (they are bumped together by hand). Tags are cut only on the owner's word; [TAGS.md](TAGS.md) lists them.
 - [security-pass.md](archive/security-pass.md) has no open confirmed finding.
 
 ## 2. Merge (with the owner's word)

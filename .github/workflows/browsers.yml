@@ -4,7 +4,7 @@
 # Responsibility: the required CI job runs the browser tests in Chromium only (./ci.yml, job e2e);
 #                 Chromium at phone size, Firefox and WebKit at desktop and phone sizes run here
 #                 (e2e/playwright.config.ts): at 02:30 UTC every night on master, and when started
-#                 by hand on the branch chosen (CLAUDE.md "Tests and checks"). Journey 5 reads its
+#                 by hand on the branch chosen (docs/HOW-TO-CHECK.md). Journey 5 reads its
 #                 mails from Mailpit's API, so the same service as in ./ci.yml runs beside it. A
 #                 failure is listed in docs/BACKLOG.md under the Firefox/WebKit findings; nothing
 #                 waits for this run. The job `image` builds and scans the production image every

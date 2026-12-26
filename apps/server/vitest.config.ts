@@ -4,7 +4,8 @@
  *
  * Responsibility: each socket test starts a real server and runs up to twenty acknowledged
  *                 round trips; beside the jsdom projects of "pnpm test" that takes longer than
- *                 Vitest's 5 s default, though not longer than 20 s (vitest.config.ts, WORKERS).
+ *                 Vitest's 5 s default: 20 s here. A test that hashes passwords with argon2 names
+ *                 a longer timeout of its own.
  * Depends on:     vitest
  */
 import { defineConfig } from 'vitest/config';

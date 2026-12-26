@@ -4,12 +4,13 @@
  *
  * Responsibility: an admin signs in and runs Quick Test (N = 12, W = 3, seed `sc-n1-01`); the
  *                 same user holds the direction and opens four cases through the click and the
- *                 three steps (a blank and the main prize among them), the plaques saying where each prize went
- *                 each prize through once its case is back; hands over to a second organiser in a
+ *                 three steps (a blank and the main prize among them), the plaques say where each prize went
+ *                 once its case is back; hands over to a second organiser in a
  *                 second browser context, who ends the show; the result verifies. Each step is
  *                 asserted as visible; the lower third shows the owner. Then a real show of two
  *                 cases nobody claims (no bots, D34): a case opens through the three steps as
  *                 "Unclaimed", and its prize is "not won" in the ceremony and the result.
+ * Depends on:     @playwright/test, ./helpers.js
  */
 import { expect, test, type Page } from '@playwright/test';
 
