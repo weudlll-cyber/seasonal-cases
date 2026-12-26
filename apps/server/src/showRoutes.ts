@@ -5,7 +5,7 @@
  *
  * Responsibility: what the start page, the registration board and the result page read, and the
  *                 player's one action, the claim (CONCEPT §3.2). Every show leaves the server only
- *                 as its public view, with the players' current names and badges (the directory
+ *                 as its public view, with the players' current names and steps (the directory
  *                 of accounts); a case's owner stays out of it until that case's Owner step, but for
  *                 the signed-in viewer's own case and for the direction (D103, D104). Guests read; claiming needs a signed-in player, 20 a minute, and
  *                 the claims' budget per address, 300 a minute (./addressLimit.ts, D45).
@@ -115,7 +115,7 @@ export function showRoutes(ctx: Ctx, perAddress: AddressLimit): void {
     const me = await signedIn(ctx, request);
     if (me.role !== 'player') throw new Refusal(403, 'only a player can pick a case');
     if (!claims.take(me.id).allowed) throw new Refusal(429, 'too many picks, wait a minute');
-    // Behind the player's own limit: one budget per address with the sign-ins (D37).
+    // Behind the player's own limit: its own budget per address, beside the sign-ins' (D45).
     perAddress(request.ip);
     const { caseNumber } = parseBody(ClaimRequestSchema, request.body);
     return summary(accepted(shows.claim(request.params.id, me, me.rank, caseNumber)));

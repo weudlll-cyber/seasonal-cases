@@ -8,7 +8,7 @@
  *                 data (the number of players, never names). Shows have no start time and close
  *                 by hand, so both times are null. A player claims one case, so the cases are
  *                 the most players. `joinUrl` is the game's page on the website (website mode) or
- *                 the public address (local mode). The kit's `openRoundsPage` (v0.11.0) builds
+ *                 the public address (local mode). The kit's `openRoundsPage` builds
  *                 the page and applies the website's checks (at most 20, lengths, an https
  *                 `joinUrl` on the game's origin); a round it leaves out is logged once, by id.
  * Depends on:     @seasonal/kit/server, @sc/application (types), @sc/contracts, @sc/domain, ./http.js (types)

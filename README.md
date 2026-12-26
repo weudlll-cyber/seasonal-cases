@@ -3,7 +3,7 @@
 A moderated community live show for the Seasonal Entertainment community. Players register for a
 show and each picks a numbered case; the server seals an artifact into every case and publishes a
 commitment, and a moderator then opens the cases one at a time: a click brings a case to the
-front, then Open, Owner and Back to stage, while a scoreboard shows which prizes are still hidden
+front, then Open, Owner and Back to stage, while the prize plaques show which prizes are still hidden
 and which are taken, until the prizes and their owners are found. There is no banker, no
 deal and no decision a player makes during the show; nothing of monetary value is won in the game.
 
@@ -14,13 +14,12 @@ manually assigned ranks. In development the local mode also has a development si
 and rank, no password) for the Quick Test; it exists only with `NODE_ENV=development` and
 `SC_DEV=1` (`apps/server/dev.env`).
 
-**Status:** version 1.1.0 on master, tag `v1.1.0`; the first show on a server is next
-([docs/CONCEPT.md](docs/CONCEPT.md) §12, [CHANGELOG.md](CHANGELOG.md), [docs/RELEASING.md](docs/RELEASING.md)).
-[docs/RELEASING.md](docs/RELEASING.md)).
+**Status:** the version is in `package.json`, the tags are in [docs/TAGS.md](docs/TAGS.md); the first show on a server
+is next ([docs/CONCEPT.md](docs/CONCEPT.md) §12, [CHANGELOG.md](CHANGELOG.md), [docs/RELEASING.md](docs/RELEASING.md)).
 
 ## Run it locally
 
-Node 22 or newer and pnpm 12.29.0 (`corepack enable`).
+Node 22 or newer and the pnpm of `package.json` (`corepack enable`).
 
 ```sh
 pnpm install

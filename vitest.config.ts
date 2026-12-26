@@ -5,7 +5,7 @@
  * Responsibility: let "pnpm test" run every project on half the cores but at most four, and
  *                 the root tools' tests as the project `tools` (tools/vitest.config.ts);
  *                 "pnpm test:coverage" measures the domain and the application against
- *                 CLAUDE.md's target (game logic 85 % branches). A project with its own config
+ *                 the thresholds below. A project with its own config
  *                 (apps/web, apps/server, packages/ui) sets its environment and timeout.
  */
 import { availableParallelism } from 'node:os';
