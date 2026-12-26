@@ -12,6 +12,8 @@ import { randomBytes } from 'node:crypto';
 
 import { createPool } from './pool.js';
 
+// The placeholder password of the development container (POSTGRES_PASSWORD in ops/compose.dev.env,
+// bound to 127.0.0.1): not a secret; the tests run in a schema of their own inside it.
 const DEV_DATABASE = 'postgres://sc:change-me-dev-only@127.0.0.1:5570/sc';
 
 export const testDatabaseUrl = (): string => process.env['SC_TEST_DATABASE_URL'] ?? DEV_DATABASE;

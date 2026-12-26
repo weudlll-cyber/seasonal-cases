@@ -27,7 +27,8 @@ export interface SmtpConfig {
 
 export function smtpMailer(config: SmtpConfig): Mailer {
   // A plain connection on the local relay; a real server's relay settings come with the
-  // installer (BACKLOG 11).
+  // installer (BACKLOG 11). The host is assumed to be loopback or a private relay: the link in a
+  // mail would travel in the clear to any other host.
   const transport = nodemailer.createTransport({
     host: config.host,
     port: config.port,
