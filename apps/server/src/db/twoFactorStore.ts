@@ -12,12 +12,27 @@
  */
 import type { TwoFactorStore } from '../auth/twoFactor.js';
 import { open, seal } from './box.js';
-import { inTransaction, type DbPool } from './pool.js';
+import { inTransaction, type DbClient, type DbPool } from './pool.js';
 
 interface Row {
   secret_box: string;
   last_step: string | null;
   enabled_at: Date | null;
+}
+
+// The account's recovery codes replaced by these, inside the caller's transaction.
+async function writeCodes(
+  client: DbClient,
+  accountId: string,
+  hashes: readonly Buffer[],
+): Promise<void> {
+  await client.query('DELETE FROM recovery_codes WHERE account_id = $1', [accountId]);
+  for (const hash of hashes) {
+    await client.query('INSERT INTO recovery_codes (account_id, code_hash) VALUES ($1, $2)', [
+      accountId,
+      hash,
+    ]);
+  }
 }
 
 // Only the first confirmation enables; a second one at the same time finds no row.
@@ -34,13 +49,7 @@ function enableOnce(
       [accountId, step],
     );
     if (updated.rowCount !== 1) return false;
-    await client.query('DELETE FROM recovery_codes WHERE account_id = $1', [accountId]);
-    for (const hash of hashes) {
-      await client.query('INSERT INTO recovery_codes (account_id, code_hash) VALUES ($1, $2)', [
-        accountId,
-        hash,
-      ]);
-    }
+    await writeCodes(client, accountId, hashes);
     return true;
   });
 }
@@ -53,13 +62,7 @@ function replaceCodes(pool: DbPool, accountId: string, hashes: readonly Buffer[]
       [accountId],
     );
     if (enabled.rowCount !== 1) return false;
-    await client.query('DELETE FROM recovery_codes WHERE account_id = $1', [accountId]);
-    for (const hash of hashes) {
-      await client.query('INSERT INTO recovery_codes (account_id, code_hash) VALUES ($1, $2)', [
-        accountId,
-        hash,
-      ]);
-    }
+    await writeCodes(client, accountId, hashes);
     return true;
   });
 }

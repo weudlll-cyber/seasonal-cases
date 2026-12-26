@@ -18,21 +18,15 @@ const renamed = (actor: Actor, playerId: string, name: string): Actor =>
 /** The event with the name of the player `playerId` replaced by `name`; else the event itself. */
 export function redactPlayer(event: ShowEvent, playerId: string, name: string): ShowEvent {
   switch (event.type) {
-    case 'created': {
+    case 'created':
+    case 'started':
+    case 'tookOver': {
       const by = renamed(event.by, playerId, name);
       return by === event.by ? event : { ...event, by };
     }
     case 'claimed': {
       const player = renamed(event.player, playerId, name);
       return player === event.player ? event : { ...event, player };
-    }
-    case 'started': {
-      const by = renamed(event.by, playerId, name);
-      return by === event.by ? event : { ...event, by };
-    }
-    case 'tookOver': {
-      const by = renamed(event.by, playerId, name);
-      return by === event.by ? event : { ...event, by };
     }
     case 'handedOver': {
       const to = renamed(event.to, playerId, name);

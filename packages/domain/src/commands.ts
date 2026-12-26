@@ -13,6 +13,7 @@ import type { DirectionStep, Rank, Season } from '@sc/contracts';
 import type { Actor } from './events.js';
 import {
   accept,
+  caseProblem,
   decideBegin,
   decideEnd,
   decideHandOver,
@@ -105,9 +106,8 @@ const HANDLERS: Handlers = {
       : refuse('registration opens only once, from setup'),
   claim: (model, { at, player, rank, caseNumber }) => {
     if (!model.registrationOpen) return refuse('registration is not open');
-    if (!Number.isInteger(caseNumber) || caseNumber < 1 || caseNumber > model.caseCount) {
-      return refuse('there is no such case');
-    }
+    const missing = caseProblem(model, caseNumber);
+    if (missing !== null) return refuse(missing);
     return accept({ type: 'claimed', at, player, rank, caseNumber });
   },
   closeRegistration: (model, { at, by }) =>

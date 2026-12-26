@@ -149,10 +149,9 @@ function entryRoutes(ctx: Ctx, { credentials, perAddress }: LocalAccounts): void
     const address = `address:${addressKey(request.ip)}`;
     if (brake.addressBraked(address)) throw tooMany();
     const { login, password, code } = parseBody(LocalSignInRequestSchema, request.body);
-    const normal = login.includes('@') ? emailKey(login) : nameKey(login);
-    const found = login.includes('@')
-      ? await credentials.byEmail(normal)
-      : await credentials.byName(normal);
+    const byEmail = login.includes('@');
+    const normal = byEmail ? emailKey(login) : nameKey(login);
+    const found = byEmail ? await credentials.byEmail(normal) : await credentials.byName(normal);
     // An account's failures count under its id, by name or by e-mail alike; a login no
     // account has counts under its normalised form, so it answers exactly like a real one.
     const accountKey = found === undefined ? `login:${normal}` : `account:${found.accountId}`;
