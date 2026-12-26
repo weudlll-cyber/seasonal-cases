@@ -3,29 +3,27 @@
  * @brief  The settings catalogue: every value an admin may change, with its default, its
  *         description, its limits and a warning where a value is delicate.
  *
- * Responsibility: the one catalogue CLAUDE.md asks for (CONCEPT §9, DECISIONS D25), with the
- *                 stage's sound volume since SC-N3. A change
+ * Responsibility: the one catalogue CLAUDE.md asks for (CONCEPT §9, DECISIONS D25). A change
  *                 applies to new shows only: a show copies the values it needs when it is created
  *                 (the artifacts and its presentation). `SettingsSchema` checks a whole set of
  *                 values against the limits written here; `SETTINGS_CATALOGUE` describes each
- *                 for the admin area. Rank source and chronicle length wait for the owner's word.
+ *                 for the admin area.
  * Depends on:     zod, ./artifact.js
  */
 import { z } from 'zod';
 
 import { ArtifactImageSchema, ArtifactSeasonSchema } from './artifact.js';
 
-// The most cases a show has: the largest N the stage of design F shows in full, no case, plate or part of
-// the front case over another and everything inside the arena's whole box with no scrolling, at every PC
-// sweep size, idle and with a case at the front, the cases at least 36 px wide (measured, SC-N39 piece 5,
-// D126; the binding size is 900 x 800, whose prize row takes two lines: 846 x 242 holds 36, 1024 x 600
-// holds 44). A phone's screen scrolls down, so it holds as many. The setup's limit
-// (packages/domain/src/setup.ts) and the setup form follow this one number.
+// The most cases a show has: the largest N the stage shows whole at every sweep size (measured,
+// D126). The setup's limit (packages/domain/src/setup.ts) and the setup form follow this number.
 export const CASES_RANGE = { min: 2, max: 36 } as const;
 export const TRAVEL_RANGE = { min: 200, max: 3000 } as const;
 export const OPEN_RANGE = { min: 400, max: 5000 } as const;
 export const AUTO_RANGE = { min: 1, max: 15 } as const;
-const NAME_MAX = 40;
+export const VOLUME_RANGE = { min: 0, max: 100 } as const;
+/** The fewest prize slots a show has. */
+export const WINNERS_MIN = 1;
+const ARTIFACT_NAME_MAX = 40;
 
 /** How a show plays on the stage; copied into the show when it is created. */
 export const PresentationSchema = z.object({
@@ -35,15 +33,15 @@ export const PresentationSchema = z.object({
   openMs: z.number().int().min(OPEN_RANGE.min).max(OPEN_RANGE.max),
   // Confetti on the main prize (CONCEPT §7).
   confetti: z.boolean(),
-  // The stage's sound, 0 to 100; every viewer turns it on for themselves (SC-N3 piece 5).
-  volume: z.number().int().min(0).max(100),
+  // The stage's sound; every viewer turns it on for themselves.
+  volume: z.number().int().min(VOLUME_RANGE.min).max(VOLUME_RANGE.max),
   // The host's "Auto": the pause in seconds before the Owner step and before Back to stage (D154).
   autoSeconds: z.number().int().min(AUTO_RANGE.min).max(AUTO_RANGE.max),
 });
 export type Presentation = z.infer<typeof PresentationSchema>;
 
 export const PrizeArtifactSchema = z.object({
-  name: z.string().trim().min(1).max(NAME_MAX),
+  name: z.string().trim().min(1).max(ARTIFACT_NAME_MAX),
   // 'current': the season of the show's date.
   season: z.union([ArtifactSeasonSchema, z.literal('current')]),
   // Missing: the default image of the slot (D115).
@@ -54,11 +52,11 @@ export type PrizeArtifact = z.infer<typeof PrizeArtifactSchema>;
 export const SettingsSchema = z
   .object({
     defaultCases: z.number().int().min(CASES_RANGE.min).max(CASES_RANGE.max),
-    defaultWinners: z.number().int().min(1).max(CASES_RANGE.max),
+    defaultWinners: z.number().int().min(WINNERS_MIN).max(CASES_RANGE.max),
     // Slot 1, 2, … in this order; slots past the list are relics.
     prizeArtifacts: z.array(PrizeArtifactSchema).min(1).max(CASES_RANGE.max),
-    relicName: z.string().trim().min(1).max(NAME_MAX).includes('{n}'),
-    blankName: z.string().trim().min(1).max(NAME_MAX),
+    relicName: z.string().trim().min(1).max(ARTIFACT_NAME_MAX).includes('{n}'),
+    blankName: z.string().trim().min(1).max(ARTIFACT_NAME_MAX),
     // Missing: the leaf (D115).
     blankImage: ArtifactImageSchema.optional(),
     presentation: PresentationSchema,
@@ -69,8 +67,7 @@ export const SettingsSchema = z
   });
 export type Settings = z.infer<typeof SettingsSchema>;
 
-// CONCEPT §3.1 and §6: the owner's examples in the proposed order (proposals, §14); the motion of
-// night chain SC-N2 piece 2 (proposals, HANDOVER).
+// CONCEPT §3.1 and §6: the owner's examples; the motion values are the stage's (D126).
 export const DEFAULT_SETTINGS: Settings = {
   defaultCases: 24,
   defaultWinners: 3,
@@ -108,7 +105,7 @@ export const SETTINGS_CATALOGUE: readonly SettingEntry[] = [
     key: 'defaultWinners',
     label: 'Prizes (default)',
     description: 'The number of prize slots a new show starts with.',
-    min: 1,
+    min: WINNERS_MIN,
     max: CASES_RANGE.max,
     warning: 'At most the default number of cases.',
   },
@@ -155,8 +152,7 @@ export const SETTINGS_CATALOGUE: readonly SettingEntry[] = [
     key: 'presentation.volume',
     label: 'Sound volume',
     description: 'How loud the stage sounds for a viewer who turned the sound on (0 to 100).',
-    min: 0,
-    max: 100,
+    ...VOLUME_RANGE,
     warning: 'Viewers hear it over their own call or stream: keep it moderate.',
   },
   {

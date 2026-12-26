@@ -4,25 +4,18 @@
  *
  * Responsibility: say whether a setup is valid and, if not, why (CONCEPT §3.1); build the
  *                 artifact table from the settings (CONCEPT §6).
- * Depends on:     @sc/contracts, ./settings.js
+ * Depends on:     @sc/contracts, ./settings.js (types)
  */
 import {
   CASES_RANGE,
   SHOW_NAME_MAX,
+  WINNERS_MIN,
   type Artifact,
   type PrizeSlot,
   type Season,
 } from '@sc/contracts';
 
 import type { ShowSettings } from './settings.js';
-
-// 2 ≤ N ≤ 36 and 1 ≤ W ≤ N (DECISIONS D3; the largest N is measured, D114, D120, D126, and lives in the settings
-// catalogue, @sc/contracts `CASES_RANGE`).
-const CASE_LIMITS = {
-  minCases: CASES_RANGE.min,
-  maxCases: CASES_RANGE.max,
-  minWinners: 1,
-} as const;
 
 export interface SetupInput {
   readonly cases: number;
@@ -38,11 +31,11 @@ export function setupProblem({
   labels = [],
   name = '',
 }: SetupInput): string | null {
-  if (!Number.isInteger(cases) || cases < CASE_LIMITS.minCases || cases > CASE_LIMITS.maxCases) {
-    return `cases must be a whole number from ${String(CASE_LIMITS.minCases)} to ${String(CASE_LIMITS.maxCases)}`;
+  if (!Number.isInteger(cases) || cases < CASES_RANGE.min || cases > CASES_RANGE.max) {
+    return `cases must be a whole number from ${String(CASES_RANGE.min)} to ${String(CASES_RANGE.max)}`;
   }
-  if (!Number.isInteger(winners) || winners < CASE_LIMITS.minWinners || winners > cases) {
-    return `winners must be a whole number from ${String(CASE_LIMITS.minWinners)} to the number of cases`;
+  if (!Number.isInteger(winners) || winners < WINNERS_MIN || winners > cases) {
+    return `winners must be a whole number from ${String(WINNERS_MIN)} to the number of cases`;
   }
   if (labels.length > winners) return 'there are more prize labels than winners';
   if (name.length > SHOW_NAME_MAX) {

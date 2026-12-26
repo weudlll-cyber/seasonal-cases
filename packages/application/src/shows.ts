@@ -12,7 +12,6 @@ import {
   applyEvent,
   decide,
   decideCreate,
-  DEFAULT_SETTINGS,
   foldShow,
   type Actor,
   type Decision,
@@ -22,7 +21,7 @@ import {
   type ShowSettings,
 } from '@sc/domain';
 
-import type { DirectionStep, Season } from '@sc/contracts';
+import { DEFAULT_SETTINGS, type DirectionStep, type Season } from '@sc/contracts';
 
 import type { Clock, EventStore, IdSource, RandomSource } from './ports.js';
 import { seasonOf } from './season.js';
