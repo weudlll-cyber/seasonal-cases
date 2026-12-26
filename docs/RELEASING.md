@@ -1,7 +1,7 @@
 # Releasing
 
-How a release goes from the branch to a server. Every step that merges or tags waits for the
-owner's word (CLAUDE.md "Git").
+How a release goes from the branch to a server. A release and its tag wait for the owner's word;
+an ordinary merge goes after green CI and the planner's review of the diff (D207).
 
 ## 1. Ready
 
@@ -11,7 +11,7 @@ owner's word (CLAUDE.md "Git").
   (`1.1.0` on master since 2026-12-01).
 - [security-pass.md](archive/security-pass.md) has no open confirmed finding.
 
-## 2. Merge (with the owner's word)
+## 2. Merge (a release's merge with the owner's word; an ordinary merge after green CI and review, D207)
 
 ```sh
 gh pr create --base master --head <branch> --title "<release>" --body-file <notes>
