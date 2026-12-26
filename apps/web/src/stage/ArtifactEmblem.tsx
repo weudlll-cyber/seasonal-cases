@@ -5,7 +5,7 @@
  * Responsibility: one look for an artifact everywhere (stage, image picker, table, result). The image
  *                 is one of the fixed set (D115; its own or the default of its prize slot, `imageOf`),
  *                 a silhouette cut out of the season gradient (./artifactImages.ts). The
- *                 colour comes from the season (`season-<name>` in ./stage.css, the kit's season
+ *                 colour comes from the season (`season-<name>` in ./artifact.css, the kit's season
  *                 tokens; the main prize's 'all' rotates through the four); the blank is muted.
  *                 The name is in the stage font (CONCEPT §7). `nameHidden` reads the name out and
  *                 does not show it, with the kit's `sk-visually-hidden`: an opened case on the

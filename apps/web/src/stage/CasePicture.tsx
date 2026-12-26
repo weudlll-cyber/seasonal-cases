@@ -28,7 +28,7 @@ type CaseState = 'closed' | 'opening' | 'open';
 // The whole picture's height-to-width ratio less the body's: the open lid, the risen artifact and the
 // table's top stand over the body (./case.css `--ch`), so the body is this much shorter than the box.
 const FRONT_RATIO_OFFSET = 0.65;
-// The picture's height-to-width ratio unless the stage names one (./stagePlan.ts `CASE_RATIO`).
+// The picture's height-to-width ratio unless the stage names one (./caseBox.ts `CASE_RATIO`).
 const DEFAULT_RATIO = 1.15;
 // The front is drawn in a box 200 wide and `h` high (`h` follows the ratio): every mark is a function of `h`.
 const FRONT_W = 200;
