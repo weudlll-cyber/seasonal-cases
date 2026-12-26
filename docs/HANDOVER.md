@@ -11,7 +11,12 @@ seals an artifact into each case with a public commitment, and a moderator opens
 (D19). [CONCEPT.md](CONCEPT.md) governs it; the owner's decisions are in [DECISIONS.md](DECISIONS.md) (D1 to D180 in
 [DECISIONS-D1-D159.md](DECISIONS-D1-D159.md) and [DECISIONS-D160-D180.md](DECISIONS-D160-D180.md); latest D206).
 
-## Where things stand (2026-12-25, SC-N97)
+## Where things stand (2026-12-26, SC-N99 chain)
+
+- **SC-N99 audit themes (draft PRs, not merged):** `chore/audit-security` (this branch) takes the security theme of
+  `audit/simpler-2026-12-25`; the morning sheet with a row per finding is in the PR description.
+
+## Earlier (2026-12-25, SC-N97)
 
 - **SC-N97 (merged, PR #45, 2026-12-25):** the audit's security fixes (data key,
   version argument, two-factor tries per address, admin page on a network error) and the stale facts in the decision
