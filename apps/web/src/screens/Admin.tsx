@@ -116,7 +116,7 @@ function useDefaults(me: Me | null): Defaults | undefined {
 
 export interface AdminProps {
   readonly me: Me | null;
-  // Asks the server for the show to follow at once (fix A of SC-N2), before any navigation.
+  // Asks the server for the show to follow at once, before any navigation.
   readonly onShowChanged: () => Promise<void>;
   // The Quick Test exists only in development.
   readonly dev: boolean;
@@ -140,7 +140,7 @@ export function Admin({ me, onShowChanged, dev }: AdminProps) {
       await then?.();
     });
   };
-  if (me === null || (me.role !== 'admin' && me.role !== 'organiser')) {
+  if (me === null || !canDirect(me.role)) {
     return (
       <main className="page sk-panel">Sign in as an organiser or admin to use the admin area.</main>
     );

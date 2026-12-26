@@ -8,7 +8,8 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 - **The owner's answers to the audit questions (SC-N100, D209):** a failed write of the event log breaks the store: the
   rows queued behind it are dropped, later changes are refused with a 503, `/readyz` is not ready; mail to a relay that
   is not loopback requires TLS; a production start refuses the committed development recovery key and cookie secret
-  (by digest). Normal use is unchanged; each only acts when the database fails or a setting is wrong.
+  (by digest). A direction command that throws (such as the broken log) is answered with an ack and logged, not left as
+  an unhandled rejection (SC-N101). Normal use is unchanged; each only acts when the database fails or a setting is wrong.
 
 - **Audit patch-on-patch theme, second chain (SC-N100):** website mode no longer builds local mode's stores and
   limit (`localDeps`), one owner lookup per case in the projection, the app derives the signed-in user once, the
@@ -26,6 +27,11 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 - **Tests only (SC-N100, test complexity):** seeded registration fuzz; the sign-in brake, account-feed, start-card and
   take-over tests sit with their code and share fixtures; one sign-in/cookie/admin helper in accountDataRoutes.test.ts.
   No visible change.
+
+- **Cleanups from the audit's remaining findings (SC-N100):** one helper for the direction's socket messages, one limits
+  table in localRoutes.ts, one `DEFAULT_SETTINGS`, named limits in the settings catalogue, comments that give the reason
+  and not the audit pass. No visible change.
+
 - **Two-factor code tries per account (SC-N98, D208):** besides 10 per 15 minutes per account and address, 30 per 15
   minutes for one account across all addresses, then 429 until the window passes. D207 and a "What holds today" list
   in DECISIONS.md; RELEASING asks the owner's word for releases and tags only.
@@ -89,7 +95,7 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
   (SC-N88 changed it to 1, D189).
 - **Kit v0.66.11** (pins only).
 
-## Unreleased on `master` (D171)
+## Nightly runs and the kit pins (D171)
 
 - **Nightly runs check the current state:** the kit pins of `ci.yml` and `play.yml` equal the package pin and a test holds every
   workflow pin equal to the package pin; Renovate moves them together in one "seasonal kit" PR. New nightly runs: the

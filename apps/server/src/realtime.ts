@@ -135,7 +135,7 @@ function watchingOf(shows: () => ShowService, people: People): Watching {
 
   // A socket watches one show at a time; joining another leaves the first. Only an organiser
   // joining reaches everyone (the hand-over list); anyone else gets their own view only, so a
-  // guest's repeated watch costs one send, never one per watcher (security pass 2, finding 3).
+  // guest's repeated watch costs one send, never one per watcher.
   const join = (socket: IoSocket, me: Me | null, model: ShowModel): void => {
     leave(socket);
     const watchers = watching.get(model.id) ?? new Map<string, Watcher>();
@@ -165,7 +165,7 @@ export interface RealtimeDeps {
 }
 
 // Every message takes a request and an ack; one without the ack would make the handler call
-// `undefined` and stop the server (security pass 3, finding 1). Such a packet is dropped before
+// `undefined` and stop the server. Such a packet is dropped before
 // any handler sees it.
 function dropWithoutAck(socket: IoSocket): void {
   socket.use((packet, next) => {
@@ -219,9 +219,9 @@ export function attachRealtime({ app, auth, io, shows, proxies }: RealtimeDeps):
   io.on('connection', (socket) => {
     const { me } = socket.data;
     dropWithoutAck(socket);
-    // At most 10 watches in 10 s per socket (security pass 2, finding 3).
+    // At most 10 watches in 10 s per socket.
     const watches = new RateLimiter({ limit: 10, windowMs: 10_000 });
-    // The session as it is now, read again for every direction message (finding 5): one that
+    // The session as it is now, read again for every direction message: one that
     // expired or was removed elsewhere (`pnpm sc admin reset-2fa`) closes the socket.
     const current = async (): Promise<Current> => {
       const now = await sessionFromHeader(app, auth, socket.handshake.headers.cookie);

@@ -3,8 +3,8 @@
  * @brief  `/chronicle`: the past shows with their winners and prizes (CONCEPT §3.5).
  *
  * Responsibility: one card per ended show, newest first: when it ended, its winners (prize,
- *                 artifact, owner with their player figure, D128, case) and its proof (commitment, verified), with the way to its
- *                 full result. Everything comes from the server's chronicle, which holds only ended
+ *                 artifact, owner with their player figure, D128, case) and its proof
+ *                 (commitment, verified), with the way to its full result. Everything comes from the server's chronicle, which holds only ended
  *                 shows, so nothing here was ever hidden.
  * Depends on:     react, @sc/contracts (types), @sc/ui, ../lib/* (PlayerFigure among them),
  *                 ../stage/ArtifactEmblem.js

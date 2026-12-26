@@ -6,7 +6,7 @@
  *                 smallest network a provider hands one customer, as the kit's RateLimiter asks
  *                 of games (its header: "Games key by account and by IPv6 /64"). One customer
  *                 with millions of addresses is then one key, and cannot fill the limiter's key
- *                 cap or guess passwords from fresh addresses (security pass 2, finding 2). An
+ *                 cap or guess passwords from fresh addresses. An
  *                 IPv4 address written as IPv6 (::ffff:a.b.c.d) counts as the IPv4 address.
  * Depends on:     nothing
  */

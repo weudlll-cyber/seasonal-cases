@@ -105,12 +105,11 @@ async function registered(
   await local.pending.purge(now);
   const waiting = await local.pending.byEmail(email, now);
   if (waiting !== undefined && now - waiting.mailedAt < RESEND_MS) return null;
-  // Checked before the row changes: a refused mail leaves the last mailed link working
-  // (security pass 4, finding 2).
+  // Checked before the row changes: a refused mail leaves the last mailed link working.
   if (!mayMail()) return null;
   const token = randomBytes(32).toString('base64url');
   // A waiting registration keeps its name and password and gets a new link only, so a stranger's
-  // form never sets what the mailbox's owner confirms (security pass 4, finding 1).
+  // form never sets what the mailbox's owner confirms.
   const pending: Pending = {
     ...(waiting ?? { email, name: body.name, passwordHash }),
     tokenHash: tokenHash(token),
@@ -164,7 +163,7 @@ export function registerRoute(ctx: Ctx, local: LocalAccounts): void {
   const registrations = new RateLimiter({ limit: 5, windowMs: HOUR });
   const confirmations = new RateLimiter({ limit: 10, windowMs: 15 * MINUTE });
   // At most 3 mails an hour to one address, so nobody floods a stranger's mailbox from many
-  // networks (security pass 3, finding 5); the answer stays the same.
+  // networks; the answer stays the same.
   const perRecipient = new RateLimiter({ limit: 3, windowMs: HOUR });
 
   ctx.app.post('/api/auth/register', async (request) => {

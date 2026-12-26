@@ -85,36 +85,48 @@ function guardOf(socket: IoSocket, { current, log }: Seat): Guard {
   };
 }
 
+type Parsed<T> = { success: true; data: T } | { success: false };
+type Checked<T> = { safeParse: (value: unknown) => Parsed<T> };
+type DirectionEvent =
+  | 'direction:select'
+  | 'direction:step'
+  | 'direction:begin'
+  | 'direction:end'
+  | 'direction:handOver'
+  | 'direction:takeOver';
+
+/** One message: guard, then parse the request (or refuse with `unclear`), then act and ack. */
+function onOf(socket: IoSocket, guard: Guard) {
+  return <T>(
+    event: DirectionEvent,
+    schema: Checked<T>,
+    unclear: string,
+    act: (request: T, me: Me) => Ack,
+  ): void => {
+    socket.on(event, (request: unknown, ack: (a: Ack) => void) => {
+      guard(ack, (me) => {
+        const p = schema.safeParse(request);
+        return p.success ? act(p.data, me) : refused(unclear);
+      });
+    });
+  };
+}
+
 /** The holder's messages: the case, the steps, the opening's Begin and the end. */
 function revealHandlers(socket: IoSocket, guard: Guard, shows: () => ShowService): void {
-  socket.on('direction:select', (request, ack) => {
-    guard(ack, (m) => {
-      const p = SelectRequestSchema.safeParse(request);
-      return p.success
-        ? ackOf(shows().select(p.data.showId, m.id, p.data.caseNumber))
-        : refused('which case?');
-    });
-  });
-  socket.on('direction:step', (request, ack) => {
-    guard(ack, (m) => {
-      const p = StepRequestSchema.safeParse(request);
-      return p.success
-        ? ackOf(shows().step(p.data.showId, m.id, p.data.step))
-        : refused('which step?');
-    });
-  });
-  socket.on('direction:begin', (request, ack) => {
-    guard(ack, (m) => {
-      const p = ShowRequestSchema.safeParse(request);
-      return p.success ? ackOf(shows().begin(p.data.showId, m.id)) : refused('which show?');
-    });
-  });
-  socket.on('direction:end', (request, ack) => {
-    guard(ack, (m) => {
-      const p = ShowRequestSchema.safeParse(request);
-      return p.success ? ackOf(shows().endShow(p.data.showId, m.id)) : refused('which show?');
-    });
-  });
+  const on = onOf(socket, guard);
+  on('direction:select', SelectRequestSchema, 'which case?', (r, m) =>
+    ackOf(shows().select(r.showId, m.id, r.caseNumber)),
+  );
+  on('direction:step', StepRequestSchema, 'which step?', (r, m) =>
+    ackOf(shows().step(r.showId, m.id, r.step)),
+  );
+  on('direction:begin', ShowRequestSchema, 'which show?', (r, m) =>
+    ackOf(shows().begin(r.showId, m.id)),
+  );
+  on('direction:end', ShowRequestSchema, 'which show?', (r, m) =>
+    ackOf(shows().endShow(r.showId, m.id)),
+  );
 }
 
 /** Where the direction goes: the holder hands over, an organiser takes over (D111). */
@@ -124,23 +136,15 @@ function moveHandlers(
   shows: () => ShowService,
   organisersOf: (showId: string) => OrganiserRef[],
 ): void {
-  socket.on('direction:handOver', (request, ack) => {
-    guard(ack, (m) => {
-      const p = HandOverRequestSchema.safeParse(request);
-      if (!p.success) return refused('to whom?');
-      const to = organisersOf(p.data.showId).find((r) => r.id === p.data.toOrganiserId);
-      if (to === undefined) return refused('that organiser is not watching this show');
-      return ackOf(shows().handOver(p.data.showId, m.id, to));
-    });
+  const on = onOf(socket, guard);
+  on('direction:handOver', HandOverRequestSchema, 'to whom?', (r, m) => {
+    const to = organisersOf(r.showId).find((o) => o.id === r.toOrganiserId);
+    if (to === undefined) return refused('that organiser is not watching this show');
+    return ackOf(shows().handOver(r.showId, m.id, to));
   });
-  socket.on('direction:takeOver', (request, ack) => {
-    guard(ack, (m) => {
-      const p = ShowRequestSchema.safeParse(request);
-      return p.success
-        ? ackOf(shows().takeOver(p.data.showId, { id: m.id, name: m.name }))
-        : refused('which show?');
-    });
-  });
+  on('direction:takeOver', ShowRequestSchema, 'which show?', (r, m) =>
+    ackOf(shows().takeOver(r.showId, { id: m.id, name: m.name })),
+  );
 }
 
 /** The direction's messages; each is answered with an ack before anything else. */

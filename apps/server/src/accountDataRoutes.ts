@@ -99,7 +99,7 @@ async function checkSecondFactor(ctx: Ctx, account: Account, code: string | unde
 /**
  * One deletion at a time: "is there another admin" and the erasure are two steps with awaits
  * between them, and two admins deleting together would each find the other still there and leave
- * the game without one (security pass 6, finding 1). One process holds every session, so a queue
+ * the game without one. One process holds every session, so a queue
  * in this process is enough.
  */
 function oneAtATime(): <T>(job: () => Promise<T>) => Promise<T> {
@@ -122,7 +122,7 @@ export function accountDataRoutes(ctx: Ctx, local: LocalAccounts): void {
     if (!downloads.take(me.id).allowed) throw new Refusal(429, TOO_MANY);
     const data = await exportOf(ctx, local, me);
     void reply.header('content-disposition', 'attachment; filename="seasonal-cases-my-data.json"');
-    // The file holds an e-mail address: no cache keeps it (security pass 6, finding 2).
+    // The file holds an e-mail address: no cache keeps it.
     void reply.header('cache-control', 'no-store');
     return data;
   });

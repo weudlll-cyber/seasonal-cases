@@ -5,7 +5,7 @@
  * Responsibility:
  *   - `loggerOptions`: one JSON line per event on stdout (Fastify's pino), at SC_LOG_LEVEL; a
  *     request is logged by method and path only, never its query (a reset link's token), headers
- *     or cookies (SC-N3 piece 2).
+ *     or cookies.
  *   - `headersOf`: the kit's security headers (`securityHeaderSet`, D69): its strict policy with
  *     `frame-src` for the website's chat (GAME-INTEGRATION §5: 'self', and in local development
  *     the chat's origin), the website as the other frame ancestor in website mode,

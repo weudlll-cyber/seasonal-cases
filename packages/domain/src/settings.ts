@@ -1,19 +1,16 @@
 /**
  * @file   packages/domain/src/settings.ts
- * @brief  The part of the settings a show copies when it is created: artifacts and presentation.
+ * @brief  The type of the part of the settings a show copies when it is created.
  *
  * Responsibility: the settings catalogue lives in @sc/contracts (CONCEPT §9, DECISIONS D25);
  *                 the setup reads only the artifact names, their order, seasons and images, and the
  *                 presentation, and copies them into the show's first event, so a later change
  *                 applies to new shows only. The logic never names an artifact itself.
- * Depends on:     @sc/contracts
+ * Depends on:     @sc/contracts (types)
  */
-import { DEFAULT_SETTINGS as CATALOGUE_DEFAULTS, type Settings } from '@sc/contracts';
+import type { Settings } from '@sc/contracts';
 
 export type ShowSettings = Pick<
   Settings,
   'prizeArtifacts' | 'relicName' | 'blankName' | 'blankImage' | 'presentation'
 >;
-
-// The catalogue's defaults.
-export const DEFAULT_SETTINGS: ShowSettings = CATALOGUE_DEFAULTS;

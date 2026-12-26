@@ -3,13 +3,13 @@
  * @brief  Tests a show's life through `decide` and the fold: setup, registration, sealing, the
  *         three steps under one direction holder, hand-over, the end and replay.
  */
+import { DEFAULT_SETTINGS } from '@sc/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { decideCreate } from './commands.js';
 import type { ShowEvent } from './events.js';
 import { foldShow } from './model.js';
 import { seededRandom } from './random.js';
-import { DEFAULT_SETTINGS } from './settings.js';
 import { clock, MOD, MOD2, newShow, type Driver } from './testing/fixtures.js';
 
 const at = clock();

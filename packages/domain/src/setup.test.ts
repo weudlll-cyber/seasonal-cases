@@ -4,20 +4,20 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { SHOW_NAME_MAX } from '@sc/contracts';
+import { CASES_RANGE, DEFAULT_SETTINGS, SHOW_NAME_MAX } from '@sc/contracts';
 
-import { DEFAULT_SETTINGS } from './settings.js';
 import { artifactTable, prizeSlots, setupProblem } from './setup.js';
 
 describe('setupProblem', () => {
   it('accepts the edges of the limits', () => {
-    expect(setupProblem({ cases: 2, winners: 1 })).toBeNull();
-    expect(setupProblem({ cases: 36, winners: 36, labels: ['a'] })).toBeNull();
+    const { min, max } = CASES_RANGE;
+    expect(setupProblem({ cases: min, winners: 1 })).toBeNull();
+    expect(setupProblem({ cases: max, winners: max, labels: ['a'] })).toBeNull();
   });
 
   it('refuses too few or too many cases and fractions', () => {
-    expect(setupProblem({ cases: 1, winners: 1 })).toMatch(/cases/);
-    expect(setupProblem({ cases: 37, winners: 1 })).toMatch(/cases/);
+    expect(setupProblem({ cases: CASES_RANGE.min - 1, winners: 1 })).toMatch(/cases/);
+    expect(setupProblem({ cases: CASES_RANGE.max + 1, winners: 1 })).toMatch(/cases/);
     expect(setupProblem({ cases: 2.5, winners: 1 })).toMatch(/cases/);
   });
 

@@ -179,7 +179,7 @@ function smtpFrom(read: EnvReader): SmtpConfig | null {
   return host === '' ? null : { host, port, from };
 }
 
-// The address the reset mail links to (security pass, finding 9), and the cookie's Secure flag.
+// The address the reset mail links to, and the cookie's Secure flag.
 function publicOriginFrom(read: EnvReader, required: string | undefined): string {
   return read.origin('SC_PUBLIC_ORIGIN', required) || DEV_CLIENT;
 }

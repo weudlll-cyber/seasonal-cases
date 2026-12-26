@@ -10,7 +10,7 @@
  *                 registration is open, the owners after the close; a way to the stage once the
  *                 show is sealed, to the result once it has ended. A player's pick goes to the
  *                 server's claim. The card has no countdown: shows have no start time yet, so no
- *                 `opensIn` is passed (kit v0.22.0). Everything shown comes from the feed; the lobby waits
+ *                 `opensIn` is passed. Everything shown comes from the feed; the lobby waits
  *                 for the current show. The top block is the kit's ScrollBox: on a PC with a board a
  *                 guest's column is the sign-in box and the lobby, the box whole (D165, ../shell/shell.css); the card
  *                 and the development form are not rendered there (D168).
@@ -31,7 +31,7 @@ import { Link } from '../lib/router.js';
 import { useAction } from '../lib/useAction.js';
 import { BrandLogo } from './BrandLogo.js';
 import { Lobby } from './Lobby.js';
-import { stateText } from './showName.js';
+import { seasonShow, stateText } from './showName.js';
 import { DevBoundary } from '../shell/DevBoundary.js';
 
 // The development form loads on demand, in a development build only: a production build replaces
@@ -77,9 +77,7 @@ export function titleText(show: PublicShowView): string {
   if (show.name !== '') return show.name;
   if (show.state === 'ended') return 'The last show';
   if (show.state !== 'live') return 'The next show';
-  return show.season === null
-    ? 'Live show'
-    : `${show.season[0]?.toUpperCase() ?? ''}${show.season.slice(1)} show`;
+  return show.season === null ? 'Live show' : seasonShow(show.season);
 }
 
 /** The card's facts in one line: the cases, the prizes and how many are taken. */

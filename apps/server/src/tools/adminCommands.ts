@@ -7,7 +7,7 @@
  *     becomes an admin; its sessions end, so the next sign-in carries the role. A name that does
  *     not meet the name rule (D36) is refused until it is renamed by hand.
  *   - `resetTwoFactor`: the account's second factor and every recovery code are removed and its
- *     sessions end (security pass, "2FA recovery"; SC-N3 piece 1). An admin then enrols again
+ *     sessions end. An admin then enrols again
  *     before the admin area opens (../accountRoutes.ts).
  *   Website accounts take both from the website and are not found here. Each answers one line.
  * Depends on:     ../auth/*

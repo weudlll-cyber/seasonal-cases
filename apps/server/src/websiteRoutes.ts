@@ -57,7 +57,7 @@ async function websiteAccount(
   who: WebsiteIdentity,
 ): Promise<Account> {
   const known = await accounts.byWebsite(origin, who.subject);
-  // A deleted account stays as the feed left it: no name comes back (security pass, 14).
+  // A deleted account stays as the feed left it: no name comes back.
   if (known?.deleted === true) return known;
   const account: Account = {
     id: known?.id ?? randomUUID(),

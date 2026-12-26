@@ -24,5 +24,5 @@ export { seededRandom, type RandomPort } from './random.js';
 export { redactPlayer } from './redact.js';
 export { botId, currentClaims, type Claim } from './registration.js';
 export { verify } from './sealing.js';
-export { DEFAULT_SETTINGS, type ShowSettings } from './settings.js';
+export type { ShowSettings } from './settings.js';
 export { setupProblem, type SetupInput } from './setup.js';

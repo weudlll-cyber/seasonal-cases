@@ -7,10 +7,11 @@
  *                 Used by tests only; excluded from coverage (vitest.config.ts).
  * Depends on:     ../commands.js, ../model.js, ../events.js, ../settings.js
  */
+import { DEFAULT_SETTINGS } from '@sc/contracts';
+
 import { decide, decideCreate, type ShowCommand } from '../commands.js';
 import type { Actor, ShowEvent } from '../events.js';
 import { applyEvent, foldShow, type ShowModel } from '../model.js';
-import { DEFAULT_SETTINGS } from '../settings.js';
 
 export const MOD: Actor = { id: 'mod-1', name: 'Mia' };
 export const MOD2: Actor = { id: 'mod-2', name: 'Noah' };

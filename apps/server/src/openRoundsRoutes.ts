@@ -59,8 +59,7 @@ export function openRoundsRoutes(ctx: Ctx): void {
   const { app, shows, config } = ctx;
   const origin = config.website?.origin ?? config.publicOrigin;
   const joinUrl = `${origin}${config.basePath}`;
-  // Each show's drop is logged once: the route is public and read every minute (security pass
-  // 4, finding 6).
+  // Each show's drop is logged once: the route is public and read every minute.
   const told = new Set<string>();
   const onDrop = (id: string, why: OpenRoundDrop): void => {
     if (told.has(id)) return;

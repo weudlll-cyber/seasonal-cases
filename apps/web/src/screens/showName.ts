@@ -10,10 +10,14 @@
  */
 import type { ShowSummary } from '@sc/contracts';
 
+/** "Autumn show": the season in words. */
+export const seasonShow = (season: string): string =>
+  `${season[0]?.toUpperCase() ?? ''}${season.slice(1)} show`;
+
 export function showName(show: Pick<ShowSummary, 'name' | 'season'>): string {
   if (show.name !== '') return show.name;
   if (show.season === null) return 'Show';
-  return `${show.season[0]?.toUpperCase() ?? ''}${show.season.slice(1)} show`;
+  return seasonShow(show.season);
 }
 
 const STATE_WORDS: Record<ShowSummary['state'], string> = {

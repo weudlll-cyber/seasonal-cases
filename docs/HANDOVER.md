@@ -19,9 +19,9 @@ seals an artifact into each case with a public commitment, and a moderator opens
 - **SC-N100 and SC-N101 (second chain `chore/audit2-*`, merged one by one, PRs #54 to #59):** #54 builds D209: a failed
   event-log write breaks the store (503, not ready), a non-loopback mail relay needs TLS, production refuses the
   committed dev recovery key and cookie secret (digests in `config.ts`; `production.test.ts` fails if `dev.env`
-  changes without a new digest); the direction guard answers and logs every error of a command (SC-N101). Merged so far:
+  changes without a new digest); the direction guard answers and logs every error of a command (SC-N101). All six are merged:
   #54, #55 (patch-on-patch: four fixes, the rest of the theme is "needs the owner's word", "needs a migration" or left
-  to the block plan and layout; the table is in the PR), #56 (other: four fixes; two findings go with the kit's accounts module, one is stage layout; the table is in the PR), #57 (config-ci-ops: three comment and doc fixes; the other three findings need the owner's word), #58 (test-complexity: tests next to their code, seeded registration fuzz, shared fixtures and one sign-in helper; test files only).
+  to the block plan and layout; the table is in the PR), #56 (other: four fixes; two findings go with the kit's accounts module, one is stage layout; the table is in the PR), #57 (config-ci-ops: three comment and doc fixes; the other three findings need the owner's word), #58 (test-complexity: tests next to their code, seeded registration fuzz, shared fixtures and one sign-in helper; test files only), #59 (remaining findings built where nothing visible changes: one helper for the direction's socket messages, one limits table in localRoutes.ts, one `DEFAULT_SETTINGS`, comments; the rest are listed in the PR with their reason, mostly e2e changes that only a CI e2e run can prove).
 - **SC-N98 (merged, PR #47):** two-factor code tries also limited to 30 per 15 minutes per account across
   all addresses (D208); D207 (coverage thresholds, living documents, merges) and the "What holds today" list at the top
   of DECISIONS.md; RELEASING asks for the owner's word for releases and tags only.

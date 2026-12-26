@@ -15,6 +15,7 @@
  */
 import {
   EMAIL_MAX,
+  NAME_MAX,
   NAME_TEXT,
   PASSWORD_LIMIT,
   type ForgotRequest,
@@ -131,7 +132,7 @@ function RegisterForm() {
       <TextField
         label="Name"
         tip={NAME_TEXT}
-        maxLength={32}
+        maxLength={NAME_MAX}
         required
         autoComplete="username"
         value={name}

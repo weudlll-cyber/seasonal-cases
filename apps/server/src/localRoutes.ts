@@ -18,7 +18,7 @@
  *                   cap; every try the brake lets through reaches the password check.
  *                 - Forgotten password: always the same answer; a known e-mail gets a link with a
  *                   random token, stored as its sha256, valid 1 hour, used once (3 mails an hour
- *                   per address at most). The reset ends every session and every other link of
+ *                   per recipient e-mail at most). The reset ends every session and every other link of
  *                   the account.
  *                 Registered only in local mode (./app.ts); website mode answers 404 here.
  * Depends on:     node:crypto, fastify (types), @seasonal/kit/server, @sc/contracts,
@@ -54,8 +54,15 @@ import { signIn } from './session.js';
 const MINUTE = 60_000;
 const RESET_MS = 60 * MINUTE;
 const SIGN_IN_FAILED = 'Wrong name, e-mail or password.';
-// Code tries for one account across all addresses per 15 minutes (D208, owner, 2026-12-25).
-const CODE_TRIES_PER_ACCOUNT = 30;
+// The limits of this file (the brake and the address cap have their own files).
+const LIMITS = {
+  // Second-factor code tries: one account at one address; one account across all addresses (D208).
+  codesAtAddress: { limit: 10, windowMs: 15 * MINUTE },
+  codesEverywhere: { limit: 30, windowMs: 15 * MINUTE },
+  forgotPerAddress: { limit: 5, windowMs: 60 * MINUTE },
+  forgotPerRecipient: { limit: 3, windowMs: 60 * MINUTE },
+  resetPerAddress: { limit: 10, windowMs: 15 * MINUTE },
+} as const;
 
 export interface LocalAccounts {
   readonly credentials: CredentialStore;
@@ -92,7 +99,7 @@ const resetText = (link: string): string =>
  * True when the account has two-factor sign-in and no code came yet; a wrong code is a 401.
  * Codes are limited to 10 per 15 minutes per account and address together (Mini Games' twoFactor
  * rule, but per address, so someone who knows the password cannot use up the real admin's tries
- * from another address; audit server2-11).
+ * from another address).
  */
 async function secondFactorMissing(
   ctx: Ctx,
@@ -146,11 +153,8 @@ function entryRoutes(ctx: Ctx, { credentials, perAddress }: LocalAccounts): void
   const { app, auth } = ctx;
   // The brake against guessing (D55): failed sign-ins only, per pair, account and address.
   const brake = new SignInBrake();
-  const codeTries = new RateLimiter({ limit: 10, windowMs: 15 * MINUTE });
-  const accountCodeTries = new RateLimiter({
-    limit: CODE_TRIES_PER_ACCOUNT,
-    windowMs: 15 * MINUTE,
-  });
+  const codeTries = new RateLimiter(LIMITS.codesAtAddress);
+  const accountCodeTries = new RateLimiter(LIMITS.codesEverywhere);
 
   app.post('/api/auth/sign-in', async (request, reply) => {
     const address = `address:${addressKey(request.ip)}`;
@@ -185,10 +189,10 @@ function entryRoutes(ctx: Ctx, { credentials, perAddress }: LocalAccounts): void
 // The forgotten password and the reset through its link.
 function passwordRoutes(ctx: Ctx, local: LocalAccounts): void {
   const { app, auth } = ctx;
-  const forgotten = new RateLimiter({ limit: 5, windowMs: 60 * MINUTE });
-  // At most 3 reset mails an hour to one address (security pass 3, finding 5).
-  const perRecipient = new RateLimiter({ limit: 3, windowMs: 60 * MINUTE });
-  const resets = new RateLimiter({ limit: 10, windowMs: 15 * MINUTE });
+  const forgotten = new RateLimiter(LIMITS.forgotPerAddress);
+  // At most 3 reset mails an hour to one recipient e-mail, so nobody can be flooded.
+  const perRecipient = new RateLimiter(LIMITS.forgotPerRecipient);
+  const resets = new RateLimiter(LIMITS.resetPerAddress);
 
   app.post('/api/auth/forgot', (request) => {
     limited(forgotten, addressKey(request.ip));

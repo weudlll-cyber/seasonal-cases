@@ -4,8 +4,8 @@
  *
  * Responsibility: the rules of seasonal-mini-games apps/server/src/auth/password.ts: 12 to 128
  *                 characters, not a common password, no character classes. "Common" is Mini
- *                 Games' ten plus the 49 233 of `@zxcvbn-ts/language-common` (MIT; security pass
- *                 finding 11, SC-N3 piece 1), compared in lower case. Argon2id with its parameters
+ *                 Games' ten plus the 49 233 of `@zxcvbn-ts/language-common` (MIT),
+ *                 compared in lower case. Argon2id with its parameters
  *                 (64 MiB, 3 passes, 1 lane). A sign-in for an unknown name checks a dummy hash,
  *                 so it takes as long as a wrong password.
  * Depends on:     node:crypto, @node-rs/argon2, @zxcvbn-ts/language-common, @sc/contracts (types)

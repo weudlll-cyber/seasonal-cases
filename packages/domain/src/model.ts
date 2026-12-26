@@ -7,9 +7,10 @@
  *                 happen, so a replayed log always folds to the state it had. A logged reveal
  *                 step the show no longer knows (logs older than concept v1.1) folds as a no-op;
  *                 a show created before its presentation was copied plays with the defaults.
- * Depends on:     @sc/contracts, ./events.js, ./registration.js, ./settings.js
+ * Depends on:     @sc/contracts, ./events.js, ./registration.js
  */
 import {
+  DEFAULT_SETTINGS,
   DIRECTION_STEPS,
   type Artifact,
   type AssignmentEntry,
@@ -21,7 +22,6 @@ import {
 
 import type { Actor, ShowEvent } from './events.js';
 import { ownersAtClose, type Claim } from './registration.js';
-import { DEFAULT_SETTINGS } from './settings.js';
 
 export interface Sealing {
   readonly at: string;

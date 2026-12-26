@@ -6,8 +6,7 @@
  * Responsibility: AES-256-GCM with a fresh 12-byte nonce per value and a 16-byte tag; the box is
  *                 `v2.<nonce>.<tag>.<ciphertext>` in base64url. Each box is bound to its place
  *                 (`context`, the additional authenticated data: `show:<id>`,
- *                 `two_factor:<account id>`), so a box moved to another row does not open there
- *                 (security pass, finding 13). A changed box, a wrong key or a wrong place fails
+ *                 `two_factor:<account id>`), so a box moved to another row does not open there. A changed box, a wrong key or a wrong place fails
  *                 to open, never answers garbage. Used for a sealed show's assignment and secret
  *                 (CONCEPT §3.3, §8) and for the TOTP secrets.
  * Depends on:     node:crypto

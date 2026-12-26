@@ -13,10 +13,10 @@
  *                 (apps/server/src/web.ts).
  *                 Loaded on demand by ../App.tsx in a development build only, with its own
  *                 stylesheet, so a production bundle has none of it (D63).
- * Depends on:     react, @sc/contracts (types), ../stage/*, ./showcase.css
+ * Depends on:     react, @sc/contracts, ../stage/*, ./showcase.css
  */
 import './showcase.css';
-import type { Artifact, Season } from '@sc/contracts';
+import { SEASONS, type Artifact, type Season } from '@sc/contracts';
 import { useState } from 'react';
 
 import { ArtifactEmblem } from '../stage/ArtifactEmblem.js';
@@ -31,7 +31,6 @@ const SPEEDS = [
   { label: 'Half speed', factor: 2 },
   { label: 'Quarter speed', factor: 4 },
 ] as const;
-const SEASONS: readonly Season[] = ['winter', 'spring', 'summer', 'autumn'];
 
 interface ControlsProps {
   readonly factor: number;
