@@ -5,7 +5,8 @@
  * Responsibility: one call that ./main.ts (and the store tests) make: create the pool in its
  *                 schema, apply the pending migrations, clear expired sessions and spent reset
  *                 links, load the event log, and answer the stores
- *                 for buildServer plus a close that waits for pending writes first.
+ *                 for buildServer plus a close that waits for pending writes first (and ends the pool
+ *                 even if the event log is broken, D209); the readiness probe is false while it is.
  * Depends on:     ../app.js (types), ./accountStore.js, ./box.js, ./credentialStore.js,
  *                 ./eventStore.js, ./migrator.js, ./pendingStore.js, ./pool.js, ./state.js,
  *                 ./twoFactorStore.js
@@ -26,7 +27,7 @@ export interface Database {
   readonly stores: Required<Omit<Stores, 'mailer' | 'signInCap' | 'random' | 'demoSeed'>> & {
     readonly events: PgEventStore;
   };
-  /** Waits for pending event writes, then ends the pool. */
+  /** Waits for pending event writes, then ends the pool; rejects if the event log is broken. */
   close(): Promise<void>;
 }
 
@@ -78,11 +79,15 @@ export async function openDatabase(options: DatabaseOptions): Promise<Database> 
       credentials: pgCredentials(pool),
       pending: pgPending(pool),
       twoFactor: pgTwoFactor(pool, key),
-      probe: () => probe(pool),
+      // Not ready while the event log is broken (D209), even if the database answers.
+      probe: async () => events.healthy() && (await probe(pool)),
     },
     async close() {
-      await events.flush();
-      await pool.end();
+      try {
+        await events.flush();
+      } finally {
+        await pool.end();
+      }
     },
   };
 }
