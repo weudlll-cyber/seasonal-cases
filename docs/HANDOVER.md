@@ -17,6 +17,9 @@ seals an artifact into each case with a public commitment, and a moderator opens
   duplicate-code, dead-code, stale-comment-doc and magic-numbers themes of `audit/simpler-2026-12-25`; the sheet with a
   row per finding is in each PR description. The owner's answers to the audit questions are D209; the findings that
   remain are worked off in SC-N100's second chain (`chore/audit2-*`, draft PRs).
+- **SC-N100 (draft PRs, not merged):** `fix/audit2-owner-decisions` builds D209: a failed event-log write breaks the
+  store (503, not ready), a non-loopback mail relay needs TLS, production refuses the committed dev recovery key and
+  cookie secret (digests in `config.ts`; `production.test.ts` fails if `dev.env` changes without a new digest).
 - **SC-N98 (merged, PR #47):** two-factor code tries also limited to 30 per 15 minutes per account across
   all addresses (D208); D207 (coverage thresholds, living documents, merges) and the "What holds today" list at the top
   of DECISIONS.md; RELEASING asks for the owner's word for releases and tags only.
