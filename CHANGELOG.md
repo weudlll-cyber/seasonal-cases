@@ -5,6 +5,11 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 
 ## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D206; SC-N98 on its branch, D207, D208)
 
+- **Audit other theme, second chain (SC-N100):** the show service no longer has a private `Step` that meant something
+  else than the contract's `Step`; a socket leaves its show in one step (no scan of every show) and an unwatched show
+  keeps no entry; socket data is typed instead of cast; `roleText` moved from the header to `lib/`. No change in
+  behaviour.
+
 - **Two-factor code tries per account (SC-N98, D208):** besides 10 per 15 minutes per account and address, 30 per 15
   minutes for one account across all addresses, then 429 until the window passes. D207 and a "What holds today" list
   in DECISIONS.md; RELEASING asks the owner's word for releases and tags only.
