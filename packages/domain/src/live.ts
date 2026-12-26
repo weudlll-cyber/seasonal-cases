@@ -21,6 +21,12 @@ export type Decision =
 export const refuse = (error: string): Decision => ({ ok: false, error });
 export const accept = (...events: ShowEvent[]): Decision => ({ ok: true, events });
 
+/** The refusal when `caseNumber` is no case of the show, else null (claim and select agree). */
+export function caseProblem(model: ShowModel, caseNumber: number): string | null {
+  const exists = Number.isInteger(caseNumber) && caseNumber >= 1 && caseNumber <= model.caseCount;
+  return exists ? null : 'there is no such case';
+}
+
 // The step each step must follow.
 const AFTER: Record<DirectionStep, RevealStep> = {
   open: 'selected',
@@ -47,9 +53,8 @@ export function decideSelect(
   if (!model.begun) return refuse('begin the show first');
   if (!BEFORE_OPEN.includes(model.step))
     return refuse('the open case must return to the stage first');
-  if (!Number.isInteger(caseNumber) || caseNumber < 1 || caseNumber > model.caseCount) {
-    return refuse('there is no such case');
-  }
+  const missing = caseProblem(model, caseNumber);
+  if (missing !== null) return refuse(missing);
   if (model.opened.includes(caseNumber)) return refuse('this case is already open');
   return accept({ type: 'selected', at, by, caseNumber });
 }

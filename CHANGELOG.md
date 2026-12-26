@@ -16,6 +16,10 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 - **Audit two-mechanisms theme (SC-N99):** removing a two-factor secret deletes its recovery codes and the secret in
   one transaction; the settings' season preview for "the show's season" is a named constant.
 
+- **Audit duplicate-code theme (SC-N99):** one case-number check for claim and select (`caseProblem`), the three
+  identical actor branches of `redactPlayer` joined, one recovery-code writer in the two-factor store, the account
+  feed's kinds written once, the sign-in's "@" test made once. No change in behaviour.
+
 - **Security fixes of the audit of 2026-12-25 (SC-N97):** a production start refuses an `SC_DATA_KEY` of one repeated
   byte (the committed development key); an installer or `scases` version may not start with "-"; the two-factor code
   tries (10 per 15 minutes) count per account and address; the admin accounts block shows a failed two-factor status
