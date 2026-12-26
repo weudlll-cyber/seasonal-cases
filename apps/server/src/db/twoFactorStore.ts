@@ -4,10 +4,11 @@
  *
  * Responsibility: fill the TwoFactorStore port (../auth/twoFactor.ts) with the tables
  *                 `two_factor` and `recovery_codes` of migration 0001. The TOTP secret is stored
- *                 encrypted with SC_DATA_KEY and bound to its account (./box.ts); a step moves forward and a recovery code
- *                 is marked used in the statement that checks it, so neither works twice even
- *                 under two requests at once. Re-issued recovery codes replace the old rows in
- *                 one transaction.
+ *                 encrypted with SC_DATA_KEY and bound to its account (./box.ts); a step moves
+ *                 forward and a recovery code is marked used in the statement that checks it, so
+ *                 neither works twice even under two requests at once. Re-issued recovery codes
+ *                 replace the old rows in one transaction, and `remove` deletes codes and secret
+ *                 in one.
  * Depends on:     ../auth/twoFactor.js (types), ./box.js, ./pool.js
  */
 import type { TwoFactorStore } from '../auth/twoFactor.js';
@@ -102,9 +103,12 @@ export function pgTwoFactor(pool: DbPool, key: Buffer): TwoFactorStore {
       return result.rowCount === 1;
     },
     async remove(accountId) {
-      // The recovery codes go with the row (ON DELETE CASCADE is on the account; both explicit).
-      await pool.query('DELETE FROM recovery_codes WHERE account_id = $1', [accountId]);
-      await pool.query('DELETE FROM two_factor WHERE account_id = $1', [accountId]);
+      // The recovery codes do not cascade from `two_factor`, only from the account: both go,
+      // in one transaction.
+      await inTransaction(pool, async (client) => {
+        await client.query('DELETE FROM recovery_codes WHERE account_id = $1', [accountId]);
+        await client.query('DELETE FROM two_factor WHERE account_id = $1', [accountId]);
+      });
     },
     async useRecovery(accountId, hashes) {
       // The kit's two lookups never both name a stored code: an HMAC and a SHA-256 of codes.
