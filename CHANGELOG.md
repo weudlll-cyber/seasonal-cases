@@ -9,6 +9,10 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
   minutes for one account across all addresses, then 429 until the window passes. D207 and a "What holds today" list
   in DECISIONS.md; RELEASING asks the owner's word for releases and tags only.
 
+- **Audit security theme (SC-N99):** the development/test event log writes a redacted log to a temp file and renames it
+  over the old one; `.gitignore` also covers any `*.env` but `dev.env`; comments state the loopback-mail, the
+  timing-floor and the LAN-reachable development sign-in assumptions.
+
 - **Security fixes of the audit of 2026-12-25 (SC-N97):** a production start refuses an `SC_DATA_KEY` of one repeated
   byte (the committed development key); an installer or `scases` version may not start with "-"; the two-factor code
   tries (10 per 15 minutes) count per account and address; the admin accounts block shows a failed two-factor status

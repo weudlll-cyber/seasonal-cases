@@ -11,7 +11,10 @@ seals an artifact into each case with a public commitment, and a moderator opens
 (D19). [CONCEPT.md](CONCEPT.md) governs it; the owner's decisions are in [DECISIONS.md](DECISIONS.md) (D1 to D180 in
 [DECISIONS-D1-D159.md](DECISIONS-D1-D159.md) and [DECISIONS-D160-D180.md](DECISIONS-D160-D180.md); latest D208).
 
-## Where things stand (2026-12-26, SC-N98)
+## Where things stand (2026-12-26, SC-N98 and SC-N99 chain)
+
+- **SC-N99 audit themes (draft PRs, not merged):** `chore/audit-security` (this branch) takes the security theme of
+  `audit/simpler-2026-12-25`; the morning sheet with a row per finding is in the PR description.
 
 - **SC-N98 (draft PR open, not merged):** two-factor code tries also limited to 30 per 15 minutes per account across
   all addresses (D208); D207 (coverage thresholds, living documents, merges) and the "What holds today" list at the top
