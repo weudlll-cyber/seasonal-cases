@@ -41,7 +41,7 @@
   animation: sc-badge-in var(--sk-duration-slow) var(--sk-ease-out);
 }
 
-/* Phone widths (the media query of ./stageParts.css): the badge stands under the front case in the front
+/* The phone view (`data-sk-view='phone'`, as in ./stageParts.css): the badge stands under the front case in the front
    layer, in sight (D126, D128), the medal and the plate beside it, its name in the lead size, so the layer
    keeps to the screen in sight on a small phone (320x568). Here, after the base rule,
    so it wins over it. Where the medal and the plate do not fit side by side (a large root font), the

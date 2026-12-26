@@ -5,6 +5,10 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 
 ## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D206)
 
+- **Audit stale-comment-doc theme (SC-N99):** README status, comments that cited sections or versions that no longer
+  exist (CLAUDE.md "Architecture rules" and "Tests and checks", kit v0.11.0, D37, "badges", D105), the image tag
+  example, a garbled journey header. Comments and docs only.
+
 - **Security fixes of the audit of 2026-12-25 (SC-N97):** a production start refuses an `SC_DATA_KEY` of one repeated
   byte (the committed development key); an installer or `scases` version may not start with "-"; the two-factor code
   tries (10 per 15 minutes) count per account and address; the admin accounts block shows a failed two-factor status

@@ -33,7 +33,7 @@ const ELEMENTS = [
 ];
 
 /**
- * Which element may import which (CLAUDE.md "Architecture rules"). Anything not listed is
+ * Which element may import which (CLAUDE.md "Code"). Anything not listed is
  * disallowed: contracts import no workspace project; the domain only the wire shapes; the client
  * side (ui, web) never reaches domain or application, so it cannot compute a result.
  * @param {string} from
