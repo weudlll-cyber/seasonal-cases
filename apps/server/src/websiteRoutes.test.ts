@@ -2,13 +2,13 @@
  * @file   apps/server/src/websiteRoutes.test.ts
  * @brief  Tests website mode: the sign-in route against the kit's check (untrusted, guest,
  *         invalid, member), the account mapping and the rights, a rename, the player figure (D128),
- *         the revocation through
- *         the account feed, and the base path.
+ *         the revocation through the account feed, and the base path. How a feed page is read:
+ *         ./auth/accountFeed.test.ts.
  */
 import { figureCode, randomFigure } from '@seasonal/kit';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { applyChange, parsePage } from './auth/accountFeed.js';
+import { applyChange } from './auth/accountFeed.js';
 import { figureOf, memoryAccounts } from './auth/accounts.js';
 import { startHarness, type Harness } from './testing/harness.js';
 
@@ -205,23 +205,6 @@ describe('embedded in the website, only the website signs in (D187)', () => {
 });
 
 describe('the account feed', () => {
-  it('reads only well-formed changes', () => {
-    expect(
-      parsePage({
-        changes: [
-          { id: 4, kind: 'locked' },
-          { id: 'x', kind: 'locked' },
-          { id: 5, kind: 'boom' },
-        ],
-        next: '9',
-      }),
-    ).toEqual({
-      changes: [{ id: 4, kind: 'locked' }],
-      next: '9',
-    });
-    expect(parsePage({ changes: 'no' })).toBeNull();
-  });
-
   it('ends a locked member’s sessions and shows a deleted one as "deleted player"', async () => {
     harness = await startHarness(false, WEBSITE);
     const answer = await signInAs(harness, member(7, 'Ana'));

@@ -101,22 +101,25 @@ function reference(claims: readonly Claim[], caseCount: number): (string | null)
 }
 
 describe('resolution fuzz', () => {
-  it('agrees with the brute-force reference on 200 random claim sets', () => {
+  it('agrees with the brute-force reference on 200 seeded claim sets', () => {
     const base = Date.UTC(2026, 10, 21, 20);
     for (let round = 0; round < 200; round += 1) {
-      const cases = 2 + Math.floor(Math.random() * 10);
-      const players = 1 + Math.floor(Math.random() * 12);
-      const count = Math.floor(Math.random() * 40);
+      // Seeded per round, so a red run repeats: the failure names the seed.
+      const seed = `registration-fuzz-${String(round)}`;
+      const random = seededRandom(seed);
+      const cases = 2 + random.int(10);
+      const players = 1 + random.int(12);
+      const count = random.int(40);
       const claims: Claim[] = Array.from({ length: count }, (_, i) => ({
         // Few distinct times, so equal times and equal ranks occur often.
-        at: new Date(base + Math.floor(Math.random() * 5) * 1000).toISOString(),
-        player: { id: `p${String(Math.floor(Math.random() * players))}`, name: 'p' },
-        rank: Math.floor(Math.random() * 6),
-        caseNumber: 1 + Math.floor(Math.random() * cases),
+        at: new Date(base + random.int(5) * 1000).toISOString(),
+        player: { id: `p${String(random.int(players))}`, name: 'p' },
+        rank: random.int(6),
+        caseNumber: 1 + random.int(cases),
         seq: i,
       }));
       const owners = ownersAtClose(claims, cases).map((c) => c?.player.id ?? null);
-      expect(owners).toEqual(reference(claims, cases));
+      expect(owners, `seed ${seed}`).toEqual(reference(claims, cases));
     }
   });
 });
