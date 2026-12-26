@@ -215,7 +215,10 @@ export function attachRealtime({ app, auth, io, shows, proxies }: RealtimeDeps):
       ack({ ok: true });
       watching.join(socket, me, model);
     });
-    directionHandlers(socket, current, shows, watching.organisersOf);
+    const log = (error: unknown): void => {
+      app.log.error(error);
+    };
+    directionHandlers(socket, { current, log }, shows, watching.organisersOf);
     const clapper = clapperOf(socket, me);
     socket.on('show:applaud', (request, ack) => {
       ack(applause.applaud(clapper, request));
