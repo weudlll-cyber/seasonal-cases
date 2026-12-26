@@ -15,7 +15,7 @@
  *   in local mode only (./app.ts). Both are rate limited per account, the deletion because it
  *   checks a password.
  * Depends on:     @seasonal/kit/server, @sc/contracts, @sc/domain, ./accountRoutes.js,
- *                 ./auth/*, ./http.js, ./localRoutes.js (types), ./session.js
+ *                 ./auth/*, ./http.js, ./localRoutes.js (types), ./session.js, ./timeUnits.js
  */
 import { RateLimiter } from '@seasonal/kit/server';
 import { DeleteAccountRequestSchema, type AccountExport, type Match, type Me } from '@sc/contracts';
@@ -29,8 +29,8 @@ import { codeAccepted } from './auth/twoFactor.js';
 import { parseBody, Refusal, signedIn, type Ctx } from './http.js';
 import type { LocalAccounts } from './localRoutes.js';
 import { signOut } from './session.js';
+import { MINUTE } from './timeUnits.js';
 
-const MINUTE = 60_000;
 const TOO_MANY = 'too many tries, wait a few minutes';
 
 /** The signed-in standalone account; a website member or a development account is refused. */

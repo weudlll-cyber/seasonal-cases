@@ -18,7 +18,9 @@ export type ArtifactSeason = z.infer<typeof ArtifactSeasonSchema>;
 
 // The fixed set of artifact images (D115): silhouettes drawn by the web app in the artifact's season
 // colour (apps/web/src/stage/artifactImages.ts). A name here and a drawing there stay in step.
-export const ARTIFACT_IMAGES = [
+// The first eight are the defaults of the prize slots, the leaf is the blank artifact's, the rest are
+// for choosing.
+const PRIZE_IMAGE_NAMES = [
   'stone',
   'key',
   'crystal',
@@ -27,18 +29,16 @@ export const ARTIFACT_IMAGES = [
   'sun',
   'star',
   'crown',
-  'leaf',
-  'snowflake',
-  'moon',
-  'bell',
 ] as const;
+const OTHER_IMAGE_NAMES = ['leaf', 'snowflake', 'moon', 'bell'] as const;
+export const ARTIFACT_IMAGES = [...PRIZE_IMAGE_NAMES, ...OTHER_IMAGE_NAMES] as const;
 export const ArtifactImageSchema = z.enum(ARTIFACT_IMAGES);
 export type ArtifactImage = z.infer<typeof ArtifactImageSchema>;
 
 // The prize slots in order take these (then again from the first); an artifact without a prize takes
 // the leaf (D115). An artifact's own `image` replaces the default; a missing one is the default, so
 // no stored show or setting needs a migration.
-const PRIZE_IMAGES: readonly ArtifactImage[] = ARTIFACT_IMAGES.slice(0, 8);
+const PRIZE_IMAGES: readonly ArtifactImage[] = PRIZE_IMAGE_NAMES;
 
 /** The default image for a prize slot (1, 2, …), or the leaf for no prize (null). */
 export const defaultImage = (prizeSlot: number | null): ArtifactImage =>

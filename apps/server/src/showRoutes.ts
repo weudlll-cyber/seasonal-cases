@@ -10,7 +10,7 @@
  *                 the signed-in viewer's own case and for the direction (D103, D104). Guests read; claiming needs a signed-in player, 20 a minute, and
  *                 the claims' budget per address, 300 a minute (./addressLimit.ts, D45).
  * Depends on:     fastify, @sc/application (types), @sc/contracts, @sc/domain,
- *                 ./addressLimit.js (types), ./http.js, ./session.js
+ *                 ./addressLimit.js (types), ./http.js, ./session.js, ./timeUnits.js
  */
 import { RateLimiter } from '@seasonal/kit/server';
 import type { ShowService } from '@sc/application';
@@ -27,6 +27,7 @@ import type { FastifyRequest } from 'fastify';
 import type { AddressLimit } from './addressLimit.js';
 import { accepted, parseBody, Refusal, signedIn, summary, type Ctx } from './http.js';
 import { sessionOf, signOut } from './session.js';
+import { MINUTE } from './timeUnits.js';
 
 interface IdParams {
   readonly id: string;
@@ -110,7 +111,7 @@ export function showRoutes(ctx: Ctx, perAddress: AddressLimit): void {
   });
 
   // At most 20 claims a minute per player: a real pick needs a few (security pass 2, finding 3).
-  const claims = new RateLimiter({ limit: 20, windowMs: 60_000 });
+  const claims = new RateLimiter({ limit: 20, windowMs: MINUTE });
   app.post<{ Params: IdParams }>('/api/shows/:id/claim', async (request) => {
     const me = await signedIn(ctx, request);
     if (me.role !== 'player') throw new Refusal(403, 'only a player can pick a case');
