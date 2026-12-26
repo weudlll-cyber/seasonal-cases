@@ -12,12 +12,11 @@
 import type { Check } from '@seasonal/kit/testing';
 
 // Where a layout of this game switches, one size just below each switch (K129): width 700, the
-// phone layout of the board, plaques and stage parts (board.css:165, plaques.css:197,
-// stageParts.css:195, moments.css:242); widths 640 and 480, kept as narrow phone edges (the switches
-// they once marked are gone); and 900x800, the narrowest PC, whose prize row takes two lines
-// (plaques.css:54). The PC's height switches (700, the prize row's single line, plaques.css:62; 640,
-// the smaller gem, case.css:147 and front.css:58) lie between the default walk's 1024x600 and
-// 1280x720.
+// phone layout of the board, plaques and stage parts (the media queries of board.css, plaques.css,
+// stageParts.css and moments.css); widths 640 and 480, narrow phone edges kept on purpose, no
+// switch marks them any more; and 900x800, the narrowest PC, whose prize row takes two lines
+// (plaques.css). The PC's height switches (the prize row's single line in plaques.css, the
+// smaller gem in case.css and front.css) lie between the default walk's 1024x600 and 1280x720.
 export const EDGES = [
   { width: 699, height: 844 },
   { width: 640, height: 844 },

@@ -1,7 +1,7 @@
 /**
  * @file   e2e/screens.spec.ts
- * @brief  The pictures for the owner and the planning chat, and every screen's sweep: ten and
- *         more screens at 1536 × 768, 1280 × 720, 390 × 844, 375 × 667 and 360 × 780, light and
+ * @brief  The pictures for the owner and the planning chat, and every screen's sweep: every
+ *         screen at 1536 × 768, 1280 × 720, 390 × 844, 375 × 667 and 360 × 780, light and
  *         dark, into .local/screens/sc-n17/ (never into git).
  *
  * Responsibility: delete the topic's previous pictures, then shoot the sign-in (the start page
