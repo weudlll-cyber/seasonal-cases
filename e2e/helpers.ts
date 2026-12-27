@@ -164,19 +164,61 @@ export const boardCase = (page: Page, n: number) =>
  * panel left to close.
  */
 export async function direct(page: Page, act: (bar: Locator) => Promise<void>): Promise<void> {
-  const inline = page.locator('.stage-screen').getByRole('navigation', { name: 'Direction' });
-  const toggle = page.getByRole('button', { name: 'Direction', exact: true });
+  const { inline, toggle, panel } = directionBar(page);
   await expect(inline.or(toggle)).toBeVisible();
   if (await inline.isVisible()) {
     await act(inline);
     return;
   }
-  await toggle.click();
-  const panel = page.getByRole('complementary', { name: 'direction' });
+  await phonePanel(page, true);
   await act(panel.getByRole('navigation', { name: 'Direction' }));
-  // Escape closes the open panel (apps/web/src/shell/FocusBar.tsx), as a keyboard user would.
+  await phonePanel(page, false);
+}
+
+/**
+ * Where the direction bar is: `inline` under the stage on a desktop; on a phone `toggle` (the game bar's
+ * "Direction" button) opens `panel`; `anywhere` is either bar or the button, wherever the page has put it.
+ */
+export function directionBar(page: Page) {
+  const nav = page.getByRole('navigation', { name: 'Direction' });
+  const toggle = page.getByRole('button', { name: 'Direction', exact: true });
+  return {
+    inline: page.locator('.stage-screen').getByRole('navigation', { name: 'Direction' }),
+    toggle,
+    panel: page.getByRole('complementary', { name: 'direction' }),
+    anywhere: nav.or(toggle),
+  };
+}
+
+/**
+ * A phone's direction bar is a panel behind the "Direction" button: opened or closed (a PC's bar stands, so
+ * opening does nothing there). Escape closes it (apps/web/src/shell/FocusBar.tsx), as a keyboard user would.
+ */
+export async function phonePanel(page: Page, open: boolean): Promise<void> {
+  const { toggle, panel } = directionBar(page);
+  if (open) {
+    if (!(await toggle.isVisible()) || (await panel.isVisible())) return;
+    await toggle.click();
+    await expect(panel).toHaveCount(1);
+    return;
+  }
   if (await panel.isVisible()) await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
+}
+
+/**
+ * Presses a direction-bar button inside the page: the tool's own role search of the whole page (Playwright's
+ * `visitNode`, 300 to 550 ms of the page's main thread at 30 cases) would stand inside a frame measurement's
+ * window and be counted as the game's.
+ */
+export function pressInPage(page: Page, label: string): Promise<void> {
+  return page.evaluate((text) => {
+    const button = Array.from(document.querySelectorAll('.direction-bar button')).find(
+      (b) => b.textContent.trim() === text,
+    );
+    if (!(button instanceof HTMLElement)) throw new Error(`no ${text} button`);
+    button.click();
+  }, label);
 }
 
 /**

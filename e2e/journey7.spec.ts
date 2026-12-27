@@ -12,18 +12,12 @@
  *                 the next browser project run on the same server.
  * Depends on:     @playwright/test, ./helpers.ts
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { direct, endEarly, quickTestShow, signInApi, signIn } from './helpers.js';
+import { direct, directionBar, endEarly, quickTestShow, signInApi, signIn } from './helpers.js';
 
 const SEED = 'sc-n1-01';
 const TAKE = 'Take over the direction';
-
-// The direction bar wherever the layout puts it: under the stage, or the phone's "Direction" button.
-const directionOf = (page: Page) =>
-  page
-    .getByRole('navigation', { name: 'Direction' })
-    .or(page.getByRole('button', { name: 'Direction', exact: true }));
 
 test('an organiser takes the direction over; the former holder loses the bar', async ({
   page,
@@ -71,7 +65,7 @@ test('an organiser takes the direction over; the former holder loses the bar', a
   await expect(noah.getByRole('button', { name: TAKE })).toHaveCount(0);
 
   // Mia's screen: no bar, the notice, a viewer's stage, and the way back.
-  await expect(directionOf(page)).toHaveCount(0);
+  await expect(directionBar(page).anywhere).toHaveCount(0);
   const hers = page.getByRole('group', { name: 'Direction line' });
   await expect(hers.getByRole('status')).toHaveText('You no longer direct this show.');
   await expect(hers).toContainText('Noah directs this show.');
@@ -83,7 +77,7 @@ test('an organiser takes the direction over; the former holder loses the bar', a
   await hers.getByRole('button', { name: TAKE }).click();
   await hers.getByRole('button', { name: 'Yes, take over' }).click();
   await direct(page, (bar) => expect(bar).toBeVisible());
-  await expect(directionOf(noah)).toHaveCount(0);
+  await expect(directionBar(noah).anywhere).toHaveCount(0);
   await expect(noah.getByRole('group', { name: 'Direction line' })).toContainText(
     'Mia directs this show.',
   );

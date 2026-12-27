@@ -23,7 +23,7 @@ import { cpus } from 'node:os';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, quickTestShow, signInApi } from './helpers.js';
+import { direct, phonePanel, pressInPage, quickTestShow, signInApi } from './helpers.js';
 import { OWNER_WINDOWS, setWindow } from './windows.js';
 
 const OUT = process.env['SK_GLIDE_OUT'] ?? '';
@@ -155,30 +155,6 @@ async function flight(
   };
 }
 
-/** Presses a bar button inside the page: the tool's own role search of the whole page (Playwright's
- * `visitNode`, 300 to 550 ms of the page's main thread at 30 cases) would stand inside the leg's window and
- * be counted as the game's. */
-function press(page: Page, label: string): Promise<void> {
-  return page.evaluate((text) => {
-    const button = Array.from(document.querySelectorAll('.direction-bar button')).find(
-      (b) => b.textContent.trim() === text,
-    );
-    if (!(button instanceof HTMLElement)) throw new Error(`no ${text} button`);
-    button.click();
-  }, label);
-}
-
-/** A phone's direction bar is a panel behind the "Direction" button: opened or closed; a PC's stands. */
-async function phoneBar(page: Page, open: boolean): Promise<void> {
-  const toggle = page.getByRole('button', { name: 'Direction', exact: true });
-  if (!(await toggle.isVisible())) return;
-  const panel = page.getByRole('complementary', { name: 'direction' });
-  if ((await panel.isVisible()) === open) return;
-  if (open) await toggle.click();
-  else await page.keyboard.press('Escape');
-  await expect(panel).toHaveCount(open ? 1 : 0);
-}
-
 const row = (label: string, n: number, l: Leg): string =>
   `| ${label} | ${String(n)} | ${String(l.frames)} | ${String(l.median)} | ${String(l.p95)} | ${String(l.longest)} | ${String(l.over33)} | ${String(l.over50)} | ${String(l.longTasks)} | ${String(l.longestTask)} | ${String(l.load)} |`;
 
@@ -227,18 +203,18 @@ test('the glide', async ({ page, browser }) => {
     );
     lines.push(row('there', n, there));
     slows.push(...there.slow.map((s) => `- there, case ${String(n)}: ${s}`));
-    await phoneBar(page, true);
-    const open = await flight(page, OPEN_MS, `open ${String(n)}`, () => press(page, 'Open'));
-    await phoneBar(page, false);
+    await phonePanel(page, true);
+    const open = await flight(page, OPEN_MS, `open ${String(n)}`, () => pressInPage(page, 'Open'));
+    await phonePanel(page, false);
     lines.push(row('open', n, open));
     slows.push(...open.slow.map((s) => `- open, case ${String(n)}: ${s}`));
     await act('Owner');
     await page.waitForTimeout(1500);
-    await phoneBar(page, true);
+    await phonePanel(page, true);
     const back = await flight(page, BACK_MS, `back ${String(n)}`, () =>
-      press(page, 'Back to stage'),
+      pressInPage(page, 'Back to stage'),
     );
-    await phoneBar(page, false);
+    await phonePanel(page, false);
     lines.push(row('back', n, back));
     slows.push(...back.slow.map((s) => `- back, case ${String(n)}: ${s}`));
     await page.waitForTimeout(500 + i);

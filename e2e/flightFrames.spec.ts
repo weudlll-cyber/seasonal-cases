@@ -21,7 +21,7 @@ import { writeFileSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, quickTestShow, signInApi } from './helpers.js';
+import { direct, pressInPage, quickTestShow, signInApi } from './helpers.js';
 import { OWNER_WINDOWS, setWindow } from './windows.js';
 
 const OUT = process.env['SK_FRAMES_OUT'] ?? '';
@@ -120,14 +120,6 @@ test('the flight, frame by frame', async ({ page }) => {
   await page.getByRole('button', { name: 'Begin' }).click();
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');
   await page.waitForTimeout(2500);
-  const press = (label: string) =>
-    page.evaluate((name) => {
-      const b = Array.from(document.querySelectorAll('.direction-bar button')).find(
-        (x) => x.textContent.trim() === name,
-      );
-      if (!(b instanceof HTMLElement)) throw new Error(`no ${name} button`);
-      b.click();
-    }, label);
   const doc: string[] = [`# The flight, frame by frame, ${size.name}, seed sc-n32-30`, ''];
   for (const n of CASES) {
     const there = record(page, 3000, n);
@@ -142,7 +134,7 @@ test('the flight, frame by frame', async ({ page }) => {
     });
     await page.waitForTimeout(1500);
     const home = record(page, 3800, n);
-    await press('Back to stage');
+    await pressInPage(page, 'Back to stage');
     const back = await home;
     doc.push(
       `## Case ${String(n)}`,
