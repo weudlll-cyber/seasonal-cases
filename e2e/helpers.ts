@@ -57,6 +57,11 @@ export async function signInApi(request: APIRequestContext, name: string, role: 
   expect(response.ok()).toBe(true);
 }
 
+/** The default opening of a case's lid takes 1.6 s (at quarter speed four times that). */
+export const LID_MS = 1600;
+/** What a test waits after pressing "Open" before it reads the stage: the lid and a margin. */
+export const LID_WAIT_MS = LID_MS + 200;
+
 /**
  * The steps of a show after its creation; the path of each is `api/shows/<id>/<step>`. `bots` fills the
  * unclaimed cases and exists in development only.

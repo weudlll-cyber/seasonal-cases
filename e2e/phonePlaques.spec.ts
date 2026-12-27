@@ -13,7 +13,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { beginQuickTest, direct } from './helpers.js';
-import { setRootFont, setWindow } from './windows.js';
+import { placeAt, setRootFont, setWindow } from './windows.js';
 
 // A plaque is never narrower than this many px: the body's border and padding, the dot and one letter at 16 px.
 const PLAQUE_NEEDS = 40;
@@ -70,13 +70,8 @@ async function expectHolds(page: Page, step: string): Promise<void> {
     [390, 844],
     [320, 568],
   ] as const) {
-    await setWindow(page, { width, height, scale: 1 });
     for (const font of [16, 32]) {
-      // The page's own size logic hears the font change, and a pixel off the height and back makes it measure again.
-      await setRootFont(page, font);
-      await page.setViewportSize({ width, height: height - 1 });
-      await setWindow(page, { width, height, scale: 1 });
-      await page.waitForTimeout(1000);
+      await placeAt(page, { width, height, scale: 1 }, font);
       const at = `${step} ${String(width)}x${String(height)} ${String(font)}px`;
       const seen = await looks(page);
       expect(seen.length, `${at}: the plaques`).toBeGreaterThan(0);

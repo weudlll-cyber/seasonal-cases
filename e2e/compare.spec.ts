@@ -31,6 +31,7 @@ import {
   quickTestShow,
   signInApi,
   TO_LIVE,
+  LID_WAIT_MS,
 } from './helpers.js';
 import { gameAt, sayOnSharedCall, startSite, type WebsiteStandIn } from './standIn.js';
 
@@ -70,7 +71,7 @@ function stageAt(step: 'opening' | 'selected' | 'open' | 'owner'): (page: Page) 
     if (step === 'selected') return;
     await bar.getByRole('button', { name: 'Open' }).click();
     // The lid takes 1.6 s.
-    await page.waitForTimeout(1800);
+    await page.waitForTimeout(LID_WAIT_MS);
     if (step === 'open') return;
     await bar.getByRole('button', { name: 'Owner' }).click();
   };

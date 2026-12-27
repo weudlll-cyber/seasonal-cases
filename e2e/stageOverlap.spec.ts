@@ -19,7 +19,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, quickTestShow, signInApi } from './helpers.js';
+import { direct, quickTestShow, signInApi, LID_WAIT_MS } from './helpers.js';
 import { setWindow, WINDOWS } from './windows.js';
 
 const RECORD = process.env['SK_OVERLAP_RECORD'] ?? '';
@@ -124,7 +124,7 @@ async function reveal(page: Page, n: number): Promise<void> {
   for (const label of ['Open', 'Owner', 'Back to stage']) {
     await direct(page, (bar) => bar.getByRole('button', { name: label }).click());
     // The lid takes 1.6 s to open.
-    if (label === 'Open') await page.waitForTimeout(1800);
+    if (label === 'Open') await page.waitForTimeout(LID_WAIT_MS);
   }
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');
 }
@@ -136,7 +136,7 @@ async function bringToFront(page: Page, n: number): Promise<void> {
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'selected');
   for (const label of ['Open', 'Owner']) {
     await direct(page, (bar) => bar.getByRole('button', { name: label }).click());
-    if (label === 'Open') await page.waitForTimeout(1800);
+    if (label === 'Open') await page.waitForTimeout(LID_WAIT_MS);
   }
   await expect(page.locator('.owner-badge')).toBeVisible();
 }

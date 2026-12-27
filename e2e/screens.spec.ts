@@ -44,6 +44,7 @@ import {
   signInApi,
   TO_LIVE,
   OWN_PAGE,
+  LID_WAIT_MS,
 } from './helpers.js';
 import { deleteMailTo } from './mail.js';
 import { ownFindings } from './measure.js';
@@ -289,7 +290,7 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
   await bar.getByRole('button', { name: 'Open' }).click();
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'open');
   // The lid takes 1.6 s; the picture shows the case opened.
-  await page.waitForTimeout(1800);
+  await page.waitForTimeout(LID_WAIT_MS);
   await shoot(page, 'open');
   await walk(page, 'open', onStage(page.locator('.stage-screen[data-step="open"]')));
   await bar.getByRole('button', { name: 'Owner' }).click();

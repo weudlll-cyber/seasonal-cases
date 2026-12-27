@@ -18,7 +18,7 @@ import { dirname } from 'node:path';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 import { advanceShow, createShow, endEarly, openShow, OWN_PAGE, TO_LIVE } from './helpers.js';
-import { listFromEnv, setRootFont, setWindow, windowsFromEnv, type GameWindow } from './windows.js';
+import { listFromEnv, placeAt, setRootFont, setWindow, windowsFromEnv } from './windows.js';
 
 const OUT = process.env['SK_LOBBY_OUT'] ?? '';
 // `SK_LOBBY_ONLY` (window names, comma list) and `SK_LOBBY_ROLES` narrow a local run while a rule is being set.
@@ -76,15 +76,6 @@ function measure(page: Page): Promise<Room | null> {
   });
 }
 
-/** The root font and the window, said the way the kit's own sweep says it, and a pixel off the height and back. */
-async function place(page: Page, w: GameWindow, font: number): Promise<void> {
-  await setWindow(page, w);
-  await setRootFont(page, font);
-  await page.setViewportSize({ width: w.width, height: w.height - 1 });
-  await setWindow(page, w);
-  await page.waitForTimeout(900);
-}
-
 async function actor(browser: Browser, base: string, name: string, role: string) {
   const context = await browser.newContext({ baseURL: base });
   if (role !== 'guest') {
@@ -104,7 +95,7 @@ async function walk(who: Actor, state: string): Promise<void> {
   await expect(who.page.locator('.lobby-scroll')).toBeVisible();
   for (const font of FONTS) {
     for (const w of SIZES) {
-      await place(who.page, w, font);
+      await placeAt(who.page, w, font);
       const room = await measure(who.page);
       expect(room, `${w.name} ${String(font)}px ${who.role} ${state}: the lobby`).not.toBeNull();
       if (room === null) continue;

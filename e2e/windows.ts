@@ -10,6 +10,8 @@
  *                 decides "phone" or "desktop" by a width of its own; `fitsOnDesktop` says whether the kit
  *                 promises a fit there (a desktop window from 1024x600 up, `data-sk-fit="fit"`). The 32 px root
  *                 font part of the kit's check runs in the sweep workflow (`sweep.yml`), once.
+ *                 `placeAt` puts a page at a window and root font the way a size test needs (a pixel off the
+ *                 height and back) and `settle` is the one wait after a change before a page is read.
  *                 `listFromEnv` and `windowsFromEnv` read the comma lists with which a local run narrows
  *                 itself (every spec names its own variable).
  * Depends on:     @playwright/test (types), @seasonal/kit/testing
@@ -89,6 +91,27 @@ export async function setRootFont(page: Page, px: number | null): Promise<void> 
     const now = parseFloat(getComputedStyle(html).fontSize);
     document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: now } }));
   }, px);
+}
+
+/** What a page is given after a window or font change before it is read: the kit fits, the planner measures, the plates settle. */
+export const SETTLE_MS = 1000;
+
+export const settle = (page: Page): Promise<void> => page.waitForTimeout(SETTLE_MS);
+
+/**
+ * The window and the root font, said the way the kit's own sweep says it, and a pixel off the height and back, so
+ * the page's size logic measures again; then `settle`.
+ */
+export async function placeAt(
+  page: Page,
+  w: Pick<GameWindow, 'width' | 'height' | 'scale'>,
+  font: number,
+): Promise<void> {
+  await setWindow(page, w);
+  await setRootFont(page, font);
+  await page.setViewportSize({ width: w.width, height: w.height - 1 });
+  await setWindow(page, w);
+  await settle(page);
 }
 
 /** The kit's layout now, from its mark on <html> (`data-sk-view`), `null` before the kit has marked it. */

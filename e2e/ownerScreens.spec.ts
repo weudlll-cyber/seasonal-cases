@@ -32,7 +32,7 @@ import {
   type Role,
 } from './helpers.js';
 import { E2E_PORTS } from './ports.js';
-import { listFromEnv, OWNER_WINDOWS, setWindow, windowsFromEnv } from './windows.js';
+import { listFromEnv, OWNER_WINDOWS, setWindow, windowsFromEnv, settle } from './windows.js';
 
 const OUT = process.env['SK_SHOTS'] ?? '';
 // The show's size: the demo show's 30 cases, or fewer with `SK_COUNT` (at most the demo's 30).
@@ -49,7 +49,7 @@ async function shoot(page: Page, screen: string): Promise<void> {
   for (const size of SIZES) {
     await setWindow(page, size);
     // The kit fits, the planner measures and the plates take their places.
-    await page.waitForTimeout(900);
+    await settle(page);
     await page.screenshot({ path: `${OUT}/${screen}-${size.name}.png` });
     for (const sel of listFromEnv('SK_BOXES')) {
       const r = await page.evaluate((s) => {

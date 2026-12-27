@@ -21,7 +21,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { advanceShow, direct, openShow, OWN_PAGE, TO_LIVE } from './helpers.js';
+import { advanceShow, direct, openShow, OWN_PAGE, TO_LIVE, LID_WAIT_MS } from './helpers.js';
 import { scrollingBoxes, scrollMoreBoxes } from './scrollingBoxes.js';
 import { setRootFont, setWindow, windowsFromEnv } from './windows.js';
 
@@ -218,7 +218,7 @@ test('the look-through', async ({ page, browser }) => {
   await scene('stage opened', async () => {
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
     await expect(org.page.locator('.centre .centre-meaning')).toBeVisible();
-    await org.page.waitForTimeout(1800);
+    await org.page.waitForTimeout(LID_WAIT_MS);
     await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'opened' });
     await shoot(pl.page, { screen: 'stage', role: 'player', state: 'opened' });
   });

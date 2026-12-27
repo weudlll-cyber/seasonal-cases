@@ -19,8 +19,8 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { beginQuickTest, direct } from './helpers.js';
-import { setWindow, WINDOWS } from './windows.js';
+import { beginQuickTest, direct, LID_WAIT_MS } from './helpers.js';
+import { setWindow, WINDOWS, settle } from './windows.js';
 
 const NAME = process.env['SK_MEASURE_NAME'] ?? 'n31-measure';
 const SEED = 'sc-n1-01';
@@ -203,7 +203,7 @@ async function toOwner(page: Page, n: number): Promise<void> {
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'selected');
   for (const label of ['Open', 'Owner']) {
     await direct(page, (bar) => bar.getByRole('button', { name: label }).click());
-    if (label === 'Open') await page.waitForTimeout(1800);
+    if (label === 'Open') await page.waitForTimeout(LID_WAIT_MS);
   }
 }
 
@@ -222,13 +222,13 @@ test('measure the game as the owner sees it (dock present)', async ({ page }) =>
     await beginQuickTest(page, { cases, seed: SEED });
     for (const size of WINDOWS) {
       await setWindow(page, size);
-      await page.waitForTimeout(900);
+      await settle(page);
       const key = `${String(size.width)}x${String(size.height)}-N${String(cases)}`;
       out[key] = { texts: await texts(page), stage: await stage(page) };
     }
     if (cases === 30) {
       await page.setViewportSize({ width: 1920, height: 950 });
-      await page.waitForTimeout(900);
+      await settle(page);
       await toOwner(page, 7);
       out['return-frames'] = await back(page, false);
       await page.waitForTimeout(500);

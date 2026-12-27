@@ -19,6 +19,8 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '@playwright/test';
 
+import { LID_MS } from './helpers.js';
+
 const DIR = fileURLToPath(new URL('../.local/screens/opening-frames/', import.meta.url));
 const SIZES = [
   [1280, 720],
@@ -27,8 +29,7 @@ const SIZES = [
 const THEMES = ['light', 'dark'] as const;
 // The borders of the phases, and 60 % just after the artifact's start (task SC-P7).
 const SHARES = [0, 0.3, 0.55, 0.6, 0.7, 0.85, 1] as const;
-// The default opening takes 1.6 s; at quarter speed 6.4 s.
-const OPEN_MS = 1600;
+// At quarter speed the opening takes four times LID_MS.
 // The artifact's, its name's and the meaning's centres may differ from the case's by this much.
 const CENTRE_PX = 1;
 
@@ -78,7 +79,7 @@ test('the opening, frame by frame, and under reduced motion', async ({ page }) =
       await page.goto('/dev/opening');
       await play.click();
       for (const share of SHARES) {
-        const seen = await holdAt(page, share * OPEN_MS);
+        const seen = await holdAt(page, share * LID_MS);
         // Nothing of the artifact until its phase has begun; the meaning only in the last one;
         // the artifact straight above the case's centre in every frame (D50).
         expect(seen.artifact).toBe(share > 0.55);
@@ -99,7 +100,7 @@ test('the opening, frame by frame, and under reduced motion', async ({ page }) =
   await page.goto('/dev/opening');
   await page.getByLabel('Speed').selectOption({ label: 'Quarter speed' });
   await play.click();
-  await expectCentred(page, OPEN_MS * 4);
+  await expectCentred(page, LID_MS * 4);
   // Reduced motion: no animation at all, the lid open and the artifact out at once.
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });

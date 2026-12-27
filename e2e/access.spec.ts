@@ -27,6 +27,7 @@ import {
   quickTestShow,
   signInApi,
   OWN_PAGE,
+  LID_WAIT_MS,
 } from './helpers.js';
 import { deleteMailTo } from './mail.js';
 
@@ -164,7 +165,7 @@ test('axe finds nothing serious on any screen, light and dark, desktop and phone
   await audit(page, 'selected');
   await direct(page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'open');
-  await page.waitForTimeout(1800);
+  await page.waitForTimeout(LID_WAIT_MS);
   await audit(page, 'open');
   await direct(page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
   await expect(page.locator('.owner-badge')).toBeVisible();
