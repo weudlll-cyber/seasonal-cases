@@ -71,7 +71,7 @@ async function expectHolds(page: Page, step: string): Promise<void> {
     [320, 568],
   ] as const) {
     for (const font of [16, 32]) {
-      await placeAt(page, { width, height, scale: 1 }, font);
+      await placeAt(page, { width, height, scale: 1 }, font, 1000);
       const at = `${step} ${String(width)}x${String(height)} ${String(font)}px`;
       const seen = await looks(page);
       expect(seen.length, `${at}: the plaques`).toBeGreaterThan(0);

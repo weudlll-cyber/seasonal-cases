@@ -222,13 +222,13 @@ test('measure the game as the owner sees it (dock present)', async ({ page }) =>
     await beginQuickTest(page, { cases, seed: SEED });
     for (const size of WINDOWS) {
       await setWindow(page, size);
-      await settle(page);
+      await settle(page, 900);
       const key = `${String(size.width)}x${String(size.height)}-N${String(cases)}`;
       out[key] = { texts: await texts(page), stage: await stage(page) };
     }
     if (cases === 30) {
       await page.setViewportSize({ width: 1920, height: 950 });
-      await settle(page);
+      await settle(page, 900);
       await toOwner(page, 7);
       out['return-frames'] = await back(page, false);
       await page.waitForTimeout(500);

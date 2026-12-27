@@ -104,7 +104,7 @@ test('the PC stage never scrolls, idle, held, in flight and back (dock present)'
         await page.waitForTimeout(250);
         await expectNone(page, `${at} return ${String(i)}`, MOVING);
       }
-      await settle(page);
+      await settle(page, 900);
       await expectNone(page, `${at} idle again`);
     }
   }

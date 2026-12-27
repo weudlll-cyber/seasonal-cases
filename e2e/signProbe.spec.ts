@@ -72,7 +72,7 @@ async function walk(page: Page, screen: string): Promise<void> {
   for (const { width, height } of SIZES) {
     for (const font of [16, 32]) {
       const before = await loops(page);
-      await placeAt(page, { width, height, scale: 1 }, font);
+      await placeAt(page, { width, height, scale: 1 }, font, 1200);
       const seen = await probe(page);
       const notices = (await loops(page)) - before;
       const scroll = await pageScroll(page);

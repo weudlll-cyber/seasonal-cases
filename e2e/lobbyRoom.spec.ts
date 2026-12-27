@@ -97,7 +97,7 @@ async function walk(who: Actor, state: string): Promise<void> {
   await expect(who.page.locator('.lobby-scroll')).toBeVisible();
   for (const font of FONTS) {
     for (const w of SIZES) {
-      await placeAt(who.page, w, font);
+      await placeAt(who.page, w, font, 900);
       const room = await measure(who.page);
       expect(room, `${w.name} ${String(font)}px ${who.role} ${state}: the lobby`).not.toBeNull();
       if (room === null) continue;

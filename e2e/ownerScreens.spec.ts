@@ -58,7 +58,7 @@ async function shoot(page: Page, screen: OwnerScreen): Promise<void> {
   for (const size of SIZES) {
     await setWindow(page, size);
     // The kit fits, the planner measures and the plates take their places.
-    await settle(page);
+    await settle(page, 900);
     await page.screenshot({ path: `${OUT}/${screen}-${size.name}.png` });
     for (const sel of listFromEnv('SK_BOXES')) {
       const r = await page.evaluate((s) => {

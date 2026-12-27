@@ -71,25 +71,27 @@ export async function setRootFont(page: Page, px: number | null): Promise<void> 
   }, px);
 }
 
-/** What a page is given after a window or font change before it is read: the kit fits, the planner measures, the plates settle. */
-export const SETTLE_MS = 1200;
-
-export const settle = (page: Page): Promise<void> => page.waitForTimeout(SETTLE_MS);
+/**
+ * The wait after a window or font change before a page is read (the kit fits, the planner measures, the plates
+ * settle): `ms` is what the caller waits, each its own.
+ */
+export const settle = (page: Page, ms: number): Promise<void> => page.waitForTimeout(ms);
 
 /**
  * The window and the root font, said the way the kit's own sweep says it, and a pixel off the height and back, so
- * the page's size logic measures again; then `settle`.
+ * the page's size logic measures again; then `settle` for `settleMs`.
  */
 export async function placeAt(
   page: Page,
   w: Pick<GameWindow, 'width' | 'height' | 'scale'>,
   font: number,
+  settleMs: number,
 ): Promise<void> {
   await setWindow(page, w);
   await setRootFont(page, font);
   await page.setViewportSize({ width: w.width, height: w.height - 1 });
   await setWindow(page, w);
-  await settle(page);
+  await settle(page, settleMs);
 }
 
 /** The kit's layout now, from its mark on <html> (`data-sk-view`), `null` before the kit has marked it. */
