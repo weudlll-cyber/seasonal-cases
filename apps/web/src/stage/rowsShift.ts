@@ -51,7 +51,7 @@ export interface FrontRow {
   readonly half: number;
   readonly widest: number;
   readonly levels: readonly number[];
-  // Levels more for a staggered row, as the plan was asked (./rowsPlan.ts `RowsInput.extra`).
+  // Levels more for a staggered row, as the plan was asked (./rowsTypes.ts `RowsInput.extra`).
   readonly extra?: number | undefined;
 }
 

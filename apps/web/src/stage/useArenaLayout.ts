@@ -28,7 +28,7 @@ import { read, stripGives, type ArenaBox, type Reading } from './arenaReading.js
 import { FRONT_LEAST, preferredFront } from './frontBox.js';
 import { planPhone } from './phonePlan.js';
 import { PHONE_LEVELS, plateLevels } from './plateLevels.js';
-import type { PlateGround } from './useStandingPlates.js';
+import type { PlateGround } from './arenaTypes.js';
 import { boxOf, CASE_RATIO, widestPlate, type Box } from './caseBox.js';
 import { planWithChat } from './chatRoom.js';
 import type { RowsPlan } from './rowsPlan.js';

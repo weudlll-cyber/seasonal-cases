@@ -8,25 +8,16 @@
  *                 plate's width with its whole name and with its first ten characters (D155), and give each case its slot from ./plateStand.ts; null for a case
  *                 without a plate. A plate that found no free level asks once for a plan with one level more
  *                 (`onShort`). A test's DOM has no sizes: the plates then all count as empty.
- * Depends on:     react, ../lib/PlayerName.js, ./useArenaLayout.js, ./plateStand.js, ./plates.js
+ * Depends on:     react, ../lib/PlayerName.js, ./useArenaLayout.js, ./arenaTypes.js (type), ./plateStand.js, ./plates.js
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import type { RefCallback, RefObject } from 'react';
 
 import { fullWidth, leastWidth } from '../lib/PlayerName.js';
-import { standLevels, type Ground } from './plateStand.js';
-import { platesFor, type PlateSlot, type Room } from './plates.js';
-import type { Spot } from './spots.js';
+import { standLevels } from './plateStand.js';
+import { platesFor, type PlateSlot } from './plates.js';
+import type { PlateGround } from './arenaTypes.js';
 import { useArenaLayout, type ArenaLayout } from './useArenaLayout.js';
-
-/** What one plan gives the plates: its spots and walls, the box and its planned levels. */
-export interface PlateGround {
-  readonly spots: readonly Spot[];
-  readonly box: Ground['box'];
-  readonly room: Room;
-  readonly levels: readonly number[];
-  readonly widest: number;
-}
 
 interface Drawn {
   // The case's place among the cases.
