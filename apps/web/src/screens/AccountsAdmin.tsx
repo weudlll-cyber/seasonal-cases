@@ -8,11 +8,11 @@
  *                 both from the website and show them read-only; the server refuses changes to
  *                 them and to the admin's own admin role, and ends a changed role's sessions.
  *                 Only a 404 of the two-factor status (website mode) means "not asked"; any
- *                 other failure is shown as its sentence and the accounts stay hidden.
+ *                 other failure is shown as its sentence and the accounts stay hidden; a failed
+ *                 read of the accounts shows its sentence too (`useApi`, D210).
  * Depends on:     react, @sc/contracts, ../account/RecoveryReissue.js,
  *                 ../account/TwoFactorSetup.js, ../lib/*, ./SettingsAdmin.js
  */
-import { ApiError } from '@seasonal/kit';
 import {
   ACCOUNT_ROLES,
   RANK_MAX,
@@ -21,10 +21,10 @@ import {
   type Me,
   type TwoFactorStatus,
 } from '@sc/contracts';
-import { useCallback, useEffect, useState } from 'react';
 
-import { api, post } from '../lib/base.js';
-import { sentenceOf, useAction } from '../lib/useAction.js';
+import { post } from '../lib/base.js';
+import { useAction } from '../lib/useAction.js';
+import { useApi } from '../lib/useApi.js';
 import { RecoveryReissue } from '../account/RecoveryReissue.js';
 import { TwoFactorSetup } from '../account/TwoFactorSetup.js';
 import { SettingsAdmin } from './SettingsAdmin.js';
@@ -86,19 +86,8 @@ const NOT_ASKED: TwoFactorStatus = { required: false, enabled: false };
 
 /** The settings and the accounts, after two-factor sign-in is set up where it is required. */
 export function AdminAccounts({ me }: { me: Me }) {
-  const [status, setStatus] = useState<TwoFactorStatus | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const load = useCallback(() => {
-    setProblem(null);
-    api<TwoFactorStatus>('/me/2fa')
-      .then(setStatus)
-      .catch((e: unknown) => {
-        // Only a missing route (404) means "not asked"; any other failure is shown, not taken for it.
-        if (e instanceof ApiError && e.status === 404) setStatus(NOT_ASKED);
-        else setProblem(sentenceOf(e));
-      });
-  }, []);
-  useEffect(load, [load]);
+  // Only a missing route (404) means "not asked"; any other failure is shown, not taken for it.
+  const { data: status, error: problem, reload: load } = useApi('/me/2fa', '', NOT_ASKED);
   if (problem !== null) return <p role="alert">{problem}</p>;
   if (status === null) return null;
   if (status.required && !status.enabled) return <TwoFactorSetup onEnabled={load} />;
@@ -112,14 +101,8 @@ export function AdminAccounts({ me }: { me: Me }) {
 }
 
 function AccountsAdmin({ me }: { me: Me }) {
-  const [rows, setRows] = useState<AccountRow[]>([]);
+  const { data: rows, error: loadError, reload: refresh } = useApi<AccountRow[]>('/admin/accounts');
   const action = useAction();
-  const refresh = useCallback(() => {
-    api<AccountRow[]>('/admin/accounts')
-      .then(setRows)
-      .catch(() => undefined);
-  }, []);
-  useEffect(refresh, [refresh]);
   const change = (id: string, update: AccountUpdate) => {
     action.run(async () => {
       await post(`/admin/accounts/${id}`, update);
@@ -129,9 +112,10 @@ function AccountsAdmin({ me }: { me: Me }) {
   return (
     <section className="sk-panel" aria-label="Accounts">
       <h2>Accounts</h2>
+      {loadError !== null && <p role="alert">{loadError}</p>}
       {action.error !== null && <p role="alert">{action.error}</p>}
       <ul className="admin-accounts">
-        {rows.map((a) => (
+        {(rows ?? []).map((a) => (
           <AccountItem
             key={a.id}
             account={a}

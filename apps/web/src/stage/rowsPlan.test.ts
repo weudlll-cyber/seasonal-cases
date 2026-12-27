@@ -28,7 +28,8 @@ import {
 import { DEFAULT_PARTS } from './frontBox.js';
 import { PC_LEVELS, PLATE_APART, plateLevels } from './plateLevels.js';
 import { platesFor, type PlateSlot } from './plates.js';
-import { mostFor, planWith, type RowsInput, type RowsPlan } from './rowsPlan.js';
+import { mostFor, planWith, type RowsPlan } from './rowsPlan.js';
+import type { RowsInput } from './rowsTypes.js';
 import { lidsOf, lowestOf, reachInto, undersOf } from './rowsRoom.js';
 import { planRows } from './rowsSearch.js';
 import { bottomLeast, FRONT_TIMES } from './rowsShift.js';

@@ -23,7 +23,7 @@
  *                 Registered only in local mode (./app.ts); website mode answers 404 here.
  * Depends on:     node:crypto, fastify (types), @seasonal/kit/server, @sc/contracts,
  *                 ./addressKey.js, ./addressLimit.js (types), ./auth/*, ./http.js,
- *                 ./mail.js (types), ./registerRoute.js, ./session.js
+ *                 ./localAccounts.js (types), ./mail.js (types), ./registerRoute.js, ./session.js
  */
 import { randomBytes } from 'node:crypto';
 
@@ -37,17 +37,16 @@ import {
 import type { FastifyRequest } from 'fastify';
 
 import { addressKey } from './addressKey.js';
-import type { AddressLimit } from './addressLimit.js';
 import type { Account } from './auth/accounts.js';
-import { emailKey, type CredentialStore } from './auth/credentials.js';
+import { emailKey } from './auth/credentials.js';
 import { SignInBrake } from './auth/failureBrake.js';
 import { nameKey } from './auth/names.js';
 import { dummyHash, hashPassword, passwordMatches, passwordProblem } from './auth/passwords.js';
-import type { PendingStore } from './auth/pending.js';
 import { tokenHash } from './auth/sessions.js';
 import { codeAccepted, needsTwoFactor } from './auth/twoFactor.js';
 import { parseBody, Refusal, type Ctx } from './http.js';
 import type { Mailer } from './mail.js';
+import type { LocalAccounts } from './localAccounts.js';
 import { registerRoute } from './registerRoute.js';
 import { signIn } from './session.js';
 
@@ -63,17 +62,6 @@ const LIMITS = {
   forgotPerRecipient: { limit: 3, windowMs: 60 * MINUTE },
   resetPerAddress: { limit: 10, windowMs: 15 * MINUTE },
 } as const;
-
-export interface LocalAccounts {
-  readonly credentials: CredentialStore;
-  // Registrations waiting for their link (./auth/pending.ts, D42).
-  readonly pending: PendingStore;
-  // The sign-ins' cap per address, 20 a minute (./addressLimit.ts, D45), behind the brake.
-  readonly perAddress: AddressLimit;
-  readonly mailer: Mailer | null;
-  readonly publicOrigin: string;
-  readonly log: (error: unknown) => void;
-}
 
 function newPassword(password: string): void {
   const problem = passwordProblem(password);

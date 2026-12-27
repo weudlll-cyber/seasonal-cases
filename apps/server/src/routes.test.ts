@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { configFrom } from './config.js';
 import { currentShow } from './showRoutes.js';
-import { startHarness, type Harness } from './testing/harness.js';
+import { COOKIE_SECRET, startHarness, type Harness } from './testing/harness.js';
 
 let harness: Harness | undefined;
 afterEach(async () => {
@@ -24,7 +24,7 @@ describe('development mode', () => {
       DATABASE_URL: 'postgres://u:p@127.0.0.1:5432/db',
       SC_DATA_KEY: 'ab'.repeat(31) + 'cd',
       SC_RECOVERY_KEY: 'cd'.repeat(31) + 'ef',
-      SC_COOKIE_SECRET: 'x'.repeat(32),
+      SC_COOKIE_SECRET: COOKIE_SECRET,
       SC_PUBLIC_ORIGIN: 'https://cases.example',
     };
     expect(configFrom({ ...production, SC_DEV: '1' }).dev).toBe(false);

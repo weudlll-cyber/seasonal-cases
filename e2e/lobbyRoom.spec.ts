@@ -17,14 +17,22 @@ import { dirname } from 'node:path';
 
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
-import { endEarly, OWN_PAGE } from './helpers.js';
-import { setRootFont, setWindow, WINDOWS, type GameWindow } from './windows.js';
+import {
+  advanceShow,
+  createShow,
+  endEarly,
+  openShow,
+  OWN_PAGE,
+  TO_LIVE,
+  actorPage,
+  type Role,
+} from './helpers.js';
+import { listFromEnv, placeAt, setRootFont, setWindow, windowsFromEnv } from './windows.js';
 
 const OUT = process.env['SK_LOBBY_OUT'] ?? '';
 // `SK_LOBBY_ONLY` (window names, comma list) and `SK_LOBBY_ROLES` narrow a local run while a rule is being set.
-const ONLY = (process.env['SK_LOBBY_ONLY'] ?? '').split(',').filter((v) => v !== '');
-const ROLES = (process.env['SK_LOBBY_ROLES'] ?? '').split(',').filter((v) => v !== '');
-const SIZES = WINDOWS.filter((w) => ONLY.length === 0 || ONLY.includes(w.name));
+const ROLES = listFromEnv('SK_LOBBY_ROLES');
+const SIZES = windowsFromEnv('SK_LOBBY_ONLY');
 const FONTS = [16, 32] as const;
 const ROWS_WANTED = 2;
 
@@ -77,25 +85,9 @@ function measure(page: Page): Promise<Room | null> {
   });
 }
 
-/** The root font and the window, said the way the kit's own sweep says it, and a pixel off the height and back. */
-async function place(page: Page, w: GameWindow, font: number): Promise<void> {
-  await setWindow(page, w);
-  await setRootFont(page, font);
-  await page.setViewportSize({ width: w.width, height: w.height - 1 });
-  await setWindow(page, w);
-  await page.waitForTimeout(900);
-}
-
-async function actor(browser: Browser, base: string, name: string, role: string) {
-  const context = await browser.newContext({ baseURL: base });
-  if (role !== 'guest') {
-    const signed = await context.request.post('/api/dev/sign-in', {
-      data: { name, role, rank: role === 'player' ? 1 : 0 },
-      ...OWN_PAGE,
-    });
-    expect(signed.ok()).toBe(true);
-  }
-  return { context, page: await context.newPage(), role };
+async function actor(browser: Browser, name: string, role: Role | 'guest') {
+  const who = role === 'guest' ? undefined : { name, role };
+  return { ...(await actorPage(browser, who)), role };
 }
 type Actor = Awaited<ReturnType<typeof actor>>;
 
@@ -105,7 +97,7 @@ async function walk(who: Actor, state: string): Promise<void> {
   await expect(who.page.locator('.lobby-scroll')).toBeVisible();
   for (const font of FONTS) {
     for (const w of SIZES) {
-      await place(who.page, w, font);
+      await placeAt(who.page, w, font, 900);
       const room = await measure(who.page);
       expect(room, `${w.name} ${String(font)}px ${who.role} ${state}: the lobby`).not.toBeNull();
       if (room === null) continue;
@@ -125,15 +117,6 @@ const post = async (ctx: BrowserContext, path: string, data?: object): Promise<v
   expect(r.ok(), path).toBe(true);
 };
 
-async function makeShow(
-  ctx: BrowserContext,
-  body: { name?: string; cases: number; winners: number },
-): Promise<string> {
-  const made = await ctx.request.post('/api/shows', { data: { ...body, labels: [] }, ...OWN_PAGE });
-  expect(made.ok()).toBe(true);
-  return ((await made.json()) as { id: string }).id;
-}
-
 test('"All shows" shows two whole rows at every window, font and start state', async ({
   browser,
 }) => {
@@ -145,11 +128,10 @@ test('"All shows" shows two whole rows at every window, font and start state', a
       '| window | font | role | state | box px | list px | panel px | row px | rows seen | title | card fit | page scrolls |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n',
     );
   }
-  const base = test.info().project.use.baseURL ?? 'http://127.0.0.1:3980';
-  const org = await actor(browser, base, 'Mia', 'organiser');
-  const player = await actor(browser, base, 'Lena', 'player');
-  const viewer = await actor(browser, base, 'Vera', 'viewer');
-  const guest = await actor(browser, base, '', 'guest');
+  const org = await actor(browser, 'Mia', 'organiser');
+  const player = await actor(browser, 'Lena', 'player');
+  const viewer = await actor(browser, 'Vera', 'viewer');
+  const guest = await actor(browser, '', 'guest');
   const all = [guest, org, player, viewer].filter(
     (a) => ROLES.length === 0 || ROLES.includes(a.role),
   );
@@ -158,32 +140,26 @@ test('"All shows" shows two whole rows at every window, font and start state', a
   };
 
   // An upcoming named show: the start page shows its card, no board.
-  await makeShow(org.context, { name: 'Autumn gala', cases: 12, winners: 3 });
+  await createShow(org.context.request, { name: 'Autumn gala', cases: 12, winners: 3 });
   await everyone('upcoming');
 
   // Registration open: empty, then with picks (the player's own case 7 among them).
-  const open = await makeShow(org.context, { cases: 12, winners: 3 });
-  await post(org.context, `/api/shows/${open}/open`);
+  const open = await openShow(org.context.request, 12, 3);
   await everyone('registration-empty');
   await post(player.context, `/api/shows/${open}/claim`, { caseNumber: 7 });
   await everyone('registration-picks');
 
   // 30 players on the board.
-  const full = await makeShow(org.context, { cases: 30, winners: 3 });
-  await post(org.context, `/api/shows/${full}/open`);
-  await post(org.context, `/api/shows/${full}/bots`);
+  const full = await openShow(org.context.request, 30, 3);
+  await advanceShow(org.context.request, full, ['bots']);
   await everyone('registration-30-full');
 
   // Live, then ended (a show of two cases, ended early from the stage).
-  const live = await makeShow(org.context, { cases: 12, winners: 3 });
-  for (const step of ['open', 'close', 'seal', 'start']) {
-    await post(org.context, `/api/shows/${live}/${step}`);
-  }
+  const live = await openShow(org.context.request, 12, 3);
+  await advanceShow(org.context.request, live, TO_LIVE);
   await everyone('live');
-  const last = await makeShow(org.context, { cases: 2, winners: 1 });
-  for (const step of ['open', 'close', 'seal', 'start']) {
-    await post(org.context, `/api/shows/${last}/${step}`);
-  }
+  const last = await openShow(org.context.request, 2, 1);
+  await advanceShow(org.context.request, last, TO_LIVE);
   await org.page.goto('/show');
   await setWindow(org.page, { width: 1280, height: 720, scale: 1 });
   await org.page.getByRole('button', { name: 'Begin' }).click();

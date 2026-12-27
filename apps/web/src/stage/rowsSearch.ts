@@ -14,8 +14,8 @@
  */
 import { PICTURE_INSET, TOKEN_LEAST, widestPlate } from './caseBox.js';
 import { LINE_PLAY } from './rowsShape.js';
-import { mostFor, planWith, type RowsInput, type RowsPlan, type Shift } from './rowsPlan.js';
-import type { Limit, ScreenStep } from './rowsScreen.js';
+import { mostFor, planWith, type RowsPlan, type Shift } from './rowsPlan.js';
+import type { Limit, RowsInput, ScreenStep } from './rowsTypes.js';
 
 // The plays tried, as shares of `LINE_PLAY`: the back row up, the front row down (up where negative).
 const LIFTS = [0, 0.5, 1];

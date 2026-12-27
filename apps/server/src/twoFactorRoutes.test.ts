@@ -8,7 +8,15 @@
 import { base32Decode, hotp, stepAt } from '@seasonal/kit/server';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { startHarness, type Harness } from './testing/harness.js';
+import {
+  cookieOf,
+  get,
+  LOCAL_PASSWORD,
+  post,
+  startHarness,
+  WEBSITE_ENV,
+  type Harness,
+} from './testing/harness.js';
 
 let harness: Harness | undefined;
 afterEach(async () => {
@@ -16,37 +24,16 @@ afterEach(async () => {
   harness = undefined;
 });
 
-const PASSWORD = 'a long enough secret';
-const LOGIN = { login: 'olga', password: PASSWORD };
-
-type Answer = Awaited<ReturnType<Harness['server']['app']['inject']>>;
-const cookieOf = (answer: Answer): string => {
-  const set = answer.headers['set-cookie'];
-  const raw = Array.isArray(set) ? set[0] : set;
-  return raw?.split(';')[0] ?? '';
-};
+const LOGIN = { login: 'olga', password: LOCAL_PASSWORD };
 
 // Sign-ins from an address of their own, as from another network; the brake (D51, 20 failures
 // per 15 minutes per address and per account) stays far above what these tests try.
-const post = (h: Harness, url: string, payload: object, cookie = '') =>
-  h.server.app.inject({ method: 'POST', url, payload, headers: { cookie } });
 const signInFrom = (h: Harness, payload: object, remoteAddress: string) =>
   h.server.app.inject({ method: 'POST', url: '/api/auth/sign-in', payload, remoteAddress });
-const get = (h: Harness, url: string, cookie = '') =>
-  h.server.app.inject({ method: 'GET', url, headers: { cookie } });
 
-/** A registered local account made admin, signed in with its password only. */
-async function localAdmin(h: Harness): Promise<string> {
-  await h.register({
-    name: 'Olga',
-    email: 'olga@example.org',
-    password: PASSWORD,
-  });
-  const account = (await h.server.auth.accounts.all()).find((a) => a.name === 'Olga');
-  if (account === undefined) throw new Error('no account');
-  await h.server.auth.accounts.save({ ...account, role: 'admin' });
-  return cookieOf(await post(h, '/api/auth/sign-in', LOGIN));
-}
+/** A registered local account made admin, signed in with its password only: its cookie. */
+const localAdmin = async (h: Harness): Promise<string> =>
+  (await h.localSignIn('Olga', 'admin')).cookie;
 
 // About ten Argon2 hashes and checks per test, and a registration's 1 s floor (D36): on a busy
 // machine that passed the server's 20 s, so these get 40 s.
@@ -127,12 +114,12 @@ describe('two-factor sign-in for a standalone admin', { timeout: 40_000 }, () =>
     const wrongPassword = { password: 'not the password', code: hotp(secret, step + 1) };
     expect((await post(h, url, wrongPassword, session)).statusCode).toBe(401);
     // A step already used (the sign-in's) is refused like a wrong one.
-    const usedCode = { password: PASSWORD, code: hotp(secret, step) };
+    const usedCode = { password: LOCAL_PASSWORD, code: hotp(secret, step) };
     expect((await post(h, url, usedCode, session)).statusCode).toBe(401);
     const answer = await post(
       h,
       url,
-      { password: PASSWORD, code: hotp(secret, step + 1) },
+      { password: LOCAL_PASSWORD, code: hotp(secret, step + 1) },
       session,
     );
     expect(answer.statusCode).toBe(200);
@@ -145,7 +132,7 @@ describe('two-factor sign-in for a standalone admin', { timeout: 40_000 }, () =>
     expect((await signInFrom(h, withNew, '10.0.0.3')).statusCode).toBe(200);
     // The re-issue ended the other sessions: the setup's cookie no longer signs anyone in.
     expect((await get(h, '/api/me', cookie)).json()).toEqual({ me: null });
-    expect((await post(h, url, { password: PASSWORD, code: '123456' })).statusCode).toBe(401);
+    expect((await post(h, url, { password: LOCAL_PASSWORD, code: '123456' })).statusCode).toBe(401);
   });
 
   it('counts the code tries per account and address, so one address cannot lock the admin out', async () => {
@@ -199,9 +186,9 @@ describe('two-factor sign-in for a standalone admin', { timeout: 40_000 }, () =>
     await h.register({
       name: 'Ana',
       email: 'ana@example.org',
-      password: PASSWORD,
+      password: LOCAL_PASSWORD,
     });
-    const answer = await post(h, '/api/auth/sign-in', { login: 'ana', password: PASSWORD });
+    const answer = await post(h, '/api/auth/sign-in', { login: 'ana', password: LOCAL_PASSWORD });
     expect(answer.json()).toMatchObject({ name: 'Ana' });
     expect((await get(h, '/api/me/2fa', cookieOf(answer))).json()).toEqual({
       required: false,
@@ -210,12 +197,7 @@ describe('two-factor sign-in for a standalone admin', { timeout: 40_000 }, () =>
   });
 
   it('does not exist in website mode', async () => {
-    const h = await startHarness(false, {
-      SC_MODE: 'website',
-      SC_PROXY_SECRET: 'proxy-secret-of-the-test',
-      SC_WEBSITE_ORIGIN: 'https://site.example',
-      SC_TRUSTED_PROXIES: '127.0.0.1',
-    });
+    const h = await startHarness(false, WEBSITE_ENV);
     harness = h;
     expect((await get(h, '/games/cases/api/me/2fa')).statusCode).toBe(404);
     expect((await post(h, '/games/cases/api/me/2fa/setup', {})).statusCode).toBe(404);

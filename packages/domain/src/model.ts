@@ -4,14 +4,11 @@
  *
  * Responsibility: `applyEvent` turns one event into the next state; `foldShow` replays a whole
  *                 event list. No event is checked here: ./commands.ts decides which events may
- *                 happen, so a replayed log always folds to the state it had. A logged reveal
- *                 step the show no longer knows (logs older than concept v1.1) folds as a no-op;
- *                 a show created before its presentation was copied plays with the defaults.
+ *                 happen, so a replayed log always folds to the state it had. No log older than
+ *                 2026-11-22 is read (D210).
  * Depends on:     @sc/contracts, ./events.js, ./registration.js
  */
 import {
-  DEFAULT_SETTINGS,
-  DIRECTION_STEPS,
   type Artifact,
   type AssignmentEntry,
   type Presentation,
@@ -74,8 +71,7 @@ function created(event: Created): ShowModel {
     prizeSlots: event.prizeSlots,
     prizes: event.prizes,
     blank: event.blank,
-    // Older shows lack newer values (the volume since SC-N3): the defaults fill them.
-    presentation: { ...DEFAULT_SETTINGS.presentation, ...event.presentation },
+    presentation: event.presentation,
     listed: event.listed === true,
     name: event.name ?? '',
     claims: [],
@@ -90,11 +86,8 @@ function created(event: Created): ShowModel {
   };
 }
 
-// The reveal steps: how the stage changes with each one (CONCEPT §3.4). An event log written
-// before concept v1.1 may hold steps the show no longer has; they fold as no-ops, so every
-// logged show still replays.
+// The reveal steps: how the stage changes with each one (CONCEPT §3.4).
 function stepped(model: ShowModel, step: Extract<ShowEvent, { type: 'stepped' }>['step']) {
-  if (!(DIRECTION_STEPS as readonly string[]).includes(step)) return model;
   if (step === 'return') return { ...model, selected: null, step: 'idle' as const };
   if (step === 'open' && model.selected !== null) {
     return { ...model, step, opened: [...model.opened, model.selected] };

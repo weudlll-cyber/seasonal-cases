@@ -36,7 +36,7 @@ export const AT = {
   frontCase: 0.72,
 } as const;
 // How much lower a row's ends stand than its middle, as a share of the height.
-const SAG = 0.08;
+export const SAG = 0.08;
 /** How far a row may stand off its line, as a share of the height (D129: the template's lines, within 0.02 H
  * as the all-sizes test measures them). */
 export const LINE_PLAY = 0.015;

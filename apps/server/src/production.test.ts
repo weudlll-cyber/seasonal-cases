@@ -18,6 +18,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer } from './app.js';
 import { configFrom } from './config.js';
 import { ConfigError } from './configRead.js';
+import { COOKIE_SECRET, WEBSITE_ENV } from './testing/harness.js';
 
 const KEY = 'ab'.repeat(31) + 'cd';
 // One key given twice: as the data key and as the recovery key.
@@ -27,14 +28,8 @@ const PRODUCTION = {
   DATABASE_URL: 'postgres://u:p@127.0.0.1:5432/db',
   SC_DATA_KEY: KEY,
   SC_RECOVERY_KEY: 'cd'.repeat(31) + 'ef',
-  SC_COOKIE_SECRET: 'x'.repeat(32),
+  SC_COOKIE_SECRET: COOKIE_SECRET,
   SC_PUBLIC_ORIGIN: 'https://cases.example',
-};
-const WEBSITE = {
-  SC_MODE: 'website',
-  SC_PROXY_SECRET: 'proxy-secret',
-  SC_WEBSITE_ORIGIN: 'https://site.example',
-  SC_TRUSTED_PROXIES: '127.0.0.1',
 };
 
 // A value of the committed development file, read here only and never printed.
@@ -149,13 +144,13 @@ describe('the settings check', () => {
   it('asks website mode for its trust settings and the feed for both values', () => {
     const missing = problemsOf({ SC_MODE: 'website' });
     expect(missing.filter((p) => p.endsWith('required in website mode'))).toHaveLength(3);
-    const half = problemsOf({ ...WEBSITE, SC_GAMES_SYNC_TOKEN: 'token' });
+    const half = problemsOf({ ...WEBSITE_ENV, SC_GAMES_SYNC_TOKEN: 'token' });
     expect(half).toEqual([expect.stringMatching(/go together/)]);
-    expect(problemsOf(WEBSITE)).toEqual([]);
+    expect(problemsOf(WEBSITE_ENV)).toEqual([]);
   });
 
   it('allows the test-only plain cookie under NODE_ENV=test and nowhere else', () => {
-    const plain = { ...WEBSITE, SC_TEST_PLAIN_COOKIE: '1' };
+    const plain = { ...WEBSITE_ENV, SC_TEST_PLAIN_COOKIE: '1' };
     const refused = /SC_TEST_PLAIN_COOKIE is for the browser tests only/;
     expect(problemsOf({ ...PRODUCTION, ...plain })).toEqual([expect.stringMatching(refused)]);
     expect(problemsOf({ ...plain, NODE_ENV: 'development' })).toEqual([
@@ -163,14 +158,14 @@ describe('the settings check', () => {
     ]);
     expect(problemsOf(plain)).toEqual([expect.stringMatching(refused)]);
     expect(configFrom({ ...plain, NODE_ENV: 'test' }).plainCookie).toBe(true);
-    expect(configFrom({ ...WEBSITE, NODE_ENV: 'test' }).plainCookie).toBe(false);
+    expect(configFrom({ ...WEBSITE_ENV, NODE_ENV: 'test' }).plainCookie).toBe(false);
   });
 });
 
 describe('health and readiness', () => {
   it('say whether the database answers, without secrets', async () => {
     let up = true;
-    const config = configFrom({ SC_COOKIE_SECRET: 'x'.repeat(32) });
+    const config = configFrom({ SC_COOKIE_SECRET: COOKIE_SECRET });
     const server = await buildServer(config, {
       events: memoryStore(),
       probe: () => Promise.resolve(up),
@@ -212,10 +207,10 @@ describe('the built client', () => {
 
   for (const [mode, env, base] of [
     ['local', {}, '/'],
-    ['website', WEBSITE, '/games/cases/'],
+    ['website', WEBSITE_ENV, '/games/cases/'],
   ] as const) {
     it(`is served under ${base} in ${mode} mode, the API beside it`, async () => {
-      const config = configFrom({ ...env, SC_CLIENT_DIR: dir, SC_COOKIE_SECRET: 'x'.repeat(32) });
+      const config = configFrom({ ...env, SC_CLIENT_DIR: dir, SC_COOKIE_SECRET: COOKIE_SECRET });
       const server = await buildServer(config, { events: memoryStore() });
       const address = await server.app.listen({ host: '127.0.0.1', port: 0 });
       const page = await fetch(`${address}${base}`);
@@ -245,7 +240,7 @@ describe('the built client', () => {
       NODE_ENV: 'development',
       SC_DEV: '1',
       SC_CLIENT_DIR: dir,
-      SC_COOKIE_SECRET: 'x'.repeat(32),
+      SC_COOKIE_SECRET: COOKIE_SECRET,
     });
     const server = await buildServer(config, { events: memoryStore() });
     const address = await server.app.listen({ host: '127.0.0.1', port: 0 });

@@ -33,11 +33,11 @@ export type ShowEvent =
       readonly prizeSlots: readonly PrizeSlot[];
       readonly prizes: readonly Artifact[];
       readonly blank: Artifact;
-      // The stage's motion and confetti at creation (D25); missing in shows from before piece 8.
-      readonly presentation?: Presentation;
+      // The stage's motion and confetti at creation (D25).
+      readonly presentation: Presentation;
       // Whether the host lists the show's open registration on the website (OPEN-ROUNDS.md).
       readonly listed?: boolean;
-      // The show's own name (D137); missing in shows from before it.
+      // The show's own name (D137); left out of the event while it is empty.
       readonly name?: string;
     }
   | { readonly type: 'registrationOpened'; readonly at: string; readonly by: string }

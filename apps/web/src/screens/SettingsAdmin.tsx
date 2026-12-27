@@ -6,15 +6,17 @@
  * Responsibility: show the catalogue (@sc/contracts `SETTINGS_CATALOGUE`) as a form over the
  *                 current values, check the draft with the catalogue's own schema before sending,
  *                 and save it for new shows; shows that exist keep what they were created with.
- *                 The server checks the values and the admin's right again.
+ *                 The server checks the values and the admin's right again. A failed read shows
+ *                 its sentence instead of an empty place (`useApi`, D210).
  * Depends on:     react, @sc/contracts, ../lib/*, ./fields.js, ./ImagePicker.js,
  *                 ./SettingsParts.js
  */
 import { SettingsSchema, type Settings } from '@sc/contracts';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { api, post } from '../lib/base.js';
+import { post } from '../lib/base.js';
 import { useAction } from '../lib/useAction.js';
+import { useApi } from '../lib/useApi.js';
 import { TextField } from './fields.js';
 import { ImagePicker } from './ImagePicker.js';
 import { Artifacts, entry, Num, Setting } from './SettingsParts.js';
@@ -133,14 +135,10 @@ function Fields({ draft, change, replace }: PartProps & { replace: (s: Settings)
 }
 
 export function SettingsAdmin() {
-  const [draft, setDraft] = useState<Settings | null>(null);
+  const { data: draft, setData: setDraft, error: loadError } = useApi<Settings>('/settings');
   const [saved, setSaved] = useState(false);
   const action = useAction();
-  useEffect(() => {
-    api<Settings>('/settings')
-      .then(setDraft)
-      .catch(() => undefined);
-  }, []);
+  if (loadError !== null) return <p role="alert">{loadError}</p>;
   if (draft === null) return null;
   const checked = SettingsSchema.safeParse(draft);
   const problem = checked.success ? null : (checked.error.issues[0]?.message ?? 'not valid');

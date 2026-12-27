@@ -30,6 +30,10 @@ as they are; this list is a finding aid, not a decision.
 - Mail relay: "Mail to a relay that is not loopback goes only encrypted, or not at all" (D209).
 - Production keys: "A production start refuses the committed development keys of apps/server/dev.env" (D209).
 - Release tag: "Version 1.3.0 is tagged only after the owner's test" (D209).
+- Repository docs: "Repository docs describe the current state and history stays in git" (D210).
+- Failing admin section: "A failing admin section shows an error text instead of an empty panel" (D210).
+- Old event logs: "No event logs older than 2026-11-22 exist outside the development machine; the shims for old logs go"
+  (D210).
 
 ## 2026-12-22, task SC-N87: fewer rules, smaller project
 
@@ -102,3 +106,7 @@ as they are; this list is a finding aid, not a decision.
 ## 2026-12-26
 
 - **D209 — Answers to the audit questions of 2026-12-25 (owner, 2026-12-26).** A failed write of the event log stops the server from taking changes instead of leaving a gap (server1-07). Mail to a relay that is not loopback goes only encrypted, or not at all (server2-12). A production start refuses the committed development keys of apps/server/dev.env (server1-12, docsroot-12). Not built: a cache for the chronicle and the open rounds (server2-14, server3-05); keeping expired registrations past a start (server2-01). Waiting: the legacy recovery-code hash goes with the kit's version that drops it (server1-15); the two second mechanisms go with the block plan (e2e2-01, packages-22). Version 1.3.0 is tagged only after the owner's test (docsroot-02).
+
+## 2026-12-27
+
+- **D210 — Owner's answers of 2026-12-27.** A failing admin section shows an error text instead of an empty panel (webscreens-10). CONCEPT.md is brought in line with today's game, facts only; repository docs describe the current state and history stays in git (docsroot-03). Cases has never run on a real server, so no event logs older than 2026-11-22 exist outside the development machine; the shims for old logs go (packages-10). The chronicle takes the result page's styling with the kit rebuild, one style everywhere (webscreens-06).

@@ -3,8 +3,6 @@
 Commands only (D181). Run from the repository root in Git Bash. Output of a long run goes to a file under the
 git-ignored `.local/logs/`; read only the failing part. What to run when: the kit HANDBOOK "How we check" and
 [CLAUDE.md](../CLAUDE.md). Whatever had to be searched for, guessed or retried goes in here, in the same commit.
-Older detail of the all-sizes, glide, flight-frame, lobby, fill and probe runs: `git log -p -- docs/HOW-TO-CHECK.md`
-before this change, and [archive/notes/](archive/notes/).
 
 ## Ports and folders
 

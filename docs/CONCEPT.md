@@ -85,8 +85,8 @@ SETUP → REGISTRATION → SEALED → LIVE → ENDED
 
 ### 3.4 Live (moderator)
 **The opening** (decided 2026-11-21): after "Start show" the stage shows the opening for everyone:
-the show's title, the number of cases and prizes, the artifact table, and the cases with their
-cases standing ready (no owner is shown). Only the direction holder sees **Begin**; until then no case can be selected.
+the show's title, the number of cases and prizes, the artifact table, and the cases, all standing
+ready (no owner is shown). Only the direction holder sees **Begin**; until then no case can be selected.
 
 The moderator opens cases one at a time, in any order. Only the moderator moves the show; no
 timer does (decided 2026-11-21). A case takes a click and three steps:
@@ -205,23 +205,18 @@ case itself is built in CSS 3D (§7, "The case").
   who does not hold the direction sees the take-over line there instead (§3.4).
 
 - **Stage** (decided 2026-12-05, D118, D119, D120; 2026-12-07, D125, design D5/D6; 2026-12-07, D126,
-  design F): on a PC the cases stand on a raised stage in two rows: the back row (round(N x 14/30) cases)
-  on a long curved bench along the back, the front row on the lower level in front of it, each row evenly
-  spaced along its arc. There are no tables on any size: a case stands over its shadow. One composition
-  serves every PC size, scaled to the arena's height H: the screen on the wall down to 0.26 H (up to
-  0.30 H where the back row leaves room), the bench's back edge at 0.415 H, the back row's feet at 0.44 H,
-  the front row's at 0.64 H, the lit front edge at 0.90 H, the rows 0.08 H lower at their ends; the back
-  row across 0.84 of the width, the front row across 0.90, its cases spread evenly over the whole span
-  whatever their number (D127). Where a back-row plate would reach a front-row case, the back row rises
-  and then the front row lowers, each by at most 0.03 H. Every case always has its place, whatever the
-  show's settings were when it was made. The PC stage does not scroll: neither the arena nor the page,
-  idle, with a case at the front, in a flight and on the way back, at every PC size as the owner sees it
-  (website mode with the chat dock and call place: 1920x950, 1280x720, 1024x600, 900x800). The size of
-  the cases is planned as if at least 30 stood on the stage, so a show of fewer cases never gets larger
-  ones; a case is at least 36 px wide. The front case is 1.7 times a row case and stands on the lit spot
-  at 0.72 H, with its label and its meaning under it, the meaning no larger than the label (D127); its
-  lid and risen artifact may reach into the
-  dimmed back row, its body and label never cover a case. While a case is open nothing moves but the
+  design F): on a PC the cases stand on a raised stage in two rows: a back row on a long curved bench along the back,
+  the front row on the lower level in front of it, each row evenly spaced along its arc. There are no tables on any
+  size: a case stands over its shadow. One composition serves every PC size, scaled to the arena's box: the screen on
+  the wall, the bench, the rows, the lit front edge and the plates all keep their place as fractions of the arena's
+  height and width, which live in `apps/web/src/stage/rowsShape.ts` and in D126 and D127, not here. Where a back-row
+  plate would reach a front-row case, the back row rises and then the front row lowers. Every case always has its
+  place, whatever the show's settings were when it was made. The PC stage does not scroll: neither the arena nor the
+  page, idle, with a case at the front, in a flight and on the way back, at every PC size as the owner sees it
+  (website mode with the chat dock and call place included). A show of few cases never gets larger cases than
+  the stage's plan allows, and a case has a least width. The front case is larger than a row case and stands on the lit
+  spot, with its label and its meaning under it, the meaning no larger than the label (D127); its lid and risen artifact
+  may reach into the dimmed back row, its body and label never cover a case. While a case is open nothing moves but the
   front row making room: the back row and the prize row stay; each front-row case moves away from the
   middle in its own order and returns after "Back to stage"; the move is one smooth glide of each case
   in the show's travel time (instant under reduced motion). Owner names stand on plates, each directly
@@ -250,9 +245,9 @@ case itself is built in CSS 3D (§7, "The case").
   the stage, one slim plaque per prize: a dot in the artifact's season colour, the prize's number, the
   artifact's name and its state, visible to everyone from sealing on; they replace the scoreboard. A
   plaque says "in play" until its case is found; it lights up when that case opens, then names the case,
-  and its owner once that case's Owner step has passed. On a PC up to 10 prizes stand in one line, never
-  scrolling sideways; more take a second line (at most two, one on a screen under 700 px high, the rest
-  scrolling down inside the row). A plaque narrower than its text shows the dot, the number and the short
+  and its owner once that case's Owner step has passed. On a PC the prizes stand in one line where they fit,
+  never scrolling sideways; more take a second line, and where the row scrolls down inside itself is set in
+  `apps/web/src/stage/rowsShape.ts` and D126. A plaque narrower than its text shows the dot, the number and the short
   state ("in play", "owner next" or the winner's name), its full name in its title. On a phone the row
   stays above the stage while the cases scroll down, every plaque is short, more prizes swipe sideways,
   and a tap shows the full name. The commitment stays at the row's end.
@@ -289,8 +284,8 @@ case itself is built in CSS 3D (§7, "The case").
   Fredoka, as Seasonal Party uses it.
 - **Colours** only from the kit's tokens; the season colours exactly as the website's.
 - **Light and dark** are both required and equal.
-- **Sound** (applause, drum-roll, cheers, countdown) comes last, after the owner has judged the
-  show to be fun; the prototype is silent (ecosystem rule).
+- **Sound** (the opening, the ticks of the cases, the drum-roll, the chime, the fanfare, applause) is off until
+  the viewer turns it on; its volume is a setting (§9).
 - **Fit to the screen** as in the start document §6: the stage screens (registration board, live
   stage, result) scale down evenly where there is no room, never up; **floor 14 px** text (decided
   2026-11-21); below the floor a named scroll area takes the rest. Normal pages (lobby, chronicle,
@@ -298,8 +293,8 @@ case itself is built in CSS 3D (§7, "The case").
   kit's chat bar. In website mode the call slot, in the kit's sizes, holds the website's one shared
   call and shows only while it is live (decided 2026-11-27); a result then offers "Back to the
   call". Standalone frames no call.
-- **Check sizes** (CC, light and dark): PC 1280×720, 1366×768, 1536×768, 1440×900, 1900×860,
-  1920×1080; phone 375×667, 360×780, 390×844, 430×932.
+- **Check sizes:** the owner's three windows, light and dark: 1280x630 and 1279x663 (both at 1.5 scale) and a phone
+  390x844 (CLAUDE.md, HOW-TO-CHECK.md).
 - **Tooltips** on every input and icon button.
 - The UI is English; dates uniform, each viewer in their own time zone.
 
@@ -319,15 +314,14 @@ case itself is built in CSS 3D (§7, "The case").
 Everything adjustable without touching code (ecosystem rule), each value with a description,
 min/max where technically needed and a warning on delicate values. Changes apply to new shows only.
 
-Proposed catalogue for the full build: default N and W; min/max N (the largest is 32, §3.1);
+Proposed catalogue for the full build: default N and W; min/max N (the largest is 36, §3.1);
 artifact names, images and order; the blank artifact's image; the
 blank artifact name; step animation durations; confetti on/off; whether registration shows the
 current claimants (default: yes, decided 2026-11-21); chronicle length; rank source (website /
 manual).
 
-**Prototype:** a simple development admin with N, W, prize labels, Quick Test seed, and bots to
-fill the cases, until the owner says the show is fun. Then the full foundation follows (accounts,
-admin with 2FA, host, lobby, website sign-in).
+The admin area has the setup (N, W, prize labels), the organiser's steps per show, the settings and, for an admin,
+the accounts (with 2FA in standalone mode). The Quick Test and the bots that fill cases exist in development only.
 
 ## 10. Two modes of operation
 
@@ -379,7 +373,7 @@ server, React 19 + Vite on the client, Vitest, Playwright (Chromium at merge, Fi
 ESLint, Prettier, lefthook. Layers as in Mini Games: `domain` (no I/O, no clock, no randomness except
 injected ports) ← `application` ← `apps/server`; the client renders, the server decides.
 
-- **Kit:** `@seasonal/kit` pinned to one tag (v0.4.1 at bootstrap on 2026-11-21, v0.22.0 since 2026-11-25): tokens,
+- **Kit:** `@seasonal/kit` pinned to one tag (the tag is in `package.json`): tokens,
   fonts, motion, theme, fit floors, `DockedScreen`, `BackLink`, `ThemeToggle`, website
   sign-in helpers, chat embed, call slot. A game switches kit version only on the owner's word.
   Nothing the kit has is rebuilt in the game.
@@ -401,16 +395,19 @@ injected ports) ← `application` ← `apps/server`; the client renders, the ser
 
 ## 12. Phases
 
-P0 Bootstrap, P1 Prototype, P2 Foundation and P3 Show polish are built; P4 Release (installer, four security reviews,
-version 1.0.0) is built and the first show on the server is next. The table of 2026-11-22:
+P0 Bootstrap, P1 Prototype, P2 Foundation, P3 Show polish and P4 Release (installer, four security reviews) are built.
+The current version is in `package.json`; its tag follows the owner's test (D209). Cases has not yet run on a real
+server (D210). The table of 2026-11-22:
 [archive/CONCEPT-phases.md](archive/CONCEPT-phases.md).
 
 ## 13. Deliberately not built
 
 No banker, no deal, no trading, no points, no player decisions during the show, no own chat, no
-sound before P3, no viewer polls before P3, no rankings, no payout of anything.
+viewer polls, no rankings, no payout of anything.
 
-## 14. Needs the owner's word (v1.1)
+## 14. Needs the owner's word
+
+Built as proposed, not yet confirmed:
 
 - Artifact names and order (§6): the owner's examples, in the proposed order.
 - Fredoka as the stage font (§7).

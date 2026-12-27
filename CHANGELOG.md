@@ -3,7 +3,9 @@
 What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/archive/CHANGELOG-1.3.md) (1.3.0, SC-N67),
 [docs/archive/CHANGELOG-1.2.md](docs/archive/CHANGELOG-1.2.md).
 
-## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D209; SC-N98 and SC-N99 merged in SC-N100)
+## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D210; SC-N98 and SC-N99 merged in SC-N100)
+
+- **Docs to today's state, duplicate code, small updates (SC-N102, D210):** a failing admin section shows an error text instead of an empty panel (one `useApi` hook for the admin and account screens). CONCEPT.md describes today's game; the repository docs tell the current state and history stays in git; the list of decision files is in DECISIONS.md only. The shims for event logs older than 2026-11-22 are gone. The browser tests share one set of helpers (windows, lid waits, ports, mail, sign-in, reveal, seal seam, the planner's own names); the server tests share one harness (secrets, cookies, post and get, local sign-in); the three type-only import cycles are gone (types moved to `arenaTypes.ts`, `rowsTypes.ts`, `localAccounts.ts`). Minor and patch updates: nodemailer 10.6.11, vite 8.4.5, @vitejs/plugin-react 6.4.0, knip 6.58.0, typescript-eslint 8.77.0, minimatch 11.0.22. Nothing else is visible.
 
 - **The owner's answers to the audit questions (SC-N100, D209):** a failed write of the event log breaks the store: the
   rows queued behind it are dropped, later changes are refused with a 503, `/readyz` is not ready; mail to a relay that

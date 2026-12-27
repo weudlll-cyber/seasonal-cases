@@ -28,15 +28,16 @@
  *                 (`stands`); ./rowsSearch.ts looks for the largest case that fits. Knows no
  *                 DOM: ./useArenaLayout.ts measures, ./StageSet.tsx draws the set.
  * Depends on:     ./spots.js (type), ./caseBox.js, ./frontBox.js (types), ./plates.js, ./rowsShape.js,
- *                 ./rowsRoom.js, ./rowsScreen.js, ./rowsShift.js, ./ownerTag.js (type)
+ *                 ./rowsRoom.js, ./rowsScreen.js, ./rowsTypes.js (types), ./rowsShift.js, ./ownerTag.js (type)
  */
 import type { Spot } from './spots.js';
 import { boxOf, CLOSED_HIGH, PICTURE_INSET, TOKEN_MOST, widestPlate, type Box } from './caseBox.js';
-import type { FrontParts, FrontShape } from './frontBox.js';
+import type { FrontShape } from './frontBox.js';
 import { PC_LEVELS, plateLevels } from './plateLevels.js';
 import { AT, footLine, rowCounts, shapeOf, spanOf, type StageShape } from './rowsShape.js';
 import { floorLeft, lidsOf, reachInto, undersOf } from './rowsRoom.js';
-import { backTop, screenLeast, screenRoom, type Limit, type ScreenStep } from './rowsScreen.js';
+import { backTop, screenLeast, screenRoom } from './rowsScreen.js';
+import type { Limit, RowsInput, ScreenStep } from './rowsTypes.js';
 import { frontOf, roomFor, tagOf, wholePlates, type FrontRow } from './rowsShift.js';
 import type { TagBox } from './ownerTag.js';
 
@@ -44,21 +45,6 @@ import type { TagBox } from './ownerTag.js';
 // of the arena's height (D126).
 const PITCH_SHARE = 0.78;
 const ROW_HIGH = 0.155;
-
-/** What the plan needs of the screen, px. */
-export interface RowsInput {
-  readonly width: number;
-  readonly height: number;
-  readonly fontPx: number;
-  readonly fit: number;
-  readonly ratio: number;
-  // The front case's text parts and the owner tag's box (./frontGhost.ts measures them).
-  readonly parts: FrontParts;
-  // How far the screen has yielded in this plan (D135, ./rowsSearch.ts tries them in turn); 'full' where absent.
-  readonly step?: ScreenStep;
-  // Levels more for a staggered row: the one re-plan where a plate found none free (./plateStand.ts).
-  readonly extra?: number;
-}
 
 const stepOf = (input: RowsInput): ScreenStep => input.step ?? 'full';
 
@@ -109,7 +95,11 @@ const pitch = (half: number, count: number): number =>
   count > 1 ? (2 * half) / (count - 1) : Number.POSITIVE_INFINITY;
 
 /** The largest picture width the template allows for `m` cases (D126). */
-export function mostFor(input: RowsInput, m: number, widest: number): number {
+export function mostFor(
+  input: Pick<RowsInput, 'width' | 'height'>,
+  m: number,
+  widest: number,
+): number {
   const counts = rowCounts(m);
   const byPitch =
     PITCH_SHARE *

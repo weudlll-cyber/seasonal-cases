@@ -22,6 +22,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { captureScreens, type SweepScreen } from '@seasonal/kit/testing';
 
 import {
+  advanceShow,
   boardCase,
   endEarly,
   openMenu,
@@ -29,7 +30,8 @@ import {
   quickTestSealing,
   quickTestShow,
   signInApi,
-  OWN_PAGE,
+  TO_LIVE,
+  LID_WAIT_MS,
 } from './helpers.js';
 import { gameAt, sayOnSharedCall, startSite, type WebsiteStandIn } from './standIn.js';
 
@@ -69,7 +71,7 @@ function stageAt(step: 'opening' | 'selected' | 'open' | 'owner'): (page: Page) 
     if (step === 'selected') return;
     await bar.getByRole('button', { name: 'Open' }).click();
     // The lid takes 1.6 s.
-    await page.waitForTimeout(1800);
+    await page.waitForTimeout(LID_WAIT_MS);
     if (step === 'open') return;
     await bar.getByRole('button', { name: 'Owner' }).click();
   };
@@ -79,9 +81,7 @@ function stageAt(step: 'opening' | 'selected' | 'open' | 'owner'): (page: Page) 
 async function endedShow(page: Page): Promise<string> {
   const id = await startShow(page);
   await page.getByRole('button', { name: 'Begin' }).click();
-  const bar = page.getByRole('navigation', { name: 'Direction' });
-  await bar.getByRole('button', { name: 'End show' }).click();
-  await bar.getByRole('button', { name: 'End now' }).click();
+  await endEarly(page);
   // The end arrives over the socket. Where the dev proxy drops the socket here (SC-N37: once under
   // load), the client reconnects and watches the show again (`lib/feed.ts`), which with socket.io's
   // backoff of up to 5 s per try takes longer than the default 10 s.
@@ -103,14 +103,8 @@ const ceremony = (site: WebsiteStandIn): SweepScreen => ({
     await openMenu(page);
     await page.getByRole('link', { name: 'Sign in' }).click();
     await expect(page.getByTestId('signed-in-as')).toBeAttached();
-    const api = `${game}api/shows`;
-    const data = { cases: 24, winners: 3, labels: [] };
-    const created = await page.request.post(api, { data, ...OWN_PAGE });
-    expect(created.ok()).toBe(true);
-    const { id } = (await created.json()) as { id: string };
-    for (const step of ['open', 'close', 'seal', 'start']) {
-      expect((await page.request.post(`${api}/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
-    }
+    const id = await openShow(page.request, 24, 3, game);
+    await advanceShow(page.request, id, TO_LIVE, game);
     await page.goto(`${game}show`);
     await page.getByRole('button', { name: 'Begin' }).click();
     await endEarly(page, 3);

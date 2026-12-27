@@ -5,17 +5,17 @@
  * Responsibility: one card per ended show, newest first: when it ended, its winners (prize,
  *                 artifact, owner with their player figure, D128, case) and its proof
  *                 (commitment, verified), with the way to its full result. Everything comes from the server's chronicle, which holds only ended
- *                 shows, so nothing here was ever hidden.
+ *                 shows, so nothing here was ever hidden. A failed read shows its sentence, not
+ *                 "No show has ended yet" (`useApi`, D210).
  * Depends on:     react, @sc/contracts (types), @sc/ui, ../lib/* (PlayerFigure among them),
  *                 ../stage/ArtifactEmblem.js
  */
 import { prizeName, winnerText, type ChronicleEntry } from '@sc/contracts';
 import { formatTime, shortCommitment } from '@sc/ui';
-import { useEffect, useState } from 'react';
 
-import { api } from '../lib/base.js';
 import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { Link } from '../lib/router.js';
+import { useApi } from '../lib/useApi.js';
 import { ArtifactEmblem } from '../stage/ArtifactEmblem.js';
 
 function Entry({ entry }: { entry: ChronicleEntry }) {
@@ -50,17 +50,11 @@ function Entry({ entry }: { entry: ChronicleEntry }) {
 }
 
 export function Chronicle() {
-  const [entries, setEntries] = useState<ChronicleEntry[] | null>(null);
-  useEffect(() => {
-    api<ChronicleEntry[]>('/chronicle')
-      .then(setEntries)
-      .catch(() => {
-        setEntries([]);
-      });
-  }, []);
+  const { data: entries, error } = useApi<ChronicleEntry[]>('/chronicle');
   return (
     <main className="page chronicle">
       <h1>Chronicle</h1>
+      {error !== null && <p role="alert">{error}</p>}
       {entries?.length === 0 && <p className="sk-panel">No show has ended yet.</p>}
       {(entries ?? []).map((e) => (
         <Entry key={e.id} entry={e} />

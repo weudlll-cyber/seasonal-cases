@@ -7,10 +7,11 @@
  *                 built folder) in place of the pinned kit (the four package.json files and a fresh install; only
  *                 with `--scratch`, as it rewrites them), installs the browser, then runs
  *                 `e2e/ownerScreens.spec.ts` (the project `screens`) on its own in-memory servers, whose ports
- *                 stand beside `--port` (`e2e/ports.ts`). It refuses a port that is taken. It uses no `.env` and no
+ *                 stand beside `--port` (`e2e/portScheme.ts`). It refuses a port that is taken. It uses no `.env` and no
  *                 database: the test server sets `DATABASE_URL` empty and keeps everything in memory. It builds
  *                 nothing the spec does not already do.
- * Depends on:     node:child_process, node:fs, node:net, node:path, node:url, ./reviewPicturesArgs.js
+ * Depends on:     node:child_process, node:fs, node:net, node:path, node:url, ../e2e/portScheme.ts,
+ *                 ./reviewPicturesArgs.js
  */
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -18,7 +19,8 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { portsOf, readReview, USAGE, type Review } from './reviewPicturesArgs.js';
+import { stackPorts } from '../e2e/portScheme.js';
+import { readReview, USAGE, type Review } from './reviewPicturesArgs.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const PACKAGES = [
@@ -102,10 +104,11 @@ if (typeof review === 'string') {
   console.error(`${review}\n${USAGE}`);
   process.exit(2);
 }
-for (const port of portsOf(review.port)) {
+const ports = Object.values(stackPorts(review.port));
+for (const port of ports) {
   if (!(await free(port))) {
     console.error(
-      `port ${String(port)} is in use: pick another --port (it needs ${portsOf(review.port).join(', ')})`,
+      `port ${String(port)} is in use: pick another --port (it needs ${ports.join(', ')})`,
     );
     process.exit(2);
   }

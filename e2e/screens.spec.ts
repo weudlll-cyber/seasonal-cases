@@ -36,14 +36,17 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { axeFinder, setTheme, sweep, type SweepScreen } from '@seasonal/kit/testing';
 
 import {
+  advanceShow,
   boardCase,
-  deleteMailTo,
   openShow,
   quickTestSealing,
   quickTestShow,
   signInApi,
+  TO_LIVE,
   OWN_PAGE,
+  LID_WAIT_MS,
 } from './helpers.js';
+import { deleteMailTo } from './mail.js';
 import { ownFindings } from './measure.js';
 import { KNOWN, START_SCROLLS } from './sweepKnown.js';
 import { CHECKS, EDGES, ONLY, RESULT_FLOORS } from './sweepSettings.js';
@@ -287,7 +290,7 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
   await bar.getByRole('button', { name: 'Open' }).click();
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'open');
   // The lid takes 1.6 s; the picture shows the case opened.
-  await page.waitForTimeout(1800);
+  await page.waitForTimeout(LID_WAIT_MS);
   await shoot(page, 'open');
   await walk(page, 'open', onStage(page.locator('.stage-screen[data-step="open"]')));
   await bar.getByRole('button', { name: 'Owner' }).click();
@@ -330,9 +333,7 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
 
   // The ceremony of a real show nobody claimed a case in: every prize "not won" (D34).
   const empty = await openShow(page.request, 6, 3);
-  for (const step of ['close', 'seal', 'start']) {
-    expect((await page.request.post(`/api/shows/${empty}/${step}`, OWN_PAGE)).ok()).toBe(true);
-  }
+  await advanceShow(page.request, empty, TO_LIVE);
   // The page's clock is held, so the ceremony stays on its first prize (one every 2.5 s) for all
   // fourteen pictures; without it the run outlasts the ceremony.
   await page.clock.install();

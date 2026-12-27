@@ -11,7 +11,8 @@
  *                 ./useArenaLayout.ts measures the arena and sets the strip.
  * Depends on:     ./rowsPlan.js (types), ./rowsScreen.js, ./rowsSearch.js
  */
-import type { RowsInput, RowsPlan } from './rowsPlan.js';
+import type { RowsPlan } from './rowsPlan.js';
+import type { RowsInput } from './rowsTypes.js';
 import { screenIsFull } from './rowsScreen.js';
 import { planRows } from './rowsSearch.js';
 

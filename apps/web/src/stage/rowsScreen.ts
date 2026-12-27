@@ -6,21 +6,12 @@
  * Responsibility: pure. The screen is shown at least at half its full height (`SCREEN_FLOOR`) or not at all;
  *                 its full height is the template's room, from 0.045 to 0.30 of the arena (`screenFull`,
  *                 ./rowsShape.ts). Knows no DOM.
- * Depends on:     ./spots.js (types), ./caseBox.js, ./rowsShape.js, ./rowsPlan.js (types)
+ * Depends on:     ./spots.js (types), ./caseBox.js, ./rowsShape.js, ./rowsTypes.js (types)
  */
 import type { Spot } from './spots.js';
 import { footOf, LID_HALF, type Box } from './caseBox.js';
 import { AT, SCREEN_FLOOR, screenFull, screenHalf, type StageShape } from './rowsShape.js';
-import type { RowsInput } from './rowsPlan.js';
-
-/** How the studio screen stands (D135): `full` as in the template (bottom 0.26 H least, 0.30 H most), `lower`
- * down to half its full height (D143), `out` not drawn (the wall, lights and side walls stay). */
-export type ScreenStep = 'full' | 'lower' | 'out';
-
-/** Why the cases are the size they are (D133, D135): `rule` the template's rule with the screen as in the
- * template; `screen-lower` and `screen-out` the rule kept by the screen yielding; `plates` the cases below the
- * rule after the screen left (the plates, ajar lids and front case need more room than the rule leaves). */
-export type Limit = 'rule' | 'screen-lower' | 'screen-out' | 'plates';
+import type { RowsInput, ScreenStep } from './rowsTypes.js';
 
 // The screen keeps this far (px) over the back row's opened lids.
 const SCREEN_GAP = 4;

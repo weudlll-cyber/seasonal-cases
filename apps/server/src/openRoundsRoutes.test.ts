@@ -7,7 +7,7 @@
 import type { OpenRoundsPage } from '@seasonal/kit/server';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { startHarness, type Harness } from './testing/harness.js';
+import { startHarness, WEBSITE_ENV, type Harness } from './testing/harness.js';
 
 let harness: Harness | undefined;
 afterEach(async () => {
@@ -50,12 +50,7 @@ describe('the open rounds', () => {
   });
 
   it('send the website visitor to the game under the website', async () => {
-    const h = await startHarness(false, {
-      SC_MODE: 'website',
-      SC_PROXY_SECRET: 'proxy-secret-of-the-test',
-      SC_WEBSITE_ORIGIN: 'https://site.example',
-      SC_TRUSTED_PROXIES: '127.0.0.1',
-    });
+    const h = await startHarness(false, WEBSITE_ENV);
     harness = h;
     const { shows } = h.server;
     const made = shows.createShow(
