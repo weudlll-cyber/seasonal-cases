@@ -49,7 +49,7 @@ test('the start screen with 30 cases and a full board does not scroll as a page 
       'data-sk-fit',
       'fit',
     );
-    // The page scrolls as a whole only where the card is at the kit's floor and the lobby keeps its room (SC-N53, D141).
+    // The page scrolls as a whole only where the card is at the kit's floor and the lobby keeps its room (SC-N53, D211).
     await expect
       .poll(async () => ((await dockedOverflow(page)) <= 1 ? 'fits' : await cardMark(page)), {
         message: `${at}: the start screen scrolls as a page`,
@@ -57,7 +57,7 @@ test('the start screen with 30 cases and a full board does not scroll as a page 
       .toMatch(/^(fits|scroll)$/);
   }
   // Live, with no board: the card (name, state, link, facts) has no inner scroll at any desktop window (SC-N51): it
-  // is whole in its box, or, at the kit's floor, as high as its words and the page scrolls (SC-N53, D141).
+  // is whole in its box, or, at the kit's floor, as high as its words and the page scrolls (SC-N53, D211).
   await advanceShow(page.request, id, TO_LIVE);
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Go to the stage' })).toBeVisible();

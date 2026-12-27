@@ -194,7 +194,7 @@ pnpm exec vitest run apps/server/src/websiteRoutes.test.ts --reporter=dot
 | Front case on a phone         | with the window        | 96 px wide (`frontBox.ts` `FRONT_LEAST`)                         |
 | Owner plates                  | width, up to 3 levels  | ten characters (D133)                                            |
 | Case number                   | with the case          | the kit's text floor, at most the display size (`case.css`)      |
-| "All shows" on the start page | gives way to the card  | two rows and the "More below" line (D141)                        |
+| "All shows" on the start page | gives way to the card  | three rows, the rest scrolls in its box (D211)                   |
 | Owner tag's medal             | with its name plate    | the plate's two lines, above the case number's title size (D156) |
 | Prize plaques                 | share the row          | at most 24 rem each; number and artifact name whole (D155)       |
 | Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                     |
