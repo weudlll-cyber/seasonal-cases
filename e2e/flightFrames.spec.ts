@@ -17,12 +17,13 @@
  *                 by name (the first when unset), as in ./glide.spec.ts.
  * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./windows.ts. Runs only as the project `screens`.
  */
+import { OWNER_WINDOWS } from './ownerWindows.js';
 import { writeFileSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
 import { beginQuickTest, direct, pressInPage } from './helpers.js';
-import { listFromEnv, OWNER_WINDOWS, setWindow, windowsFromEnv } from './windows.js';
+import { listFromEnv, setWindow, windowsFromEnv } from './windows.js';
 
 const OUT = process.env['SK_FRAMES_OUT'] ?? '';
 const CASES = (

@@ -35,14 +35,8 @@ import { setTheme } from '@seasonal/kit/testing';
 
 import { advanceShow, direct, openShow, OWN_PAGE, TO_LIVE } from './helpers.js';
 import { stageFindings, type Findings } from './stageGeometry.js';
-import {
-  fitsOnDesktop,
-  listFromEnv,
-  setWindow,
-  viewOf,
-  windowsFromEnv,
-  type GameWindow,
-} from './windows.js';
+import type { GameWindow } from './ownerWindows.js';
+import { fitsOnDesktop, listFromEnv, setWindow, viewOf, windowsFromEnv } from './windows.js';
 import { planSettled, readSet } from './stageReads.js';
 import { gameAt, startSite, type WebsiteStandIn } from './standIn.js';
 import { OWNER_FIRST, OWNERS } from './stubShared.js';

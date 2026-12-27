@@ -13,9 +13,12 @@
  *                 width and client width.
  *                 `SK_WINDOW` (a comma list of window names) takes only those: the small test (D174). The
  *                 server's build badge (`/healthz`) is written to `badge.json` in `SK_SHOTS` (K178).
- * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./ports.ts, ./windows.ts, apps/server/src/demoShow.ts
+ * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./ownerScreenNames.ts, ./ownerWindows.ts, ./ports.ts,
+ *                 ./windows.ts, apps/server/src/demoShow.ts
  *                 (its names). Runs only as the project `screens`.
  */
+import { OWNER_SCREENS, type OwnerScreen } from './ownerScreenNames.js';
+import { OWNER_WINDOWS } from './ownerWindows.js';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
@@ -32,7 +35,7 @@ import {
   actorPage,
 } from './helpers.js';
 import { E2E_PORTS } from './ports.js';
-import { listFromEnv, OWNER_WINDOWS, setWindow, windowsFromEnv, settle } from './windows.js';
+import { listFromEnv, setWindow, windowsFromEnv, settle } from './windows.js';
 
 const OUT = process.env['SK_SHOTS'] ?? '';
 // The show's size: the demo show's 30 cases, or fewer with `SK_COUNT` (at most the demo's 30).
@@ -40,9 +43,15 @@ const CASES = Math.min(Number(process.env['SK_COUNT'] ?? DEMO_CASES), DEMO_CASES
 const WANTED = listFromEnv('SK_SCREENS');
 const SIZES = windowsFromEnv('SK_WINDOW', OWNER_WINDOWS);
 
-const wanted = (screen: string): boolean => WANTED.length === 0 || WANTED.includes(screen);
+// The names the run has come to; the test ends by checking it came to every one of OWNER_SCREENS.
+const taken = new Set<OwnerScreen>();
 
-async function shoot(page: Page, screen: string): Promise<void> {
+const wanted = (screen: OwnerScreen): boolean => {
+  taken.add(screen);
+  return WANTED.length === 0 || WANTED.includes(screen);
+};
+
+async function shoot(page: Page, screen: OwnerScreen): Promise<void> {
   if (!wanted(screen)) return;
   // The pointer of the last click would draw its hover ring on whatever lies under it in another window.
   await page.mouse.move(0, 0);
@@ -104,7 +113,7 @@ async function fill(browser: Browser, show: string): Promise<Page> {
 }
 
 /** A page while the current show is still asked for. */
-async function loading(page: Page, path: string, screen: string): Promise<void> {
+async function loading(page: Page, path: string, screen: OwnerScreen): Promise<void> {
   if (!wanted(screen)) return;
   let release = (): void => undefined;
   const held = new Promise<void>((done) => (release = done));
@@ -176,4 +185,7 @@ test('the owner windows', async ({ browser }) => {
   // A page of its own: the loading picture leaves the player's stage open.
   await loading(await actor(browser, DEMO_PLAYER_NAME), '/show', 'stage-loading');
   await ended(organiser, player, guest, show);
+  expect([...taken].sort(), 'the list in ./ownerScreenNames.ts is the pictures taken').toEqual(
+    [...OWNER_SCREENS].sort(),
+  );
 });

@@ -5,40 +5,21 @@
  * Responsibility: reads `--kit`, `--screens`, `--out`, `--port`, `--windows`, `--count`, `--seed`, `--scratch`
  *                 and says what is wrong with them in one sentence (an unknown screen or window, a count the
  *                 demo show has not, a kit that is not there, a port that is not a number), or returns the
- *                 plain values the runner (./reviewPictures.ts) uses. `SCREENS` is the list of names
- *                 `e2e/ownerScreens.spec.ts` writes (a test holds the two together) and `WINDOW_NAMES` the owner's
- *                 three windows (`e2e/windows.ts`). The ports the run needs stand at fixed distances from
- *                 `--port` (`e2e/ports.ts`; the same numbers here, so the runner can see that they are free).
- * Depends on:     node:fs, node:path, node:util
+ *                 plain values the runner (./reviewPictures.ts) uses. The screens are the names in
+ *                 `e2e/ownerScreenNames.ts`, the windows the owner's three (`e2e/ownerWindows.ts`) and the port's
+ *                 range the e2e scheme's (`e2e/portScheme.ts`): the lists the spec itself is typed with.
+ * Depends on:     node:fs, node:path, node:util, ../e2e/ownerScreenNames.ts, ../e2e/ownerWindows.ts,
+ *                 ../e2e/portScheme.ts
  */
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-/** The names the owner-screens spec writes, in the order it takes them. */
-export const SCREENS = [
-  'registration-guest',
-  'registration-organiser',
-  'registration-player',
-  'start-loading',
-  'start-live',
-  'stage-player',
-  'stage-viewer',
-  'stage-organiser',
-  'opened-player',
-  'owner-player',
-  'owner-organiser',
-  'owner-viewer',
-  'stage-loading',
-  'ceremony-end',
-  'result',
-  'result-organiser',
-  'result-viewer',
-  'start-ended',
-] as const;
+import { OWNER_SCREENS } from '../e2e/ownerScreenNames.js';
+import { OWNER_WINDOWS } from '../e2e/ownerWindows.js';
+import { isStackPort, PORT_LEAST, PORT_MOST } from '../e2e/portScheme.js';
 
-/** The owner's three windows: the two laptops at Windows' 150 % and a phone. */
-export const WINDOW_NAMES = ['1280x630@1.5', '1279x663@1.5', '390x844'] as const;
+const WINDOW_NAMES = OWNER_WINDOWS.map((w) => w.name);
 
 /** The demo show's sizes the fixed seeds stand for: sc-n32-30 (30), sc-n40-24 (24), sc-n1-01 (12). */
 export const COUNTS = [12, 24, 30] as const;
@@ -76,7 +57,8 @@ const parse = (argv: readonly string[]) =>
     strict: true,
   });
 
-const screensOf = (v: Values): string[] => (v.screens === 'all' ? [...SCREENS] : list(v.screens));
+const screensOf = (v: Values): string[] =>
+  v.screens === 'all' ? [...OWNER_SCREENS] : list(v.screens);
 const windowsOf = (v: Values): string[] =>
   v.windows === undefined ? [...WINDOW_NAMES] : list(v.windows);
 const known = (all: readonly (string | number)[], one: string | number): boolean =>
@@ -84,11 +66,11 @@ const known = (all: readonly (string | number)[], one: string | number): boolean
 
 /** What is wrong with the names (screens, windows, count), in one sentence, or null. */
 function names(v: Values, screens: string[], windows: string[]): string | null {
-  const unknown = screens.find((s) => !known(SCREENS, s));
+  const unknown = screens.find((s) => !known(OWNER_SCREENS, s));
   const odd = windows.find((w) => !known(WINDOW_NAMES, w));
   if (screens.length === 0) return '--screens needs names (or "all")';
   if (unknown !== undefined)
-    return `unknown screen "${unknown}"; the names are ${SCREENS.join(', ')}`;
+    return `unknown screen "${unknown}"; the names are ${OWNER_SCREENS.join(', ')}`;
   if (windows.length === 0 || odd !== undefined) {
     return `unknown window "${odd ?? ''}"; the windows are ${WINDOW_NAMES.join(', ')}`;
   }
@@ -99,8 +81,8 @@ function names(v: Values, screens: string[], windows: string[]): string | null {
 /** What is wrong with the folder, the port or the kit, in one sentence, or null. */
 function places(v: Values, port: number): string | null {
   if (v.out === undefined || v.out === '') return '--out needs a folder for the pictures';
-  if (!Number.isInteger(port) || port < 2000 || port > 60_000) {
-    return '--port needs a whole number from 2000 to 60000 that is free (its neighbours are used too)';
+  if (!isStackPort(port)) {
+    return `--port needs a whole number from ${String(PORT_LEAST)} to ${String(PORT_MOST)} that is free (its neighbours are used too)`;
   }
   if (v.kit === undefined) return null;
   if (!existsSync(v.kit)) return `the kit "${v.kit}" is not there`;
@@ -129,11 +111,3 @@ export function readReview(argv: readonly string[]): Review | string {
     seed: values.seed ?? null,
   };
 }
-
-/** The four ports a run uses, from `--port` (the distances of `e2e/ports.ts`). */
-export const portsOf = (port: number): readonly number[] => [
-  port,
-  port - 1500,
-  port - 1490,
-  port + 5,
-];

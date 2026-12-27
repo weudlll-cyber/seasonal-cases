@@ -14,34 +14,12 @@
  *                 height and back) and `settle` is the one wait after a change before a page is read.
  *                 `listFromEnv` and `windowsFromEnv` read the comma lists with which a local run narrows
  *                 itself (every spec names its own variable).
- * Depends on:     @playwright/test (types), @seasonal/kit/testing
+ * Depends on:     @playwright/test (types), @seasonal/kit/testing, ./ownerWindows.ts (the shape and the owner's windows)
  */
 import type { Page } from '@playwright/test';
 import { SWEEP_SIZES } from '@seasonal/kit/testing';
 
-export interface GameWindow {
-  readonly width: number;
-  readonly height: number;
-  // The device pixel ratio the window is seen at (Windows' display scale: 1.5 = 150 %).
-  readonly scale: number;
-  // The name a picture and a finding carry: "1280x720", or "1280x630@1.5" where the ratio is not 1.
-  readonly name: string;
-}
-
-const named = (width: number, height: number, scale: number): GameWindow => ({
-  width,
-  height,
-  scale,
-  name: `${String(width)}x${String(height)}${scale === 1 ? '' : `@${String(scale)}`}`,
-});
-
-// The owner's two 150 % windows (D137, owner decision of 2026-12-10): they run only in the nightly sweep
-// (`.github/workflows/browsers.yml`, job `windows-150`) and in the one full sweep at the end of a large rebuild or
-// an adoption, never on a push or a pull request. The kit's fit proof covers the sizes between them.
-const WINDOWS_150: readonly GameWindow[] = [named(1280, 630, 1.5), named(1279, 663, 1.5)];
-
-/** The owner's three windows (D160): the small and the larger test of the working routine. */
-export const OWNER_WINDOWS: readonly GameWindow[] = [...WINDOWS_150, named(390, 844, 1)];
+import { named, WINDOWS_150, type GameWindow } from './ownerWindows.js';
 
 /** The windows of a run: the kit's check sizes and 1920x1200; `SK_WINDOWS_150=1` adds the two 150 % windows,
  * `SK_WINDOWS_COMPARE=1` the same two sizes at a ratio of 1. */

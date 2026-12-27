@@ -18,13 +18,14 @@
  * Depends on:     @playwright/test, node:fs, node:os, ./helpers.ts, ./windows.ts. Runs only as the project
  *                 `screens`.
  */
+import { OWNER_WINDOWS } from './ownerWindows.js';
 import { writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 
 import { expect, test, type Page } from '@playwright/test';
 
 import { beginQuickTest, direct, phonePanel, pressInPage } from './helpers.js';
-import { listFromEnv, OWNER_WINDOWS, setWindow, windowsFromEnv } from './windows.js';
+import { listFromEnv, setWindow, windowsFromEnv } from './windows.js';
 
 const OUT = process.env['SK_GLIDE_OUT'] ?? '';
 // A browser trace of the flights (Chromium's timeline), for finding what a long frame waits for.

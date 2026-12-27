@@ -18,7 +18,8 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 
 import { direct, quickTestShow, signInApi } from './helpers.js';
 import { planSettled } from './stageReads.js';
-import { setWindow, type GameWindow } from './windows.js';
+import type { GameWindow } from './ownerWindows.js';
+import { setWindow } from './windows.js';
 
 const OUT = process.env['SK_FILL_OUT'] ?? '';
 
