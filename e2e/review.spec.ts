@@ -30,6 +30,7 @@ import {
   LID_WAIT_MS,
   actorPage,
 } from './helpers.js';
+import { revealCase } from './stageSteps.js';
 import { scrollingBoxes, scrollMoreBoxes } from './scrollingBoxes.js';
 import { setRootFont, setWindow, windowsFromEnv } from './windows.js';
 
@@ -89,13 +90,6 @@ async function scene(name: string, run: () => Promise<void>): Promise<void> {
       `${name}: ${error instanceof Error ? (error.message.split('\n')[0] ?? '') : String(error)}\n`,
     );
   }
-}
-
-/** Selects a case, opens it, shows its owner and goes back (`last`: stops at the opened case). */
-async function reveal(page: Page, n: number): Promise<void> {
-  await page.locator(`.case-token[data-case="${String(n)}"] .case-body`).click();
-  await direct(page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
-  await expect(page.locator('.centre .centre-meaning')).toBeVisible();
 }
 
 // A control that is not there fails the scene in 20 s, not the whole run in half an hour.
@@ -229,7 +223,7 @@ test('the look-through', async ({ page, browser }) => {
     });
   });
   await scene('stage own case', async () => {
-    await reveal(org.page, 7);
+    await revealCase(org.page, 7, { to: 'open' });
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
     await expect(org.page.locator('.owner-badge')).toBeVisible();
     await shoot(pl.page, { screen: 'stage', role: 'player', state: 'own-case-owner' });
@@ -320,7 +314,7 @@ test('the look-through', async ({ page, browser }) => {
     await org.page.getByRole('button', { name: 'Players' }).click();
     await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'players-panel-empty' });
     await org.page.keyboard.press('Escape');
-    await reveal(org.page, 1);
+    await revealCase(org.page, 1, { to: 'open' });
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
     await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'last-case' });

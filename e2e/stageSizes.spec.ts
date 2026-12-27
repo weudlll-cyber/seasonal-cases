@@ -38,6 +38,7 @@ import { stageFindings, type Findings } from './stageGeometry.js';
 import type { GameWindow } from './ownerWindows.js';
 import { fitsOnDesktop, listFromEnv, setWindow, viewOf, windowsFromEnv } from './windows.js';
 import { planSettled, readSet } from './stageReads.js';
+import { revealCase } from './stageSteps.js';
 import { gameAt, startSite, type WebsiteStandIn } from './standIn.js';
 import { OWNER_FIRST, OWNERS } from './stubShared.js';
 
@@ -144,21 +145,7 @@ async function readyShow(show: (typeof SHOWS)[number]): Promise<void> {
   await setWindow(organiser, WORK);
   await organiser.goto(`${GAME}show`);
   await organiser.getByRole('button', { name: 'Begin' }).click();
-  for (const n of show.open) await reveal(n);
-}
-
-/** Selects a case and opens it; with `back` it goes on to its owner and back to the stage. */
-async function reveal(n: number, back = true): Promise<void> {
-  const page = organiser;
-  await page.locator(`.case-token[data-case="${String(n)}"] .case-body`).click();
-  await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'selected');
-  await direct(page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
-  await expect(page.locator('.centre .centre-meaning')).toBeVisible();
-  await direct(page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
-  await expect(page.locator('.owner-badge')).toBeVisible();
-  if (!back) return;
-  await direct(page, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
-  await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');
+  for (const n of show.open) await revealCase(organiser, n);
 }
 
 /** Ends the show, asking or not (a prize may still be hidden). */
@@ -260,7 +247,7 @@ test('every size, 12, 24 and 30 cases: nothing over another case or plate', asyn
     await lookAll(show.cases, 'idle');
     await setWindow(organiser, WORK);
     await settled(organiser);
-    await reveal(show.front, false);
+    await revealCase(organiser, show.front, { to: 'owner' });
     await lookAll(show.cases, 'opened');
     await endShow();
   }
