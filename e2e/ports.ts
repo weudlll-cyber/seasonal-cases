@@ -24,7 +24,8 @@ export const E2E_PORTS = {
   websiteClient: CLIENT + 5,
 } as const;
 
-// The services beside the stack, on the ports `ops/compose.dev.yml` and CI's service containers publish: they
-// do not move with the client's number. `mailpit` is Mailpit's API (journey 5 and the account journeys read the
-// mail there).
-export const E2E_SERVICES = { mailpit: 8570 } as const;
+// The services beside the stack: they do not move with the client's number. `mailpit` is Mailpit's API (journey 5
+// and the account journeys read the mail there) and `smtp` where the server sends to it, both as
+// `ops/compose.dev.yml` and CI's service containers publish them; `chat` is the origin of the kit's stand-in
+// website (`apps/web/devSite.ts`, `SITE_PORT`), which the e2e client starts for the docked chat and call.
+export const E2E_SERVICES = { mailpit: 8570, smtp: 1170, chat: 5380 } as const;

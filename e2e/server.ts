@@ -1,13 +1,13 @@
 /**
  * @file   e2e/server.ts
- * @brief  The browser tests' own server: a clean data folder, then the real server on 3980 (`SK_E2E_PORT`, ./ports.ts).
+ * @brief  The browser tests' own server: a clean data folder, then the real server on the e2e server port (./ports.ts).
  *
  * Responsibility: delete `.local/e2e/` (the previous run's event logs), then start the server
- *                 in development mode on 127.0.0.1:3980 with its logs under `.local/e2e/data`.
+ *                 in development mode on 127.0.0.1 at that port with its logs under `.local/e2e/data`.
  *                 It has no database: accounts live in memory. A running `pnpm dev` (3970) and
  *                 its database are neither used nor touched. Mail goes
- *                 to Mailpit (SMTP 127.0.0.1:1170, ops/compose.dev.yml; CI's service), whose
- *                 links open the e2e client (5480); journey 5 reads it there. A standalone admin
+ *                 to Mailpit (the SMTP port of `E2E_SERVICES`; ops/compose.dev.yml, CI's service), whose
+ *                 links open the e2e client; journey 5 reads it there. A standalone admin
  *                 per browser project (./rootAdmin.ts) is seeded for journey 6. The demo show is
  *                 sealed from the played match's seed (./playSeed.ts). `SC_SEAL_SEED` seals every show from one
  *                 seed (the review pictures' fixed hard states).
@@ -25,7 +25,7 @@ import {
   RANDOM,
 } from '../apps/server/src/index.js';
 import { PLAY_SEED } from './playSeed.js';
-import { E2E_PORTS } from './ports.js';
+import { E2E_PORTS, E2E_SERVICES } from './ports.js';
 import { ROOT_PROJECTS, rootFor } from './rootAdmin.js';
 
 const E2E_DIR = fileURLToPath(new URL('../.local/e2e/', import.meta.url));
@@ -41,11 +41,11 @@ const config = configFrom({
   SC_PORT: String(SERVER_PORT),
   SC_DATA_DIR: `${E2E_DIR}data`,
   SC_SMTP_HOST: '127.0.0.1',
-  SC_SMTP_PORT: '1170',
+  SC_SMTP_PORT: String(E2E_SERVICES.smtp),
   SC_PUBLIC_ORIGIN: `http://127.0.0.1:${String(E2E_PORTS.client)}`,
   // The docked chat and call place as production has them (D121): the e2e client starts the kit's
   // stand-in website on this origin, so what a test measures has the dock's height.
-  SC_CHAT_ORIGIN: 'http://localhost:5380',
+  SC_CHAT_ORIGIN: `http://localhost:${String(E2E_SERVICES.chat)}`,
 });
 // The standalone admins of journey 6, one per browser project, as `pnpm sc admin promote` would
 // make them; they live in this server's memory and end with it.
