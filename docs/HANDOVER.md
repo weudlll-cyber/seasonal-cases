@@ -12,16 +12,10 @@ lists "What holds today").
 
 ## Where things stand
 
-- Everything is on `master` (D183), version 1.3.0, kit v0.67.6 (`pnpm kit:check`). The server changes only when the
-  owner runs his update. The version 1.3.0 is tagged only after the owner's test (D209).
-- **Hold until the kit's list and fit rebuild is released (D205):** Cases changes only red CI, security and dependency
-  updates, and real game faults. No layout work on signs, fades, "More below" or pinned copies; no picture runs on the
-  old state; no new work on Cases' own account code (the kit's accounts module replaces it after the owner's test).
+- `master` is version 1.3.0 on kit v0.67.6. The branch `chore/kit-0.68.0` (draft PR #61, never merged by a task) adopts kit 0.68.0 at commit 03d0805, **not yet tagged**: Cases is pinned to that commit; after the kit is tagged a small follow-up re-pins to tag v0.68.0 (Renovate's pattern takes tags only). The server changes only when the owner runs his update. The version 1.3.0 is tagged only after the owner's test (D209).
+- **On the adoption branch:** the kit's musts are taken (`recoveryHash`, `rateLimitKey` null, 10 s default timeout, `useLeastRows(3)` on the start page, D211, `--sk-list-ground` on the lobby panel); the workarounds for signs, fades and pinned copies are gone; the start card's three layout rules stay in `shell.css` until the kit's fit takes the card's floor (BACKLOG 168). The review helper counts the game bar's rows from its items' positions. Journey 7 passes on the three phone projects.
+- **Kit findings from the adoption (for the kit, nothing is built around them):** the kit exports `ROOT_FONT_EVENT` (src/refit.ts:37) from no entry, so `e2e/windows.ts` keeps its own event name; the probe counts a text sliding in at opacity above 0 as cut (src/testing/probeBase.ts:117-118, probeRules.ts:57-68 and :96-107; the owner plaque entering at 390x844).
 - **The plan:** "Umbau-Plan für Kit, Webseite und Spiele", <https://claude.ai/artifact/RqiEhKs4HYp6MNzcaz4gNt>.
-- **When the kit releases the rebuild, Cases:** adopts it (pins only, D180); removes its own workarounds for the sign and
-  the pinned copy; replaces the review helper's use of `data-sk-scrolls`; sets `--sk-list-ground` where a list sits on a
-  picture or gradient; runs journey 7 again (BACKLOG 160); then does one final picture run in game mode and website
-  mode.
 - Open items: [BACKLOG.md](BACKLOG.md). The full audit (`docs/audit/SIMPLER-2026-12-25.md`) is on the branch
   `audit/simpler-2026-12-25`, not merged; the owner's answers to it are D209 and D210.
 
