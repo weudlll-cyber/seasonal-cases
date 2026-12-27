@@ -14,7 +14,16 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, endEarly, openShow, quickTestSealing, signIn, OWN_PAGE } from './helpers.js';
+import {
+  advanceShow,
+  direct,
+  endEarly,
+  openShow,
+  quickTestSealing,
+  signIn,
+  TO_LIVE,
+  actorPage,
+} from './helpers.js';
 
 const SEED = 'sc-n1-01';
 const STEPS = ['Open', 'Owner', 'Back to stage'] as const;
@@ -112,8 +121,7 @@ test('journey 1: Quick Test, four cases through the three steps, hand-over, veri
   );
 
   // A second organiser watches the stage in a second context; the direction goes to him.
-  const other = await browser.newContext();
-  const noah = await other.newPage();
+  const { context: other, page: noah } = await actorPage(browser);
   await signIn(noah, 'Noah', 'organiser');
   await noah.goto('/show');
   await expect(noah.locator('.stage-screen')).toBeVisible();
@@ -152,9 +160,7 @@ test('journey 1: Quick Test, four cases through the three steps, hand-over, veri
  */
 async function unclaimedShow(page: Page): Promise<void> {
   const id = await openShow(page.request, 2, 1);
-  for (const step of ['close', 'seal', 'start']) {
-    expect((await page.request.post(`/api/shows/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
-  }
+  await advanceShow(page.request, id, TO_LIVE);
   await page.goto('/show');
   await page.getByRole('button', { name: 'Begin' }).click();
   // Nothing says it is unclaimed before its Owner step (D103).
