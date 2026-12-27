@@ -20,14 +20,14 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 import { probe } from '@seasonal/kit/testing';
 
 import { direct, endEarly, openShow, quickTestShow, signInApi, OWN_PAGE } from './helpers.js';
-import { setRootFont, setWindow, WINDOWS } from './windows.js';
+import { listFromEnv, setRootFont, setWindow, WINDOWS } from './windows.js';
 
 const OUT = process.env['SK_PROBE_OUT'] ?? '';
 // The kit's check sizes; `SK_PROBE_ONLY` (window names, comma list, with `SK_WINDOWS_COMPARE=1` for 1280x630 and
 // 1279x663) narrows or changes them.
-const ONLY = (process.env['SK_PROBE_ONLY'] ?? '').split(',').filter((v) => v !== '');
+const ONLY = listFromEnv('SK_PROBE_ONLY');
 // `SK_PROBE_SCREENS` (screen names as the table writes them, comma list) walks only those screens: a re-check of one.
-const SCREENS = (process.env['SK_PROBE_SCREENS'] ?? '').split(',').filter((v) => v !== '');
+const SCREENS = listFromEnv('SK_PROBE_SCREENS');
 const SIZES = WINDOWS.filter((w) =>
   ONLY.length === 0 ? w.name !== '1920x1200' : ONLY.includes(w.name),
 );

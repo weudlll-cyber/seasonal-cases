@@ -32,15 +32,13 @@ import {
   type Role,
 } from './helpers.js';
 import { E2E_PORTS } from './ports.js';
-import { OWNER_WINDOWS, setWindow } from './windows.js';
+import { listFromEnv, OWNER_WINDOWS, setWindow, windowsFromEnv } from './windows.js';
 
 const OUT = process.env['SK_SHOTS'] ?? '';
 // The show's size: the demo show's 30 cases, or fewer with `SK_COUNT` (at most the demo's 30).
 const CASES = Math.min(Number(process.env['SK_COUNT'] ?? DEMO_CASES), DEMO_CASES);
-const WANTED = (process.env['SK_SCREENS'] ?? '').split(',').filter((v) => v !== '');
-
-const ONLY = (process.env['SK_WINDOW'] ?? '').split(',').filter((v) => v !== '');
-const SIZES = OWNER_WINDOWS.filter((w) => ONLY.length === 0 || ONLY.includes(w.name));
+const WANTED = listFromEnv('SK_SCREENS');
+const SIZES = windowsFromEnv('SK_WINDOW', OWNER_WINDOWS);
 
 const wanted = (screen: string): boolean => WANTED.length === 0 || WANTED.includes(screen);
 
@@ -53,7 +51,7 @@ async function shoot(page: Page, screen: string): Promise<void> {
     // The kit fits, the planner measures and the plates take their places.
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${OUT}/${screen}-${size.name}.png` });
-    for (const sel of (process.env['SK_BOXES'] ?? '').split(',').filter((v) => v !== '')) {
+    for (const sel of listFromEnv('SK_BOXES')) {
       const r = await page.evaluate((s) => {
         const el = document.querySelector(s);
         if (el === null) return null;

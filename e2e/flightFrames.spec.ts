@@ -14,7 +14,7 @@
  *                   the 3D line they share is the hinge), and the lid's angle as the page sets it.
  *                 Writes one markdown file to `SK_FRAMES_OUT` (required; does nothing without it). It asserts
  *                 nothing: the numbers are read. `SK_FRAMES_CASES` lists the cases, `SK_GLIDE_WINDOW` the owner window
- *                 (0 or 1), as in ./glide.spec.ts.
+ *                 by name (the first when unset), as in ./glide.spec.ts.
  * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./windows.ts. Runs only as the project `screens`.
  */
 import { writeFileSync } from 'node:fs';
@@ -22,10 +22,12 @@ import { writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 import { beginQuickTest, direct, pressInPage } from './helpers.js';
-import { OWNER_WINDOWS, setWindow } from './windows.js';
+import { listFromEnv, OWNER_WINDOWS, setWindow, windowsFromEnv } from './windows.js';
 
 const OUT = process.env['SK_FRAMES_OUT'] ?? '';
-const CASES = (process.env['SK_FRAMES_CASES'] ?? '19').split(',').map(Number);
+const CASES = (
+  listFromEnv('SK_FRAMES_CASES').length > 0 ? listFromEnv('SK_FRAMES_CASES') : ['19']
+).map(Number);
 
 interface Frame {
   readonly t: number;
@@ -111,7 +113,7 @@ function runs(frames: readonly Frame[]): string[] {
 test('the flight, frame by frame', async ({ page }) => {
   test.skip(OUT === '', 'SK_FRAMES_OUT names the file for the frames');
   test.setTimeout(600_000);
-  const size = OWNER_WINDOWS[Number(process.env['SK_GLIDE_WINDOW'] ?? '0')];
+  const [size] = windowsFromEnv('SK_GLIDE_WINDOW', OWNER_WINDOWS);
   if (size === undefined) throw new Error('no owner window');
   await setWindow(page, size);
   await beginQuickTest(page, { cases: 30, seed: 'sc-n32-30' });

@@ -35,7 +35,14 @@ import { setTheme } from '@seasonal/kit/testing';
 
 import { advanceShow, direct, openShow, OWN_PAGE, TO_LIVE } from './helpers.js';
 import { stageFindings, type Findings } from './stageGeometry.js';
-import { fitsOnDesktop, setWindow, viewOf, WINDOWS, type GameWindow } from './windows.js';
+import {
+  fitsOnDesktop,
+  listFromEnv,
+  setWindow,
+  viewOf,
+  windowsFromEnv,
+  type GameWindow,
+} from './windows.js';
 import { planSettled, readSet } from './stageReads.js';
 import { gameAt, startSite, type WebsiteStandIn } from './standIn.js';
 import { OWNER_FIRST, OWNERS } from './stubShared.js';
@@ -54,12 +61,9 @@ const SHOWS = [
 
 // Local runs only: the sizes, counts and themes to keep, each a comma list (`SK_STAGE_ONLY=1024x600`,
 // `SK_STAGE_COUNTS=24,30`, `SK_STAGE_THEMES=light`); unset, every look, as CI runs it.
-const list = (name: string): string[] =>
-  (process.env[name] ?? '').split(',').filter((v) => v !== '');
-const ONLY = list('SK_STAGE_ONLY');
-const COUNTS = list('SK_STAGE_COUNTS').map(Number);
-const THEMES = list('SK_STAGE_THEMES');
-const sizes = WINDOWS.filter((w) => ONLY.length === 0 || ONLY.includes(w.name));
+const COUNTS = listFromEnv('SK_STAGE_COUNTS').map(Number);
+const THEMES = listFromEnv('SK_STAGE_THEMES');
+const sizes = windowsFromEnv('SK_STAGE_ONLY');
 const shows = SHOWS.filter((s) => COUNTS.length === 0 || COUNTS.includes(s.cases));
 const themes = (['light', 'dark'] as const).filter(
   (t) => THEMES.length === 0 || THEMES.includes(t),

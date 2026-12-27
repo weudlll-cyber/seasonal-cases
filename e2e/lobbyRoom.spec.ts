@@ -18,13 +18,12 @@ import { dirname } from 'node:path';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 import { advanceShow, createShow, endEarly, openShow, OWN_PAGE, TO_LIVE } from './helpers.js';
-import { setRootFont, setWindow, WINDOWS, type GameWindow } from './windows.js';
+import { listFromEnv, setRootFont, setWindow, windowsFromEnv, type GameWindow } from './windows.js';
 
 const OUT = process.env['SK_LOBBY_OUT'] ?? '';
 // `SK_LOBBY_ONLY` (window names, comma list) and `SK_LOBBY_ROLES` narrow a local run while a rule is being set.
-const ONLY = (process.env['SK_LOBBY_ONLY'] ?? '').split(',').filter((v) => v !== '');
-const ROLES = (process.env['SK_LOBBY_ROLES'] ?? '').split(',').filter((v) => v !== '');
-const SIZES = WINDOWS.filter((w) => ONLY.length === 0 || ONLY.includes(w.name));
+const ROLES = listFromEnv('SK_LOBBY_ROLES');
+const SIZES = windowsFromEnv('SK_LOBBY_ONLY');
 const FONTS = [16, 32] as const;
 const ROWS_WANTED = 2;
 

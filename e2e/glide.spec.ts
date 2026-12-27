@@ -24,15 +24,17 @@ import { cpus } from 'node:os';
 import { expect, test, type Page } from '@playwright/test';
 
 import { beginQuickTest, direct, phonePanel, pressInPage } from './helpers.js';
-import { OWNER_WINDOWS, setWindow } from './windows.js';
+import { listFromEnv, OWNER_WINDOWS, setWindow, windowsFromEnv } from './windows.js';
 
 const OUT = process.env['SK_GLIDE_OUT'] ?? '';
 // A browser trace of the flights (Chromium's timeline), for finding what a long frame waits for.
 const TRACE = process.env['SK_GLIDE_TRACE'] ?? '';
 // Ten cases spread over both rows, none at the middle where the front case stands.
-const CASES = (process.env['SK_GLIDE_CASES'] ?? '22,5,14,27,9,18,3,25,11,29')
-  .split(',')
-  .map(Number);
+const CASES = (
+  listFromEnv('SK_GLIDE_CASES').length > 0
+    ? listFromEnv('SK_GLIDE_CASES')
+    : ['22', '5', '14', '27', '9', '18', '3', '25', '11', '29']
+).map(Number);
 // A flight takes under 3 s (the front case's travel); the window runs past its end.
 const THERE_MS = 2600;
 const BACK_MS = 3200;
@@ -161,7 +163,7 @@ const row = (label: string, n: number, l: Leg): string =>
 test('the glide', async ({ page, browser }) => {
   test.skip(OUT === '', 'SK_GLIDE_OUT names the file for the numbers');
   test.setTimeout(900_000);
-  const size = OWNER_WINDOWS[Number(process.env['SK_GLIDE_WINDOW'] ?? '0')];
+  const [size] = windowsFromEnv('SK_GLIDE_WINDOW', OWNER_WINDOWS);
   if (size === undefined) throw new Error('no owner window');
   await setWindow(page, size);
   await beginQuickTest(page, { cases: 30, seed: 'sc-n32-30' });

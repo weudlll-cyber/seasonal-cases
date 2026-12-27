@@ -10,6 +10,8 @@
  *                 decides "phone" or "desktop" by a width of its own; `fitsOnDesktop` says whether the kit
  *                 promises a fit there (a desktop window from 1024x600 up, `data-sk-fit="fit"`). The 32 px root
  *                 font part of the kit's check runs in the sweep workflow (`sweep.yml`), once.
+ *                 `listFromEnv` and `windowsFromEnv` read the comma lists with which a local run narrows
+ *                 itself (every spec names its own variable).
  * Depends on:     @playwright/test (types), @seasonal/kit/testing
  */
 import type { Page } from '@playwright/test';
@@ -48,6 +50,16 @@ export const WINDOWS: readonly GameWindow[] = [
   // `SK_WINDOWS_COMPARE=1`: the two sk-compare sizes at a ratio of 1, for a check that leaves the 150 % windows out (SC-N54).
   ...(process.env['SK_WINDOWS_COMPARE'] === '1' ? [named(1280, 630, 1), named(1279, 663, 1)] : []),
 ];
+
+/** The words of the comma list in the environment variable `name` (unset or empty: none). */
+export const listFromEnv = (name: string): string[] =>
+  (process.env[name] ?? '').split(',').filter((v) => v !== '');
+
+/** The windows of `from` that the comma list in `name` names (by `GameWindow.name`); unset: all of them. */
+export function windowsFromEnv(name: string, from: readonly GameWindow[] = WINDOWS): GameWindow[] {
+  const only = listFromEnv(name);
+  return from.filter((w) => only.length === 0 || only.includes(w.name));
+}
 
 /** Puts the page in the window, at its pixel ratio (Chromium's own emulation; a ratio of 1 resets it). */
 export async function setWindow(
