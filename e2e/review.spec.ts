@@ -18,18 +18,26 @@
  */
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 
-import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { direct, OWN_PAGE } from './helpers.js';
+import {
+  advanceShow,
+  direct,
+  openShow,
+  OWN_PAGE,
+  TO_LIVE,
+  LID_WAIT_MS,
+  actorPage,
+} from './helpers.js';
+import { revealCase } from './stageSteps.js';
 import { scrollingBoxes, scrollMoreBoxes } from './scrollingBoxes.js';
-import { setRootFont, setWindow, WINDOWS } from './windows.js';
+import { setRootFont, setWindow, windowsFromEnv } from './windows.js';
 
 const OUT = process.env['SK_REVIEW_OUT'] ?? '';
 // The windows are the kit's check sizes and the owner's (./windows.ts, D137); `SK_REVIEW_ONLY` (a comma list of
 // names such as 1280x720,390x844) narrows a local run. Dark is shot where the kit's layouts differ most.
-const ONLY = (process.env['SK_REVIEW_ONLY'] ?? '').split(',').filter((v) => v !== '');
-const SIZES = WINDOWS.filter((w) => ONLY.length === 0 || ONLY.includes(w.name));
+const SIZES = windowsFromEnv('SK_REVIEW_ONLY');
 const FONT = Number(process.env['SK_REVIEW_FONT'] ?? '') || null; // `SK_REVIEW_FONT=32`: the root font in px
 const DARK_AT = new Set(['1920x950', '1280x720', '1280x630@1.5', '390x844']);
 const PLAYERS = [
@@ -84,33 +92,6 @@ async function scene(name: string, run: () => Promise<void>): Promise<void> {
   }
 }
 
-async function actor(
-  browser: Browser,
-  base: string,
-  name: string,
-  role: 'player' | 'organiser' | 'admin' | 'viewer',
-): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ baseURL: base });
-  const page = await context.newPage();
-  const response = await context.request.post('/api/dev/sign-in', {
-    data: { name, role, rank: role === 'player' ? 1 : 0 },
-    ...OWN_PAGE,
-  });
-  expect(response.ok()).toBe(true);
-  return { context, page };
-}
-
-const step = async (page: Page, show: string, what: string): Promise<void> => {
-  expect((await page.request.post(`/api/shows/${show}/${what}`, OWN_PAGE)).ok(), what).toBe(true);
-};
-
-/** Selects a case, opens it, shows its owner and goes back (`last`: stops at the opened case). */
-async function reveal(page: Page, n: number): Promise<void> {
-  await page.locator(`.case-token[data-case="${String(n)}"] .case-body`).click();
-  await direct(page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
-  await expect(page.locator('.centre .centre-meaning')).toBeVisible();
-}
-
 // A control that is not there fails the scene in 20 s, not the whole run in half an hour.
 test.use({ actionTimeout: 20_000 });
 
@@ -118,7 +99,6 @@ test('the look-through', async ({ page, browser }) => {
   test.skip(OUT === '', 'SK_REVIEW_OUT names the folder for the pictures');
   test.setTimeout(5_400_000);
   mkdirSync(OUT, { recursive: true });
-  const base = test.info().project.use.baseURL ?? 'http://127.0.0.1:3980';
 
   // Start and sign-in with nothing yet: a guest, an empty chronicle and my matches before any show.
   await scene('no show', async () => {
@@ -126,9 +106,9 @@ test('the look-through', async ({ page, browser }) => {
     await expect(page.locator('main')).toBeVisible();
     await shoot(page, { screen: 'start', role: 'guest', state: 'no-show' });
   });
-  const org = await actor(browser, base, 'Mia', 'organiser');
-  const pl = await actor(browser, base, 'Lena', 'player');
-  const view = await actor(browser, base, 'Vera', 'viewer');
+  const org = await actorPage(browser, { name: 'Mia', role: 'organiser' });
+  const pl = await actorPage(browser, { name: 'Lena', role: 'player' });
+  const view = await actorPage(browser, { name: 'Vera', role: 'viewer' });
   await scene('chronicle empty', async () => {
     await org.page.goto('/chronicle');
     await expect(org.page.locator('main, .page').first()).toBeVisible();
@@ -141,13 +121,7 @@ test('the look-through', async ({ page, browser }) => {
   });
 
   // A show in registration: empty, then with picks (Lena's own case 7 and a conflict).
-  const made = await org.page.request.post('/api/shows', {
-    data: { cases: 12, winners: 3, labels: [] },
-    ...OWN_PAGE,
-  });
-  expect(made.ok()).toBe(true);
-  const { id } = (await made.json()) as { id: string };
-  await step(org.page, id, 'open');
+  const id = await openShow(org.page.request, 12, 3);
   await scene('registration empty', async () => {
     await org.page.goto('/');
     await expect(org.page.locator('.board-screen')).toBeVisible();
@@ -163,9 +137,9 @@ test('the look-through', async ({ page, browser }) => {
       ).ok(),
     ).toBe(true);
   };
-  const others: Awaited<ReturnType<typeof actor>>[] = [];
+  const others: Awaited<ReturnType<typeof actorPage>>[] = [];
   for (const [i, name] of PLAYERS.slice(0, 5).entries()) {
-    const other = await actor(browser, base, name, 'player');
+    const other = await actorPage(browser, { name, role: 'player' });
     await claim(other, i + 1);
     others.push(other);
   }
@@ -183,7 +157,7 @@ test('the look-through', async ({ page, browser }) => {
   });
 
   // The show is sealed and live: the opening, then the stage.
-  for (const what of ['close', 'seal', 'start']) await step(org.page, id, what);
+  await advanceShow(org.page.request, id, TO_LIVE);
   await scene('start live', async () => {
     for (const who of [
       { a: org, role: 'organiser' },
@@ -229,7 +203,7 @@ test('the look-through', async ({ page, browser }) => {
   await scene('stage opened', async () => {
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
     await expect(org.page.locator('.centre .centre-meaning')).toBeVisible();
-    await org.page.waitForTimeout(1800);
+    await org.page.waitForTimeout(LID_WAIT_MS);
     await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'opened' });
     await shoot(pl.page, { screen: 'stage', role: 'player', state: 'opened' });
   });
@@ -249,7 +223,7 @@ test('the look-through', async ({ page, browser }) => {
     });
   });
   await scene('stage own case', async () => {
-    await reveal(org.page, 7);
+    await revealCase(org.page, 7, { to: 'open' });
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
     await expect(org.page.locator('.owner-badge')).toBeVisible();
     await shoot(pl.page, { screen: 'stage', role: 'player', state: 'own-case-owner' });
@@ -319,13 +293,8 @@ test('the look-through', async ({ page, browser }) => {
 
   // 30 players on the board must not scroll the page (D137); the two-case show below goes live, so it is shown after.
   await scene('registration full board', async () => {
-    const full = await org.page.request.post('/api/shows', {
-      data: { cases: 30, winners: 3, labels: [] },
-      ...OWN_PAGE,
-    });
-    const { id: thirty } = (await full.json()) as { id: string };
-    await step(org.page, thirty, 'open');
-    await step(org.page, thirty, 'bots');
+    const thirty = await openShow(org.page.request, 30, 3);
+    await advanceShow(org.page.request, thirty, ['bots']);
     for (const who of [
       { a: org, role: 'organiser' },
       { a: view, role: 'viewer' },
@@ -338,26 +307,21 @@ test('the look-through', async ({ page, browser }) => {
 
   // The last case: a show of two cases, one opened.
   await scene('last case', async () => {
-    const small = await org.page.request.post('/api/shows', {
-      data: { cases: 2, winners: 1, labels: [] },
-      ...OWN_PAGE,
-    });
-    const { id: two } = (await small.json()) as { id: string };
-    await step(org.page, two, 'open');
-    for (const what of ['close', 'seal', 'start']) await step(org.page, two, what);
+    const two = await openShow(org.page.request, 2, 1);
+    await advanceShow(org.page.request, two, TO_LIVE);
     await org.page.goto('/show');
     await org.page.getByRole('button', { name: 'Begin' }).click();
     await org.page.getByRole('button', { name: 'Players' }).click();
     await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'players-panel-empty' });
     await org.page.keyboard.press('Escape');
-    await reveal(org.page, 1);
+    await revealCase(org.page, 1, { to: 'open' });
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
     await direct(org.page, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
     await shoot(org.page, { screen: 'stage', role: 'organiser', state: 'last-case' });
   });
 
   // Admin, account, privacy and the sign-in, as the admin.
-  const admin = await actor(browser, base, 'Ada', 'admin');
+  const admin = await actorPage(browser, { name: 'Ada', role: 'admin' });
   await scene('admin', async () => {
     await admin.page.goto('/admin');
     await expect(admin.page.getByRole('form', { name: 'Settings' })).toBeVisible();
@@ -390,11 +354,10 @@ test('the look-through', async ({ page, browser }) => {
     await shoot(view.page, { screen: 'privacy', role: 'viewer', state: 'page' });
   });
   await scene('sign-in', async () => {
-    const guest = await browser.newContext({ baseURL: base });
-    const gp = await guest.newPage();
-    await gp.goto('/');
-    await shoot(gp, { screen: 'sign-in', role: 'guest', state: 'form' });
-    await guest.close();
+    const guest = await actorPage(browser);
+    await guest.page.goto('/');
+    await shoot(guest.page, { screen: 'sign-in', role: 'guest', state: 'form' });
+    await guest.context.close();
   });
   writeFileSync(`${OUT}/scrolls.json`, JSON.stringify(scrolls, null, 1));
 });

@@ -14,8 +14,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { direct, quickTestShow, signInApi } from './helpers.js';
-import { fitsOnDesktop, setWindow, WINDOWS } from './windows.js';
+import { beginQuickTest, direct, LID_WAIT_MS } from './helpers.js';
+import { fitsOnDesktop, setWindow, WINDOWS, settle } from './windows.js';
 
 // The windows where the kit promises a fit: its check sizes and the owner's from 1024x600 up (./windows.ts).
 const DESKTOP = WINDOWS.filter(fitsOnDesktop);
@@ -74,10 +74,7 @@ test('the PC stage never scrolls, idle, held, in flight and back (dock present)'
   page,
 }) => {
   test.setTimeout(600_000);
-  await signInApi(page.request, 'Mia', 'organiser');
-  await quickTestShow(page.request, { cases: 30, seed: 'sc-n1-01' });
-  await page.goto('/show');
-  await page.getByRole('button', { name: 'Begin' }).click();
+  await beginQuickTest(page, { cases: 30, seed: 'sc-n1-01' });
   // Each round selects another case: an opened case cannot be selected again (two themes times the PC windows
   // must stay within the 30 cases, two apart).
   let next = 1;
@@ -99,7 +96,7 @@ test('the PC stage never scrolls, idle, held, in flight and back (dock present)'
       await expectNone(page, `${at} held`);
       for (const label of ['Open', 'Owner']) {
         await direct(page, (bar) => bar.getByRole('button', { name: label }).click());
-        await page.waitForTimeout(label === 'Open' ? 1800 : 400);
+        await page.waitForTimeout(label === 'Open' ? LID_WAIT_MS : 400);
         await expectNone(page, `${at} ${label}`);
       }
       await direct(page, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
@@ -107,7 +104,7 @@ test('the PC stage never scrolls, idle, held, in flight and back (dock present)'
         await page.waitForTimeout(250);
         await expectNone(page, `${at} return ${String(i)}`, MOVING);
       }
-      await page.waitForTimeout(900);
+      await settle(page, 900);
       await expectNone(page, `${at} idle again`);
     }
   }

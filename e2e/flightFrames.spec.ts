@@ -14,18 +14,21 @@
  *                   the 3D line they share is the hinge), and the lid's angle as the page sets it.
  *                 Writes one markdown file to `SK_FRAMES_OUT` (required; does nothing without it). It asserts
  *                 nothing: the numbers are read. `SK_FRAMES_CASES` lists the cases, `SK_GLIDE_WINDOW` the owner window
- *                 (0 or 1), as in ./glide.spec.ts.
+ *                 by name (the first when unset), as in ./glide.spec.ts.
  * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./windows.ts. Runs only as the project `screens`.
  */
+import { OWNER_WINDOWS } from './ownerWindows.js';
 import { writeFileSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, quickTestShow, signInApi } from './helpers.js';
-import { OWNER_WINDOWS, setWindow } from './windows.js';
+import { beginQuickTest, direct, pressInPage } from './helpers.js';
+import { listFromEnv, setWindow, windowsFromEnv } from './windows.js';
 
 const OUT = process.env['SK_FRAMES_OUT'] ?? '';
-const CASES = (process.env['SK_FRAMES_CASES'] ?? '19').split(',').map(Number);
+const CASES = (
+  listFromEnv('SK_FRAMES_CASES').length > 0 ? listFromEnv('SK_FRAMES_CASES') : ['19']
+).map(Number);
 
 interface Frame {
   readonly t: number;
@@ -111,23 +114,12 @@ function runs(frames: readonly Frame[]): string[] {
 test('the flight, frame by frame', async ({ page }) => {
   test.skip(OUT === '', 'SK_FRAMES_OUT names the file for the frames');
   test.setTimeout(600_000);
-  const size = OWNER_WINDOWS[Number(process.env['SK_GLIDE_WINDOW'] ?? '0')];
+  const [size] = windowsFromEnv('SK_GLIDE_WINDOW', OWNER_WINDOWS);
   if (size === undefined) throw new Error('no owner window');
   await setWindow(page, size);
-  await signInApi(page.request, 'Mia', 'organiser');
-  await quickTestShow(page.request, { cases: 30, seed: 'sc-n32-30' });
-  await page.goto('/show');
-  await page.getByRole('button', { name: 'Begin' }).click();
+  await beginQuickTest(page, { cases: 30, seed: 'sc-n32-30' });
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');
   await page.waitForTimeout(2500);
-  const press = (label: string) =>
-    page.evaluate((name) => {
-      const b = Array.from(document.querySelectorAll('.direction-bar button')).find(
-        (x) => x.textContent.trim() === name,
-      );
-      if (!(b instanceof HTMLElement)) throw new Error(`no ${name} button`);
-      b.click();
-    }, label);
   const doc: string[] = [`# The flight, frame by frame, ${size.name}, seed sc-n32-30`, ''];
   for (const n of CASES) {
     const there = record(page, 3000, n);
@@ -142,7 +134,7 @@ test('the flight, frame by frame', async ({ page }) => {
     });
     await page.waitForTimeout(1500);
     const home = record(page, 3800, n);
-    await press('Back to stage');
+    await pressInPage(page, 'Back to stage');
     const back = await home;
     doc.push(
       `## Case ${String(n)}`,

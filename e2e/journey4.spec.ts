@@ -14,7 +14,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 import { figureSvg, parseFigure } from '@seasonal/kit';
 
-import { endEarly, openMenu, OWN_PAGE } from './helpers.js';
+import { advanceShow, endEarly, openMenu, openShow, TO_LIVE } from './helpers.js';
 import { gameAt, sayOnSharedCall, startSite, type WebsiteStandIn } from './standIn.js';
 import { ANA_FIGURE, STEP_ICON } from './stubShared.js';
 
@@ -64,14 +64,7 @@ test('journey 4: website sign-in, back link, docked chat, badges; a guest only w
   const host = await browser.newContext();
   const olga = await signInThroughWebsite(host, 8);
   await expect(olga.getByTestId('signed-in-as')).toContainText('organiser');
-  const api = olga.request;
-  const created = await api.post(`${GAME}api/shows`, {
-    data: { cases: 6, winners: 1, labels: [] },
-    ...OWN_PAGE,
-  });
-  expect(created.ok()).toBe(true);
-  const { id } = (await created.json()) as { id: string };
-  expect((await api.post(`${GAME}api/shows/${id}/open`, OWN_PAGE)).ok()).toBe(true);
+  const id = await openShow(olga.request, 6, 1, GAME);
 
   const member = await browser.newContext();
   const ana = await signInThroughWebsite(member, 7);
@@ -121,9 +114,7 @@ test('journey 4: website sign-in, back link, docked chat, badges; a guest only w
   await expect(watcher.locator('.board-case button')).toHaveCount(0);
   await expect(watcher.getByRole('form', { name: 'Development sign-in' })).toHaveCount(0);
 
-  for (const step of ['close', 'seal', 'start']) {
-    expect((await api.post(`${GAME}api/shows/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
-  }
+  await advanceShow(olga.request, id, TO_LIVE, GAME);
   await watcher.goto(`${GAME}show`);
   await expect(watcher.getByRole('region', { name: 'Opening' })).toBeVisible();
   await expect(watcher.getByRole('button', { name: 'Begin' })).toHaveCount(0);
