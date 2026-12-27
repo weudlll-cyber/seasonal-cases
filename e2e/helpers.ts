@@ -202,7 +202,7 @@ export async function direct(page: Page, act: (bar: Locator) => Promise<void>): 
     await act(inline);
     return;
   }
-  await phonePanel(page, true);
+  await toggle.click();
   await act(panel.getByRole('navigation', { name: 'Direction' }));
   await phonePanel(page, false);
 }
