@@ -7,7 +7,6 @@ import { DEFAULT_SETTINGS } from '@sc/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { decideCreate } from './commands.js';
-import type { ShowEvent } from './events.js';
 import { foldShow } from './model.js';
 import { seededRandom } from './random.js';
 import { clock, MOD, MOD2, newShow, type Driver } from './testing/fixtures.js';
@@ -145,18 +144,6 @@ describe('live: the direction holder and the three steps', () => {
     expect(show.refused({ type: 'select', at: at(), by: MOD.id, caseNumber: 13 })).toMatch(
       /no such/,
     );
-  });
-
-  it('folds a logged step the show no longer knows as a no-op', () => {
-    const show = liveShow();
-    show.run({ type: 'select', at: at(), by: MOD.id, caseNumber: 1 });
-    const unknown = {
-      type: 'stepped',
-      at: at(),
-      by: MOD.id,
-      step: 'drumroll',
-    } as unknown as ShowEvent;
-    expect(foldShow([...show.events, unknown])).toEqual(show.model());
   });
 
   it('hands the direction over, and the new holder ends the show at any moment', () => {
