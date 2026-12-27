@@ -23,7 +23,7 @@ import { cpus } from 'node:os';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, phonePanel, pressInPage, quickTestShow, signInApi } from './helpers.js';
+import { beginQuickTest, direct, phonePanel, pressInPage } from './helpers.js';
 import { OWNER_WINDOWS, setWindow } from './windows.js';
 
 const OUT = process.env['SK_GLIDE_OUT'] ?? '';
@@ -164,10 +164,7 @@ test('the glide', async ({ page, browser }) => {
   const size = OWNER_WINDOWS[Number(process.env['SK_GLIDE_WINDOW'] ?? '0')];
   if (size === undefined) throw new Error('no owner window');
   await setWindow(page, size);
-  await signInApi(page.request, 'Mia', 'organiser');
-  await quickTestShow(page.request, { cases: 30, seed: 'sc-n32-30' });
-  await page.goto('/show');
-  await page.getByRole('button', { name: 'Begin' }).click();
+  await beginQuickTest(page, { cases: 30, seed: 'sc-n32-30' });
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');
   // The page settles after its first plan; the machine's busy share while the stage rests is the load that
   // other programs (and the test's own idle servers) put on it.

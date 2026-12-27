@@ -19,7 +19,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { direct, quickTestShow, signInApi } from './helpers.js';
+import { beginQuickTest, direct } from './helpers.js';
 import { setWindow, WINDOWS } from './windows.js';
 
 const NAME = process.env['SK_MEASURE_NAME'] ?? 'n31-measure';
@@ -197,13 +197,6 @@ async function frames(page: Page, ms: number, jumps: boolean) {
   );
 }
 
-async function startShow(page: Page, cases: number): Promise<void> {
-  await signInApi(page.request, 'Mia', 'organiser');
-  await quickTestShow(page.request, { cases, seed: SEED });
-  await page.goto('/show');
-  await page.getByRole('button', { name: 'Begin' }).click();
-}
-
 /** Selects a case and takes it to the Owner step; then "Back to stage" is the next action. */
 async function toOwner(page: Page, n: number): Promise<void> {
   await page.locator(`.case-token[data-case="${String(n)}"] .case-body`).click();
@@ -226,7 +219,7 @@ test('measure the game as the owner sees it (dock present)', async ({ page }) =>
   for (const cases of COUNTS) {
     await page.setViewportSize({ width: 1920, height: 950 });
     await setTheme(page, 'light');
-    await startShow(page, cases);
+    await beginQuickTest(page, { cases, seed: SEED });
     for (const size of WINDOWS) {
       await setWindow(page, size);
       await page.waitForTimeout(900);

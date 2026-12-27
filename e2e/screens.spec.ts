@@ -38,7 +38,6 @@ import { axeFinder, setTheme, sweep, type SweepScreen } from '@seasonal/kit/test
 import {
   advanceShow,
   boardCase,
-  deleteMailTo,
   openShow,
   quickTestSealing,
   quickTestShow,
@@ -46,6 +45,7 @@ import {
   TO_LIVE,
   OWN_PAGE,
 } from './helpers.js';
+import { deleteMailTo } from './mail.js';
 import { ownFindings } from './measure.js';
 import { KNOWN, START_SCROLLS } from './sweepKnown.js';
 import { CHECKS, EDGES, ONLY, RESULT_FLOORS } from './sweepSettings.js';

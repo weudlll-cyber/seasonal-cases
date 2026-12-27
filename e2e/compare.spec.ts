@@ -80,9 +80,7 @@ function stageAt(step: 'opening' | 'selected' | 'open' | 'owner'): (page: Page) 
 async function endedShow(page: Page): Promise<string> {
   const id = await startShow(page);
   await page.getByRole('button', { name: 'Begin' }).click();
-  const bar = page.getByRole('navigation', { name: 'Direction' });
-  await bar.getByRole('button', { name: 'End show' }).click();
-  await bar.getByRole('button', { name: 'End now' }).click();
+  await endEarly(page);
   // The end arrives over the socket. Where the dev proxy drops the socket here (SC-N37: once under
   // load), the client reconnects and watches the show again (`lib/feed.ts`), which with socket.io's
   // backoff of up to 5 s per try takes longer than the default 10 s.

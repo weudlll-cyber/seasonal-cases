@@ -11,7 +11,8 @@
  */
 import { expect, test } from '@playwright/test';
 
-import { deleteMails, openMenu, waitForMail } from './helpers.js';
+import { openMenu } from './helpers.js';
+import { deleteMails, waitForMail } from './mail.js';
 
 test('journey 5: register, forget the password, reset it by mail, sign in again', async ({
   page,

@@ -15,8 +15,6 @@ import { expect, type APIRequestContext, type Locator, type Page } from '@playwr
 import { createShowService, memoryStore } from '@sc/application';
 import { seededRandom } from '@sc/domain';
 
-import { E2E_SERVICES } from './ports.js';
-
 export type Role = 'player' | 'organiser' | 'admin';
 
 /**
@@ -223,66 +221,31 @@ export function pressInPage(page: Page, label: string): Promise<void> {
 
 /**
  * Ends a show with prizes still hidden: "End show" asks first, naming how many (DECISIONS D33),
- * and "End now" ends it. `hidden` is the number the question must name.
+ * and "End now" ends it. `hidden`, where given, is the number the question must name.
  */
-export async function endEarly(page: Page, hidden: number): Promise<void> {
+export async function endEarly(page: Page, hidden?: number): Promise<void> {
   await direct(page, async (bar) => {
     await bar.getByRole('button', { name: 'End show' }).click();
     const question = bar.getByRole('group', { name: 'End the show early?' });
-    const words = hidden === 1 ? '1 prize is' : `${String(hidden)} prizes are`;
-    await expect(question).toContainText(`${words} still hidden`);
+    if (hidden !== undefined) {
+      const words = hidden === 1 ? '1 prize is' : `${String(hidden)} prizes are`;
+      await expect(question).toContainText(`${words} still hidden`);
+    }
     await question.getByRole('button', { name: 'End now' }).click();
   });
 }
 
-// Mailpit's API: the mail server of ops/compose.dev.yml and of CI's service container (./ports.ts).
-const MAILPIT = `http://127.0.0.1:${String(E2E_SERVICES.mailpit)}/api/v1`;
-
-/** The ids of the mails Mailpit holds for this address (with this subject, where one is given), newest first. */
-async function mailIds(
-  request: APIRequestContext,
-  to: string,
-  subject?: string,
-): Promise<string[]> {
-  const words = subject === undefined ? `to:${to}` : `to:${to} subject:"${subject}"`;
-  const found = await request.get(`${MAILPIT}/search?query=${encodeURIComponent(words)}`);
-  const { messages } = (await found.json()) as { messages: { ID: string }[] };
-  return messages.map((m) => m.ID);
-}
-
-/** Deletes mails from Mailpit by id. */
-export async function deleteMails(
-  request: APIRequestContext,
-  ids: readonly string[],
-): Promise<void> {
-  await request.delete(`${MAILPIT}/messages`, { data: { IDs: ids } });
-}
-
-/** The newest mail to `to` with this subject, waited for: its id and text. */
-export async function waitForMail(
-  request: APIRequestContext,
-  to: string,
-  subject: string,
-): Promise<{ id: string; text: string }> {
-  let id = '';
-  await expect
-    .poll(async () => {
-      id = (await mailIds(request, to, subject))[0] ?? '';
-      return id;
-    })
-    .not.toBe('');
-  const message = await request.get(`${MAILPIT}/message/${id}`);
-  const { Text } = (await message.json()) as { Text: string };
-  return { id, text: Text };
-}
-
-/** Deletes the mails Mailpit holds for this address, once there are some. */
-export async function deleteMailTo(page: Page, to: string): Promise<void> {
-  await expect
-    .poll(async () => {
-      const ids = await mailIds(page.request, to);
-      if (ids.length > 0) await deleteMails(page.request, ids);
-      return ids.length;
-    })
-    .toBeGreaterThan(0);
+/**
+ * The organiser Mia on the stage of a fresh Quick Test show, past "Begin" (the opening is over, no case is
+ * selected); returns the show's id.
+ */
+export async function beginQuickTest(
+  page: Page,
+  setup: Parameters<typeof quickTestShow>[1],
+): Promise<string> {
+  await signInApi(page.request, 'Mia', 'organiser');
+  const id = await quickTestShow(page.request, setup);
+  await page.goto('/show');
+  await page.getByRole('button', { name: 'Begin' }).click();
+  return id;
 }

@@ -20,14 +20,15 @@ import { expect, test, type Page } from '@playwright/test';
 
 import {
   boardCase,
-  deleteMailTo,
   direct,
+  endEarly,
   openShow,
   quickTestSealing,
   quickTestShow,
   signInApi,
   OWN_PAGE,
 } from './helpers.js';
+import { deleteMailTo } from './mail.js';
 
 const SIZES = [
   [1536, 768],
@@ -196,10 +197,7 @@ test('axe finds nothing serious on any screen, light and dark, desktop and phone
   await page.setViewportSize({ width: 1536, height: 768 });
 
   // The ceremony and the result of the same show.
-  await direct(page, async (bar) => {
-    await bar.getByRole('button', { name: 'End show' }).click();
-    await bar.getByRole('button', { name: 'End now' }).click();
-  });
+  await endEarly(page);
   const ceremony = page.getByRole('region', { name: 'The winners' });
   await expect(ceremony).toBeVisible();
   await audit(page, 'ceremony');

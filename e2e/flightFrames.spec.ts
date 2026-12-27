@@ -21,7 +21,7 @@ import { writeFileSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, pressInPage, quickTestShow, signInApi } from './helpers.js';
+import { beginQuickTest, direct, pressInPage } from './helpers.js';
 import { OWNER_WINDOWS, setWindow } from './windows.js';
 
 const OUT = process.env['SK_FRAMES_OUT'] ?? '';
@@ -114,10 +114,7 @@ test('the flight, frame by frame', async ({ page }) => {
   const size = OWNER_WINDOWS[Number(process.env['SK_GLIDE_WINDOW'] ?? '0')];
   if (size === undefined) throw new Error('no owner window');
   await setWindow(page, size);
-  await signInApi(page.request, 'Mia', 'organiser');
-  await quickTestShow(page.request, { cases: 30, seed: 'sc-n32-30' });
-  await page.goto('/show');
-  await page.getByRole('button', { name: 'Begin' }).click();
+  await beginQuickTest(page, { cases: 30, seed: 'sc-n32-30' });
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');
   await page.waitForTimeout(2500);
   const doc: string[] = [`# The flight, frame by frame, ${size.name}, seed sc-n32-30`, ''];

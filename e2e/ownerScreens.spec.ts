@@ -24,6 +24,7 @@ import { DEMO_CASES, DEMO_OWNERS, DEMO_PLAYER_NAME } from '../apps/server/src/de
 import {
   advanceShow,
   direct,
+  endEarly,
   openShow,
   OWN_PAGE,
   signInApi,
@@ -124,10 +125,7 @@ async function loading(page: Page, path: string, screen: string): Promise<void> 
 }
 
 async function ended(organiser: Page, player: Page, viewer: Page, show: string): Promise<void> {
-  await direct(organiser, async (bar) => {
-    await bar.getByRole('button', { name: 'End show' }).click();
-    await bar.getByRole('button', { name: 'End now' }).click();
-  });
+  await endEarly(organiser);
   await expect(player.getByRole('link', { name: 'See the result' })).toBeVisible({
     timeout: 90_000,
   });
