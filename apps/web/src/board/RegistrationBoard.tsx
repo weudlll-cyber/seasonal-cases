@@ -166,12 +166,11 @@ function owners(show: PublicShowView, me: Me | null): Entry[] {
 }
 
 export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardProps) {
-  // The cases scroll inside their own box with the kit's "More below" sign; the box is a named Tab stop
-  // while it scrolls (D137).
+  // The cases scroll inside their own box; the box is a named Tab stop while it scrolls (D137).
   const casesBox = useScrollTabStop(undefined, 'Cases');
   const fitRef = useFitScale<HTMLElement>(`${show.id}:${String(show.caseCount)}`, true);
-  // One whole row at least: the box gives up room to the prize legend, the rest sits under its own "More below" (D189).
-  const floor = useLeastRows(1);
+  // The kit's rule for a list (D211): the first three cases stay whole, the rest scrolls in the box.
+  const floor = useLeastRows(3);
   const standings = new Map(personal?.standings.map((s) => [s.number, s.standing]) ?? []);
   const entries: Entry[] = show.board ?? owners(show, me);
   return (

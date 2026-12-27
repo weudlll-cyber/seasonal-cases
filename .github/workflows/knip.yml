@@ -12,7 +12,7 @@
 #                 change of its own, or the config learns why it is not one.
 # A game changes: the cron minute (its own), and nothing else; what knip should know about the
 #                 game goes into its knip.json.
-# Source:         seasonal-kit docs/templates/knip.yml (v0.56.0)
+# Source:         seasonal-kit docs/templates/knip.yml (v0.68.0)
 name: knip
 
 on:

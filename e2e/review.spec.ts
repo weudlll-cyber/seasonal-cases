@@ -31,7 +31,7 @@ import {
   actorPage,
 } from './helpers.js';
 import { revealCase } from './stageSteps.js';
-import { scrollingBoxes, scrollMoreBoxes } from './scrollingBoxes.js';
+import { scrollingBoxes, scrollKitBoxes } from './scrollingBoxes.js';
 import { setRootFont, setWindow, windowsFromEnv } from './windows.js';
 
 const OUT = process.env['SK_REVIEW_OUT'] ?? '';
@@ -68,12 +68,12 @@ async function shoot(
       mkdirSync(`${OUT}/${at.screen}`, { recursive: true });
       await page.screenshot({ path: `${OUT}/${path}` });
       scrolls[path] = await scrollingBoxes(page);
-      // Where the kit's "More below" sign is up, a second picture with every such box scrolled to its end: the last
-      // row then lies clear above the sign's own line (kit v0.60.3, SC-N52).
-      if (at.end === true && (await scrollMoreBoxes(page, 'end')) > 0) {
+      // Where a box scrolls, a second picture with every such box scrolled to its end: the last row, and the viewer's
+      // own row held at the edge, in sight (SC-N52).
+      if (at.end === true && (await scrollKitBoxes(page, 'end')) > 0) {
         await page.waitForTimeout(250);
         await page.screenshot({ path: `${OUT}/${path.replace(/\.png$/, '-end.png')}` });
-        await scrollMoreBoxes(page, 'top');
+        await scrollKitBoxes(page, 'top');
       }
     }
     await setTheme(page, 'light');

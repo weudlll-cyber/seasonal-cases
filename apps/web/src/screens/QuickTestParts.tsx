@@ -16,7 +16,7 @@
  */
 import { useState } from 'react';
 
-import { post } from '../lib/base.js';
+import { LONG_CALL_MS, post } from '../lib/base.js';
 import { navigate } from '../lib/router.js';
 import { TextField } from './fields.js';
 import type { Setup } from './SetupForm.js';
@@ -50,7 +50,8 @@ export function QuickTestControls({ busy, setup, act }: QuickTestProps) {
           title="Create, fill with bots, seal and start a show from the seed; you hold the direction"
           onClick={() => {
             act(
-              () => post('/dev/quick-test', { ...setup, seed }),
+              // Seeds a whole show with its bots: longer than the kit's 10 s.
+              () => post('/dev/quick-test', { ...setup, seed }, LONG_CALL_MS),
               () => {
                 navigate('/show');
               },
@@ -66,7 +67,8 @@ export function QuickTestControls({ busy, setup, act }: QuickTestProps) {
           title="Play the demo show by itself: 30 cases, long names, one case left for a player"
           onClick={() => {
             act(
-              () => post('/dev/demo-show'),
+              // Seeds the demo show with its bots: longer than the kit's 10 s.
+              () => post('/dev/demo-show', {}, LONG_CALL_MS),
               () => {
                 navigate('/');
               },

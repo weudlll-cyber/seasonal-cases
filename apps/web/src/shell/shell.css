@@ -243,6 +243,12 @@ textarea {
   overflow-y: auto;
 }
 
+/* The list stands on its panel, not on the page: the kit's foot shadow and held own row take this flat colour as
+   their ground (`--sk-list-ground`, D211). */
+.lobby-scroll {
+  --sk-list-ground: var(--sk-color-card);
+}
+
 /* The stage's column: the show's row (while the show is live) above the stage, which takes what the
    row leaves (D110). The row's panel lies in the stage's own grid row (../stage/moments.css). */
 .shell .stage-column {

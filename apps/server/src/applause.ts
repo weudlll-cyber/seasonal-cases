@@ -5,19 +5,19 @@
  *
  * Responsibility: `show:applaud` from a socket that watches the show, while the show is live,
  *                 at most 5 a second per account for a signed-in viewer and per address for a
- *                 guest (the kit's RateLimiter, ./addressKey.ts; DECISIONS D44), so more tabs or
+ *                 guest (the kit's RateLimiter, ./addressLimit.ts; DECISIONS D44), so more tabs or
  *                 sockets add nothing; guests may applaud; each counts once. Per
  *                 show the total and the applause of the last 10 s; a `show:applause` with both
  *                 goes to the show's watchers no sooner than 500 ms after the last one (the first
  *                 at once), so a crowd's clapping costs two messages a second. Applause lives in
  *                 memory only: it is not an event of the show and changes nothing of its state
  *                 or outcome (CONCEPT §1); a restart starts it at 0.
- * Depends on:     @seasonal/kit/server, @sc/contracts, ./addressKey.js
+ * Depends on:     @seasonal/kit/server, @sc/contracts, ./addressLimit.js
  */
 import { RateLimiter } from '@seasonal/kit/server';
 import { ShowRequestSchema, type Ack, type Applause } from '@sc/contracts';
 
-import { addressKey } from './addressKey.js';
+import { countedBy } from './addressLimit.js';
 
 const APPLAUSE_PER_SECOND = 5;
 export const APPLAUSE_EVERY_MS = 500;
@@ -60,7 +60,7 @@ export function applauseCounter(deps: ApplauseDeps): ApplauseCounter {
   // One budget per account, or per address for guests (D44).
   const perClapper = new RateLimiter({ limit: APPLAUSE_PER_SECOND, windowMs: 1000 });
   const keyOf = ({ accountId, address }: Clapper): string =>
-    accountId === null ? `address:${addressKey(address)}` : `account:${accountId}`;
+    accountId === null ? `address:${countedBy(address)}` : `account:${accountId}`;
 
   const snapshot = (showId: string, tally: Tally): Applause => {
     const since = deps.now() - APPLAUSE_RECENT_MS;

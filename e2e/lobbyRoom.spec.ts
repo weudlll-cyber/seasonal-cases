@@ -1,11 +1,11 @@
 /**
  * @file   e2e/lobbyRoom.spec.ts
- * @brief  The start page's "All shows" box has room for two whole rows at every window, root font and start state
- *         (SC-N53 piece 1, owner decision of 2026-12-11).
+ * @brief  The start page's "All shows" box has room for the kit's three whole rows at every window, root font and
+ *         start state (SC-N53 piece 1; the count is the kit's rule for a list, D211).
  *
  * Responsibility: the goal in numbers, computed from the page and never judged by eye: with the lobby up, the
- *                 `.lobby-scroll` box shows at least two whole rows at rest (the kit's "More below" line, which lies over
- *                 the box's foot while more follows, is not counted as room), or all of them where the list is shorter.
+ *                 `.lobby-scroll` box shows at least three whole rows at rest (a half row at its edge is normal), or all of
+ *                 them where the list is shorter.
  *                 It walks a guest, an organiser, a player and a viewer through an upcoming show, an open
  *                 registration (empty, with picks, with 30 players), a live show and an ended one, at each window of
  *                 ./windows.ts at the default root font and at 32 px. `SK_LOBBY_OUT` names a file that gets the table
@@ -34,7 +34,7 @@ const OUT = process.env['SK_LOBBY_OUT'] ?? '';
 const ROLES = listFromEnv('SK_LOBBY_ROLES');
 const SIZES = windowsFromEnv('SK_LOBBY_ONLY');
 const FONTS = [16, 32] as const;
-const ROWS_WANTED = 2;
+const ROWS_WANTED = 3; // the kit's rule for a list: its first three rows stay whole (D211)
 
 interface Room {
   readonly box: number;
@@ -59,14 +59,10 @@ function measure(page: Page): Promise<Room | null> {
     const box = document.querySelector<HTMLElement>('.lobby-scroll');
     if (box === null) return null;
     const at = box.getBoundingClientRect();
-    // At rest the kit's strip is the box's bottom border while it scrolls (its words are drawn over it only while the box
-    // is not cut by the window, so the pseudo element's height is not always there): what is under it is not seen.
-    const strip =
-      box.dataset['skScrolls'] === 'true' ? parseFloat(getComputedStyle(box).borderBottomWidth) : 0;
     const items = Array.from(box.querySelectorAll('li'));
     const seen = items.filter((li) => {
       const r = li.getBoundingClientRect();
-      return r.top >= at.top - 0.5 && r.bottom <= at.bottom - strip + 0.5;
+      return r.top >= at.top - 0.5 && r.bottom <= at.bottom + 0.5;
     });
     const title = document.querySelector('.sk-start-head h1');
     const main = document.querySelector<HTMLElement>('.sk-docked-main');
@@ -117,7 +113,7 @@ const post = async (ctx: BrowserContext, path: string, data?: object): Promise<v
   expect(r.ok(), path).toBe(true);
 };
 
-test('"All shows" shows two whole rows at every window, font and start state', async ({
+test('"All shows" shows three whole rows at every window, font and start state', async ({
   browser,
 }) => {
   test.setTimeout(5_400_000);
