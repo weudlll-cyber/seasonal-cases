@@ -8,7 +8,17 @@
  */
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
-import { boardCase, openShow, signInApi, signIn, OWN_PAGE, actorPage } from './helpers.js';
+import {
+  boardCase,
+  endLeftLiveShows,
+  openShow,
+  signInApi,
+  signIn,
+  OWN_PAGE,
+  actorPage,
+} from './helpers.js';
+
+test.afterEach(endLeftLiveShows);
 
 async function player(browser: Browser, name: string, rank: number): Promise<Page> {
   const { page } = await actorPage(browser);

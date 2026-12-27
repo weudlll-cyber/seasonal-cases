@@ -18,12 +18,15 @@ import {
   advanceShow,
   direct,
   endEarly,
+  endLeftLiveShows,
   openShow,
-  quickTestSealing,
   signIn,
   TO_LIVE,
   actorPage,
 } from './helpers.js';
+import { quickTestSealing } from './quickTestSealing.js';
+
+test.afterEach(endLeftLiveShows);
 
 const SEED = 'sc-n1-01';
 const STEPS = ['Open', 'Owner', 'Back to stage'] as const;

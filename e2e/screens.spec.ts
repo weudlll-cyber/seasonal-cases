@@ -39,13 +39,13 @@ import {
   advanceShow,
   boardCase,
   openShow,
-  quickTestSealing,
   quickTestShow,
   signInApi,
   TO_LIVE,
   OWN_PAGE,
   LID_WAIT_MS,
 } from './helpers.js';
+import { quickTestSealing } from './quickTestSealing.js';
 import { deleteMailTo } from './mail.js';
 import { ownFindings } from './measure.js';
 import { KNOWN, START_SCROLLS } from './sweepKnown.js';

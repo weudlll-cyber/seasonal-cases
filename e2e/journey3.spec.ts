@@ -13,12 +13,15 @@ import { expect, test, type WebSocket } from '@playwright/test';
 import {
   direct,
   endEarly,
-  quickTestSealing,
+  endLeftLiveShows,
   quickTestShow,
   signInApi,
   signIn,
   actorPage,
 } from './helpers.js';
+import { quickTestSealing } from './quickTestSealing.js';
+
+test.afterEach(endLeftLiveShows);
 
 // The direction bar's buttons and the step the player's stage shows after each.
 const STEPS = [

@@ -18,11 +18,14 @@ import {
   direct,
   directionBar,
   endEarly,
+  endLeftLiveShows,
   quickTestShow,
   signInApi,
   signIn,
   actorPage,
 } from './helpers.js';
+
+test.afterEach(endLeftLiveShows);
 
 const SEED = 'sc-n1-01';
 const TAKE = 'Take over the direction';
