@@ -60,7 +60,9 @@ export async function setWindow(
 
 /**
  * The root font in px (`null`: the default again), said the way the kit's own sweep says it: the style on <html> and the
- * `sk-root-font` event with the size now in force, which the page's size logic listens for (SC-N53).
+ * `sk-root-font` event with the size now in force, which the page's size logic listens for (SC-N53). The kit
+ * defines the event name (`ROOT_FONT_EVENT`, src/refit.ts:37 at 03d0805) but exports it from no entry (kit finding),
+ * so the string stays here.
  */
 export async function setRootFont(page: Page, px: number | null): Promise<void> {
   await page.evaluate((size) => {
