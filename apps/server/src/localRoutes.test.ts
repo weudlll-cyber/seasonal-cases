@@ -8,7 +8,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { mailbox } from './mail.js';
-import { startHarness, type Harness } from './testing/harness.js';
+import { cookieOf, get, post, startHarness, WEBSITE_ENV, type Harness } from './testing/harness.js';
 
 let harness: Harness | undefined;
 afterEach(async () => {
@@ -18,20 +18,6 @@ afterEach(async () => {
 
 const PASSWORD = 'a long enough secret';
 const ADA = { name: 'Ada', email: 'Ada@Example.org', password: PASSWORD };
-
-type Answer = Awaited<ReturnType<Harness['server']['app']['inject']>>;
-const cookieOf = (answer: Answer): string => {
-  const set = answer.headers['set-cookie'];
-  const raw = Array.isArray(set) ? set[0] : set;
-  return raw?.split(';')[0] ?? '';
-};
-
-async function post(h: Harness, url: string, payload: object, cookie = '') {
-  return h.server.app.inject({ method: 'POST', url, payload, headers: { cookie } });
-}
-async function get(h: Harness, url: string, cookie = '') {
-  return h.server.app.inject({ method: 'GET', url, headers: { cookie } });
-}
 
 describe('registration and sign-in', () => {
   it('registers a player, signs in by name or e-mail, and refuses a taken name', async () => {
@@ -137,12 +123,7 @@ describe('the forgotten password', () => {
   });
 
   it('does not exist in website mode', async () => {
-    harness = await startHarness(false, {
-      SC_MODE: 'website',
-      SC_PROXY_SECRET: 'proxy-secret-of-the-test',
-      SC_WEBSITE_ORIGIN: 'https://site.example',
-      SC_TRUSTED_PROXIES: '127.0.0.1',
-    });
+    harness = await startHarness(false, WEBSITE_ENV);
     for (const path of ['register', 'sign-in', 'forgot', 'reset']) {
       const answer = await post(harness, `/games/cases/api/auth/${path}`, ADA);
       expect(answer.statusCode).toBe(404);

@@ -7,18 +7,13 @@ import { CASES_RANGE, DEFAULT_SETTINGS, type PublicShowView, type Settings } fro
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { settingsFrom } from './settings.js';
-import { startHarness, type Harness } from './testing/harness.js';
+import { get, post, startHarness, type Harness } from './testing/harness.js';
 
 let harness: Harness | undefined;
 afterEach(async () => {
   await harness?.close();
   harness = undefined;
 });
-
-const post = (h: Harness, url: string, payload: object, cookie: string) =>
-  h.server.app.inject({ method: 'POST', url, payload, headers: { cookie } });
-const get = (h: Harness, url: string, cookie = '') =>
-  h.server.app.inject({ method: 'GET', url, headers: { cookie } });
 
 const CHANGED: Settings = {
   ...DEFAULT_SETTINGS,

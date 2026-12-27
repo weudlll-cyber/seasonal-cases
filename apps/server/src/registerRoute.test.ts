@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { memoryCredentials } from './auth/credentials.js';
 import { mailbox } from './mail.js';
 import { REGISTER_MIN_MS } from './registerRoute.js';
-import { startHarness, type Harness } from './testing/harness.js';
+import { post, startHarness, type Harness } from './testing/harness.js';
 
 let harness: Harness | undefined;
 afterEach(async () => {
@@ -22,10 +22,6 @@ afterEach(async () => {
 const PASSWORD = 'a long enough secret';
 const ADA = { name: 'Ada', email: 'ada@example.org', password: PASSWORD };
 const MINUTE = 60_000;
-
-async function post(h: Harness, url: string, payload: object) {
-  return h.server.app.inject({ method: 'POST', url, payload });
-}
 
 const signIn = (h: Harness, login: string) =>
   post(h, '/api/auth/sign-in', { login, password: PASSWORD });

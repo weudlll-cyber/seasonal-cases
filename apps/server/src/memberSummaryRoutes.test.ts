@@ -7,7 +7,7 @@ import { showResult } from '@sc/domain';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { Account } from './auth/accounts.js';
-import { startHarness, type Harness } from './testing/harness.js';
+import { startHarness, WEBSITE_ENV, type Harness } from './testing/harness.js';
 
 let harness: Harness | undefined;
 afterEach(async () => {
@@ -17,10 +17,7 @@ afterEach(async () => {
 
 const TOKEN = 'games-sync-token-of-the-test';
 const WEBSITE = {
-  SC_MODE: 'website',
-  SC_PROXY_SECRET: 'proxy-secret-of-the-test',
-  SC_WEBSITE_ORIGIN: 'https://site.example',
-  SC_TRUSTED_PROXIES: '127.0.0.1',
+  ...WEBSITE_ENV,
   SC_WEBSITE_LOCAL_ORIGIN: 'http://127.0.0.1:9',
   SC_GAMES_SYNC_TOKEN: TOKEN,
 };

@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { memoryAccounts } from './auth/accounts.js';
 import { memoryCredentials } from './auth/credentials.js';
 import { memoryPending } from './auth/pending.js';
-import { startHarness, type Harness } from './testing/harness.js';
+import { cookieOf, startHarness, type Harness } from './testing/harness.js';
 
 let harness: Harness | undefined;
 afterEach(async () => {
@@ -54,11 +54,6 @@ const call = (
 /** Signs in; the answer, whose cookie carries the role the account has now. */
 const signIn = (h: Harness, form: typeof ANA) =>
   call(h, 'POST', '/api/auth/sign-in', '', { login: form.name, password: form.password });
-
-const cookieOf = (answer: Awaited<ReturnType<typeof signIn>>) => {
-  const raw = answer.headers['set-cookie'];
-  return (Array.isArray(raw) ? raw[0] : raw)?.split(';')[0] ?? '';
-};
 
 /** Registers through the confirmation link, signs in; the cookie and the account's id. */
 async function member(h: Harness, form: typeof ANA) {
