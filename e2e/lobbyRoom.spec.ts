@@ -17,7 +17,7 @@ import { dirname } from 'node:path';
 
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
-import { endEarly, OWN_PAGE } from './helpers.js';
+import { advanceShow, createShow, endEarly, openShow, OWN_PAGE, TO_LIVE } from './helpers.js';
 import { setRootFont, setWindow, WINDOWS, type GameWindow } from './windows.js';
 
 const OUT = process.env['SK_LOBBY_OUT'] ?? '';
@@ -125,15 +125,6 @@ const post = async (ctx: BrowserContext, path: string, data?: object): Promise<v
   expect(r.ok(), path).toBe(true);
 };
 
-async function makeShow(
-  ctx: BrowserContext,
-  body: { name?: string; cases: number; winners: number },
-): Promise<string> {
-  const made = await ctx.request.post('/api/shows', { data: { ...body, labels: [] }, ...OWN_PAGE });
-  expect(made.ok()).toBe(true);
-  return ((await made.json()) as { id: string }).id;
-}
-
 test('"All shows" shows two whole rows at every window, font and start state', async ({
   browser,
 }) => {
@@ -158,32 +149,26 @@ test('"All shows" shows two whole rows at every window, font and start state', a
   };
 
   // An upcoming named show: the start page shows its card, no board.
-  await makeShow(org.context, { name: 'Autumn gala', cases: 12, winners: 3 });
+  await createShow(org.context.request, { name: 'Autumn gala', cases: 12, winners: 3 });
   await everyone('upcoming');
 
   // Registration open: empty, then with picks (the player's own case 7 among them).
-  const open = await makeShow(org.context, { cases: 12, winners: 3 });
-  await post(org.context, `/api/shows/${open}/open`);
+  const open = await openShow(org.context.request, 12, 3);
   await everyone('registration-empty');
   await post(player.context, `/api/shows/${open}/claim`, { caseNumber: 7 });
   await everyone('registration-picks');
 
   // 30 players on the board.
-  const full = await makeShow(org.context, { cases: 30, winners: 3 });
-  await post(org.context, `/api/shows/${full}/open`);
-  await post(org.context, `/api/shows/${full}/bots`);
+  const full = await openShow(org.context.request, 30, 3);
+  await advanceShow(org.context.request, full, ['bots']);
   await everyone('registration-30-full');
 
   // Live, then ended (a show of two cases, ended early from the stage).
-  const live = await makeShow(org.context, { cases: 12, winners: 3 });
-  for (const step of ['open', 'close', 'seal', 'start']) {
-    await post(org.context, `/api/shows/${live}/${step}`);
-  }
+  const live = await openShow(org.context.request, 12, 3);
+  await advanceShow(org.context.request, live, TO_LIVE);
   await everyone('live');
-  const last = await makeShow(org.context, { cases: 2, winners: 1 });
-  for (const step of ['open', 'close', 'seal', 'start']) {
-    await post(org.context, `/api/shows/${last}/${step}`);
-  }
+  const last = await openShow(org.context.request, 2, 1);
+  await advanceShow(org.context.request, last, TO_LIVE);
   await org.page.goto('/show');
   await setWindow(org.page, { width: 1280, height: 720, scale: 1 });
   await org.page.getByRole('button', { name: 'Begin' }).click();

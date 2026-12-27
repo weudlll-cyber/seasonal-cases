@@ -21,7 +21,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { direct, OWN_PAGE } from './helpers.js';
+import { advanceShow, direct, openShow, OWN_PAGE, TO_LIVE } from './helpers.js';
 import { scrollingBoxes, scrollMoreBoxes } from './scrollingBoxes.js';
 import { setRootFont, setWindow, WINDOWS } from './windows.js';
 
@@ -100,10 +100,6 @@ async function actor(
   return { context, page };
 }
 
-const step = async (page: Page, show: string, what: string): Promise<void> => {
-  expect((await page.request.post(`/api/shows/${show}/${what}`, OWN_PAGE)).ok(), what).toBe(true);
-};
-
 /** Selects a case, opens it, shows its owner and goes back (`last`: stops at the opened case). */
 async function reveal(page: Page, n: number): Promise<void> {
   await page.locator(`.case-token[data-case="${String(n)}"] .case-body`).click();
@@ -141,13 +137,7 @@ test('the look-through', async ({ page, browser }) => {
   });
 
   // A show in registration: empty, then with picks (Lena's own case 7 and a conflict).
-  const made = await org.page.request.post('/api/shows', {
-    data: { cases: 12, winners: 3, labels: [] },
-    ...OWN_PAGE,
-  });
-  expect(made.ok()).toBe(true);
-  const { id } = (await made.json()) as { id: string };
-  await step(org.page, id, 'open');
+  const id = await openShow(org.page.request, 12, 3);
   await scene('registration empty', async () => {
     await org.page.goto('/');
     await expect(org.page.locator('.board-screen')).toBeVisible();
@@ -183,7 +173,7 @@ test('the look-through', async ({ page, browser }) => {
   });
 
   // The show is sealed and live: the opening, then the stage.
-  for (const what of ['close', 'seal', 'start']) await step(org.page, id, what);
+  await advanceShow(org.page.request, id, TO_LIVE);
   await scene('start live', async () => {
     for (const who of [
       { a: org, role: 'organiser' },
@@ -319,13 +309,8 @@ test('the look-through', async ({ page, browser }) => {
 
   // 30 players on the board must not scroll the page (D137); the two-case show below goes live, so it is shown after.
   await scene('registration full board', async () => {
-    const full = await org.page.request.post('/api/shows', {
-      data: { cases: 30, winners: 3, labels: [] },
-      ...OWN_PAGE,
-    });
-    const { id: thirty } = (await full.json()) as { id: string };
-    await step(org.page, thirty, 'open');
-    await step(org.page, thirty, 'bots');
+    const thirty = await openShow(org.page.request, 30, 3);
+    await advanceShow(org.page.request, thirty, ['bots']);
     for (const who of [
       { a: org, role: 'organiser' },
       { a: view, role: 'viewer' },
@@ -338,13 +323,8 @@ test('the look-through', async ({ page, browser }) => {
 
   // The last case: a show of two cases, one opened.
   await scene('last case', async () => {
-    const small = await org.page.request.post('/api/shows', {
-      data: { cases: 2, winners: 1, labels: [] },
-      ...OWN_PAGE,
-    });
-    const { id: two } = (await small.json()) as { id: string };
-    await step(org.page, two, 'open');
-    for (const what of ['close', 'seal', 'start']) await step(org.page, two, what);
+    const two = await openShow(org.page.request, 2, 1);
+    await advanceShow(org.page.request, two, TO_LIVE);
     await org.page.goto('/show');
     await org.page.getByRole('button', { name: 'Begin' }).click();
     await org.page.getByRole('button', { name: 'Players' }).click();

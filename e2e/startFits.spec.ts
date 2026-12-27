@@ -15,7 +15,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { signInApi, OWN_PAGE } from './helpers.js';
+import { advanceShow, openShow, signInApi, TO_LIVE } from './helpers.js';
 import { fitsOnDesktop, setWindow, WINDOWS } from './windows.js';
 
 // The windows where the kit promises a fit: its check sizes and the owner's from 1024x600 up (./windows.ts).
@@ -38,14 +38,8 @@ test('the start screen with 30 cases and a full board does not scroll as a page 
   page,
 }) => {
   await signInApi(page.request, 'Mia', 'organiser');
-  const made = await page.request.post('/api/shows', {
-    data: { cases: 30, winners: 3, labels: [] },
-    ...OWN_PAGE,
-  });
-  const { id } = (await made.json()) as { id: string };
-  for (const what of ['open', 'bots']) {
-    expect((await page.request.post(`/api/shows/${id}/${what}`, OWN_PAGE)).ok()).toBe(true);
-  }
+  const id = await openShow(page.request, 30, 3);
+  await advanceShow(page.request, id, ['bots']);
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Registration board' })).toBeVisible();
   for (const size of [...DESKTOP, { width: 1920, height: 934, scale: 1, name: '1920x934' }]) {
@@ -71,9 +65,7 @@ test('the start screen with 30 cases and a full board does not scroll as a page 
   }
   // Live, with no board: the card (name, state, link, facts) has no inner scroll at any desktop window (SC-N51): it
   // is whole in its box, or, at the kit's floor, as high as its words and the page scrolls (SC-N53, D141).
-  for (const step of ['close', 'seal', 'start']) {
-    expect((await page.request.post(`/api/shows/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
-  }
+  await advanceShow(page.request, id, TO_LIVE);
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Go to the stage' })).toBeVisible();
   for (const size of DESKTOP) {

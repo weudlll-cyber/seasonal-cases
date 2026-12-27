@@ -21,7 +21,15 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
 import { DEMO_CASES, DEMO_OWNERS, DEMO_PLAYER_NAME } from '../apps/server/src/demoShow.js';
-import { direct, openShow, OWN_PAGE, signInApi, type Role } from './helpers.js';
+import {
+  advanceShow,
+  direct,
+  openShow,
+  OWN_PAGE,
+  signInApi,
+  TO_LIVE,
+  type Role,
+} from './helpers.js';
 import { E2E_PORTS } from './ports.js';
 import { OWNER_WINDOWS, setWindow } from './windows.js';
 
@@ -149,9 +157,7 @@ test('the owner windows', async ({ browser }) => {
   await shoot(await open(player, '/', '.board-screen'), 'registration-player');
   await loading(player, '/', 'start-loading');
 
-  for (const what of ['close', 'seal', 'start']) {
-    expect((await organiser.request.post(`/api/shows/${show}/${what}`, OWN_PAGE)).ok()).toBe(true);
-  }
+  await advanceShow(organiser.request, show, TO_LIVE);
   await shoot(await open(player, '/', 'h1'), 'start-live');
   await open(organiser, '/show', '.stage-screen');
   await organiser.getByRole('button', { name: 'Begin' }).click();

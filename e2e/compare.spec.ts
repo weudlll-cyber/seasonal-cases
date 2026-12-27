@@ -22,6 +22,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { captureScreens, type SweepScreen } from '@seasonal/kit/testing';
 
 import {
+  advanceShow,
   boardCase,
   endEarly,
   openMenu,
@@ -29,7 +30,7 @@ import {
   quickTestSealing,
   quickTestShow,
   signInApi,
-  OWN_PAGE,
+  TO_LIVE,
 } from './helpers.js';
 import { gameAt, sayOnSharedCall, startSite, type WebsiteStandIn } from './standIn.js';
 
@@ -103,14 +104,8 @@ const ceremony = (site: WebsiteStandIn): SweepScreen => ({
     await openMenu(page);
     await page.getByRole('link', { name: 'Sign in' }).click();
     await expect(page.getByTestId('signed-in-as')).toBeAttached();
-    const api = `${game}api/shows`;
-    const data = { cases: 24, winners: 3, labels: [] };
-    const created = await page.request.post(api, { data, ...OWN_PAGE });
-    expect(created.ok()).toBe(true);
-    const { id } = (await created.json()) as { id: string };
-    for (const step of ['open', 'close', 'seal', 'start']) {
-      expect((await page.request.post(`${api}/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
-    }
+    const id = await openShow(page.request, 24, 3, game);
+    await advanceShow(page.request, id, TO_LIVE, game);
     await page.goto(`${game}show`);
     await page.getByRole('button', { name: 'Begin' }).click();
     await endEarly(page, 3);

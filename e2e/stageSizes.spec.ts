@@ -33,7 +33,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { direct, OWN_PAGE } from './helpers.js';
+import { advanceShow, direct, openShow, OWN_PAGE, TO_LIVE } from './helpers.js';
 import { stageFindings, type Findings } from './stageGeometry.js';
 import { fitsOnDesktop, setWindow, viewOf, WINDOWS, type GameWindow } from './windows.js';
 import { planSettled, readSet } from './stageReads.js';
@@ -129,13 +129,7 @@ test.afterAll(async () => {
 /** A show with an owner on each chosen case, started, its owners' cases revealed. */
 async function readyShow(show: (typeof SHOWS)[number]): Promise<void> {
   const api = organiser.request;
-  const made = await api.post(`${GAME}api/shows`, {
-    data: { cases: show.cases, winners: 3, labels: [] },
-    ...OWN_PAGE,
-  });
-  expect(made.ok()).toBe(true);
-  const { id } = (await made.json()) as { id: string };
-  expect((await api.post(`${GAME}api/shows/${id}/open`, OWN_PAGE)).ok()).toBe(true);
+  const id = await openShow(api, show.cases, 3, GAME);
   const picks = [...show.open, show.front];
   for (const [i, caseNumber] of picks.entries()) {
     const owner = owners[i];
@@ -148,9 +142,7 @@ async function readyShow(show: (typeof SHOWS)[number]): Promise<void> {
   }
   const seeded = await api.post(`${GAME}api/test/seed`, { data: { seed: show.seed }, ...OWN_PAGE });
   expect(seeded.ok(), `the seed is taken (${String(seeded.status())})`).toBe(true);
-  for (const step of ['close', 'seal', 'start']) {
-    expect((await api.post(`${GAME}api/shows/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
-  }
+  await advanceShow(api, id, TO_LIVE, GAME);
   await setWindow(organiser, WORK);
   await organiser.goto(`${GAME}show`);
   await organiser.getByRole('button', { name: 'Begin' }).click();

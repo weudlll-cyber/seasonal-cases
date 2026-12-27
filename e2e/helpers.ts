@@ -2,8 +2,9 @@
  * @file   e2e/helpers.ts
  * @brief  The journeys' shared steps: signing in, setting up shows, and knowing a seed's sealing.
  *
- * Responsibility: sign in through the UI or the dev route; create and open shows through the dev
- *                 admin API; and learn which case holds which artifact for a Quick Test seed by
+ * Responsibility: sign in through the UI or the dev route; create, open and advance shows through
+ *                 the dev admin API (`createShow`, `openShow`, `advanceShow`, in either mode: `game`
+ *                 is the game's address prefix); and learn which case holds which artifact for a Quick Test seed by
  *                 running the same Quick Test in memory: the seed reproduces the sealing
  *                 (CONCEPT §8), so the test can aim at the main prize without reading anything
  *                 the client receives; act on the direction bar on a desktop or a phone; open the
@@ -56,15 +57,53 @@ export async function signInApi(request: APIRequestContext, name: string, role: 
   expect(response.ok()).toBe(true);
 }
 
-/** Creates a show and opens its registration; returns its id. */
-export async function openShow(request: APIRequestContext, cases: number, winners: number) {
-  const created = await request.post('/api/shows', {
-    data: { cases, winners, labels: [] },
+/**
+ * The steps of a show after its creation; the path of each is `api/shows/<id>/<step>`. `bots` fills the
+ * unclaimed cases and exists in development only.
+ */
+export type ShowStep = 'open' | 'close' | 'seal' | 'start' | 'bots';
+
+/** The steps from a registration that is open to a live show. */
+export const TO_LIVE: readonly ShowStep[] = ['close', 'seal', 'start'];
+
+/**
+ * Takes the steps of an existing show, each of which must be accepted. `game` is the game's address
+ * prefix: `/` in local mode, the stand-in website's `…/games/cases/` in website mode.
+ */
+export async function advanceShow(
+  request: APIRequestContext,
+  id: string,
+  steps: readonly ShowStep[],
+  game = '/',
+): Promise<void> {
+  for (const step of steps) {
+    expect((await request.post(`${game}api/shows/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
+  }
+}
+
+/** Creates a show (named, where `name` says so); returns its id. */
+export async function createShow(
+  request: APIRequestContext,
+  setup: { cases: number; winners: number; name?: string },
+  game = '/',
+): Promise<string> {
+  const created = await request.post(`${game}api/shows`, {
+    data: { ...setup, labels: [] },
     ...OWN_PAGE,
   });
   expect(created.ok()).toBe(true);
-  const { id } = (await created.json()) as { id: string };
-  expect((await request.post(`/api/shows/${id}/open`, OWN_PAGE)).ok()).toBe(true);
+  return ((await created.json()) as { id: string }).id;
+}
+
+/** Creates a show and opens its registration; returns its id. */
+export async function openShow(
+  request: APIRequestContext,
+  cases: number,
+  winners: number,
+  game = '/',
+): Promise<string> {
+  const id = await createShow(request, { cases, winners }, game);
+  await advanceShow(request, id, ['open'], game);
   return id;
 }
 
