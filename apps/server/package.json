@@ -22,7 +22,7 @@
     "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.67.6",
     "@zxcvbn-ts/language-common": "4.2.0",
     "fastify": "5.12.10",
-    "nodemailer": "10.6.8",
+    "nodemailer": "10.6.11",
     "pg": "8.23.1",
     "socket.io": "4.8.4",
     "tsx": "4.23.16",
