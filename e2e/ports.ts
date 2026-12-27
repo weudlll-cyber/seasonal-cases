@@ -7,7 +7,8 @@
  *                 website-mode server (client - 1490: 3990) and its client (client + 5: 5485). Review
  *                 pictures for the kit (`pnpm review:pictures --port`, HOW-TO-CHECK "Review pictures")
  *                 run on a free number beside a machine's own development servers. The default
- *                 is what every browser test and CI have always used.
+ *                 is what every browser test and CI have always used. `E2E_SERVICES` names the
+ *                 services beside the stack, whose ports do not move.
  * Depends on:     the environment (`SK_E2E_PORT`)
  */
 const CLIENT = Number(process.env['SK_E2E_PORT'] ?? 5480);
@@ -22,3 +23,8 @@ export const E2E_PORTS = {
   websiteServer: CLIENT - 1490,
   websiteClient: CLIENT + 5,
 } as const;
+
+// The services beside the stack, on the ports `ops/compose.dev.yml` and CI's service containers publish: they
+// do not move with the client's number. `mailpit` is Mailpit's API (journey 5 and the account journeys read the
+// mail there).
+export const E2E_SERVICES = { mailpit: 8570 } as const;

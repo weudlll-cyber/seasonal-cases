@@ -5,40 +5,13 @@
  * Registers through the start page (nobody is signed in, D36), finds that the name cannot sign
  * in before the mail's confirmation link is used (D42), opens the link from Mailpit and confirms,
  * signs in by name, signs out, asks for a new password, takes the link from the mail in
- * Mailpit (its API on 127.0.0.1:8570), sets a new password, signs in with it by e-mail, and
+ * Mailpit (its API: `E2E_SERVICES` in ./ports.ts), sets a new password, signs in with it by e-mail, and
  * opens "My matches". Both mails are deleted afterwards; the account lives in the e2e server's
  * memory and ends with it.
  */
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { openMenu } from './helpers.js';
-
-const MAILPIT = 'http://127.0.0.1:8570/api/v1';
-
-interface Summary {
-  readonly ID: string;
-}
-
-/** The newest mail to `to` with this subject, waiting until it has arrived. */
-async function mailTo(
-  request: APIRequestContext,
-  to: string,
-  subject: string,
-): Promise<{ id: string; text: string }> {
-  let id = '';
-  const query = encodeURIComponent(`to:${to} subject:"${subject}"`);
-  await expect
-    .poll(async () => {
-      const found = await request.get(`${MAILPIT}/search?query=${query}`);
-      const { messages } = (await found.json()) as { messages: Summary[] };
-      id = messages[0]?.ID ?? '';
-      return id;
-    })
-    .not.toBe('');
-  const message = await request.get(`${MAILPIT}/message/${id}`);
-  const { Text } = (await message.json()) as { Text: string };
-  return { id, text: Text };
-}
+import { deleteMails, openMenu, waitForMail } from './helpers.js';
 
 test('journey 5: register, forget the password, reset it by mail, sign in again', async ({
   page,
@@ -75,7 +48,7 @@ test('journey 5: register, forget the password, reset it by mail, sign in again'
   await early.getByRole('button', { name: 'Sign in' }).click();
   await expect(early.getByRole('alert')).toHaveText('Wrong name, e-mail or password.');
 
-  const ready = await mailTo(request, email, 'Confirm your Seasonal Cases account');
+  const ready = await waitForMail(request, email, 'Confirm your Seasonal Cases account');
   const confirmLink = /http\S+\/confirm#token=[\w-]+/.exec(ready.text)?.[0] ?? '';
   expect(confirmLink).not.toBe('');
   await page.goto(confirmLink);
@@ -104,7 +77,7 @@ test('journey 5: register, forget the password, reset it by mail, sign in again'
   await forgot.getByRole('button', { name: 'Send the link' }).click();
   await expect(forgot.getByRole('status')).toContainText('a link is on its way');
 
-  const mail = await mailTo(request, email, 'Your Seasonal Cases password');
+  const mail = await waitForMail(request, email, 'Your Seasonal Cases password');
   const link = /http\S+\/reset#token=[\w-]+/.exec(mail.text)?.[0] ?? '';
   expect(link).not.toBe('');
   await page.goto(link);
@@ -130,5 +103,5 @@ test('journey 5: register, forget the password, reset it by mail, sign in again'
   );
 
   // The test's mail goes; Mailpit keeps nothing of this run.
-  await request.delete(`${MAILPIT}/messages`, { data: { IDs: [ready.id, mail.id] } });
+  await deleteMails(request, [ready.id, mail.id]);
 });

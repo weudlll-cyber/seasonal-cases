@@ -15,6 +15,8 @@ import { expect, type APIRequestContext, type Locator, type Page } from '@playwr
 import { createShowService, memoryStore } from '@sc/application';
 import { seededRandom } from '@sc/domain';
 
+import { E2E_SERVICES } from './ports.js';
+
 export type Role = 'player' | 'organiser' | 'admin';
 
 /**
@@ -191,17 +193,54 @@ export async function endEarly(page: Page, hidden: number): Promise<void> {
   });
 }
 
-/** Deletes the mails Mailpit holds for this address (its API on 127.0.0.1:8570). */
-export async function deleteMailTo(page: Page, to: string): Promise<void> {
-  const api = 'http://127.0.0.1:8570/api/v1';
+// Mailpit's API: the mail server of ops/compose.dev.yml and of CI's service container (./ports.ts).
+const MAILPIT = `http://127.0.0.1:${String(E2E_SERVICES.mailpit)}/api/v1`;
+
+/** The ids of the mails Mailpit holds for this address (with this subject, where one is given), newest first. */
+async function mailIds(
+  request: APIRequestContext,
+  to: string,
+  subject?: string,
+): Promise<string[]> {
+  const words = subject === undefined ? `to:${to}` : `to:${to} subject:"${subject}"`;
+  const found = await request.get(`${MAILPIT}/search?query=${encodeURIComponent(words)}`);
+  const { messages } = (await found.json()) as { messages: { ID: string }[] };
+  return messages.map((m) => m.ID);
+}
+
+/** Deletes mails from Mailpit by id. */
+export async function deleteMails(
+  request: APIRequestContext,
+  ids: readonly string[],
+): Promise<void> {
+  await request.delete(`${MAILPIT}/messages`, { data: { IDs: ids } });
+}
+
+/** The newest mail to `to` with this subject, waited for: its id and text. */
+export async function waitForMail(
+  request: APIRequestContext,
+  to: string,
+  subject: string,
+): Promise<{ id: string; text: string }> {
+  let id = '';
   await expect
     .poll(async () => {
-      const found = await page.request.get(`${api}/search?query=${encodeURIComponent(`to:${to}`)}`);
-      const { messages } = (await found.json()) as { messages: { ID: string }[] };
-      if (messages.length > 0) {
-        await page.request.delete(`${api}/messages`, { data: { IDs: messages.map((m) => m.ID) } });
-      }
-      return messages.length;
+      id = (await mailIds(request, to, subject))[0] ?? '';
+      return id;
+    })
+    .not.toBe('');
+  const message = await request.get(`${MAILPIT}/message/${id}`);
+  const { Text } = (await message.json()) as { Text: string };
+  return { id, text: Text };
+}
+
+/** Deletes the mails Mailpit holds for this address, once there are some. */
+export async function deleteMailTo(page: Page, to: string): Promise<void> {
+  await expect
+    .poll(async () => {
+      const ids = await mailIds(page.request, to);
+      if (ids.length > 0) await deleteMails(page.request, ids);
+      return ids.length;
     })
     .toBeGreaterThan(0);
 }
