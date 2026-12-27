@@ -15,6 +15,8 @@
  */
 import type { Page } from '@playwright/test';
 
+import { spanOf } from '../apps/web/src/stage/rowsShape.js';
+import { widestOf } from '../apps/web/src/stage/caseBox.js';
 import { meet, outsideOf, overlap, px } from './boxes.js';
 import {
   readArena,
@@ -101,18 +103,13 @@ function endsOf(cases: readonly CaseRead[], arena: ArenaRead): string[] {
   const { box } = arena;
   const mid = (box.l + box.r) / 2;
   const width = box.r - box.l;
-  const widest = Math.round(7.9 * arena.plateFont);
-  return (
-    [
-      ['back', 0.84],
-      ['front', 0.9],
-    ] as const
-  ).flatMap(([row, share]) => {
+  const widest = widestOf(arena.plateFont);
+  return (['back', 'front'] as const).flatMap((row) => {
     const xs = cases
       .filter((c) => c.back === (row === 'back') && c.picture !== null)
       .map((c) => ((c.picture?.l ?? 0) + (c.picture?.r ?? 0)) / 2);
     if (xs.length < 2) return [];
-    const half = Math.min((share * width) / 2, width / 2 - widest / 2 - 1);
+    const half = spanOf(width, row, widest);
     const off = Math.max(
       Math.abs(Math.min(...xs) - (mid - half)),
       Math.abs(Math.max(...xs) - (mid + half)),

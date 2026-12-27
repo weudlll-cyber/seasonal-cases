@@ -109,7 +109,11 @@ const pitch = (half: number, count: number): number =>
   count > 1 ? (2 * half) / (count - 1) : Number.POSITIVE_INFINITY;
 
 /** The largest picture width the template allows for `m` cases (D126). */
-export function mostFor(input: RowsInput, m: number, widest: number): number {
+export function mostFor(
+  input: Pick<RowsInput, 'width' | 'height'>,
+  m: number,
+  widest: number,
+): number {
   const counts = rowCounts(m);
   const byPitch =
     PITCH_SHARE *

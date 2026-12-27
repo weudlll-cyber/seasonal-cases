@@ -7,6 +7,8 @@
  *                 ./stageGeometry.ts, which judges the rest.
  * Depends on:     ./boxes.ts, ./stageReads.ts (types)
  */
+import { plateLine } from '../apps/web/src/stage/caseBox.js';
+import { LOW_GAP } from '../apps/web/src/stage/plates.js';
 import { px, type Box } from './boxes.js';
 import type { CaseRead } from './stageReads.js';
 
@@ -33,14 +35,14 @@ function neighbours(c: CaseRead, cases: readonly CaseRead[]): Box[] {
  * under the plates above them and under the lower neighbours' bodies).
  */
 export function underOf(cases: readonly CaseRead[], plateFont: number): string[] {
-  // One level: the plate line (the text at 1.4 and 2 px of border) and the 2 px gap (./apps/web/src/stage/plates.ts `lowDrop`).
-  const step = Math.ceil(plateFont * 1.4) + 4;
+  // One level: the plate line and the gap under it (./apps/web/src/stage/plates.ts `lowDrop`).
+  const step = plateLine(plateFont) + LOW_GAP;
   return cases.flatMap((c) => {
     const { picture: pic, plate: pb } = c;
     if (pic === null || pb === null) return [];
     const fall = Math.max(pic.b, ...neighbours(c, cases).map((o) => o.b)) - pic.b;
     // Each hop of the stagger's asking adds the 2 px play the body clearance keeps (`LOW_GAP`, D134).
-    const allowed = 6 + fall + c.level * step + 2 * (c.level + 1);
+    const allowed = 6 + fall + c.level * step + LOW_GAP * (c.level + 1);
     const dx = (pb.l + pb.r) / 2 - (pic.l + pic.r) / 2;
     const dy = pb.t - pic.b;
     const off = Math.abs(dx) > 1 || dy < -1 || dy > allowed;

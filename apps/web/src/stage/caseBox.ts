@@ -62,16 +62,20 @@ const WIDEST_EM = 7.9;
 const plateText = (fontPx: number, fit: number): number =>
   Math.max(14, 0.875 * fontPx, fit * 0.875 * fontPx);
 
+/** The widest a plate may be, px, at the plate's own text size `text` px. */
+export const widestOf = (text: number): number => Math.round(WIDEST_EM * text);
+
 /** The widest a plate may be, px, at the text size the plate has. */
-export function widestPlate(fontPx: number, fit: number): number {
-  return Math.round(WIDEST_EM * plateText(fontPx, fit));
-}
+export const widestPlate = (fontPx: number, fit: number): number =>
+  widestOf(plateText(fontPx, fit));
+
+/** A plate's line and its border, px, at its text size `text` px. */
+export const plateLine = (text: number): number => Math.ceil(text * 1.4) + 2;
 
 /** The box one case takes at stand width `size`: its picture, its shadow and the owner's plate. */
 export function boxOf(size: number, fontPx: number, fit: number, ratio = CASE_RATIO): Box {
   const picture = Math.max(0, size - PICTURE_INSET);
-  // The plate's line and its border.
-  const plate = Math.ceil(plateText(fontPx, fit) * 1.4) + 2;
+  const plate = plateLine(plateText(fontPx, fit));
   const high = ratio - PICTURE_LESS;
   // The case body's padding (2 px above) and its 2 px gap between the stand and the plate.
   const stand = (high + SHADOW) * picture + 4;
