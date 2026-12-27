@@ -54,7 +54,7 @@ write_backup_stub() {
 SK_INVOKED=$(readlink -f "${BASH_SOURCE[0]}")
 split_db_url() { :; }
 pg_target() { printf '%s\n' -U stub; }
-pg() { printf 'dump\n'; }
+dump_database() { printf 'dump\n' >"$1"; }
 restore_database() { printf 'restore_database %s\n' "$1" >>"$SC_ROOT/calls.log"; }
 do_backup() {
   [[ -n ${SK_BACKUP_AGE_RECIPIENT:-} ]] || { echo "backup: SK_BACKUP_AGE_RECIPIENT is not set" >&2; exit 1; }

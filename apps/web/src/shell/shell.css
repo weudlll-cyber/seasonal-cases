@@ -160,6 +160,25 @@ textarea {
   line-height: 1.25;
 }
 
+/* The card takes what the page leaves it. It sits in this game's own column (`.start-top`), which the kit's docked
+   frame does not size; it is fitted to a box of a definite height, not to its own content's, so a fractional height is
+   never "over" (SC-N49). It must be able to shrink: a card that never does pushes the page past its box. */
+:root[data-sk-view='desktop']
+  .shell
+  .start-page
+  .start-top:not(.has-forms)
+  > .sk-start-card:not([data-sk-fit-floor]) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* At the fit's floor (the kit's mark) the card is as high as its words and the page scrolls as a whole
+   (K168), instead of the card scrolling in a few lines (startFits.spec.ts, 1024x600 live). */
+:root[data-sk-view='desktop'] .shell .start-page .start-top > .sk-start-card[data-sk-fit-floor] {
+  flex: 1 0 auto;
+  min-height: min-content;
+}
+
 /* With a board the page is two columns: the card above the lobby on the left, the board the page's whole height
    on the right (its cases scroll in their box). */
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) {
@@ -175,6 +194,17 @@ textarea {
   flex-direction: column;
   gap: var(--sk-space-2);
   grid-area: top;
+}
+
+/* The card's content (fitted by the kit to the box it gets) never sets the row's least height: with 30 players the
+   row grew to the card's natural height and the page scrolled (SC-N49). The row is this game's own grid, which the
+   kit's docked frame does not size; at its floor the card does set it, so the page scrolls as a whole there. */
+:root[data-sk-view='desktop']
+  .shell
+  .start-page:has(.board-screen)
+  > .start-top:not(.has-forms)
+  > .sk-start-card:not([data-sk-fit-floor]) {
+  contain: size;
 }
 
 /* Beside the board the lobby takes the column's second row. For a guest of local mode (D165) the column is the
