@@ -10,15 +10,7 @@
  */
 import { expect, test, type WebSocket } from '@playwright/test';
 
-import {
-  direct,
-  endEarly,
-  quickTestSealing,
-  quickTestShow,
-  signInApi,
-  signIn,
-  actorPage,
-} from './helpers.js';
+import { direct, endEarly, quickTestSealing, quickTestShow, signInApi, signIn } from './helpers.js';
 
 // The direction bar's buttons and the step the player's stage shows after each.
 const STEPS = [
@@ -54,7 +46,8 @@ test('journey 3: no unopened content reaches a player; the commitment holds', as
   });
   await signIn(page, 'Pia', 'player', 1);
 
-  const { context: modContext, page: mod } = await actorPage(browser);
+  const modContext = await browser.newContext();
+  const mod = await modContext.newPage();
   await mod.goto('/');
   await signInApi(mod.request, 'Mia', 'organiser');
   const id = await quickTestShow(mod.request, { cases: 8, winners: 2, seed: SEED });

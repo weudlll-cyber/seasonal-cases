@@ -12,20 +12,18 @@
  *                 the next browser project run on the same server.
  * Depends on:     @playwright/test, ./helpers.ts
  */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-import {
-  direct,
-  directionBar,
-  endEarly,
-  quickTestShow,
-  signInApi,
-  signIn,
-  actorPage,
-} from './helpers.js';
+import { direct, endEarly, quickTestShow, signInApi, signIn } from './helpers.js';
 
 const SEED = 'sc-n1-01';
 const TAKE = 'Take over the direction';
+
+// The direction bar wherever the layout puts it: under the stage, or the phone's "Direction" button.
+const directionOf = (page: Page) =>
+  page
+    .getByRole('navigation', { name: 'Direction' })
+    .or(page.getByRole('button', { name: 'Direction', exact: true }));
 
 test('an organiser takes the direction over; the former holder loses the bar', async ({
   page,
@@ -39,7 +37,8 @@ test('an organiser takes the direction over; the former holder loses the bar', a
   // The holder is offered no take-over.
   await expect(page.getByRole('button', { name: TAKE })).toHaveCount(0);
 
-  const { context: noahContext, page: noah } = await actorPage(browser);
+  const noahContext = await browser.newContext();
+  const noah = await noahContext.newPage();
   await signIn(noah, 'Noah', 'organiser');
   await noah.goto('/show');
   const line = noah.getByRole('group', { name: 'Direction line' });
@@ -47,10 +46,12 @@ test('an organiser takes the direction over; the former holder loses the bar', a
   await expect(noah.getByRole('navigation', { name: 'Direction' })).toHaveCount(0);
 
   // A player and a guest watch too and are never offered it.
-  const { context: anaContext, page: ana } = await actorPage(browser);
+  const anaContext = await browser.newContext();
+  const ana = await anaContext.newPage();
   await signIn(ana, 'Ana', 'player', 2);
   await ana.goto('/show');
-  const { context: guestContext, page: guest } = await actorPage(browser);
+  const guestContext = await browser.newContext();
+  const guest = await guestContext.newPage();
   await guest.goto('/show');
   for (const watcher of [ana, guest]) {
     await expect(watcher.locator('.stage-screen')).toBeVisible();
@@ -70,7 +71,7 @@ test('an organiser takes the direction over; the former holder loses the bar', a
   await expect(noah.getByRole('button', { name: TAKE })).toHaveCount(0);
 
   // Mia's screen: no bar, the notice, a viewer's stage, and the way back.
-  await expect(directionBar(page).anywhere).toHaveCount(0);
+  await expect(directionOf(page)).toHaveCount(0);
   const hers = page.getByRole('group', { name: 'Direction line' });
   await expect(hers.getByRole('status')).toHaveText('You no longer direct this show.');
   await expect(hers).toContainText('Noah directs this show.');
@@ -82,7 +83,7 @@ test('an organiser takes the direction over; the former holder loses the bar', a
   await hers.getByRole('button', { name: TAKE }).click();
   await hers.getByRole('button', { name: 'Yes, take over' }).click();
   await direct(page, (bar) => expect(bar).toBeVisible());
-  await expect(directionBar(noah).anywhere).toHaveCount(0);
+  await expect(directionOf(noah)).toHaveCount(0);
   await expect(noah.getByRole('group', { name: 'Direction line' })).toContainText(
     'Mia directs this show.',
   );
