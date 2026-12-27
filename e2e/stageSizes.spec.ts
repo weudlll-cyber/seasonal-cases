@@ -33,12 +33,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { advanceShow, direct, openShow, OWN_PAGE, TO_LIVE } from './helpers.js';
+import { direct, OWN_PAGE } from './helpers.js';
 import { stageFindings, type Findings } from './stageGeometry.js';
-import type { GameWindow } from './ownerWindows.js';
-import { fitsOnDesktop, listFromEnv, setWindow, viewOf, windowsFromEnv } from './windows.js';
+import { fitsOnDesktop, setWindow, viewOf, WINDOWS, type GameWindow } from './windows.js';
 import { planSettled, readSet } from './stageReads.js';
-import { revealCase } from './stageSteps.js';
 import { gameAt, startSite, type WebsiteStandIn } from './standIn.js';
 import { OWNER_FIRST, OWNERS } from './stubShared.js';
 
@@ -56,9 +54,12 @@ const SHOWS = [
 
 // Local runs only: the sizes, counts and themes to keep, each a comma list (`SK_STAGE_ONLY=1024x600`,
 // `SK_STAGE_COUNTS=24,30`, `SK_STAGE_THEMES=light`); unset, every look, as CI runs it.
-const COUNTS = listFromEnv('SK_STAGE_COUNTS').map(Number);
-const THEMES = listFromEnv('SK_STAGE_THEMES');
-const sizes = windowsFromEnv('SK_STAGE_ONLY');
+const list = (name: string): string[] =>
+  (process.env[name] ?? '').split(',').filter((v) => v !== '');
+const ONLY = list('SK_STAGE_ONLY');
+const COUNTS = list('SK_STAGE_COUNTS').map(Number);
+const THEMES = list('SK_STAGE_THEMES');
+const sizes = WINDOWS.filter((w) => ONLY.length === 0 || ONLY.includes(w.name));
 const shows = SHOWS.filter((s) => COUNTS.length === 0 || COUNTS.includes(s.cases));
 const themes = (['light', 'dark'] as const).filter(
   (t) => THEMES.length === 0 || THEMES.includes(t),
@@ -128,7 +129,13 @@ test.afterAll(async () => {
 /** A show with an owner on each chosen case, started, its owners' cases revealed. */
 async function readyShow(show: (typeof SHOWS)[number]): Promise<void> {
   const api = organiser.request;
-  const id = await openShow(api, show.cases, 3, GAME);
+  const made = await api.post(`${GAME}api/shows`, {
+    data: { cases: show.cases, winners: 3, labels: [] },
+    ...OWN_PAGE,
+  });
+  expect(made.ok()).toBe(true);
+  const { id } = (await made.json()) as { id: string };
+  expect((await api.post(`${GAME}api/shows/${id}/open`, OWN_PAGE)).ok()).toBe(true);
   const picks = [...show.open, show.front];
   for (const [i, caseNumber] of picks.entries()) {
     const owner = owners[i];
@@ -141,11 +148,27 @@ async function readyShow(show: (typeof SHOWS)[number]): Promise<void> {
   }
   const seeded = await api.post(`${GAME}api/test/seed`, { data: { seed: show.seed }, ...OWN_PAGE });
   expect(seeded.ok(), `the seed is taken (${String(seeded.status())})`).toBe(true);
-  await advanceShow(api, id, TO_LIVE, GAME);
+  for (const step of ['close', 'seal', 'start']) {
+    expect((await api.post(`${GAME}api/shows/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
+  }
   await setWindow(organiser, WORK);
   await organiser.goto(`${GAME}show`);
   await organiser.getByRole('button', { name: 'Begin' }).click();
-  for (const n of show.open) await revealCase(organiser, n);
+  for (const n of show.open) await reveal(n);
+}
+
+/** Selects a case and opens it; with `back` it goes on to its owner and back to the stage. */
+async function reveal(n: number, back = true): Promise<void> {
+  const page = organiser;
+  await page.locator(`.case-token[data-case="${String(n)}"] .case-body`).click();
+  await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'selected');
+  await direct(page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
+  await expect(page.locator('.centre .centre-meaning')).toBeVisible();
+  await direct(page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
+  await expect(page.locator('.owner-badge')).toBeVisible();
+  if (!back) return;
+  await direct(page, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
+  await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');
 }
 
 /** Ends the show, asking or not (a prize may still be hidden). */
@@ -247,7 +270,7 @@ test('every size, 12, 24 and 30 cases: nothing over another case or plate', asyn
     await lookAll(show.cases, 'idle');
     await setWindow(organiser, WORK);
     await settled(organiser);
-    await revealCase(organiser, show.front, { to: 'owner' });
+    await reveal(show.front, false);
     await lookAll(show.cases, 'opened');
     await endShow();
   }

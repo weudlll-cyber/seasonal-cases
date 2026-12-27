@@ -10,16 +10,34 @@
  *                 decides "phone" or "desktop" by a width of its own; `fitsOnDesktop` says whether the kit
  *                 promises a fit there (a desktop window from 1024x600 up, `data-sk-fit="fit"`). The 32 px root
  *                 font part of the kit's check runs in the sweep workflow (`sweep.yml`), once.
- *                 `placeAt` puts a page at a window and root font the way a size test needs (a pixel off the
- *                 height and back) and `settle` is the one wait after a change before a page is read.
- *                 `listFromEnv` and `windowsFromEnv` read the comma lists with which a local run narrows
- *                 itself (every spec names its own variable).
- * Depends on:     @playwright/test (types), @seasonal/kit/testing, ./ownerWindows.ts (the shape and the owner's windows)
+ * Depends on:     @playwright/test (types), @seasonal/kit/testing
  */
 import type { Page } from '@playwright/test';
 import { SWEEP_SIZES } from '@seasonal/kit/testing';
 
-import { named, WINDOWS_150, type GameWindow } from './ownerWindows.js';
+export interface GameWindow {
+  readonly width: number;
+  readonly height: number;
+  // The device pixel ratio the window is seen at (Windows' display scale: 1.5 = 150 %).
+  readonly scale: number;
+  // The name a picture and a finding carry: "1280x720", or "1280x630@1.5" where the ratio is not 1.
+  readonly name: string;
+}
+
+const named = (width: number, height: number, scale: number): GameWindow => ({
+  width,
+  height,
+  scale,
+  name: `${String(width)}x${String(height)}${scale === 1 ? '' : `@${String(scale)}`}`,
+});
+
+// The owner's two 150 % windows (D137, owner decision of 2026-12-10): they run only in the nightly sweep
+// (`.github/workflows/browsers.yml`, job `windows-150`) and in the one full sweep at the end of a large rebuild or
+// an adoption, never on a push or a pull request. The kit's fit proof covers the sizes between them.
+const WINDOWS_150: readonly GameWindow[] = [named(1280, 630, 1.5), named(1279, 663, 1.5)];
+
+/** The owner's three windows (D160): the small and the larger test of the working routine. */
+export const OWNER_WINDOWS: readonly GameWindow[] = [...WINDOWS_150, named(390, 844, 1)];
 
 /** The windows of a run: the kit's check sizes and 1920x1200; `SK_WINDOWS_150=1` adds the two 150 % windows,
  * `SK_WINDOWS_COMPARE=1` the same two sizes at a ratio of 1. */
@@ -30,16 +48,6 @@ export const WINDOWS: readonly GameWindow[] = [
   // `SK_WINDOWS_COMPARE=1`: the two sk-compare sizes at a ratio of 1, for a check that leaves the 150 % windows out (SC-N54).
   ...(process.env['SK_WINDOWS_COMPARE'] === '1' ? [named(1280, 630, 1), named(1279, 663, 1)] : []),
 ];
-
-/** The words of the comma list in the environment variable `name` (unset or empty: none). */
-export const listFromEnv = (name: string): string[] =>
-  (process.env[name] ?? '').split(',').filter((v) => v !== '');
-
-/** The windows of `from` that the comma list in `name` names (by `GameWindow.name`); unset: all of them. */
-export function windowsFromEnv(name: string, from: readonly GameWindow[] = WINDOWS): GameWindow[] {
-  const only = listFromEnv(name);
-  return from.filter((w) => only.length === 0 || only.includes(w.name));
-}
 
 /** Puts the page in the window, at its pixel ratio (Chromium's own emulation; a ratio of 1 resets it). */
 export async function setWindow(
@@ -69,29 +77,6 @@ export async function setRootFont(page: Page, px: number | null): Promise<void> 
     const now = parseFloat(getComputedStyle(html).fontSize);
     document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: now } }));
   }, px);
-}
-
-/**
- * The wait after a window or font change before a page is read (the kit fits, the planner measures, the plates
- * settle): `ms` is what the caller waits, each its own.
- */
-export const settle = (page: Page, ms: number): Promise<void> => page.waitForTimeout(ms);
-
-/**
- * The window and the root font, said the way the kit's own sweep says it, and a pixel off the height and back, so
- * the page's size logic measures again; then `settle` for `settleMs`.
- */
-export async function placeAt(
-  page: Page,
-  w: Pick<GameWindow, 'width' | 'height' | 'scale'>,
-  font: number,
-  settleMs: number,
-): Promise<void> {
-  await setWindow(page, w);
-  await setRootFont(page, font);
-  await page.setViewportSize({ width: w.width, height: w.height - 1 });
-  await setWindow(page, w);
-  await settle(page, settleMs);
 }
 
 /** The kit's layout now, from its mark on <html> (`data-sk-view`), `null` before the kit has marked it. */

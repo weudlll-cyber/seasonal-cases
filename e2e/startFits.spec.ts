@@ -15,12 +15,19 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { advanceShow, openShow, signInApi, TO_LIVE } from './helpers.js';
-import { dockedOverflow } from './scrollingBoxes.js';
+import { signInApi, OWN_PAGE } from './helpers.js';
 import { fitsOnDesktop, setWindow, WINDOWS } from './windows.js';
 
 // The windows where the kit promises a fit: its check sizes and the owner's from 1024x600 up (./windows.ts).
 const DESKTOP = WINDOWS.filter(fitsOnDesktop);
+
+/** The docked screen's overflow in px: the start page's own scroll (its cases scroll inside their box). */
+async function mainOverflow(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const main = document.querySelector<HTMLElement>('.sk-docked-main');
+    return (main?.scrollHeight ?? 0) - (main?.clientHeight ?? 0);
+  });
+}
 
 /** The kit's fit mark of the start card (`fit`, or `scroll` at its floor). */
 async function cardMark(page: Page): Promise<string | null> {
@@ -31,8 +38,14 @@ test('the start screen with 30 cases and a full board does not scroll as a page 
   page,
 }) => {
   await signInApi(page.request, 'Mia', 'organiser');
-  const id = await openShow(page.request, 30, 3);
-  await advanceShow(page.request, id, ['bots']);
+  const made = await page.request.post('/api/shows', {
+    data: { cases: 30, winners: 3, labels: [] },
+    ...OWN_PAGE,
+  });
+  const { id } = (await made.json()) as { id: string };
+  for (const what of ['open', 'bots']) {
+    expect((await page.request.post(`/api/shows/${id}/${what}`, OWN_PAGE)).ok()).toBe(true);
+  }
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Registration board' })).toBeVisible();
   for (const size of [...DESKTOP, { width: 1920, height: 934, scale: 1, name: '1920x934' }]) {
@@ -51,14 +64,16 @@ test('the start screen with 30 cases and a full board does not scroll as a page 
     );
     // The page scrolls as a whole only where the card is at the kit's floor and the lobby keeps its room (SC-N53, D141).
     await expect
-      .poll(async () => ((await dockedOverflow(page)) <= 1 ? 'fits' : await cardMark(page)), {
+      .poll(async () => ((await mainOverflow(page)) <= 1 ? 'fits' : await cardMark(page)), {
         message: `${at}: the start screen scrolls as a page`,
       })
       .toMatch(/^(fits|scroll)$/);
   }
   // Live, with no board: the card (name, state, link, facts) has no inner scroll at any desktop window (SC-N51): it
   // is whole in its box, or, at the kit's floor, as high as its words and the page scrolls (SC-N53, D141).
-  await advanceShow(page.request, id, TO_LIVE);
+  for (const step of ['close', 'seal', 'start']) {
+    expect((await page.request.post(`/api/shows/${id}/${step}`, OWN_PAGE)).ok()).toBe(true);
+  }
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Go to the stage' })).toBeVisible();
   for (const size of DESKTOP) {

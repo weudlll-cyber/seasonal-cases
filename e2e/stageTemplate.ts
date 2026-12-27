@@ -9,33 +9,39 @@
  * Responsibility: each function takes the reads of ./stageReads.ts and returns the faults it found as short
  *                 English lines; none means the template holds. The shares of the arena height H are the
  *                 template's (./apps/web/src/stage/rowsShape.ts `AT`, `SAG`; ./rowsShift.ts `FRONT_TIMES`).
- * Depends on:     ./boxes.ts, ./stageReads.ts (types)
+ * Depends on:     ./stageReads.ts (types)
  */
-import { mostFor } from '../apps/web/src/stage/rowsPlan.js';
-import { FLOOR_GAP } from '../apps/web/src/stage/rowsRoom.js';
-import { AT, SAG, SCREEN_FLOOR, spanOf } from '../apps/web/src/stage/rowsShape.js';
-import { FRONT_TIMES } from '../apps/web/src/stage/rowsShift.js';
-import { LOW_GAP } from '../apps/web/src/stage/plates.js';
-import { PC_LEVELS } from '../apps/web/src/stage/plateLevels.js';
-import { widestOf } from '../apps/web/src/stage/caseBox.js';
-import { meet, outsideOf, px, type Box } from './boxes.js';
-import type { ArenaRead, CaseRead, FrontRead, SetRead } from './stageReads.js';
+import type { ArenaRead, Box, CaseRead, FrontRead, Part, SetRead } from './stageReads.js';
+
+const px = (n: number): string => n.toFixed(1);
+const meet = (a: Box, b: Box): boolean =>
+  Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
 
 // The template (D126, D130): the screen's bottom 0.26 to 0.30 H, the rows' feet 0.20 H apart (their lines 0.44
 // and 0.64 H) and 0.08 H lower at their spans' ends (0.84 and 0.90 of the width), 0.02 H of play, the least
 // distance between the rows; the front case 1.7 times a row case, 10 % either way. The screen's full height is
 // from 0.045 to 0.30 H, and it is shown at half of that at least (D143).
+const SCREEN_TOP = 0.045;
+const SCREEN_LEAST = 0.26;
+const SCREEN_MOST = 0.3;
+const SCREEN_FLOOR = 0.5;
 // The kit's least chat strip height, px (css/dock.css:35).
 const CHAT_LEAST = 100;
+const SAG = 0.08;
 const FEET_PLAY = 0.02;
-// The plate levels a PC's row keeps under its highest (D133): all but the highest.
-const KEPT_LEVELS = PC_LEVELS - 1;
+// What the planner keeps free under the lowest name line, px (./apps/web/src/stage/rowsRoom.ts).
+const FLOOR_GAP = 2;
+// The plate levels a PC's row keeps under its highest (D133) and the gap over each (./apps/web/src/stage/plates.ts).
+const KEPT_LEVELS = 2;
+const LOW_GAP = 2;
+const FRONT_TIMES = 1.7;
 const FRONT_PLAY = 0.1;
+const ROWS = { back: { foot: 0.44, span: 0.84 }, front: { foot: 0.64, span: 0.9 } } as const;
 
 /** A screen that is shown stands at half its full height at least (D143). */
 function halfOf(screen: Box, h: number): string[] {
   const high = screen.b - screen.t;
-  const least = SCREEN_FLOOR * (AT.screenMost - AT.screenTop) * h;
+  const least = SCREEN_FLOOR * (SCREEN_MOST - SCREEN_TOP) * h;
   return high < least - 1
     ? [`screen ${px(high)} px high, half its full height is ${px(least)} px`]
     : [];
@@ -60,9 +66,9 @@ export function screenOf(
   if (out) return [`studio screen shown, the plan says ${limit}`];
   const h = arena.box.b - arena.box.t;
   const bottom = (screen.b - arena.box.t) / h;
-  const least = limit === 'rule' ? AT.screenLeast - 0.002 : 0;
+  const least = limit === 'rule' ? SCREEN_LEAST - 0.002 : 0;
   const found =
-    bottom < least || bottom > AT.screenMost + 0.002
+    bottom < least || bottom > SCREEN_MOST + 0.002
       ? [`screen bottom at ${bottom.toFixed(3)} H, the plan says ${limit}`]
       : [];
   found.push(...halfOf(screen, h));
@@ -85,11 +91,11 @@ export function feetOf(cases: readonly CaseRead[], arena: ArenaRead, idle: boole
   const w = box.r - box.l;
   const h = box.b - box.t;
   const mid = (box.l + box.r) / 2;
-  const widest = widestOf(arena.plateFont);
+  const widest = Math.round(7.9 * arena.plateFont);
   // How far below its line each of a row's pictures stands.
   const offs = (row: 'back' | 'front'): number[] => {
-    const foot = row === 'back' ? AT.backFoot : AT.frontFoot;
-    const half = spanOf(w, row, widest);
+    const { foot, span } = ROWS[row];
+    const half = Math.min((span * w) / 2, w / 2 - widest / 2 - 1);
     return cases.flatMap((c) => {
       const pic = c.picture;
       if (c.back !== (row === 'back') || pic === null) return [];
@@ -150,27 +156,43 @@ export function frontOf(set: SetRead): string[] {
  */
 export function labelsOf(front: FrontRead, arena: ArenaRead): string[] {
   const { box } = arena;
+  const out = (p: Part): boolean =>
+    p.box.l < box.l - 0.5 ||
+    p.box.r > box.r + 0.5 ||
+    p.box.t < box.t - 0.5 ||
+    p.box.b > box.b + 0.5;
   return front.parts
     .filter((p) => p.what === 'label' || p.what === 'pill')
-    .filter((p) => outsideOf(p.box, box))
+    .filter(out)
     .map(
       (p) =>
         `front ${p.what} ${px(p.box.t - box.t)} to ${px(p.box.b - box.t)} px, the arena ${px(box.b - box.t)} px high`,
     );
 }
 
-// The template's rule for a row case (D126, D131) is the planner's own (`mostFor`: 0.78 of the tighter row's pitch,
-// at most the width whose closed height is 0.155 H, at most 120 px), planned for the show's own count (D134); the
-// painted size may be 10 % either way.
+// The template's rule for a row case (D126, D131): 0.78 of the tighter row's pitch, at most the width whose
+// closed height (0.75 widths) is 0.155 H, at most 120 px; planned for the show's own count (D134); 10 % either way.
+const PITCH_SHARE = 0.78;
+const ROW_HIGH = 0.155;
+const CLOSED_HIGH = 0.75;
+const PICTURE_MOST = 120;
 const SIZE_PLAY = 0.1;
 
 /** The template's rule for a row case's picture width in this arena with `count` cases. */
-const ruleOf = (arena: ArenaRead, count: number): number =>
-  mostFor(
-    { width: arena.box.r - arena.box.l, height: arena.box.b - arena.box.t },
-    count,
-    widestOf(arena.plateFont),
-  );
+function ruleOf(arena: ArenaRead, count: number): number {
+  const { box } = arena;
+  const w = box.r - box.l;
+  const h = box.b - box.t;
+  const m = count;
+  const back = Math.round((m * 14) / 30);
+  const widest = Math.round(7.9 * arena.plateFont);
+  const pitch = (row: 'back' | 'front', n: number): number => {
+    const half = Math.min((ROWS[row].span * w) / 2, w / 2 - widest / 2 - 1);
+    return n > 1 ? (2 * half) / (n - 1) : Number.POSITIVE_INFINITY;
+  };
+  const byPitch = PITCH_SHARE * Math.min(pitch('back', back), pitch('front', m - back));
+  return Math.min(byPitch, (ROW_HIGH * h) / CLOSED_HIGH, PICTURE_MOST);
+}
 
 /**
  * A row case at the template's rule, 10 % either way (D131), or below it only where the planner says the plates

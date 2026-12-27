@@ -10,20 +10,18 @@
  *                 returns, per assertion, the faults it found as short English lines; none means the
  *                 assertion holds, with no exemption of any kind (D130). The plates' place is ./stagePlates.ts's, the template's checks are
  *                 ./stageTemplate.ts's.
- * Depends on:     @playwright/test (types), ./boxes.ts, ./stageReads.ts, ./stagePlates.ts, ./stageTemplate.ts,
+ * Depends on:     @playwright/test (types), ./stageReads.ts, ./stagePlates.ts, ./stageTemplate.ts,
  *                 ./stageChecks.ts (D136: the cones, the prize names, no "Rank 0")
  */
 import type { Page } from '@playwright/test';
 
-import { spanOf } from '../apps/web/src/stage/rowsShape.js';
-import { widestOf } from '../apps/web/src/stage/caseBox.js';
-import { meet, outsideOf, overlap, px } from './boxes.js';
 import {
   readArena,
   readCases,
   readFront,
   readSet,
   type ArenaRead,
+  type Box,
   type CaseRead,
   type FrontRead,
   type Part,
@@ -68,6 +66,15 @@ export interface Findings extends D136Faults {
   readonly size: string[];
 }
 
+const px = (n: number): string => n.toFixed(1);
+const meet = (a: Box, b: Box): boolean =>
+  Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
+// How far two boxes lie over each other, across and down: the px one of them is missing.
+const overlap = (a: Box, b: Box): string =>
+  `${px(Math.min(a.r, b.r) - Math.max(a.l, b.l))} x ${px(Math.min(a.b, b.b) - Math.max(a.t, b.t))} px`;
+const outsideOf = (p: Box, wall: Box): boolean =>
+  p.l < wall.l - 0.5 || p.r > wall.r + 0.5 || p.t < wall.t - 0.5 || p.b > wall.b + 0.5;
+
 interface Item {
   readonly name: string;
   readonly parts: readonly Part[];
@@ -103,13 +110,18 @@ function endsOf(cases: readonly CaseRead[], arena: ArenaRead): string[] {
   const { box } = arena;
   const mid = (box.l + box.r) / 2;
   const width = box.r - box.l;
-  const widest = widestOf(arena.plateFont);
-  return (['back', 'front'] as const).flatMap((row) => {
+  const widest = Math.round(7.9 * arena.plateFont);
+  return (
+    [
+      ['back', 0.84],
+      ['front', 0.9],
+    ] as const
+  ).flatMap(([row, share]) => {
     const xs = cases
       .filter((c) => c.back === (row === 'back') && c.picture !== null)
       .map((c) => ((c.picture?.l ?? 0) + (c.picture?.r ?? 0)) / 2);
     if (xs.length < 2) return [];
-    const half = spanOf(width, row, widest);
+    const half = Math.min((share * width) / 2, width / 2 - widest / 2 - 1);
     const off = Math.max(
       Math.abs(Math.min(...xs) - (mid - half)),
       Math.abs(Math.max(...xs) - (mid + half)),

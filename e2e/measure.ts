@@ -14,8 +14,7 @@
  */
 import type { Page } from '@playwright/test';
 
-/** The smallest text a screen may show, in px (D60). */
-export const TEXT_FLOOR = 14;
+const FLOOR = 14;
 // The game bar of a phone is one row: its 44 px buttons and a little room.
 const BAR_ONE_ROW = 52;
 const PHONE_WIDTH = 700;
@@ -94,7 +93,7 @@ export async function ownFindings(page: Page): Promise<string[]> {
   const phone = width >= NARROWEST && width < PHONE_WIDTH;
   const tall = phone && seen.rootFont <= 16 && seen.barHeight > BAR_ONE_ROW;
   return [
-    ...(seen.smallestText < TEXT_FLOOR ? [`text of ${String(seen.smallestText)} px`] : []),
+    ...(seen.smallestText < FLOOR ? [`text of ${String(seen.smallestText)} px`] : []),
     ...(seen.offCentre > 0 ? [`${String(seen.offCentre)} artifacts off their case's centre`] : []),
     ...(tall ? [`the game bar is ${String(seen.barHeight)} px high`] : []),
   ];

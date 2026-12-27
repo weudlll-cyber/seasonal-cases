@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 
 import { openMenu } from './helpers.js';
-import { measure, TEXT_FLOOR } from './measure.js';
+import { measure } from './measure.js';
 import { gameAt, startSite } from './standIn.js';
 import { LONG_NAME } from './stubShared.js';
 
@@ -33,6 +33,7 @@ const SIZES = [
   [360, 780],
 ] as const;
 const THEMES = ['light', 'dark'] as const;
+const FLOOR = 14;
 const STEP_NAMES = ['Golden', 'Sower', 'Backer'];
 
 /** The root font at 200 %, as a phone set to its largest text size shows it; and back. */
@@ -48,7 +49,7 @@ async function problemsOf(page: Page, file: string): Promise<string[]> {
   const problems: string[] = [];
   const found = await measure(page);
   if (found.sideways) problems.push(`${file}: the page scrolls sideways ${found.wide.join()}`);
-  if (found.smallestText < TEXT_FLOOR)
+  if (found.smallestText < FLOOR)
     problems.push(`${file}: text of ${String(found.smallestText)} px`);
   const steps = page.locator('[data-testid="signed-in-as"] .sk-header-step:visible');
   if ((await steps.count()) !== STEP_NAMES.length) {

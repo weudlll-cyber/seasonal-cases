@@ -9,11 +9,16 @@
  *                 `planSettled` says whether the arena's plan is the one for its box now (`data-plan`,
  *                 ./apps/web/src/stage/useArenaLayout.ts) and no case is gliding. ./stageGeometry.ts judges
  *                 what these reads give.
- * Depends on:     @playwright/test (types), ./boxes.ts (type)
+ * Depends on:     @playwright/test (types)
  */
 import type { Page } from '@playwright/test';
 
-import type { Box } from './boxes.js';
+export interface Box {
+  l: number;
+  t: number;
+  r: number;
+  b: number;
+}
 
 export interface Part {
   what: string;

@@ -12,8 +12,8 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { beginQuickTest, direct } from './helpers.js';
-import { placeAt, setRootFont, setWindow } from './windows.js';
+import { direct, quickTestShow, signInApi } from './helpers.js';
+import { setRootFont, setWindow } from './windows.js';
 
 // A plaque is never narrower than this many px: the body's border and padding, the dot and one letter at 16 px.
 const PLAQUE_NEEDS = 40;
@@ -70,8 +70,13 @@ async function expectHolds(page: Page, step: string): Promise<void> {
     [390, 844],
     [320, 568],
   ] as const) {
+    await setWindow(page, { width, height, scale: 1 });
     for (const font of [16, 32]) {
-      await placeAt(page, { width, height, scale: 1 }, font, 1000);
+      // The page's own size logic hears the font change, and a pixel off the height and back makes it measure again.
+      await setRootFont(page, font);
+      await page.setViewportSize({ width, height: height - 1 });
+      await setWindow(page, { width, height, scale: 1 });
+      await page.waitForTimeout(1000);
       const at = `${step} ${String(width)}x${String(height)} ${String(font)}px`;
       const seen = await looks(page);
       expect(seen.length, `${at}: the plaques`).toBeGreaterThan(0);
@@ -92,7 +97,10 @@ test('the phone prize row keeps its numbers at both phone windows and both fonts
   page,
 }) => {
   test.setTimeout(400_000);
-  await beginQuickTest(page, { cases: 30, seed: 'sc-n32-30' });
+  await signInApi(page.request, 'Mia', 'organiser');
+  await quickTestShow(page.request, { cases: 30, seed: 'sc-n32-30' });
+  await page.goto('/show');
+  await page.getByRole('button', { name: 'Begin' }).click();
   await expectHolds(page, 'idle');
   await page.locator('.case-token[data-case="2"] .case-body').click();
   await page.waitForTimeout(1500);

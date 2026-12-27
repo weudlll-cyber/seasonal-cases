@@ -16,11 +16,9 @@ import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
-import { quickTestShow, signInApi } from './helpers.js';
+import { direct, quickTestShow, signInApi } from './helpers.js';
 import { planSettled } from './stageReads.js';
-import { revealCase } from './stageSteps.js';
-import type { GameWindow } from './ownerWindows.js';
-import { setWindow } from './windows.js';
+import { setWindow, type GameWindow } from './windows.js';
 
 const OUT = process.env['SK_FILL_OUT'] ?? '';
 
@@ -42,7 +40,16 @@ async function fullShow(page: Page, show: (typeof SHOWS)[number]): Promise<void>
   await quickTestShow(page.request, { cases: show.cases, seed: show.seed });
   await page.goto('/show');
   await page.getByRole('button', { name: 'Begin' }).click();
-  for (let n = 1; n <= show.cases; n += 1) await revealCase(page, n);
+  const stage = page.locator('.stage-screen');
+  for (let n = 1; n <= show.cases; n += 1) {
+    await page.locator(`.case-token[data-case="${String(n)}"] .case-body`).click();
+    await expect(stage).toHaveAttribute('data-step', 'selected');
+    await direct(page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
+    await direct(page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
+    await expect(page.locator('.owner-badge')).toBeVisible();
+    await direct(page, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
+    await expect(stage).toHaveAttribute('data-step', 'idle');
+  }
 }
 
 /** The heights of one look, px. */

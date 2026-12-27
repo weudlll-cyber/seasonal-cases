@@ -13,54 +13,38 @@
  *                 width and client width.
  *                 `SK_WINDOW` (a comma list of window names) takes only those: the small test (D174). The
  *                 server's build badge (`/healthz`) is written to `badge.json` in `SK_SHOTS` (K178).
- * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./ownerScreenNames.ts, ./ownerWindows.ts, ./ports.ts,
- *                 ./windows.ts, apps/server/src/demoShow.ts
+ * Depends on:     @playwright/test, node:fs, ./helpers.ts, ./ports.ts, ./windows.ts, apps/server/src/demoShow.ts
  *                 (its names). Runs only as the project `screens`.
  */
-import { OWNER_SCREENS, type OwnerScreen } from './ownerScreenNames.js';
-import { OWNER_WINDOWS } from './ownerWindows.js';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
 import { DEMO_CASES, DEMO_OWNERS, DEMO_PLAYER_NAME } from '../apps/server/src/demoShow.js';
-import {
-  advanceShow,
-  direct,
-  endEarly,
-  openShow,
-  OWN_PAGE,
-  TO_LIVE,
-  type Role,
-  actorPage,
-} from './helpers.js';
+import { direct, openShow, OWN_PAGE, signInApi, type Role } from './helpers.js';
 import { E2E_PORTS } from './ports.js';
-import { listFromEnv, setWindow, windowsFromEnv, settle } from './windows.js';
+import { OWNER_WINDOWS, setWindow } from './windows.js';
 
 const OUT = process.env['SK_SHOTS'] ?? '';
 // The show's size: the demo show's 30 cases, or fewer with `SK_COUNT` (at most the demo's 30).
 const CASES = Math.min(Number(process.env['SK_COUNT'] ?? DEMO_CASES), DEMO_CASES);
-const WANTED = listFromEnv('SK_SCREENS');
-const SIZES = windowsFromEnv('SK_WINDOW', OWNER_WINDOWS);
+const WANTED = (process.env['SK_SCREENS'] ?? '').split(',').filter((v) => v !== '');
 
-// The names the run has come to; the test ends by checking it came to every one of OWNER_SCREENS.
-const taken = new Set<OwnerScreen>();
+const ONLY = (process.env['SK_WINDOW'] ?? '').split(',').filter((v) => v !== '');
+const SIZES = OWNER_WINDOWS.filter((w) => ONLY.length === 0 || ONLY.includes(w.name));
 
-const wanted = (screen: OwnerScreen): boolean => {
-  taken.add(screen);
-  return WANTED.length === 0 || WANTED.includes(screen);
-};
+const wanted = (screen: string): boolean => WANTED.length === 0 || WANTED.includes(screen);
 
-async function shoot(page: Page, screen: OwnerScreen): Promise<void> {
+async function shoot(page: Page, screen: string): Promise<void> {
   if (!wanted(screen)) return;
   // The pointer of the last click would draw its hover ring on whatever lies under it in another window.
   await page.mouse.move(0, 0);
   for (const size of SIZES) {
     await setWindow(page, size);
     // The kit fits, the planner measures and the plates take their places.
-    await settle(page, 900);
+    await page.waitForTimeout(900);
     await page.screenshot({ path: `${OUT}/${screen}-${size.name}.png` });
-    for (const sel of listFromEnv('SK_BOXES')) {
+    for (const sel of (process.env['SK_BOXES'] ?? '').split(',').filter((v) => v !== '')) {
       const r = await page.evaluate((s) => {
         const el = document.querySelector(s);
         if (el === null) return null;
@@ -81,7 +65,10 @@ async function shoot(page: Page, screen: OwnerScreen): Promise<void> {
 
 /** A page of its own, signed in (`null`: a guest), in the first of the owner's windows. */
 async function actor(browser: Browser, name: string | null, role: Role = 'player'): Promise<Page> {
-  const { page } = await actorPage(browser, name === null ? undefined : { name, role });
+  const base = test.info().project.use.baseURL ?? '';
+  const context = await browser.newContext({ baseURL: base });
+  if (name !== null) await signInApi(context.request, name, role, role === 'player' ? 1 : 0);
+  const page = await context.newPage();
   const first = OWNER_WINDOWS[0];
   if (first !== undefined) await setWindow(page, first);
   return page;
@@ -113,7 +100,7 @@ async function fill(browser: Browser, show: string): Promise<Page> {
 }
 
 /** A page while the current show is still asked for. */
-async function loading(page: Page, path: string, screen: OwnerScreen): Promise<void> {
+async function loading(page: Page, path: string, screen: string): Promise<void> {
   if (!wanted(screen)) return;
   let release = (): void => undefined;
   const held = new Promise<void>((done) => (release = done));
@@ -129,7 +116,10 @@ async function loading(page: Page, path: string, screen: OwnerScreen): Promise<v
 }
 
 async function ended(organiser: Page, player: Page, viewer: Page, show: string): Promise<void> {
-  await endEarly(organiser);
+  await direct(organiser, async (bar) => {
+    await bar.getByRole('button', { name: 'End show' }).click();
+    await bar.getByRole('button', { name: 'End now' }).click();
+  });
   await expect(player.getByRole('link', { name: 'See the result' })).toBeVisible({
     timeout: 90_000,
   });
@@ -159,7 +149,9 @@ test('the owner windows', async ({ browser }) => {
   await shoot(await open(player, '/', '.board-screen'), 'registration-player');
   await loading(player, '/', 'start-loading');
 
-  await advanceShow(organiser.request, show, TO_LIVE);
+  for (const what of ['close', 'seal', 'start']) {
+    expect((await organiser.request.post(`/api/shows/${show}/${what}`, OWN_PAGE)).ok()).toBe(true);
+  }
   await shoot(await open(player, '/', 'h1'), 'start-live');
   await open(organiser, '/show', '.stage-screen');
   await organiser.getByRole('button', { name: 'Begin' }).click();
@@ -185,7 +177,4 @@ test('the owner windows', async ({ browser }) => {
   // A page of its own: the loading picture leaves the player's stage open.
   await loading(await actor(browser, DEMO_PLAYER_NAME), '/show', 'stage-loading');
   await ended(organiser, player, guest, show);
-  expect([...taken].sort(), 'the list in ./ownerScreenNames.ts is the pictures taken').toEqual(
-    [...OWNER_SCREENS].sort(),
-  );
 });

@@ -13,29 +13,25 @@
  *                 impact serious or critical fails the run; moderate and minor ones are printed.
  *                 A probe proves the check sees a pointer target under 24 px. Chromium only, in the required `e2e`
  *                 job. Reuses `./helpers.ts` (sign-in, shows, the direction bar, the mail clean-up).
- * Depends on:     @playwright/test, @axe-core/playwright, ./helpers.ts, ./mail.ts, ./windows.ts
+ * Depends on:     @playwright/test, @axe-core/playwright, ./helpers.ts
  */
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 import {
   boardCase,
+  deleteMailTo,
   direct,
-  endEarly,
   openShow,
   quickTestSealing,
   quickTestShow,
   signInApi,
   OWN_PAGE,
-  LID_WAIT_MS,
 } from './helpers.js';
-import { deleteMailTo } from './mail.js';
-import { viewOf } from './windows.js';
 
-// The window sizes and the layout the kit marks at each (data-sk-view).
 const SIZES = [
-  [1536, 768, 'desktop'],
-  [390, 844, 'phone'],
+  [1536, 768],
+  [390, 844],
 ] as const;
 const THEMES = ['light', 'dark'] as const;
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -47,16 +43,12 @@ interface Finding {
 
 const found: Finding[] = [];
 
-/** Axe with the WCAG 2.0 to 2.2 A and AA rules and `target-size` on (axe ships it off), on the page as it is now. */
-const axe = (page: Page) =>
-  new AxeBuilder({ page })
+/** Runs axe on the page as it is now and keeps what it finds, named by screen, size and theme. */
+async function check(page: Page, label: string): Promise<void> {
+  const result = await new AxeBuilder({ page })
     .withTags(TAGS)
     .options({ rules: { 'target-size': { enabled: true } } })
     .analyze();
-
-/** Runs axe on the page as it is now and keeps what it finds, named by screen, size and theme. */
-async function check(page: Page, label: string): Promise<void> {
-  const result = await axe(page);
   const size = `${String(page.viewportSize()?.width)}x${String(page.viewportSize()?.height)}`;
   for (const v of result.violations) {
     for (const node of v.nodes) {
@@ -69,23 +61,15 @@ async function check(page: Page, label: string): Promise<void> {
   }
 }
 
-/**
- * The screen as it is, at both sizes in both themes (the state stays; the layout follows): `each` looks at it
- * (axe by default), told the theme and the layout the kit has marked for the size.
- */
-async function audit(
-  page: Page,
-  label: string,
-  each: (theme: (typeof THEMES)[number], view: 'desktop' | 'phone') => Promise<void> = (theme) =>
-    check(page, `${label} ${theme}`),
-): Promise<void> {
+/** The screen as it is, at both sizes in both themes (the state stays; the layout follows). */
+async function audit(page: Page, label: string): Promise<void> {
   for (const theme of THEMES) {
     await page.emulateMedia({ colorScheme: theme });
-    for (const [width, height, view] of SIZES) {
+    for (const [width, height] of SIZES) {
       await page.setViewportSize({ width, height });
       // The fit settles in the next frame after a resize; a lid or a card has stopped moving.
       await page.waitForTimeout(400);
-      await each(theme, view);
+      await check(page, `${label} ${theme}`);
     }
   }
   await page.emulateMedia({ colorScheme: 'light' });
@@ -179,28 +163,43 @@ test('axe finds nothing serious on any screen, light and dark, desktop and phone
   await audit(page, 'selected');
   await direct(page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'open');
-  await page.waitForTimeout(LID_WAIT_MS);
+  await page.waitForTimeout(1800);
   await audit(page, 'open');
   await direct(page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
   await expect(page.locator('.owner-badge')).toBeVisible();
   await audit(page, 'owner');
 
   // The early-end question, where the layout puts it: under the stage, or in the bar's panel.
-  await audit(page, 'early-end', async (theme, view) => {
-    // The layout must have followed the new size before `direct` looks at the bar: a bar still on screen from
-    // the old size made it press the phone's button on a desktop and wait for ever (a CI run of SC-N10).
-    await expect.poll(() => viewOf(page)).toBe(view);
-    await direct(page, async (bar) => {
-      await bar.getByRole('button', { name: 'End show' }).click();
-      const question = bar.getByRole('group', { name: 'End the show early?' });
-      await expect(question).toBeVisible();
-      await check(page, `early-end ${theme}`);
-      await question.getByRole('button', { name: 'Keep playing' }).click();
-    });
-  });
+  for (const theme of THEMES) {
+    await page.emulateMedia({ colorScheme: theme });
+    for (const [width, height] of SIZES) {
+      await page.setViewportSize({ width, height });
+      // The layout must have followed the new size before `direct` looks at it: a bar still on
+      // screen from the old size made it press the phone's button on a desktop and wait for ever
+      // (a CI run of SC-N10).
+      await expect(
+        width < 700
+          ? page.getByRole('button', { name: 'Direction', exact: true })
+          : page.locator('.stage-screen').getByRole('navigation', { name: 'Direction' }),
+      ).toBeVisible();
+      await page.waitForTimeout(400);
+      await direct(page, async (bar) => {
+        await bar.getByRole('button', { name: 'End show' }).click();
+        const question = bar.getByRole('group', { name: 'End the show early?' });
+        await expect(question).toBeVisible();
+        await check(page, `early-end ${theme}`);
+        await question.getByRole('button', { name: 'Keep playing' }).click();
+      });
+    }
+  }
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize({ width: 1536, height: 768 });
 
   // The ceremony and the result of the same show.
-  await endEarly(page);
+  await direct(page, async (bar) => {
+    await bar.getByRole('button', { name: 'End show' }).click();
+    await bar.getByRole('button', { name: 'End now' }).click();
+  });
   const ceremony = page.getByRole('region', { name: 'The winners' });
   await expect(ceremony).toBeVisible();
   await audit(page, 'ceremony');
@@ -226,6 +225,9 @@ test('axe reports a pointer target under 24 px, so the check would see one', asy
   await page.setContent(
     '<main><button style="width:10px;height:10px;padding:0">x</button><button style="width:10px;height:10px;padding:0">y</button></main>',
   );
-  const result = await axe(page);
+  const result = await new AxeBuilder({ page })
+    .withTags(TAGS)
+    .options({ rules: { 'target-size': { enabled: true } } })
+    .analyze();
   expect(result.violations.map((v) => v.id)).toContain('target-size');
 });

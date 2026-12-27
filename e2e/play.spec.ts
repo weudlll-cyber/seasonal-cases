@@ -20,9 +20,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { playMatch, type PlayScript } from '@seasonal/kit/testing';
 
 import { DEMO_CASES, DEMO_PLAYER_NAME, type DemoPhase } from '../apps/server/src/demoShow.js';
-import { signInApi } from './helpers.js';
+import { OWN_PAGE } from './helpers.js';
 import { PLAY_SEED } from './playSeed.js';
-import { E2E_PORTS } from './ports.js';
 
 const PHASES = ['registration', 'stage', 'play', 'ceremony', 'result'];
 // The ceremony stands this long before the pages go to the result.
@@ -30,6 +29,10 @@ const CEREMONY_MS = 30_000;
 
 /** Every page of every window, by role: the server moves them all on, the script moves them along. */
 const opened: { role: string; page: Page }[] = [];
+
+async function signIn(page: Page, name: string, role: 'organiser' | 'player'): Promise<void> {
+  await page.request.post('/api/dev/sign-in', { data: { name, role, rank: 1 }, ...OWN_PAGE });
+}
 
 const roleOf = (name: string, enter: (page: Page) => Promise<void>) => ({
   name,
@@ -56,9 +59,9 @@ function script(): PlayScript {
   return {
     game: 'cases',
     roles: [
-      roleOf('host', (page) => signInApi(page.request, 'Olga', 'organiser', 1)),
-      roleOf('player', (page) => signInApi(page.request, DEMO_PLAYER_NAME, 'player', 1)),
-      roleOf('player without a case', (page) => signInApi(page.request, 'Ben', 'player', 1)),
+      roleOf('host', (page) => signIn(page, 'Olga', 'organiser')),
+      roleOf('player', (page) => signIn(page, DEMO_PLAYER_NAME, 'player')),
+      roleOf('player without a case', (page) => signIn(page, 'Ben', 'player')),
       roleOf('viewer', () => Promise.resolve()),
     ],
     phases: PHASES,
@@ -119,9 +122,7 @@ test('the demo show, played and watched', async ({ browser, baseURL, request }) 
   // Twelve windows watch: a run takes ten to thirteen minutes on the owner's PC.
   test.setTimeout(1_200_000);
   // Nothing is measured on a server that is not Cases at this checkout: its build badge first.
-  const badge: unknown = await (
-    await request.get(`http://127.0.0.1:${String(E2E_PORTS.server)}/healthz`)
-  ).json();
+  const badge: unknown = await (await request.get('http://127.0.0.1:3980/healthz')).json();
   const commit = execFileSync('git', ['rev-parse', 'HEAD']).toString().trim();
   expect(badge).toMatchObject({ game: 'cases', commit });
   // Said first: playMatch throws on a new finding (its report, with the line, is written by then).

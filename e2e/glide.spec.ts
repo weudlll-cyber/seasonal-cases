@@ -18,24 +18,21 @@
  * Depends on:     @playwright/test, node:fs, node:os, ./helpers.ts, ./windows.ts. Runs only as the project
  *                 `screens`.
  */
-import { OWNER_WINDOWS } from './ownerWindows.js';
 import { writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { beginQuickTest, direct, phonePanel, pressInPage } from './helpers.js';
-import { listFromEnv, setWindow, windowsFromEnv } from './windows.js';
+import { direct, quickTestShow, signInApi } from './helpers.js';
+import { OWNER_WINDOWS, setWindow } from './windows.js';
 
 const OUT = process.env['SK_GLIDE_OUT'] ?? '';
 // A browser trace of the flights (Chromium's timeline), for finding what a long frame waits for.
 const TRACE = process.env['SK_GLIDE_TRACE'] ?? '';
 // Ten cases spread over both rows, none at the middle where the front case stands.
-const CASES = (
-  listFromEnv('SK_GLIDE_CASES').length > 0
-    ? listFromEnv('SK_GLIDE_CASES')
-    : ['22', '5', '14', '27', '9', '18', '3', '25', '11', '29']
-).map(Number);
+const CASES = (process.env['SK_GLIDE_CASES'] ?? '22,5,14,27,9,18,3,25,11,29')
+  .split(',')
+  .map(Number);
 // A flight takes under 3 s (the front case's travel); the window runs past its end.
 const THERE_MS = 2600;
 const BACK_MS = 3200;
@@ -158,16 +155,43 @@ async function flight(
   };
 }
 
+/** Presses a bar button inside the page: the tool's own role search of the whole page (Playwright's
+ * `visitNode`, 300 to 550 ms of the page's main thread at 30 cases) would stand inside the leg's window and
+ * be counted as the game's. */
+function press(page: Page, label: string): Promise<void> {
+  return page.evaluate((text) => {
+    const button = Array.from(document.querySelectorAll('.direction-bar button')).find(
+      (b) => b.textContent.trim() === text,
+    );
+    if (!(button instanceof HTMLElement)) throw new Error(`no ${text} button`);
+    button.click();
+  }, label);
+}
+
+/** A phone's direction bar is a panel behind the "Direction" button: opened or closed; a PC's stands. */
+async function phoneBar(page: Page, open: boolean): Promise<void> {
+  const toggle = page.getByRole('button', { name: 'Direction', exact: true });
+  if (!(await toggle.isVisible())) return;
+  const panel = page.getByRole('complementary', { name: 'direction' });
+  if ((await panel.isVisible()) === open) return;
+  if (open) await toggle.click();
+  else await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(open ? 1 : 0);
+}
+
 const row = (label: string, n: number, l: Leg): string =>
   `| ${label} | ${String(n)} | ${String(l.frames)} | ${String(l.median)} | ${String(l.p95)} | ${String(l.longest)} | ${String(l.over33)} | ${String(l.over50)} | ${String(l.longTasks)} | ${String(l.longestTask)} | ${String(l.load)} |`;
 
 test('the glide', async ({ page, browser }) => {
   test.skip(OUT === '', 'SK_GLIDE_OUT names the file for the numbers');
   test.setTimeout(900_000);
-  const [size] = windowsFromEnv('SK_GLIDE_WINDOW', OWNER_WINDOWS);
+  const size = OWNER_WINDOWS[Number(process.env['SK_GLIDE_WINDOW'] ?? '0')];
   if (size === undefined) throw new Error('no owner window');
   await setWindow(page, size);
-  await beginQuickTest(page, { cases: 30, seed: 'sc-n32-30' });
+  await signInApi(page.request, 'Mia', 'organiser');
+  await quickTestShow(page.request, { cases: 30, seed: 'sc-n32-30' });
+  await page.goto('/show');
+  await page.getByRole('button', { name: 'Begin' }).click();
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');
   // The page settles after its first plan; the machine's busy share while the stage rests is the load that
   // other programs (and the test's own idle servers) put on it.
@@ -203,18 +227,18 @@ test('the glide', async ({ page, browser }) => {
     );
     lines.push(row('there', n, there));
     slows.push(...there.slow.map((s) => `- there, case ${String(n)}: ${s}`));
-    await phonePanel(page, true);
-    const open = await flight(page, OPEN_MS, `open ${String(n)}`, () => pressInPage(page, 'Open'));
-    await phonePanel(page, false);
+    await phoneBar(page, true);
+    const open = await flight(page, OPEN_MS, `open ${String(n)}`, () => press(page, 'Open'));
+    await phoneBar(page, false);
     lines.push(row('open', n, open));
     slows.push(...open.slow.map((s) => `- open, case ${String(n)}: ${s}`));
     await act('Owner');
     await page.waitForTimeout(1500);
-    await phonePanel(page, true);
+    await phoneBar(page, true);
     const back = await flight(page, BACK_MS, `back ${String(n)}`, () =>
-      pressInPage(page, 'Back to stage'),
+      press(page, 'Back to stage'),
     );
-    await phonePanel(page, false);
+    await phoneBar(page, false);
     lines.push(row('back', n, back));
     slows.push(...back.slow.map((s) => `- back, case ${String(n)}: ${s}`));
     await page.waitForTimeout(500 + i);

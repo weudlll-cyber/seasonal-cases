@@ -19,8 +19,8 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { beginQuickTest, direct, LID_WAIT_MS } from './helpers.js';
-import { setWindow, WINDOWS, settle } from './windows.js';
+import { direct, quickTestShow, signInApi } from './helpers.js';
+import { setWindow, WINDOWS } from './windows.js';
 
 const NAME = process.env['SK_MEASURE_NAME'] ?? 'n31-measure';
 const SEED = 'sc-n1-01';
@@ -197,13 +197,20 @@ async function frames(page: Page, ms: number, jumps: boolean) {
   );
 }
 
+async function startShow(page: Page, cases: number): Promise<void> {
+  await signInApi(page.request, 'Mia', 'organiser');
+  await quickTestShow(page.request, { cases, seed: SEED });
+  await page.goto('/show');
+  await page.getByRole('button', { name: 'Begin' }).click();
+}
+
 /** Selects a case and takes it to the Owner step; then "Back to stage" is the next action. */
 async function toOwner(page: Page, n: number): Promise<void> {
   await page.locator(`.case-token[data-case="${String(n)}"] .case-body`).click();
   await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'selected');
   for (const label of ['Open', 'Owner']) {
     await direct(page, (bar) => bar.getByRole('button', { name: label }).click());
-    if (label === 'Open') await page.waitForTimeout(LID_WAIT_MS);
+    if (label === 'Open') await page.waitForTimeout(1800);
   }
 }
 
@@ -219,16 +226,16 @@ test('measure the game as the owner sees it (dock present)', async ({ page }) =>
   for (const cases of COUNTS) {
     await page.setViewportSize({ width: 1920, height: 950 });
     await setTheme(page, 'light');
-    await beginQuickTest(page, { cases, seed: SEED });
+    await startShow(page, cases);
     for (const size of WINDOWS) {
       await setWindow(page, size);
-      await settle(page, 900);
+      await page.waitForTimeout(900);
       const key = `${String(size.width)}x${String(size.height)}-N${String(cases)}`;
       out[key] = { texts: await texts(page), stage: await stage(page) };
     }
     if (cases === 30) {
       await page.setViewportSize({ width: 1920, height: 950 });
-      await settle(page, 900);
+      await page.waitForTimeout(900);
       await toOwner(page, 7);
       out['return-frames'] = await back(page, false);
       await page.waitForTimeout(500);

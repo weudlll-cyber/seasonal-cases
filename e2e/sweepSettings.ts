@@ -7,11 +7,9 @@
  *                 stays within its line limit. `SK_SWEEP_CHECKS` is a comma list of probe, floors,
  *                 axe, contrast (the sweep workflow's input `checks`); `SK_SWEEP_ONLY` a comma list
  *                 of screen names; both empty or unset mean the full run, which the nightly run is.
- * Depends on:     @seasonal/kit/testing (the `Check` type), ./windows.ts (`listFromEnv`)
+ * Depends on:     @seasonal/kit/testing (the `Check` type)
  */
 import type { Check } from '@seasonal/kit/testing';
-
-import { listFromEnv } from './windows.js';
 
 // Where a layout of this game switches, one size just below each switch (K129): width 700, the
 // phone layout of the board, plaques and stage parts (the media queries of board.css, plaques.css,
@@ -44,4 +42,4 @@ export const CHECKS: { checks?: Check[] } =
 
 // Which screens a by-hand run walks, a narrowed re-check of one screen; unset, every screen. The
 // pictures and the steps between still run.
-export const ONLY = listFromEnv('SK_SWEEP_ONLY');
+export const ONLY = (process.env['SK_SWEEP_ONLY'] ?? '').split(',').filter((name) => name !== '');

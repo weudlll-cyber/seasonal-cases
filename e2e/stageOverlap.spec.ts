@@ -19,8 +19,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { quickTestShow, signInApi } from './helpers.js';
-import { revealCase } from './stageSteps.js';
+import { direct, quickTestShow, signInApi } from './helpers.js';
 import { setWindow, WINDOWS } from './windows.js';
 
 const RECORD = process.env['SK_OVERLAP_RECORD'] ?? '';
@@ -118,10 +117,28 @@ async function overlapsOf(page: Page): Promise<Overlap[]> {
   });
 }
 
+/** Opens the case at the front step by step and puts it back on the stage as opened. */
+async function reveal(page: Page, n: number): Promise<void> {
+  await page.locator(`.case-token[data-case="${String(n)}"] .case-body`).click();
+  await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'selected');
+  for (const label of ['Open', 'Owner', 'Back to stage']) {
+    await direct(page, (bar) => bar.getByRole('button', { name: label }).click());
+    // The lid takes 1.6 s to open.
+    if (label === 'Open') await page.waitForTimeout(1800);
+  }
+  await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'idle');
+}
+
 /** Selects a case and takes it to its Owner step: it stands open at the front, the lower third up. */
 async function bringToFront(page: Page, n: number): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await revealCase(page, n, { to: 'owner', lid: true });
+  await page.locator(`.case-token[data-case="${String(n)}"] .case-body`).click();
+  await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', 'selected');
+  for (const label of ['Open', 'Owner']) {
+    await direct(page, (bar) => bar.getByRole('button', { name: label }).click());
+    if (label === 'Open') await page.waitForTimeout(1800);
+  }
+  await expect(page.locator('.owner-badge')).toBeVisible();
 }
 
 async function startShow(page: Page, cases: number): Promise<void> {
@@ -137,7 +154,7 @@ test('no case covers another case’s number or name on the stage', async ({ pag
   const rows: Row[] = [];
   for (const show of SHOWS) {
     await startShow(page, show.cases);
-    for (const n of show.open) await revealCase(page, n, { lid: true });
+    for (const n of show.open) await reveal(page, n);
     for (const when of ['idle', 'front'] as const) {
       if (when === 'front') await bringToFront(page, show.front);
       for (const size of WINDOWS) {

@@ -19,24 +19,15 @@ import { appendFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { probe } from '@seasonal/kit/testing';
 
-import {
-  direct,
-  endEarly,
-  openShow,
-  quickTestShow,
-  OWN_PAGE,
-  actorPage,
-  type Role,
-} from './helpers.js';
-import { dockedOverflow } from './scrollingBoxes.js';
-import { listFromEnv, placeAt, setRootFont, setWindow, WINDOWS } from './windows.js';
+import { direct, endEarly, openShow, quickTestShow, signInApi, OWN_PAGE } from './helpers.js';
+import { setRootFont, setWindow, WINDOWS } from './windows.js';
 
 const OUT = process.env['SK_PROBE_OUT'] ?? '';
 // The kit's check sizes; `SK_PROBE_ONLY` (window names, comma list, with `SK_WINDOWS_COMPARE=1` for 1280x630 and
 // 1279x663) narrows or changes them.
-const ONLY = listFromEnv('SK_PROBE_ONLY');
+const ONLY = (process.env['SK_PROBE_ONLY'] ?? '').split(',').filter((v) => v !== '');
 // `SK_PROBE_SCREENS` (screen names as the table writes them, comma list) walks only those screens: a re-check of one.
-const SCREENS = listFromEnv('SK_PROBE_SCREENS');
+const SCREENS = (process.env['SK_PROBE_SCREENS'] ?? '').split(',').filter((v) => v !== '');
 const SIZES = WINDOWS.filter((w) =>
   ONLY.length === 0 ? w.name !== '1920x1200' : ONLY.includes(w.name),
 );
@@ -56,12 +47,20 @@ const loops = (page: Page): Promise<number> =>
   page.evaluate(() => (window as unknown as Counter).__roLoops);
 
 /** The most the page or the docked screen scrolls, in px. */
-async function pageScroll(page: Page): Promise<number> {
-  const rootOver = await page.evaluate(() => {
+const pageScroll = (page: Page): Promise<number> =>
+  page.evaluate(() => {
     const root = document.scrollingElement ?? document.documentElement;
-    return Math.max(0, root.scrollHeight - root.clientHeight);
+    const main = document.querySelector<HTMLElement>('.sk-docked-main');
+    const over = (e: Element): number => Math.max(0, e.scrollHeight - e.clientHeight);
+    return Math.round(Math.max(over(root), main === null ? 0 : over(main)));
   });
-  return Math.round(Math.max(rootOver, await dockedOverflow(page)));
+
+async function place(page: Page, width: number, height: number, font: number): Promise<void> {
+  await setWindow(page, { width, height, scale: 1 });
+  await setRootFont(page, font);
+  await page.setViewportSize({ width, height: height - 1 });
+  await setWindow(page, { width, height, scale: 1 });
+  await page.waitForTimeout(1200);
 }
 
 let found = 0;
@@ -72,7 +71,7 @@ async function walk(page: Page, screen: string): Promise<void> {
   for (const { width, height } of SIZES) {
     for (const font of [16, 32]) {
       const before = await loops(page);
-      await placeAt(page, { width, height, scale: 1 }, font, 1200);
+      await place(page, width, height, font);
       const seen = await probe(page);
       const notices = (await loops(page)) - before;
       const scroll = await pageScroll(page);
@@ -94,11 +93,13 @@ async function walk(page: Page, screen: string): Promise<void> {
   await setRootFont(page, null);
 }
 
-async function actor(browser: Browser, who?: { name: string; role: Role }) {
-  const seen = await actorPage(browser, who === undefined ? undefined : { ...who, rank: 0 });
-  await watch(seen.context);
-  return seen;
+async function actor(browser: Browser, base: string, name: string, role: Role) {
+  const context = await browser.newContext({ baseURL: base });
+  await watch(context);
+  if (role !== 'guest') await signInApi(context.request, name, role);
+  return { context, page: await context.newPage() };
 }
+type Role = 'guest' | 'admin' | 'organiser' | 'player';
 
 test('"More below" is clean on every screen that scrolls (kit v0.60.4 gate)', async ({
   browser,
@@ -110,10 +111,11 @@ test('"More below" is clean on every screen that scrolls (kit v0.60.4 gate)', as
       '| screen | window | font | signOverlaps | signJumps | signWords | loop notices | page scroll px |\n|---|---|---|---|---|---|---|---|\n',
     );
   }
-  const guest = await actor(browser);
-  const admin = await actor(browser, { name: 'Ada', role: 'admin' });
-  const org = await actor(browser, { name: 'Mia', role: 'organiser' });
-  const player = await actor(browser, { name: 'Lena', role: 'player' });
+  const base = test.info().project.use.baseURL ?? 'http://127.0.0.1:3980';
+  const guest = await actor(browser, base, '', 'guest');
+  const admin = await actor(browser, base, 'Ada', 'admin');
+  const org = await actor(browser, base, 'Mia', 'organiser');
+  const player = await actor(browser, base, 'Lena', 'player');
 
   // Pages that need no show.
   await guest.page.goto('/');
