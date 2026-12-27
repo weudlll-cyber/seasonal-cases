@@ -28,7 +28,8 @@ import {
   actorPage,
   type Role,
 } from './helpers.js';
-import { listFromEnv, setRootFont, setWindow, WINDOWS } from './windows.js';
+import { dockedOverflow } from './scrollingBoxes.js';
+import { listFromEnv, placeAt, setRootFont, setWindow, WINDOWS } from './windows.js';
 
 const OUT = process.env['SK_PROBE_OUT'] ?? '';
 // The kit's check sizes; `SK_PROBE_ONLY` (window names, comma list, with `SK_WINDOWS_COMPARE=1` for 1280x630 and
@@ -55,20 +56,12 @@ const loops = (page: Page): Promise<number> =>
   page.evaluate(() => (window as unknown as Counter).__roLoops);
 
 /** The most the page or the docked screen scrolls, in px. */
-const pageScroll = (page: Page): Promise<number> =>
-  page.evaluate(() => {
+async function pageScroll(page: Page): Promise<number> {
+  const rootOver = await page.evaluate(() => {
     const root = document.scrollingElement ?? document.documentElement;
-    const main = document.querySelector<HTMLElement>('.sk-docked-main');
-    const over = (e: Element): number => Math.max(0, e.scrollHeight - e.clientHeight);
-    return Math.round(Math.max(over(root), main === null ? 0 : over(main)));
+    return Math.max(0, root.scrollHeight - root.clientHeight);
   });
-
-async function place(page: Page, width: number, height: number, font: number): Promise<void> {
-  await setWindow(page, { width, height, scale: 1 });
-  await setRootFont(page, font);
-  await page.setViewportSize({ width, height: height - 1 });
-  await setWindow(page, { width, height, scale: 1 });
-  await page.waitForTimeout(1200);
+  return Math.round(Math.max(rootOver, await dockedOverflow(page)));
 }
 
 let found = 0;
@@ -79,7 +72,7 @@ async function walk(page: Page, screen: string): Promise<void> {
   for (const { width, height } of SIZES) {
     for (const font of [16, 32]) {
       const before = await loops(page);
-      await place(page, width, height, font);
+      await placeAt(page, { width, height, scale: 1 }, font);
       const seen = await probe(page);
       const notices = (await loops(page)) - before;
       const scroll = await pageScroll(page);

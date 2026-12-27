@@ -16,18 +16,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { advanceShow, openShow, signInApi, TO_LIVE } from './helpers.js';
+import { dockedOverflow } from './scrollingBoxes.js';
 import { fitsOnDesktop, setWindow, WINDOWS } from './windows.js';
 
 // The windows where the kit promises a fit: its check sizes and the owner's from 1024x600 up (./windows.ts).
 const DESKTOP = WINDOWS.filter(fitsOnDesktop);
-
-/** The docked screen's overflow in px: the start page's own scroll (its cases scroll inside their box). */
-async function mainOverflow(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    const main = document.querySelector<HTMLElement>('.sk-docked-main');
-    return (main?.scrollHeight ?? 0) - (main?.clientHeight ?? 0);
-  });
-}
 
 /** The kit's fit mark of the start card (`fit`, or `scroll` at its floor). */
 async function cardMark(page: Page): Promise<string | null> {
@@ -58,7 +51,7 @@ test('the start screen with 30 cases and a full board does not scroll as a page 
     );
     // The page scrolls as a whole only where the card is at the kit's floor and the lobby keeps its room (SC-N53, D141).
     await expect
-      .poll(async () => ((await mainOverflow(page)) <= 1 ? 'fits' : await cardMark(page)), {
+      .poll(async () => ((await dockedOverflow(page)) <= 1 ? 'fits' : await cardMark(page)), {
         message: `${at}: the start screen scrolls as a page`,
       })
       .toMatch(/^(fits|scroll)$/);

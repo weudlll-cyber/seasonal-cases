@@ -94,7 +94,7 @@ export async function setRootFont(page: Page, px: number | null): Promise<void> 
 }
 
 /** What a page is given after a window or font change before it is read: the kit fits, the planner measures, the plates settle. */
-export const SETTLE_MS = 1000;
+export const SETTLE_MS = 1200;
 
 export const settle = (page: Page): Promise<void> => page.waitForTimeout(SETTLE_MS);
 
