@@ -21,17 +21,24 @@ const PACKAGE_FILES = [
   'apps/web/package.json',
   'packages/ui/package.json',
 ];
-const WORKFLOW_PIN = /seasonal-kit\/\.github\/workflows\/[\w-]+\.yml@(v\d+\.\d+\.\d+)/g;
-const PACKAGE_PIN = /"@seasonal\/kit":\s*"github:weudlll-cyber\/seasonal-kit#(v\d+\.\d+\.\d+)"/;
+// A pin is a release tag, or the full commit of a release not yet tagged.
+const REF = String.raw`(v\d+\.\d+\.\d+|[0-9a-f]{40})`;
+const WORKFLOW_PIN = new RegExp(
+  String.raw`seasonal-kit\/\.github\/workflows\/[\w-]+\.yml@${REF}`,
+  'g',
+);
+const PACKAGE_PIN = new RegExp(
+  String.raw`"@seasonal\/kit":\s*"github:weudlll-cyber\/seasonal-kit#${REF}"`,
+);
 
-/** The tag a `package.json` pins the kit at, or '' where it does not. */
+/** The tag or commit a `package.json` pins the kit at, or '' where it does not. */
 const packageTag = (file: string): string => PACKAGE_PIN.exec(read(file))?.[1] ?? '';
 
 describe('the kit pins', () => {
   const tag = packageTag('package.json');
 
-  it('are one tag in every package.json that names the kit', () => {
-    expect(tag).toMatch(/^v\d+\.\d+\.\d+$/);
+  it('are one tag or commit in every package.json that names the kit', () => {
+    expect(tag).toMatch(/^(v\d+\.\d+\.\d+|[0-9a-f]{40})$/);
     for (const file of PACKAGE_FILES) {
       const own = packageTag(file);
       // A package that does not name the kit has no pin to compare.
