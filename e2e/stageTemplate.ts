@@ -9,13 +9,10 @@
  * Responsibility: each function takes the reads of ./stageReads.ts and returns the faults it found as short
  *                 English lines; none means the template holds. The shares of the arena height H are the
  *                 template's (./apps/web/src/stage/rowsShape.ts `AT`, `SAG`; ./rowsShift.ts `FRONT_TIMES`).
- * Depends on:     ./stageReads.ts (types)
+ * Depends on:     ./boxes.ts, ./stageReads.ts (types)
  */
-import type { ArenaRead, Box, CaseRead, FrontRead, Part, SetRead } from './stageReads.js';
-
-const px = (n: number): string => n.toFixed(1);
-const meet = (a: Box, b: Box): boolean =>
-  Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
+import { meet, outsideOf, px, type Box } from './boxes.js';
+import type { ArenaRead, CaseRead, FrontRead, SetRead } from './stageReads.js';
 
 // The template (D126, D130): the screen's bottom 0.26 to 0.30 H, the rows' feet 0.20 H apart (their lines 0.44
 // and 0.64 H) and 0.08 H lower at their spans' ends (0.84 and 0.90 of the width), 0.02 H of play, the least
@@ -156,14 +153,9 @@ export function frontOf(set: SetRead): string[] {
  */
 export function labelsOf(front: FrontRead, arena: ArenaRead): string[] {
   const { box } = arena;
-  const out = (p: Part): boolean =>
-    p.box.l < box.l - 0.5 ||
-    p.box.r > box.r + 0.5 ||
-    p.box.t < box.t - 0.5 ||
-    p.box.b > box.b + 0.5;
   return front.parts
     .filter((p) => p.what === 'label' || p.what === 'pill')
-    .filter(out)
+    .filter((p) => outsideOf(p.box, box))
     .map(
       (p) =>
         `front ${p.what} ${px(p.box.t - box.t)} to ${px(p.box.b - box.t)} px, the arena ${px(box.b - box.t)} px high`,

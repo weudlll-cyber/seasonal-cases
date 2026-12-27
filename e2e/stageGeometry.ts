@@ -10,18 +10,18 @@
  *                 returns, per assertion, the faults it found as short English lines; none means the
  *                 assertion holds, with no exemption of any kind (D130). The plates' place is ./stagePlates.ts's, the template's checks are
  *                 ./stageTemplate.ts's.
- * Depends on:     @playwright/test (types), ./stageReads.ts, ./stagePlates.ts, ./stageTemplate.ts,
+ * Depends on:     @playwright/test (types), ./boxes.ts, ./stageReads.ts, ./stagePlates.ts, ./stageTemplate.ts,
  *                 ./stageChecks.ts (D136: the cones, the prize names, no "Rank 0")
  */
 import type { Page } from '@playwright/test';
 
+import { meet, outsideOf, overlap, px } from './boxes.js';
 import {
   readArena,
   readCases,
   readFront,
   readSet,
   type ArenaRead,
-  type Box,
   type CaseRead,
   type FrontRead,
   type Part,
@@ -65,15 +65,6 @@ export interface Findings extends D136Faults {
   // On a PC: a row case above the template's rule, or more than 10 % under it where the planner does not say the plates need it (D131, D133, ./stageTemplate.ts `ruleOf`).
   readonly size: string[];
 }
-
-const px = (n: number): string => n.toFixed(1);
-const meet = (a: Box, b: Box): boolean =>
-  Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
-// How far two boxes lie over each other, across and down: the px one of them is missing.
-const overlap = (a: Box, b: Box): string =>
-  `${px(Math.min(a.r, b.r) - Math.max(a.l, b.l))} x ${px(Math.min(a.b, b.b) - Math.max(a.t, b.t))} px`;
-const outsideOf = (p: Box, wall: Box): boolean =>
-  p.l < wall.l - 0.5 || p.r > wall.r + 0.5 || p.t < wall.t - 0.5 || p.b > wall.b + 0.5;
 
 interface Item {
   readonly name: string;

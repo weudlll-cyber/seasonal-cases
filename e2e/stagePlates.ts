@@ -5,11 +5,10 @@
  * Responsibility: `underOf` takes the reads of ./stageReads.ts and returns the plates not directly under
  *                 their own case as short English lines; none means they all are. Split from
  *                 ./stageGeometry.ts, which judges the rest.
- * Depends on:     ./stageReads.ts (types)
+ * Depends on:     ./boxes.ts, ./stageReads.ts (types)
  */
-import type { Box, CaseRead } from './stageReads.js';
-
-const px = (n: number): string => n.toFixed(1);
+import { px, type Box } from './boxes.js';
+import type { CaseRead } from './stageReads.js';
 
 /** How many cases on each side of one the plates' stagger reaches: a plate of the third level asks of one of the
  * second, up to two cases away, which asks of one of the first, up to two cases further (D133). */
