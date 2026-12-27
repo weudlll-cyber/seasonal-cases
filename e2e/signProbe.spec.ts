@@ -19,7 +19,15 @@ import { appendFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { probe } from '@seasonal/kit/testing';
 
-import { direct, endEarly, openShow, quickTestShow, signInApi, OWN_PAGE } from './helpers.js';
+import {
+  direct,
+  endEarly,
+  openShow,
+  quickTestShow,
+  OWN_PAGE,
+  actorPage,
+  type Role,
+} from './helpers.js';
 import { listFromEnv, setRootFont, setWindow, WINDOWS } from './windows.js';
 
 const OUT = process.env['SK_PROBE_OUT'] ?? '';
@@ -93,13 +101,11 @@ async function walk(page: Page, screen: string): Promise<void> {
   await setRootFont(page, null);
 }
 
-async function actor(browser: Browser, base: string, name: string, role: Role) {
-  const context = await browser.newContext({ baseURL: base });
-  await watch(context);
-  if (role !== 'guest') await signInApi(context.request, name, role);
-  return { context, page: await context.newPage() };
+async function actor(browser: Browser, who?: { name: string; role: Role }) {
+  const seen = await actorPage(browser, who === undefined ? undefined : { ...who, rank: 0 });
+  await watch(seen.context);
+  return seen;
 }
-type Role = 'guest' | 'admin' | 'organiser' | 'player';
 
 test('"More below" is clean on every screen that scrolls (kit v0.60.4 gate)', async ({
   browser,
@@ -111,11 +117,10 @@ test('"More below" is clean on every screen that scrolls (kit v0.60.4 gate)', as
       '| screen | window | font | signOverlaps | signJumps | signWords | loop notices | page scroll px |\n|---|---|---|---|---|---|---|---|\n',
     );
   }
-  const base = test.info().project.use.baseURL ?? 'http://127.0.0.1:3980';
-  const guest = await actor(browser, base, '', 'guest');
-  const admin = await actor(browser, base, 'Ada', 'admin');
-  const org = await actor(browser, base, 'Mia', 'organiser');
-  const player = await actor(browser, base, 'Lena', 'player');
+  const guest = await actor(browser);
+  const admin = await actor(browser, { name: 'Ada', role: 'admin' });
+  const org = await actor(browser, { name: 'Mia', role: 'organiser' });
+  const player = await actor(browser, { name: 'Lena', role: 'player' });
 
   // Pages that need no show.
   await guest.page.goto('/');

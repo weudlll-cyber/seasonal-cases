@@ -22,6 +22,7 @@ import {
   quickTestSealing,
   signIn,
   TO_LIVE,
+  actorPage,
 } from './helpers.js';
 
 const SEED = 'sc-n1-01';
@@ -120,8 +121,7 @@ test('journey 1: Quick Test, four cases through the three steps, hand-over, veri
   );
 
   // A second organiser watches the stage in a second context; the direction goes to him.
-  const other = await browser.newContext();
-  const noah = await other.newPage();
+  const { context: other, page: noah } = await actorPage(browser);
   await signIn(noah, 'Noah', 'organiser');
   await noah.goto('/show');
   await expect(noah.locator('.stage-screen')).toBeVisible();

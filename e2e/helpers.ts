@@ -2,7 +2,7 @@
  * @file   e2e/helpers.ts
  * @brief  The journeys' shared steps: signing in, setting up shows, and knowing a seed's sealing.
  *
- * Responsibility: sign in through the UI or the dev route; create, open and advance shows through
+ * Responsibility: sign in through the UI or the dev route (`actorPage`: a page of its own for a second person); create, open and advance shows through
  *                 the dev admin API (`createShow`, `openShow`, `advanceShow`, in either mode: `game`
  *                 is the game's address prefix); and learn which case holds which artifact for a Quick Test seed by
  *                 running the same Quick Test in memory: the seed reproduces the sealing
@@ -11,11 +11,18 @@
  *                 kit header's folded menu on a phone.
  * Depends on:     @playwright/test, @sc/application, @sc/domain
  */
-import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+import {
+  expect,
+  type APIRequestContext,
+  type Browser,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 import { createShowService, memoryStore } from '@sc/application';
 import { seededRandom } from '@sc/domain';
 
-export type Role = 'player' | 'organiser' | 'admin';
+export type Role = 'player' | 'organiser' | 'admin' | 'viewer';
 
 /**
  * Signs the page's context in through the development route and opens the start page, where the header
@@ -55,6 +62,28 @@ export async function signInApi(request: APIRequestContext, name: string, role: 
     ...OWN_PAGE,
   });
   expect(response.ok()).toBe(true);
+}
+
+/**
+ * A context and a page of their own, the way a second person at the show has them: signed in through the dev
+ * route (a player at rank 1 unless `rank` says otherwise), or a guest where `who` is left out. The test's
+ * own `use` options (the base address) apply to the context.
+ */
+export async function actorPage(
+  browser: Browser,
+  who?: { readonly name: string; readonly role: Role; readonly rank?: number },
+): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  if (who !== undefined) {
+    await signInApi(
+      context.request,
+      who.name,
+      who.role,
+      who.rank ?? (who.role === 'player' ? 1 : 0),
+    );
+  }
+  return { context, page };
 }
 
 /** The default opening of a case's lid takes 1.6 s (at quarter speed four times that). */

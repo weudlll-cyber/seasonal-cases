@@ -27,9 +27,9 @@ import {
   endEarly,
   openShow,
   OWN_PAGE,
-  signInApi,
   TO_LIVE,
   type Role,
+  actorPage,
 } from './helpers.js';
 import { E2E_PORTS } from './ports.js';
 import { listFromEnv, OWNER_WINDOWS, setWindow, windowsFromEnv, settle } from './windows.js';
@@ -72,10 +72,7 @@ async function shoot(page: Page, screen: string): Promise<void> {
 
 /** A page of its own, signed in (`null`: a guest), in the first of the owner's windows. */
 async function actor(browser: Browser, name: string | null, role: Role = 'player'): Promise<Page> {
-  const base = test.info().project.use.baseURL ?? '';
-  const context = await browser.newContext({ baseURL: base });
-  if (name !== null) await signInApi(context.request, name, role, role === 'player' ? 1 : 0);
-  const page = await context.newPage();
+  const { page } = await actorPage(browser, name === null ? undefined : { name, role });
   const first = OWNER_WINDOWS[0];
   if (first !== undefined) await setWindow(page, first);
   return page;

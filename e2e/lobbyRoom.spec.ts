@@ -17,7 +17,16 @@ import { dirname } from 'node:path';
 
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
-import { advanceShow, createShow, endEarly, openShow, OWN_PAGE, TO_LIVE } from './helpers.js';
+import {
+  advanceShow,
+  createShow,
+  endEarly,
+  openShow,
+  OWN_PAGE,
+  TO_LIVE,
+  actorPage,
+  type Role,
+} from './helpers.js';
 import { listFromEnv, placeAt, setRootFont, setWindow, windowsFromEnv } from './windows.js';
 
 const OUT = process.env['SK_LOBBY_OUT'] ?? '';
@@ -76,16 +85,9 @@ function measure(page: Page): Promise<Room | null> {
   });
 }
 
-async function actor(browser: Browser, base: string, name: string, role: string) {
-  const context = await browser.newContext({ baseURL: base });
-  if (role !== 'guest') {
-    const signed = await context.request.post('/api/dev/sign-in', {
-      data: { name, role, rank: role === 'player' ? 1 : 0 },
-      ...OWN_PAGE,
-    });
-    expect(signed.ok()).toBe(true);
-  }
-  return { context, page: await context.newPage(), role };
+async function actor(browser: Browser, name: string, role: Role | 'guest') {
+  const who = role === 'guest' ? undefined : { name, role };
+  return { ...(await actorPage(browser, who)), role };
 }
 type Actor = Awaited<ReturnType<typeof actor>>;
 
@@ -126,11 +128,10 @@ test('"All shows" shows two whole rows at every window, font and start state', a
       '| window | font | role | state | box px | list px | panel px | row px | rows seen | title | card fit | page scrolls |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n',
     );
   }
-  const base = test.info().project.use.baseURL ?? 'http://127.0.0.1:3980';
-  const org = await actor(browser, base, 'Mia', 'organiser');
-  const player = await actor(browser, base, 'Lena', 'player');
-  const viewer = await actor(browser, base, 'Vera', 'viewer');
-  const guest = await actor(browser, base, '', 'guest');
+  const org = await actor(browser, 'Mia', 'organiser');
+  const player = await actor(browser, 'Lena', 'player');
+  const viewer = await actor(browser, 'Vera', 'viewer');
+  const guest = await actor(browser, '', 'guest');
   const all = [guest, org, player, viewer].filter(
     (a) => ROLES.length === 0 || ROLES.includes(a.role),
   );

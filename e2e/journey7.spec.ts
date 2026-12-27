@@ -14,7 +14,15 @@
  */
 import { expect, test } from '@playwright/test';
 
-import { direct, directionBar, endEarly, quickTestShow, signInApi, signIn } from './helpers.js';
+import {
+  direct,
+  directionBar,
+  endEarly,
+  quickTestShow,
+  signInApi,
+  signIn,
+  actorPage,
+} from './helpers.js';
 
 const SEED = 'sc-n1-01';
 const TAKE = 'Take over the direction';
@@ -31,8 +39,7 @@ test('an organiser takes the direction over; the former holder loses the bar', a
   // The holder is offered no take-over.
   await expect(page.getByRole('button', { name: TAKE })).toHaveCount(0);
 
-  const noahContext = await browser.newContext();
-  const noah = await noahContext.newPage();
+  const { context: noahContext, page: noah } = await actorPage(browser);
   await signIn(noah, 'Noah', 'organiser');
   await noah.goto('/show');
   const line = noah.getByRole('group', { name: 'Direction line' });
@@ -40,12 +47,10 @@ test('an organiser takes the direction over; the former holder loses the bar', a
   await expect(noah.getByRole('navigation', { name: 'Direction' })).toHaveCount(0);
 
   // A player and a guest watch too and are never offered it.
-  const anaContext = await browser.newContext();
-  const ana = await anaContext.newPage();
+  const { context: anaContext, page: ana } = await actorPage(browser);
   await signIn(ana, 'Ana', 'player', 2);
   await ana.goto('/show');
-  const guestContext = await browser.newContext();
-  const guest = await guestContext.newPage();
+  const { context: guestContext, page: guest } = await actorPage(browser);
   await guest.goto('/show');
   for (const watcher of [ana, guest]) {
     await expect(watcher.locator('.stage-screen')).toBeVisible();

@@ -18,10 +18,18 @@
  */
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 
-import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { setTheme } from '@seasonal/kit/testing';
 
-import { advanceShow, direct, openShow, OWN_PAGE, TO_LIVE, LID_WAIT_MS } from './helpers.js';
+import {
+  advanceShow,
+  direct,
+  openShow,
+  OWN_PAGE,
+  TO_LIVE,
+  LID_WAIT_MS,
+  actorPage,
+} from './helpers.js';
 import { scrollingBoxes, scrollMoreBoxes } from './scrollingBoxes.js';
 import { setRootFont, setWindow, windowsFromEnv } from './windows.js';
 
@@ -83,22 +91,6 @@ async function scene(name: string, run: () => Promise<void>): Promise<void> {
   }
 }
 
-async function actor(
-  browser: Browser,
-  base: string,
-  name: string,
-  role: 'player' | 'organiser' | 'admin' | 'viewer',
-): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ baseURL: base });
-  const page = await context.newPage();
-  const response = await context.request.post('/api/dev/sign-in', {
-    data: { name, role, rank: role === 'player' ? 1 : 0 },
-    ...OWN_PAGE,
-  });
-  expect(response.ok()).toBe(true);
-  return { context, page };
-}
-
 /** Selects a case, opens it, shows its owner and goes back (`last`: stops at the opened case). */
 async function reveal(page: Page, n: number): Promise<void> {
   await page.locator(`.case-token[data-case="${String(n)}"] .case-body`).click();
@@ -113,7 +105,6 @@ test('the look-through', async ({ page, browser }) => {
   test.skip(OUT === '', 'SK_REVIEW_OUT names the folder for the pictures');
   test.setTimeout(5_400_000);
   mkdirSync(OUT, { recursive: true });
-  const base = test.info().project.use.baseURL ?? 'http://127.0.0.1:3980';
 
   // Start and sign-in with nothing yet: a guest, an empty chronicle and my matches before any show.
   await scene('no show', async () => {
@@ -121,9 +112,9 @@ test('the look-through', async ({ page, browser }) => {
     await expect(page.locator('main')).toBeVisible();
     await shoot(page, { screen: 'start', role: 'guest', state: 'no-show' });
   });
-  const org = await actor(browser, base, 'Mia', 'organiser');
-  const pl = await actor(browser, base, 'Lena', 'player');
-  const view = await actor(browser, base, 'Vera', 'viewer');
+  const org = await actorPage(browser, { name: 'Mia', role: 'organiser' });
+  const pl = await actorPage(browser, { name: 'Lena', role: 'player' });
+  const view = await actorPage(browser, { name: 'Vera', role: 'viewer' });
   await scene('chronicle empty', async () => {
     await org.page.goto('/chronicle');
     await expect(org.page.locator('main, .page').first()).toBeVisible();
@@ -152,9 +143,9 @@ test('the look-through', async ({ page, browser }) => {
       ).ok(),
     ).toBe(true);
   };
-  const others: Awaited<ReturnType<typeof actor>>[] = [];
+  const others: Awaited<ReturnType<typeof actorPage>>[] = [];
   for (const [i, name] of PLAYERS.slice(0, 5).entries()) {
-    const other = await actor(browser, base, name, 'player');
+    const other = await actorPage(browser, { name, role: 'player' });
     await claim(other, i + 1);
     others.push(other);
   }
@@ -336,7 +327,7 @@ test('the look-through', async ({ page, browser }) => {
   });
 
   // Admin, account, privacy and the sign-in, as the admin.
-  const admin = await actor(browser, base, 'Ada', 'admin');
+  const admin = await actorPage(browser, { name: 'Ada', role: 'admin' });
   await scene('admin', async () => {
     await admin.page.goto('/admin');
     await expect(admin.page.getByRole('form', { name: 'Settings' })).toBeVisible();
@@ -369,11 +360,10 @@ test('the look-through', async ({ page, browser }) => {
     await shoot(view.page, { screen: 'privacy', role: 'viewer', state: 'page' });
   });
   await scene('sign-in', async () => {
-    const guest = await browser.newContext({ baseURL: base });
-    const gp = await guest.newPage();
-    await gp.goto('/');
-    await shoot(gp, { screen: 'sign-in', role: 'guest', state: 'form' });
-    await guest.close();
+    const guest = await actorPage(browser);
+    await guest.page.goto('/');
+    await shoot(guest.page, { screen: 'sign-in', role: 'guest', state: 'form' });
+    await guest.context.close();
   });
   writeFileSync(`${OUT}/scrolls.json`, JSON.stringify(scrolls, null, 1));
 });
