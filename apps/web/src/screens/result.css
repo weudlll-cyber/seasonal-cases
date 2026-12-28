@@ -50,7 +50,7 @@
   font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }
 
-.result-slot {
+.result-winners .result-slot {
   grid-area: slot;
 }
 
@@ -64,7 +64,7 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-.result-owner {
+.result-winners .result-owner {
   grid-area: owner;
   overflow-wrap: anywhere;
 }

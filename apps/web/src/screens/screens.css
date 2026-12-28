@@ -203,8 +203,8 @@
   margin: 0;
 }
 
-/* The lobby, "My matches" and the admin's accounts: one line per entry, wrapping on a phone. */
-/* The show list's grid and gap are the kit's (`sk-dense-list`); only the list's own box is reset here. */
+/* The lobby, "My matches" and the admin's accounts: one line per entry, wrapping on a phone. The show list's grid and
+   gap are the kit's (`sk-dense-list`); only its own box is reset here. */
 .lobby-list {
   margin: 0;
   padding: 0;
