@@ -132,8 +132,8 @@
 }
 
 /* A cell is the same two lines for every owner: the number and the owner on the first, the artifact on the second. The
-   owner takes the column beside the number and wraps inside it (at its spaces; only a word wider than the column
-   breaks), so a long name never moves the number to a line of its own (SC-N54: no word breaks where it fits). */
+   owner takes the column beside the number and stands on one line in it, its tail ending in an ellipsis where the
+   column is short (D155), so a long name never moves the number to a line of its own. */
 .result-cases li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -145,8 +145,12 @@
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
+/* The owner is the shared name (../lib/playerName.css, D155): one line, the tail ends in an ellipsis where the column is
+   short, so a long name never breaks into the number's line (BACKLOG 172). */
 .result-case-owner {
-  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  min-width: 0;
 }
 
 .result-cases .artifact {
