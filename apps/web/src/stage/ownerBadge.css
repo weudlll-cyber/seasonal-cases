@@ -5,7 +5,9 @@
  *
  * Responsibility: CSS only. On a PC the plan places the badge (D131, ./ownerTag.ts, the stage's
  *                 `--tag-end`, `--tag-width` and `--tag-bottom`) on the floor beside the front case, ending a
- *                 gap before its label and meaning, never over a case or plate; its medal is as high as its
+ *                 gap before its label and meaning, never over a part of the front case; it may lie over
+ *                 the dimmed rows' cases and plates behind it while a case stands open (the owner's
+ *                 decision of 2026-12-08, D131); its medal is as high as its
  *                 name plate (one rule for every size). The name is in the kit's fit
  *                 lead size, never the title size, on one line with an ellipsis where it is too long; the
  *                 owner's whole figure fills the medal. It flies in from the left; the trail, as long as a
