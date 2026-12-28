@@ -67,7 +67,9 @@ a {
   margin-block: min(0px, calc((1lh - var(--sk-hit-target)) / 2));
 }
 
-:focus-visible {
+/* The ring of every control; the kit draws the ring of a scroll box it made a Tab stop itself (K291, KF-17, the owner
+   decision of 2026-12-06: a thin line inside the box's edge), so the game's ring leaves those boxes out. */
+:focus-visible:where(:not([data-sk-scroll-stop], [data-sk-ancestor-stop])) {
   outline: 3px solid var(--sk-color-accent);
   outline-offset: 2px;
 }
