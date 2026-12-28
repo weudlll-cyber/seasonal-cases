@@ -91,10 +91,10 @@
   margin: 0;
 }
 
-/* The links on the start card and in the show lists take their 44 px targets' room: reaching past
-   their words (../shell/shell.css `.tap`), a target lay over the heading or the line above. */
+/* The links on the start card and in the match list take their 44 px targets' room: reaching past
+   their words (../shell/shell.css `.tap`), a target lay over the heading or the line above. The show list is
+   the kit's dense list (`sk-dense-list`, ./Lobby.tsx): its links are 24 px, so every row is as high as its words. */
 .start-links .tap,
-.lobby-list .tap,
 .match-list .tap {
   margin-block: 0;
 }
@@ -204,7 +204,13 @@
 }
 
 /* The lobby, "My matches" and the admin's accounts: one line per entry, wrapping on a phone. */
-.lobby-list,
+/* The show list's grid and gap are the kit's (`sk-dense-list`); only the list's own box is reset here. */
+.lobby-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .match-list,
 .admin-accounts {
   display: flex;

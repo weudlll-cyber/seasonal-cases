@@ -20,18 +20,8 @@ import { useApi } from '../lib/useApi.js';
 import { showName, stateText } from './showName.js';
 
 function Way({ show }: { show: ShowSummary }) {
-  if (show.state === 'ended')
-    return (
-      <Link to={`/results/${show.id}`} className="tap">
-        Result
-      </Link>
-    );
-  if (show.state === 'sealed' || show.state === 'live')
-    return (
-      <Link to="/show" className="tap">
-        Stage
-      </Link>
-    );
+  if (show.state === 'ended') return <Link to={`/results/${show.id}`}>Result</Link>;
+  if (show.state === 'sealed' || show.state === 'live') return <Link to="/show">Stage</Link>;
   return null;
 }
 
@@ -56,7 +46,7 @@ export function Lobby({ current }: { current: PublicShowView | null }) {
       <h2>All shows</h2>
       {error !== null && <p role="alert">{error}</p>}
       <ScrollBox className="lobby-scroll" boxRef={listBox}>
-        <ul className="lobby-list">
+        <ul className="lobby-list sk-dense-list">
           {shows.map((s) => (
             <li key={s.id}>
               <strong>{showName(s)}</strong>
