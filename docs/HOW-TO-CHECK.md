@@ -49,6 +49,8 @@ pnpm exec prettier --check <files>
 - Lint: `max-lines` (300, tests 400) and `complexity` (12) mean split by responsibility.
 - `pnpm audit --audit-level high` before a task's first push; `pnpm kit:check` ends a chain (its line goes into
   HANDOVER); `pnpm exec knip` is report only.
+- A kit round or a kit tag needs only the re-pin, CI, and the checks of what that round touched, as its adoption list
+  names them. No Sweep, Played match or Browsers unless the round changes what they check.
 
 ## Browser tests
 
@@ -109,6 +111,12 @@ pnpm play
   members (Olga hosts, Ana plays, member 9 has no case, the viewer is a guest); the demo show starts on the harness's
   test route (`e2e/websiteServer.ts`, `apps/server/src/demoRoutes.ts`). The nightly run is `play-website.yml`, a workflow of
   its own: the kit's workflow names its picture artifacts `play-pictures-<n>`, so two calls in one run would clash.
+- **Task pictures and evidence never go into `C:\Users\weudl\SeasonalPlay\cases`.** That is the run folder of the played
+  match: the kit empties it at the start of every local run (it carries the kit's marker `.sk-play`, `src/testing/play.ts`
+  `playFolder`, lines 109-124 on ecaf574), so only the last run's pictures stay. Task pictures, kit evidence and
+  recordings go to `C:\Users\weudl\SeasonalPlay\cases-tasks\<task>\` (for example `cases-tasks\n106\`). Lost that way:
+  `cases\n103\` (SC-N103) and `cases\n103\kit-finding\` (with `repro\`); not recoverable. The n103 screen pictures
+  survive as copies in `.local/screens/n103/` (`before`, `after-b`, `after-c`, 27 Dec 2026).
 
 ## Nightly runs (every task starts with them)
 
