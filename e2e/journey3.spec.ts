@@ -77,6 +77,9 @@ test('journey 3: no unopened content reaches a player; the commitment holds', as
       await direct(mod, (bar) => bar.getByRole('button', { name: label }).click());
       await expect(page.locator('.stage-screen')).toHaveAttribute('data-step', step);
     }
+    // The case is back in its row; the next tap waits until the row's glide has ended too (BACKLOG 167).
+    await expect(mod.locator('.case-token.is-away')).toHaveCount(0);
+    await expect(mod.locator('.stage-screen [data-sk-motion]')).toHaveCount(0);
   }
   await expect(page.locator('.case-token.is-opened')).toHaveCount(2);
   const beforeEnd = frames.filter(([event]) => event === 'show:public');
