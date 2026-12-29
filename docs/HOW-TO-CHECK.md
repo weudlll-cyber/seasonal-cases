@@ -49,6 +49,8 @@ pnpm exec prettier --check <files>
 - Lint: `max-lines` (300, tests 400) and `complexity` (12) mean split by responsibility.
 - `pnpm audit --audit-level high` before a task's first push; `pnpm kit:check` ends a chain (its line goes into
   HANDOVER); `pnpm exec knip` is report only.
+- A kit round or a kit tag needs only the re-pin, CI, and the checks of what that round touched, as its adoption list
+  names them. No Sweep, Played match or Browsers unless the round changes what they check.
 
 ## Browser tests
 
