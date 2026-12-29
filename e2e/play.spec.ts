@@ -15,9 +15,10 @@
  *                 show on the harness's test route. The run first reads the server's build badge: game
  *                 cases, this checkout's commit. It says which seed sealed the show (./playSeed.ts), in
  *                 its output and in the run's summary. Paths are relative, so they hold under either
- *                 mode's base address.
+ *                 mode's base address. Each mode writes into its own subfolder of the game's folder
+ *                 (./playFolder.ts), so a run can only empty what an earlier run of its mode wrote.
  * Depends on:     node:child_process, @playwright/test, @seasonal/kit/testing,
- *                 ../apps/server/src/demoShow.js, ./helpers.js, ./playSeed.js, ./standIn.js
+ *                 ../apps/server/src/demoShow.js, ./helpers.js, ./playFolder.js, ./playSeed.js, ./standIn.js
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -27,6 +28,7 @@ import { playMatch, type PlayScript } from '@seasonal/kit/testing';
 
 import { DEMO_CASES, DEMO_PLAYER_NAME, type DemoPhase } from '../apps/server/src/demoShow.js';
 import { openMenu, OWN_PAGE, signInApi } from './helpers.js';
+import { playOut } from './playFolder.js';
 import { PLAY_SEED } from './playSeed.js';
 import { E2E_PORTS } from './ports.js';
 import { gameAt, startSite, type WebsiteStandIn } from './standIn.js';
@@ -150,10 +152,12 @@ function script(site: WebsiteStandIn | null, demoPath: string): PlayScript {
   };
 }
 
-/** The game's fixed port (package.json "seasonalKit"), the only address the kit's playMatch opens. */
-const GAME_PORT = (
-  JSON.parse(readFileSync('package.json', 'utf8')) as { seasonalKit: { port: number } }
-).seasonalKit.port;
+/** The game's fixed port (package.json "seasonalKit"), the only address the kit's playMatch opens, and its folder. */
+const { port: GAME_PORT, folder: GAME_FOLDER } = (
+  JSON.parse(readFileSync('package.json', 'utf8')) as {
+    seasonalKit: { port: number; folder: string };
+  }
+).seasonalKit;
 
 /** The seed's line under the report's table: the kit's workflow shows `summary.md` on the run's page. */
 const SEED_LINE = `Demo show seed: ${PLAY_SEED} (again: SC_PLAY_SEED=${PLAY_SEED} pnpm play)`;
@@ -177,6 +181,8 @@ test('the demo show, played and watched', async ({ browser, baseURL, request }, 
     process.stdout.write(`${SEED_LINE}\n`);
     await playMatch(browser, script(site, website ? 'api/test/demo-show' : 'api/dev/demo-show'), {
       context: { baseURL: site === null ? (baseURL ?? '') : gameAt(site) },
+      // Its own subfolder: the kit empties the folder it is given, so never the game's folder itself.
+      ...playOut(GAME_FOLDER, website, process.env['SK_PLAY_OUT']),
       summaryLines: () => [
         SEED_LINE,
         ...(website ? ['Website mode, behind the stand-in website'] : []),
