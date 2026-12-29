@@ -1,0 +1,28 @@
+# @file   .github/workflows/play-website.yml
+# @brief  The nightly played match in website mode (D205): the same demo show as ./play.yml, behind the kit's
+#         stand-in website, report only, the pictures kept one day.
+#
+# Responsibility: call the kit's reusable workflow with the website-mode play command (`pnpm play:website`,
+#                 project `play-website`, e2e/play.spec.ts on the website-mode server with the stand-in
+#                 website, no database) with `SK_PLAY_SET=night` in four parts. It is a workflow of its
+#                 own because the kit's workflow names its picture artifacts `play-pictures-<n>`: two calls
+#                 in one run would clash on those names, two runs do not. It never fails for a finding,
+#                 and no pull request calls it. Demo data only (apps/server/src/demoShow.ts). Each
+#                 night's show is sealed from a seed of its own, named in the summary (e2e/playSeed.ts).
+# Depends on:     weudlll-cyber/seasonal-kit/.github/workflows/play.yml, package.json "play:website"
+name: Played match, website mode
+
+on:
+  schedule:
+    # Its own minute, apart from the game mode's match (./play.yml) and the other nightly jobs.
+    - cron: '47 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@23b3ec6b27dfa9ca303f23a8ee52ab3ac5f139fc
+    with:
+      command: pnpm play:website

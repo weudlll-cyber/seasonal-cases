@@ -28,6 +28,7 @@
     "test:coverage": "vitest run packages/domain packages/application --coverage",
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "play": "playwright test -c e2e/playwright.config.ts --project=play",
+    "play:website": "playwright test -c e2e/playwright.config.ts --project=play-website",
     "e2e:sizes": "playwright test -c e2e/playwright.config.ts --project=chromium e2e/stageSizes.spec.ts",
     "sweep": "playwright test -c e2e/playwright.config.ts --project=screens e2e/screens.spec.ts",
     "kit:check": "node --import=tsx tools/kitVersion.ts",

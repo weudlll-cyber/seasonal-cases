@@ -17,8 +17,10 @@ import { APP_ORIGIN, MEMBERS, STUB_PROXY_SECRET } from './stubShared.js';
 
 export type { WebsiteStandIn };
 
-export function startSite(): Promise<WebsiteStandIn> {
+/** `port`: only the played match gives one — the kit's `playMatch` opens the game's fixed port. */
+export function startSite(port?: number): Promise<WebsiteStandIn> {
   return startWebsiteStandIn({
+    ...(port === undefined ? {} : { port }),
     games: {
       cases: { app: APP_ORIGIN, secretHeader: 'X-Sc-Proxy-Secret', secret: STUB_PROXY_SECRET },
     },

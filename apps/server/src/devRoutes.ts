@@ -6,9 +6,9 @@
  *                 `dev` per name and role, found again on the next sign-in (a second tab with the
  *                 same name and role is the same person; the other name or role is another one),
  *                 and a session for it; the Quick Test (CONCEPT §9); the demo show of the played match
- *                 (./demoShow.ts) and where it stands. Registered only in local mode with
+ *                 (./demoRoutes.ts). Registered only in local mode with
  *                 NODE_ENV=development and SC_DEV=1 (./app.ts); otherwise these paths answer 404.
- * Depends on:     node:crypto, @sc/contracts, ./auth/accounts.js, ./demoShow.js, ./http.js,
+ * Depends on:     node:crypto, @sc/contracts, ./auth/accounts.js, ./demoRoutes.js, ./http.js,
  *                 ./session.js
  */
 import { randomUUID } from 'node:crypto';
@@ -16,7 +16,7 @@ import { randomUUID } from 'node:crypto';
 import { QuickTestRequestSchema, SignInRequestSchema } from '@sc/contracts';
 
 import type { Account, AccountRole } from './auth/accounts.js';
-import { demoShow } from './demoShow.js';
+import { demoRoutes } from './demoRoutes.js';
 import { accepted, organiser, parseBody, summary, type Ctx } from './http.js';
 import { signIn } from './session.js';
 
@@ -58,23 +58,5 @@ export function devRoutes(ctx: Ctx, demoSeed?: string): void {
     return summary(accepted(shows.quickTest(parseBody(QuickTestRequestSchema, request.body), me)));
   });
 
-  const demo = demoShow(
-    shows,
-    (line) => {
-      app.log.warn(line);
-    },
-    demoSeed,
-  );
-  app.post('/api/dev/demo-show', async (request) => {
-    const me = await organiser(ctx, request);
-    return summary(accepted(demo.start(me)));
-  });
-  app.get('/api/dev/demo-show', async (request) => {
-    await organiser(ctx, request);
-    return demo.state();
-  });
-  app.addHook('onClose', (_instance, done) => {
-    demo.stop();
-    done();
-  });
+  demoRoutes(ctx, '/api/dev/', demoSeed);
 }

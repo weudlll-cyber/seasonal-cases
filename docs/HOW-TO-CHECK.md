@@ -102,6 +102,10 @@ pnpm play
   are embedded in `index.html` (`<article><h3>…</h3><p><b>kind</b> finding</p><img src="data:image/jpeg;base64,…">`);
   a scratch regex writes them out. One window: `env SK_PLAY_PART=1/3 SK_PLAY_OUT=<folder> pnpm play`.
 - A night's seed: `env SC_PLAY_SEED=night-<run id> pnpm play`.
+- Website mode (D205): `pnpm play:website`, the same match behind the kit's stand-in website with the roles signed in as
+  members (Olga hosts, Ana plays, member 9 has no case, the viewer is a guest); the demo show starts on the harness's
+  test route (`e2e/websiteServer.ts`, `apps/server/src/demoRoutes.ts`). The nightly run is `play-website.yml`, a workflow of
+  its own: the kit's workflow names its picture artifacts `play-pictures-<n>`, so two calls in one run would clash.
 
 ## Nightly runs (every task starts with them)
 
@@ -109,7 +113,7 @@ pnpm play
 gh run list --workflow sweep.yml --limit 3 --event schedule --json databaseId,conclusion,createdAt,headBranch
 ```
 
-- Once per workflow: `ci.yml`, `play.yml`, `browsers.yml`, `sweep.yml`, `knip.yml`, `static.yml`, `codeql.yml`.
+- Once per workflow: `ci.yml`, `play.yml`, `play-website.yml`, `browsers.yml`, `sweep.yml`, `knip.yml`, `static.yml`, `codeql.yml`.
 - A red run: `gh run view <run-id> --log-failed > .local/logs/<task>-nightly.txt`, search `✘`, `failed`, `Error:`.
 - A narrowed sweep on the PC (never the full one): `env SK_SWEEP_CHECKS=probe SK_SWEEP_ONLY=<screens> pnpm sweep > .local/logs/<task>-sweep-local.txt 2>&1`,
   search the log for `sweep found`.
