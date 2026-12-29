@@ -19,7 +19,7 @@
     "@sc/application": "workspace:*",
     "@sc/contracts": "workspace:*",
     "@sc/domain": "workspace:*",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#ecaf574e132fed747c4e3ec4fb9a78c7eb3555dd",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#f71f8323e02db6f6378891856b038321b0f752e6",
     "@zxcvbn-ts/language-common": "4.2.0",
     "fastify": "5.12.10",
     "nodemailer": "10.6.11",
