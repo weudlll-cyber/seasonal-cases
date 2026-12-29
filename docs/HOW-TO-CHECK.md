@@ -102,6 +102,12 @@ pnpm play
   are embedded in `index.html` (`<article><h3>…</h3><p><b>kind</b> finding</p><img src="data:image/jpeg;base64,…">`);
   a scratch regex writes them out. One window: `env SK_PLAY_PART=1/3 SK_PLAY_OUT=<folder> pnpm play`.
 - A night's seed: `env SC_PLAY_SEED=night-<run id> pnpm play`.
+- **Task pictures and evidence never go into `C:\Users\weudl\SeasonalPlay\cases`.** That is the run folder of the played
+  match: the kit empties it at the start of every local run (it carries the kit's marker `.sk-play`, `src/testing/play.ts`
+  `playFolder`, lines 109-124 on ecaf574), so only the last run's pictures stay. Task pictures, kit evidence and
+  recordings go to `C:\Users\weudl\SeasonalPlay\cases-tasks\<task>\` (for example `cases-tasks\n106\`). Lost that way:
+  `cases\n103\` (SC-N103) and `cases\n103\kit-finding\` (with `repro\`); not recoverable. The n103 screen pictures
+  survive as copies in `.local/screens/n103/` (`before`, `after-b`, `after-c`, 27 Dec 2026).
 
 ## Nightly runs (every task starts with them)
 
