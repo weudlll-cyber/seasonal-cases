@@ -112,6 +112,13 @@ pnpm play
   test route (`e2e/websiteServer.ts`, `apps/server/src/demoRoutes.ts`). The nightly run is `play-website.yml`, a workflow of
   its own, on a schedule of its own. Both nightly matches fail for a run without a result (no `compare.md` or no
   `summary.md`; kit K317): a green run has its report, a run page says which of the three it was.
+- The match also records the screens the kit's bench can draw (K319): the stage as a viewer sees it and the result page,
+  for every window at each change of phase, as `recordings/<screen>@<window>-<hash>.json` next to the pictures (made-up names
+  become "Player 1", "Player 2"). The page offers them as `window.__game` (`apps/web/src/lib/gameRead.ts`), the registration
+  is `e2e/screenRecorder.ts`, the bench page `/dev/bench` (`apps/web/src/screens/BenchPage.tsx`, development build only)
+  draws a recording in the live frame. The proof that it draws what the live page draws, byte for byte at 1280x630@1.5 and
+  390x844: `pnpm e2e --project=screens e2e/bench.spec.ts --reporter=line` (about 6 minutes; on a loaded PC a floor-light
+  region of the idle stage can differ in one take: run it alone).
 - Each mode writes into a subfolder of the game's folder (`SeasonalPlay\cases\match`, `SeasonalPlay\cases\website`;
   `runFolder` in `e2e/play.spec.ts`, built on the kit's `playOutFolder` and given to `playMatch` as `out`): the kit empties the
   folder it is given at the start of a run (`playFolder`, `src/testing/play.ts`, when it carries the marker

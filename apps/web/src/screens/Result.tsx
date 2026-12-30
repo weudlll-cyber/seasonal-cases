@@ -22,6 +22,7 @@ import {
 import { formatTime, shortCommitment } from '@sc/ui';
 
 import { api } from '../lib/base.js';
+import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
 import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { PlayerName } from '../lib/PlayerName.js';
 import {
@@ -103,7 +104,19 @@ function AllCases({ result }: { result: ShowResult }) {
   );
 }
 
+/** What the recorder reads of the page (K319): no screen shows the secret or the assignment, so a recording holds neither. */
+function useRecordedResult(result: ShowResult, call: number | null): void {
+  const { secret: _secret, assignment: _assignment, ...shown } = result;
+  useRecordedScreen(
+    'result',
+    { result: shown, call },
+    {},
+    namesOf(...result.winners.map((w) => w.ownerName), ...result.cases.map((c) => c.ownerName)),
+  );
+}
+
 export function ResultView({ result, call }: { result: ShowResult; call: number | null }) {
+  useRecordedResult(result, call);
   return (
     <main className="page result-page" data-sk-game="cases">
       <ResultFrame

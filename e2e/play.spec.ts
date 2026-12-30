@@ -17,9 +17,10 @@
  *                 its output and in the run's summary. Paths are relative, so they hold under either
  *                 mode's base address. Each mode writes into its own subfolder of the game's folder
  *                 (the kit's `playOutFolder` names the folder), so a run can only empty what an earlier run
- *                 of its mode wrote.
+ *                 of its mode wrote. The run also leaves a recording of the stage and the result page for each window and
+ *                 phase (./screenRecorder.ts), which the screen bench draws again (./bench.spec.ts).
  * Depends on:     node:child_process, node:fs, node:path, @playwright/test, @seasonal/kit/testing,
- *                 ../apps/server/src/demoShow.js, ./helpers.js, ./playSeed.js, ./standIn.js
+ *                 ../apps/server/src/demoShow.js, ./helpers.js, ./playSeed.js, ./screenRecorder.js, ./standIn.js
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -32,6 +33,7 @@ import { DEMO_CASES, DEMO_PLAYER_NAME, type DemoPhase } from '../apps/server/src
 import { openMenu, OWN_PAGE, signInApi } from './helpers.js';
 import { PLAY_SEED } from './playSeed.js';
 import { E2E_PORTS } from './ports.js';
+import { SCREENS } from './screenRecorder.js';
 import { gameAt, startSite, type WebsiteStandIn } from './standIn.js';
 
 const PHASES = ['registration', 'stage', 'play', 'ceremony', 'result'];
@@ -192,6 +194,8 @@ test('the demo show, played and watched', async ({ browser, baseURL, request }, 
     await playMatch(browser, script(site, website ? 'api/test/demo-show' : 'api/dev/demo-show'), {
       context: { baseURL: site === null ? (baseURL ?? '') : gameAt(site) },
       out: runFolder(website),
+      // Each screen the bench can draw is recorded at every change of phase, in every window (K319).
+      screens: SCREENS,
       summaryLines: () => [
         SEED_LINE,
         ...(website ? ['Website mode, behind the stand-in website'] : []),

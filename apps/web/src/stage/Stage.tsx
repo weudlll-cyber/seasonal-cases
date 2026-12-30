@@ -18,12 +18,12 @@
  *                 The applause count shows once someone claps, and the confetti grows with it.
  *                 From "Open" until the artifact has risen, what tells the outcome reads `reveal.seen`
  *                 (./reveal.ts), the owner's badge too; only the case itself reads the view as sent.
- *                 The website's shared-call id (`call`) goes on to the ceremony (D101). The spotlight's
+ *                 The recorder reads it while a viewer sees it (./recordStage.ts). The website's shared-call id (`call`) goes on to the ceremony (D101). The spotlight's
  *                 fade is marked as motion (./motionMark.ts).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./Confetti.js, ./OwnerBadge.js, ./motion.js, ./motionMark.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
  *                 ./flip.js, ./StageNotes.js, ./StageSet.js, ./StudioSet.js, ./travel.js, ./arenaStyle.js,
- *                 ./useStandingPlates.js, ./useAutoSteps.js, ./reveal.js (types)
+ *                 ./useStandingPlates.js, ./useAutoSteps.js, ./reveal.js (types), ./recordStage.js
  */
 import { useFitScale } from '@seasonal/kit/react';
 import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
@@ -44,6 +44,7 @@ import { useMotionMark } from './motionMark.js';
 import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
 import { Plaques } from './Plaques.js';
+import { useRecordedStage } from './recordStage.js';
 import type { Reveal } from './reveal.js';
 import { TakeOver, useLostDirection } from './TakeOver.js';
 import { PhoneShelves, StageSet } from './StageSet.js';
@@ -230,6 +231,7 @@ function DirectionLine(props: StageProps & { lost: boolean; auto: AutoSteps }) {
 }
 
 export function Stage(props: StageProps) {
+  useRecordedStage(props);
   const { show, organiser, me, direct, applause = null, sound, reveal } = props;
   const seen = reveal.seen ?? show;
   const cheer = useApplauseStep(applause);
@@ -240,8 +242,7 @@ export function Stage(props: StageProps) {
   const lost = useLostDirection(holding);
   const auto = useAutoSteps(show, holding, direct);
   const column = useRef<HTMLDivElement>(null);
-  // How many winners the ceremony has shown: the plaques follow it (D150).
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(0); // winners the ceremony has shown: the plaques follow (D150)
   const { onSelect, begin } = holderActions(show, holding, direct);
   const motion = motionOf(show.presentation);
   const returning = useReturn(selected, motion.travelMs);
