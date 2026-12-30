@@ -16,6 +16,8 @@ import { defineConfig } from 'eslint/config';
 import boundariesModule from 'eslint-plugin-boundaries';
 import tseslint from 'typescript-eslint';
 
+import { sonarjsGate } from './eslint-sonarjs.config.js';
+
 // The package types declare an ESM default export, but the package is CommonJS and its
 // module.exports is the plugin itself, so the default import already is the plugin.
 const boundaries = /** @type {import('eslint').ESLint.Plugin} */ (
@@ -125,4 +127,6 @@ export default defineConfig(
     rules: { 'no-restricted-syntax': 'off' },
   },
   prettier,
+  // Only where the gate sets SK_SONARJS=1 (kit K300): complex and nested code, never part of `pnpm lint`.
+  ...sonarjsGate,
 );

@@ -129,11 +129,14 @@ pnpm play
 gh run list --workflow sweep.yml --limit 3 --event schedule --json databaseId,conclusion,createdAt,headBranch
 ```
 
-- Once per workflow: `ci.yml`, `play.yml`, `play-website.yml`, `browsers.yml`, `sweep.yml`, `knip.yml`, `static.yml`, `codeql.yml`.
+- Once per workflow: `ci.yml`, `play.yml`, `play-website.yml`, `browsers.yml`, `sweep.yml`, `quality-stock.yml`, `static.yml`, `codeql.yml`.
 - A red run: `gh run view <run-id> --log-failed > .local/logs/<task>-nightly.txt`, search `✘`, `failed`, `Error:`.
 - A narrowed sweep on the PC (never the full one): `env SK_SWEEP_CHECKS=probe SK_SWEEP_ONLY=<screens> pnpm sweep > .local/logs/<task>-sweep-local.txt 2>&1`,
   search the log for `sweep found`.
 - Kit pins: `pnpm exec vitest run tools/kitPins.test.ts --reporter=dot`.
+- The five code-quality gates (kit K300; knip, jscpd, depcruise, sonarjs, stylelint): a pull request runs the job `gate` of `ci.yml`
+  (new findings against its base only); the whole stock is counted by `quality-stock.yml` (summary and artifact `gate-stock`).
+  By hand: `pnpm exec sk-gate stock --out .local/gate-stock` (several minutes, silent until it ends; settings in `sk-gate.json`).
 
 ## CI
 

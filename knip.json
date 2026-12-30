@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["tools/**/*.{mjs,ts}", "e2e/**/*.config.ts"],
+      "entry": ["tools/**/*.{mjs,ts}", "e2e/**/*.config.ts", "eslint-sonarjs.config.js"],
       "project": ["**/*.{ts,tsx,mjs}"],
       "playwright": {
         "config": ["e2e/**/*.config.ts"]
@@ -17,5 +17,5 @@
     }
   },
   "lefthook": true,
-  "ignoreDependencies": ["dependency-cruiser"]
+  "ignoreDependencies": ["jscpd"]
 }

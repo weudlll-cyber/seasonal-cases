@@ -1,0 +1,18 @@
+{
+  "configs": {
+    "knip": "knip.json",
+    "jscpd": ".jscpd.json",
+    "depcruise": ".dependency-cruiser.cjs",
+    "eslint": "eslint.config.js",
+    "stylelint": "stylelint.config.js"
+  },
+  "depcruise": [
+    "apps/server/src",
+    "apps/web/src",
+    "packages/application/src",
+    "packages/contracts/src",
+    "packages/domain/src",
+    "packages/ui/src"
+  ],
+  "stylelint": ["apps/web/src/**/*.css"]
+}
