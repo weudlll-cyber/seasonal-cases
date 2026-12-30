@@ -198,6 +198,16 @@
   text-decoration: none;
 }
 
+/* On a PC the ceremony lies over the rows (D162 lets its prize cards cover a plate; D169 lets "See the result" cover a
+   name only while it appears), so the links stand in the studio's wall above the first row, where no plate hangs:
+   at rest they never hide a name, whatever the names and their plates are (BACKLOG 176). */
+:root[data-sk-view='desktop'] .ceremony-end {
+  position: absolute;
+  top: var(--sk-space-2);
+  right: 0;
+  left: 0;
+}
+
 /* The take-over line (D111): who directs, the button, and its question, in one wrapping row under
    the stage; it takes the place of the holder's bar, which is no longer shown to this viewer. */
 .takeover-line {
