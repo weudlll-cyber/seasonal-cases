@@ -10,7 +10,7 @@
  *                 answers the same sentence.
  *                 A Privacy link sits under every form (D61).
  *                 The server checks everything again and answers each refusal in one sentence.
- * Depends on:     react, @sc/contracts, ../lib/base.js, ../lib/router.js, ../lib/useAction.js,
+ * Depends on:     react, @sc/contracts, ../lib/base.js, ../lib/router.js, @seasonal/kit/react,
  *                 ../screens/fields.js
  */
 import {
@@ -28,7 +28,7 @@ import { useState } from 'react';
 
 import { post } from '../lib/base.js';
 import { Link } from '../lib/router.js';
-import { useAction } from '../lib/useAction.js';
+import { useAction } from '@seasonal/kit/react';
 import { TextField } from '../screens/fields.js';
 import './account.css';
 
@@ -67,7 +67,7 @@ function SignInForm({ onEnter }: { onEnter: (me: Me) => void }) {
       aria-label="Sign in"
       onSubmit={(event) => {
         event.preventDefault();
-        action.run(async () => {
+        void action.run(async () => {
           const answer = await post<Me | TwoFactorNeeded>('/auth/sign-in', body);
           if ('twoFactor' in answer) setCode('');
           else onEnter(answer);
@@ -123,7 +123,7 @@ function RegisterForm() {
       aria-label="Create an account"
       onSubmit={(event) => {
         event.preventDefault();
-        action.run(async () => {
+        void action.run(async () => {
           await post('/auth/register', body);
           setSent(true);
         });
@@ -189,7 +189,7 @@ function ForgotForm() {
       aria-label="Forgotten password"
       onSubmit={(event) => {
         event.preventDefault();
-        action.run(async () => {
+        void action.run(async () => {
           await post('/auth/forgot', body);
           setSent(true);
         });

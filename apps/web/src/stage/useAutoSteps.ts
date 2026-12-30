@@ -8,12 +8,12 @@
  *                 The command is the one the button sends; the server decides. A step pressed by hand
  *                 (`drop`), unticking, leaving the stage and the show's end each take the timer away. A
  *                 refusal is kept as text for the bar.
- * Depends on:     react, @sc/contracts (types), ../lib/useAction.js, ./holder.js
+ * Depends on:     react, @sc/contracts (types), @seasonal/kit/react, ./holder.js
  */
 import type { DirectionStep, PublicShowView } from '@sc/contracts';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { useAction } from '../lib/useAction.js';
+import { useAction } from '@seasonal/kit/react';
 import type { Direct } from './holder.js';
 
 export interface AutoSteps {
@@ -51,7 +51,7 @@ export function useAutoSteps(show: PublicShowView, holding: boolean, direct: Dir
   useEffect(() => {
     if (next === undefined) return undefined;
     timer.current = window.setTimeout(() => {
-      run(() => send.current('direction:step', { showId: id, step: next }));
+      void run(() => send.current('direction:step', { showId: id, step: next }));
     }, pause);
     return drop;
   }, [next, pause, id, chosen, run, drop]);

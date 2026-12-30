@@ -23,7 +23,7 @@ import {
 } from '@sc/contracts';
 
 import { post } from '../lib/base.js';
-import { useAction } from '../lib/useAction.js';
+import { useAction } from '@seasonal/kit/react';
 import { useApi } from '../lib/useApi.js';
 import { RecoveryReissue } from '../account/RecoveryReissue.js';
 import { TwoFactorSetup } from '../account/TwoFactorSetup.js';
@@ -104,7 +104,7 @@ function AccountsAdmin({ me }: { me: Me }) {
   const { data: rows, error: loadError, reload: refresh } = useApi<AccountRow[]>('/admin/accounts');
   const action = useAction();
   const change = (id: string, update: AccountUpdate) => {
-    action.run(async () => {
+    void action.run(async () => {
       await post(`/admin/accounts/${id}`, update);
       refresh();
     });

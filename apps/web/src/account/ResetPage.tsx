@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { post } from '../lib/base.js';
 import { linkToken, spendToken } from '../lib/linkToken.js';
 import { Link } from '../lib/router.js';
-import { useAction } from '../lib/useAction.js';
+import { useAction } from '@seasonal/kit/react';
 import { TextField } from '../screens/fields.js';
 
 export function ResetPage() {
@@ -39,7 +39,7 @@ export function ResetPage() {
         aria-label="Choose a new password"
         onSubmit={(event) => {
           event.preventDefault();
-          action.run(async () => {
+          void action.run(async () => {
             await post('/auth/reset', body);
             // The token is spent: off the address, so a reload shows no dead form.
             spendToken();

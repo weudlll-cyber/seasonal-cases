@@ -10,11 +10,11 @@
  *                 held the direction and lost it is told "You no longer direct this show" and
  *                 sees the stage as a viewer; players and guests get no line at all (`takeOverOf`
  *                 is null for them). The server's refusal, if any, is shown.
- * Depends on:     react, ../lib/useAction.js, ./holder.js
+ * Depends on:     react, @seasonal/kit/react, ./holder.js
  */
 import { useEffect, useRef, useState } from 'react';
 
-import { useAction } from '../lib/useAction.js';
+import { useAction } from '@seasonal/kit/react';
 import type { Direct } from './holder.js';
 
 /** True from the moment this viewer stops holding the direction until they hold it again. */
@@ -58,7 +58,7 @@ export function TakeOver({ showId, holder, lost, direct }: TakeOverProps) {
             disabled={action.busy}
             onClick={() => {
               setAsking(false);
-              action.run(() => direct('direction:takeOver', { showId }));
+              void action.run(() => direct('direction:takeOver', { showId }));
             }}
           >
             Yes, take over

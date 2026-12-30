@@ -6,12 +6,12 @@
  *                 prizes still hidden the first press asks, naming how many are hidden, and
  *                 "End now" ends it while "Keep playing" goes back. The same in the bar under
  *                 the stage and in the phone's direction panel. The server decides the end.
- * Depends on:     react, @sc/contracts (types), ../lib/useAction.js, ./facts.js
+ * Depends on:     react, @sc/contracts (types), @seasonal/kit/react, ./facts.js
  */
 import type { Ack, PublicShowView } from '@sc/contracts';
 import { useState } from 'react';
 
-import type { Action } from '../lib/useAction.js';
+import type { Action } from '@seasonal/kit/react';
 import { showFacts } from './facts.js';
 
 export interface EndShowProps {
@@ -28,7 +28,7 @@ export function EndShow({ show, end, action }: EndShowProps) {
   const { prizesLeft } = showFacts(show);
   const finish = (): void => {
     setAsking(false);
-    action.run(end);
+    void action.run(end);
   };
   if (asking && prizesLeft > 0) {
     return (

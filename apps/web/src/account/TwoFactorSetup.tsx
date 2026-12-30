@@ -9,10 +9,10 @@
  * Depends on:     react, @sc/contracts (types), ../lib/*, ../screens/fields.js
  */
 import type { RecoveryCodes, TwoFactorSetup as Setup } from '@sc/contracts';
+import { ActionButton, useAction, type Action } from '@seasonal/kit/react';
 import { useState } from 'react';
 
 import { post } from '../lib/base.js';
-import { useAction } from '../lib/useAction.js';
 import { TextField } from '../screens/fields.js';
 
 /** The recovery codes, shown once: after the setup and after a re-issue (./RecoveryReissue.tsx). */
@@ -47,7 +47,7 @@ export function RecoveryCodeList({
 interface ConfirmProps {
   readonly setup: Setup;
   readonly busy: boolean;
-  readonly run: (action: () => Promise<unknown>) => void;
+  readonly run: Action['run'];
   readonly onCodes: (codes: readonly string[]) => void;
 }
 
@@ -59,7 +59,7 @@ function ConfirmForm({ setup, busy, run, onCodes }: ConfirmProps) {
       aria-label="Confirm two-factor sign-in"
       onSubmit={(event) => {
         event.preventDefault();
-        run(async () => {
+        void run(async () => {
           const answer = await post<RecoveryCodes>('/me/2fa/confirm', { code });
           onCodes(answer.recoveryCodes);
         });
@@ -98,19 +98,14 @@ export function TwoFactorSetup({ onEnabled }: { onEnabled: () => void }) {
       <h2>Two-factor sign-in</h2>
       <p>An admin signs in with a password and a code from an authenticator app.</p>
       {setup === null ? (
-        <button
-          type="button"
-          className="sk-btn sk-btn--primary"
-          disabled={action.busy}
-          title="Draw a new secret for your authenticator app"
-          onClick={() => {
-            action.run(async () => {
-              setSetup(await post<Setup>('/me/2fa/setup'));
-            });
+        <ActionButton
+          tone="primary"
+          action={async () => {
+            setSetup(await post<Setup>('/me/2fa/setup'));
           }}
         >
           Set up
-        </button>
+        </ActionButton>
       ) : (
         <ConfirmForm setup={setup} busy={action.busy} run={action.run} onCodes={setCodes} />
       )}

@@ -28,7 +28,7 @@ import { post } from '../lib/base.js';
 import type { ShowFeed } from '../lib/feed.js';
 import type { ServerMode } from '../lib/mode.js';
 import { Link } from '../lib/router.js';
-import { useAction } from '../lib/useAction.js';
+import { useAction } from '@seasonal/kit/react';
 import { BrandLogo } from './BrandLogo.js';
 import { Lobby } from './Lobby.js';
 import { seasonShow, stateText } from './showName.js';
@@ -150,7 +150,7 @@ function useClaim(me: Me | null, show: PublicShowView | null) {
     claimable === null
       ? undefined
       : (caseNumber: number) => {
-          action.run(() => post(`/shows/${claimable}/claim`, { caseNumber }));
+          void action.run(() => post(`/shows/${claimable}/claim`, { caseNumber }));
         };
   return { onClaim, error: action.error };
 }

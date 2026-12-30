@@ -12,7 +12,7 @@
  *                 production bundle has neither their words nor their paths. A failed read of the
  *                 defaults or of the list of shows shows its sentence (`useApi`, D210).
  * Depends on:     react, @sc/contracts, @sc/ui, ../lib/base.js, ../lib/router.js,
- *                 ../lib/useAction.js, ../lib/useApi.js, ../shell/DevBoundary.js, ./AccountsAdmin.js,
+ *                 @seasonal/kit/react, ../lib/useApi.js, ../shell/DevBoundary.js, ./AccountsAdmin.js,
  *                 ./QuickTestParts.js (lazy, development only), ./SetupForm.js
  */
 import { canDirect, counted, type Me, type Settings, type ShowSummary } from '@sc/contracts';
@@ -20,7 +20,7 @@ import { formatTime } from '@sc/ui';
 import { lazy, Suspense, useMemo } from 'react';
 
 import { post } from '../lib/base.js';
-import { useAction } from '../lib/useAction.js';
+import { useAction } from '@seasonal/kit/react';
 import { useApi } from '../lib/useApi.js';
 import { DevBoundary } from '../shell/DevBoundary.js';
 import { AdminAccounts } from './AccountsAdmin.js';
@@ -126,7 +126,7 @@ export function Admin({ me, onShowChanged, dev }: AdminProps) {
   const { defaults, error: defaultsError } = useDefaults(me);
   const action = useAction();
   const act: Act = (call, then) => {
-    action.run(async () => {
+    void action.run(async () => {
       await call();
       refresh();
       await onShowChanged();

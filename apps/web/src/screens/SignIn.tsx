@@ -5,14 +5,14 @@
  * Responsibility: the prototype's only way in, so the owner can play as a player in one tab
  *                 and hold the direction in another. The server refuses it outside development.
  *                 Loaded on demand by ./StartPage.tsx in a development build only (D63).
- * Depends on:     react, @sc/contracts, ../lib/devSignIn.js (types), ../lib/useAction.js,
+ * Depends on:     react, @sc/contracts, ../lib/devSignIn.js (types), @seasonal/kit/react,
  *                 ./fields.js
  */
 import { RANK_MAX, ROLES, type Rank, type Role } from '@sc/contracts';
 import { useState } from 'react';
 
 import type { DevSignInFn } from '../lib/devSignIn.js';
-import { useAction } from '../lib/useAction.js';
+import { useAction } from '@seasonal/kit/react';
 import { ChoiceField, TextField } from './fields.js';
 
 const ROLE_CHOICES = ROLES.map((r) => ({ value: r, text: r }));
@@ -32,7 +32,7 @@ export function SignIn({ onSignIn }: { onSignIn: DevSignInFn }) {
       aria-label="Development sign-in"
       onSubmit={(event) => {
         event.preventDefault();
-        action.run(() => onSignIn({ name: name.trim(), role, rank }));
+        void action.run(() => onSignIn({ name: name.trim(), role, rank }));
       }}
     >
       <h2>Development sign-in</h2>

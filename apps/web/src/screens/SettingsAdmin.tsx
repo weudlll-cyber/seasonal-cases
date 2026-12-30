@@ -15,7 +15,7 @@ import { SettingsSchema, type Settings } from '@sc/contracts';
 import { useState } from 'react';
 
 import { post } from '../lib/base.js';
-import { useAction } from '../lib/useAction.js';
+import { useAction } from '@seasonal/kit/react';
 import { useApi } from '../lib/useApi.js';
 import { TextField } from './fields.js';
 import { ImagePicker } from './ImagePicker.js';
@@ -148,7 +148,7 @@ export function SettingsAdmin() {
       aria-label="Settings"
       onSubmit={(event) => {
         event.preventDefault();
-        action.run(async () => {
+        void action.run(async () => {
           setDraft(await post<Settings>('/admin/settings', draft));
           setSaved(true);
         });
