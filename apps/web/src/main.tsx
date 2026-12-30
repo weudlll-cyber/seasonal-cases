@@ -2,10 +2,11 @@
  * @file   apps/web/src/main.tsx
  * @brief  The client's entry: the stylesheets in order, then the app into #root.
  *
- * Responsibility: the kit's CSS first (fonts, tokens, motion, fit floors with the cases' own,
+ * Responsibility: one `CrashBoundary` (the kit's crash screen, K299) above the whole app, so a render that throws
+ *                 shows its message and a reload instead of a blank page; the kit's CSS first (fonts, tokens, motion, fit floors with the cases' own,
  *                 shell, frames, bar, then the header, dock, call slot), then the client's own (CLAUDE.md "The
  *                 kit").
- * Depends on:     react-dom, @seasonal/kit CSS entries,
+ * Depends on:     react-dom, @seasonal/kit/react, @seasonal/kit CSS entries,
  *                 ./shell/*.css, ./stage/*.css, ./board/board.css, ./screens/*.css, ./App.js
  */
 import '@seasonal/kit/fonts.css';
@@ -54,6 +55,7 @@ import './lib/playerName.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { CrashBoundary } from '@seasonal/kit/react';
 
 import { App } from './App.js';
 
@@ -61,6 +63,8 @@ const root = document.getElementById('root');
 if (root === null) throw new Error('#root is missing from index.html');
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <CrashBoundary>
+      <App />
+    </CrashBoundary>
   </StrictMode>,
 );
