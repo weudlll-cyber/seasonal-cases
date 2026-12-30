@@ -110,7 +110,8 @@ pnpm play
 - Website mode (D205): `pnpm play:website`, the same match behind the kit's stand-in website with the roles signed in as
   members (Olga hosts, Ana plays, member 9 has no case, the viewer is a guest); the demo show starts on the harness's
   test route (`e2e/websiteServer.ts`, `apps/server/src/demoRoutes.ts`). The nightly run is `play-website.yml`, a workflow of
-  its own: the kit's workflow names its picture artifacts `play-pictures-<n>`, so two calls in one run would clash.
+  its own, on a schedule of its own. Both nightly matches fail for a run without a result (no `compare.md` or no
+  `summary.md`; kit K317): a green run has its report, a run page says which of the three it was.
 - Each mode writes into a subfolder of the game's folder (`SeasonalPlay\cases\match`, `SeasonalPlay\cases\website`;
   `runFolder` in `e2e/play.spec.ts`, built on the kit's `playOutFolder` and given to `playMatch` as `out`): the kit empties the
   folder it is given at the start of a run (`playFolder`, `src/testing/play.ts`, when it carries the marker
