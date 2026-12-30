@@ -117,8 +117,9 @@ pnpm play
   become "Player 1", "Player 2"). The page offers them as `window.__game` (`apps/web/src/lib/gameRead.ts`), the registration
   is `e2e/screenRecorder.ts`, the bench page `/dev/bench` (`apps/web/src/screens/BenchPage.tsx`, development build only)
   draws a recording in the live frame. The proof that it draws what the live page draws, byte for byte at 1280x630@1.5 and
-  390x844: `pnpm e2e --project=screens e2e/bench.spec.ts --reporter=line` (about 6 minutes; on a loaded PC a floor-light
-  region of the idle stage can differ in one take: run it alone).
+  390x844: `pnpm e2e --project=screens e2e/bench.spec.ts --reporter=line` (about 6 minutes, alone on the PC). Today the
+  phone and the result page are byte for byte, the idle and owner stage at 1280x630@1.5 are not (BACKLOG 179): the spec
+  reports each state that differs, the pictures are in its test-results folder.
 - Each mode writes into a subfolder of the game's folder (`SeasonalPlay\cases\match`, `SeasonalPlay\cases\website`;
   `runFolder` in `e2e/play.spec.ts`, built on the kit's `playOutFolder` and given to `playMatch` as `out`): the kit empties the
   folder it is given at the start of a run (`playFolder`, `src/testing/play.ts`, when it carries the marker

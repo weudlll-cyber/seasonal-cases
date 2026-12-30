@@ -77,7 +77,9 @@ async function expectSamePicture(
     const same = readFileSync(join(info.outputPath(state, 'live'), file)).equals(
       readFileSync(join(info.outputPath(state, 'bench'), file)),
     );
-    expect(same, `${state} ${file}: the bench's picture differs from the live screen's`).toBe(true);
+    expect
+      .soft(same, `${state} ${file}: the bench's picture differs from the live screen's`)
+      .toBe(true);
   }
   await live.close();
   await bench.close();
