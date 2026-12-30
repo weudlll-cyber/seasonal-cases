@@ -23,12 +23,12 @@ import {
   direct,
   endEarly,
   openShow,
-  quickTestSealing,
   quickTestShow,
   signInApi,
   OWN_PAGE,
   LID_WAIT_MS,
 } from './helpers.js';
+import { quickTestSealing } from './quickTestSealing.js';
 import { deleteMailTo } from './mail.js';
 import { viewOf } from './windows.js';
 

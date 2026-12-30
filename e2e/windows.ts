@@ -17,7 +17,7 @@
  * Depends on:     @playwright/test (types), @seasonal/kit/testing, ./ownerWindows.ts (the shape and the owner's windows)
  */
 import type { Page } from '@playwright/test';
-import { SWEEP_SIZES } from '@seasonal/kit/testing';
+import { ROOT_FONT_EVENT, SWEEP_SIZES } from '@seasonal/kit/testing';
 
 import { named, WINDOWS_150, type GameWindow } from './ownerWindows.js';
 
@@ -60,15 +60,18 @@ export async function setWindow(
 
 /**
  * The root font in px (`null`: the default again), said the way the kit's own sweep says it: the style on <html> and the
- * `sk-root-font` event with the size now in force, which the page's size logic listens for (SC-N53).
+ * kit's `ROOT_FONT_EVENT` with the size now in force, which the page's size logic listens for (SC-N53).
  */
 export async function setRootFont(page: Page, px: number | null): Promise<void> {
-  await page.evaluate((size) => {
-    const html = document.documentElement;
-    html.style.fontSize = size === null ? '' : `${String(size)}px`;
-    const now = parseFloat(getComputedStyle(html).fontSize);
-    document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: now } }));
-  }, px);
+  await page.evaluate(
+    ([size, event]) => {
+      const html = document.documentElement;
+      html.style.fontSize = size === null ? '' : `${String(size)}px`;
+      const now = parseFloat(getComputedStyle(html).fontSize);
+      document.dispatchEvent(new CustomEvent(event, { detail: { fontSize: now } }));
+    },
+    [px, ROOT_FONT_EVENT] as const,
+  );
 }
 
 /**

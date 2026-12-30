@@ -7,8 +7,8 @@
  *                 an ended one to its result. The current show's own row reads the same live view as the
  *                 start card, so both change together; the list is read again whenever that show changes. The list grows
  *                 with the shows, so it scrolls inside its own box, the kit's ScrollBox (D137), and the
- *                 start page keeps to its window; its panel is never lower than two of its rows (D141,
- *                 the kit's least rows). A failed read of the list shows its sentence (`useApi`, D210).
+ *                 start page keeps to its window; its panel is never lower than three of its rows (D211,
+ *                 the kit's least rows; a half row at the box's edge is normal). A failed read of the list shows its sentence (`useApi`, D210).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts, @sc/ui, ../lib/*
  */
 import { counted, type PublicShowView, type ShowSummary } from '@sc/contracts';
@@ -20,18 +20,8 @@ import { useApi } from '../lib/useApi.js';
 import { showName, stateText } from './showName.js';
 
 function Way({ show }: { show: ShowSummary }) {
-  if (show.state === 'ended')
-    return (
-      <Link to={`/results/${show.id}`} className="tap">
-        Result
-      </Link>
-    );
-  if (show.state === 'sealed' || show.state === 'live')
-    return (
-      <Link to="/show" className="tap">
-        Stage
-      </Link>
-    );
+  if (show.state === 'ended') return <Link to={`/results/${show.id}`}>Result</Link>;
+  if (show.state === 'sealed' || show.state === 'live') return <Link to="/show">Stage</Link>;
   return null;
 }
 
@@ -48,15 +38,15 @@ export function Lobby({ current }: { current: PublicShowView | null }) {
   const { data: listed, error } = useApi<ShowSummary[]>('/shows', signature);
   const shows = asLive(listed ?? [], current);
   const listBox = useScrollTabStop(undefined, 'All shows');
-  // D141: two whole rows.
-  const floor = useLeastRows(2);
+  // The kit's rule for a list (D211): its first three rows stay whole, the rest scrolls in the box.
+  const floor = useLeastRows(3);
   if (shows.length === 0) return error === null ? null : <p role="alert">{error}</p>;
   return (
     <section className="sk-panel lobby" aria-label="All shows" ref={floor}>
       <h2>All shows</h2>
       {error !== null && <p role="alert">{error}</p>}
       <ScrollBox className="lobby-scroll" boxRef={listBox}>
-        <ul className="lobby-list">
+        <ul className="lobby-list sk-dense-list">
           {shows.map((s) => (
             <li key={s.id}>
               <strong>{showName(s)}</strong>

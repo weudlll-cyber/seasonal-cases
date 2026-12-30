@@ -9,7 +9,7 @@
  *                 reads the body, then `reserve` before the password check: the attempt holds a
  *                 place on all three keys, so guesses sent at the same moment are held to the
  *                 limits too (kit K92), and is ended `failed()` for a wrong password, else
- *                 `passed()`. Keys are an account and an address range (./../addressKey.ts), never
+ *                 `passed()`. Keys are an account and an address range (./../addressLimit.ts), never
  *                 a raw login. The counting itself is the kit's `FailureBrake`: a sliding window
  *                 per key, a map of at most 100 000 keys; with a full map it refuses a new key and
  *                 keeps every held key's count.

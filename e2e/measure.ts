@@ -5,19 +5,17 @@
  * Responsibility: `measure` runs in the page and reads what the kit's probe does not: the
  *                 smallest visible text, whether the document scrolls sideways and which elements
  *                 reach past the window's edge, the risen artifacts whose gem is off their case's
- *                 centre (D50), and the game bar's height. A box of a pixel or less (hidden, or
+ *                 centre (D50), and how many rows the game bar's items stand in. A box of a pixel or less (hidden, or
  *                 kept for screen readers only) is not on screen. `ownFindings` turns that into
  *                 findings for the kit's sweep: text under 14 px, an artifact off its centre, and
- *                 on a phone of CONCEPT §7's sizes at the normal font a game bar of more than
- *                 one row (D60).
+ *                 on a phone of CONCEPT §7's sizes at the normal font a game bar whose items wrap
+ *                 to a second row (D60).
  * Depends on:     @playwright/test (types)
  */
 import type { Page } from '@playwright/test';
 
 /** The smallest text a screen may show, in px (D60). */
 export const TEXT_FLOOR = 14;
-// The game bar of a phone is one row: its 44 px buttons and a little room.
-const BAR_ONE_ROW = 52;
 const PHONE_WIDTH = 700;
 // The narrowest phone of CONCEPT §7; the kit's sweep also looks at 320 px, where the bar wraps.
 const NARROWEST = 360;
@@ -29,8 +27,6 @@ export interface Measures {
   offCentre: number;
   // The first elements reaching past the window's right edge (only when the page scrolls sideways).
   wide: string[];
-  // The game bar's height in px, 0 where there is none: one row at 52 px at most (D60).
-  barHeight: number;
   rootFont: number;
 }
 
@@ -80,11 +76,29 @@ export async function measure(page: Page): Promise<Measures> {
       sideways,
       offCentre: offCentre(),
       wide: sideways ? wideElements() : [],
-      barHeight: Math.round(
-        document.querySelector('.sk-game-bar')?.getBoundingClientRect().height ?? 0,
-      ),
       rootFont: parseFloat(getComputedStyle(document.documentElement).fontSize),
     };
+  });
+}
+
+/** The rows the game bar's visible items stand in, 0 where there is none: a phone's bar is one (D60). An item starts a new row when it begins below the last row's bottom. */
+export async function barRows(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const bar = document.querySelector('.sk-game-bar');
+    if (bar === null) return 0;
+    const boxes = Array.from(bar.querySelectorAll('a, button'))
+      .map((el) => el.getBoundingClientRect())
+      .filter((b) => b.width > 1 && b.height > 1)
+      .sort((a, b) => a.top - b.top);
+    let rows = 0;
+    let bottom = -Infinity;
+    for (const b of boxes) {
+      if (b.top >= bottom - 1) {
+        rows += 1;
+        bottom = b.bottom;
+      } else bottom = Math.max(bottom, b.bottom);
+    }
+    return rows;
   });
 }
 
@@ -92,10 +106,10 @@ export async function ownFindings(page: Page): Promise<string[]> {
   const seen = await measure(page);
   const width = page.viewportSize()?.width ?? 0;
   const phone = width >= NARROWEST && width < PHONE_WIDTH;
-  const tall = phone && seen.rootFont <= 16 && seen.barHeight > BAR_ONE_ROW;
+  const rows = phone && seen.rootFont <= 16 ? await barRows(page) : 0;
   return [
     ...(seen.smallestText < TEXT_FLOOR ? [`text of ${String(seen.smallestText)} px`] : []),
     ...(seen.offCentre > 0 ? [`${String(seen.offCentre)} artifacts off their case's centre`] : []),
-    ...(tall ? [`the game bar is ${String(seen.barHeight)} px high`] : []),
+    ...(rows > 1 ? [`the game bar wraps to ${String(rows)} rows`] : []),
   ];
 }

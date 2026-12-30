@@ -25,7 +25,7 @@
  *                 mail set up registration answers 503, as the forgotten password does: no link
  *                 could reach anyone.
  * Depends on:     node:crypto, @seasonal/kit/server, @sc/contracts, ./auth/*, ./http.js,
- *                 ./localAccounts.js (types), ./addressKey.js, ./timeUnits.js
+ *                 ./localAccounts.js (types), ./addressLimit.js, ./timeUnits.js
  */
 import { randomBytes, randomUUID } from 'node:crypto';
 
@@ -39,7 +39,7 @@ import {
   type RegisterRequest,
 } from '@sc/contracts';
 
-import { addressKey } from './addressKey.js';
+import { countedBy } from './addressLimit.js';
 import type { Account } from './auth/accounts.js';
 import { emailKey } from './auth/credentials.js';
 import { nameAllowed, nameKey } from './auth/names.js';
@@ -174,7 +174,7 @@ export function registerRoute(ctx: Ctx, local: LocalAccounts): void {
     const body = parseBody(RegisterRequestSchema, request.body);
     checked(body);
     // Counted after the rules: a refused form costs the server nothing (no hash, no row).
-    limited(registrations, addressKey(request.ip));
+    limited(registrations, countedBy(request.ip));
     if ((await local.credentials.byName(nameKey(body.name))) !== undefined) {
       throw new Refusal(409, NAME_TAKEN);
     }
@@ -187,7 +187,7 @@ export function registerRoute(ctx: Ctx, local: LocalAccounts): void {
   });
 
   ctx.app.post('/api/auth/confirm', async (request): Promise<ConfirmResult> => {
-    limited(confirmations, addressKey(request.ip));
+    limited(confirmations, countedBy(request.ip));
     const { token } = parseBody(ConfirmRequestSchema, request.body);
     const pending = await local.pending.take(tokenHash(token), ctx.auth.now());
     if (pending === undefined) {

@@ -67,7 +67,9 @@ a {
   margin-block: min(0px, calc((1lh - var(--sk-hit-target)) / 2));
 }
 
-:focus-visible {
+/* The ring of every control; the kit draws the ring of a scroll box it made a Tab stop itself (K291, KF-17, the owner
+   decision of 2026-12-06: a thin line inside the box's edge), so the game's ring leaves those boxes out. */
+:focus-visible:where(:not([data-sk-scroll-stop], [data-sk-ancestor-stop])) {
   outline: 3px solid var(--sk-color-accent);
   outline-offset: 2px;
 }
@@ -150,12 +152,9 @@ textarea {
 }
 
 /* The lobby's list scrolls inside its own box (the kit's ScrollBox); beside the board it has at most a third.
-   The panel is never lower than two of its rows (D141): the kit's least rows (../screens/Lobby.tsx).
-   The card gives way to it. Below the card the lobby gives way down to that only (its shrink factor is 8): a live show
-   with three shows listed cut the card's last lines at 1280x720 while the list kept its height. */
+   The panel is never lower than three of its rows (D211): the kit's least rows (../screens/Lobby.tsx). */
 :root[data-sk-view='desktop'] .shell .start-page > .lobby {
   display: flex;
-  flex: 0 8 auto;
   flex-direction: column;
 }
 
@@ -163,10 +162,9 @@ textarea {
   line-height: 1.25;
 }
 
-/* The card takes what the page leaves it, as the kit's own rule has it inside the docked screen (frames.css): it is
-   fitted to a box of a definite height, not to its own content's, so a fractional height is never "over" (SC-N49).
-   It must be able to shrink: a card that never does pushes the page past its box, the page's scrollbar comes
-   and goes with the form above it and the form moves on every frame (journey 5 after other specs). */
+/* The card takes what the page leaves it. It sits in this game's own column (`.start-top`), which the kit's docked
+   frame does not size; it is fitted to a box of a definite height, not to its own content's, so a fractional height is
+   never "over" (SC-N49). It must be able to shrink: a card that never does pushes the page past its box. */
 :root[data-sk-view='desktop']
   .shell
   .start-page
@@ -177,7 +175,7 @@ textarea {
 }
 
 /* At the fit's floor (the kit's mark) the card is as high as its words and the page scrolls as a whole
-   (K168), instead of the card scrolling in a few lines. */
+   (K168), instead of the card scrolling in a few lines (startFits.spec.ts, 1024x600 live). */
 :root[data-sk-view='desktop'] .shell .start-page .start-top > .sk-start-card[data-sk-fit-floor] {
   flex: 1 0 auto;
   min-height: min-content;
@@ -201,8 +199,8 @@ textarea {
 }
 
 /* The card's content (fitted by the kit to the box it gets) never sets the row's least height: with 30 players the
-   row grew to the card's natural height and the page scrolled (SC-N49). At its floor the card does set it, so the
-   page scrolls as a whole there. */
+   row grew to the card's natural height and the page scrolled (SC-N49). The row is this game's own grid, which the
+   kit's docked frame does not size; at its floor the card does set it, so the page scrolls as a whole there. */
 :root[data-sk-view='desktop']
   .shell
   .start-page:has(.board-screen)
@@ -211,22 +209,9 @@ textarea {
   contain: size;
 }
 
-/* A guest of local mode beside the board (D165): the column is the sign-in box and the lobby. The box takes the
-   height of its content, down to what the lobby's two rows leave it; only a form taller than that (creating an
-   account) scrolls in it, with the kit's "More below". The card and the development form are not rendered here
-   (D168, ../screens/StartPage.tsx `TopBlock`): the lobby's first row names the same show, and the header has the
-   development sign-in. */
-:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen):has(> .start-top.has-forms) {
-  /* The lobby's least is a token's multiple, never its content: a long show list must not squeeze the box
-     (CI, 1366x768, five shows: the lobby's min-content took the whole column and the box scrolled away). Its
-     list scrolls in the panel. Three targets hold the heading and a row's start. */
-  grid-template-rows: minmax(0, auto) minmax(calc(var(--sk-hit-target) * 3), 1fr);
-}
-
-:root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .start-top.has-forms {
-  overflow-y: auto;
-}
-
+/* Beside the board the lobby takes the column's second row. For a guest of local mode (D165) the column is the
+   sign-in box and the lobby; a form taller than its box scrolls in it (the kit's ScrollBox). The card and the
+   development form are not rendered there (D168, ../screens/StartPage.tsx `TopBlock`). */
 :root[data-sk-view='desktop'] .shell .start-page:has(.board-screen) > .lobby {
   grid-area: lobby;
   align-self: start;
@@ -239,8 +224,10 @@ textarea {
   contain: size;
 }
 
-:root[data-sk-view='desktop'] .shell .start-page .lobby-scroll {
-  overflow-y: auto;
+/* The list stands on its panel, not on the page: the kit's foot shadow and held own row take this flat colour as
+   their ground (`--sk-list-ground`, D211). */
+.lobby-scroll {
+  --sk-list-ground: var(--sk-color-card);
 }
 
 /* The stage's column: the show's row (while the show is live) above the stage, which takes what the

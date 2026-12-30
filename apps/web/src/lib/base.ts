@@ -18,9 +18,15 @@ export const BASE = import.meta.env.BASE_URL;
 // The base is named: a page's own folder is not the client's on a nested route.
 export const api = createApiClient({ basePath: BASE, prefix: 'api' });
 
-/** A POST with a JSON body (`{}` without one, as the server's routes expect). */
-export const post = <T>(path: string, body: unknown = {}): Promise<T> =>
-  api<T>(path, { method: 'POST', body });
+/**
+ * What the few calls that take long by design wait for: the kit's client ends every call after 10 s (`NO_ANSWER`).
+ * They are the data export (every row of an account) and the Quick Test's seeding of a whole show (kit adoption, v0.68.0).
+ */
+export const LONG_CALL_MS = 60_000;
+
+/** A POST with a JSON body (`{}` without one, as the server's routes expect); `timeoutMs` where the call is a long one. */
+export const post = <T>(path: string, body: unknown = {}, timeoutMs?: number): Promise<T> =>
+  api<T>(path, { method: 'POST', body, ...(timeoutMs === undefined ? {} : { timeoutMs }) });
 
 /** An app page ("/show") under the base path. */
 export function pagePath(path: string): string {

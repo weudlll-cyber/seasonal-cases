@@ -32,9 +32,15 @@
   list-style: none;
 }
 
+/* A placing is the same two lines for every prize and every name (D148): the slot and the artifact on the first,
+   the owner and the case on the second. The artifact's name wraps at its spaces inside its own column, and the case
+   keeps its place beside the owner, so no row gets a third line or a broken word. */
 .result-winners li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'slot emblem emblem'
+    'owner owner case';
   align-items: center;
   gap: 4px var(--sk-space-2);
   padding: var(--sk-space-1) var(--sk-space-2);
@@ -44,16 +50,27 @@
   font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }
 
+.result-winners .result-slot {
+  grid-area: slot;
+}
+
+.result-winners .artifact {
+  grid-area: emblem;
+  min-width: 0;
+}
+
 .result-slot,
 .result-owner {
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* The owner on a line of their own, after the case, so a row is two lines however long the name (D148);
-   the page still reads owner, then case. */
-.result-owner {
-  order: 1;
-  flex-basis: 100%;
+.result-winners .result-owner {
+  grid-area: owner;
+  overflow-wrap: anywhere;
+}
+
+.result-winners .result-case {
+  grid-area: case;
 }
 
 .result-case,
@@ -114,11 +131,12 @@
   list-style: none;
 }
 
-/* The number, the owner and the artifact wrap onto their own lines where a cell is narrow (a large root font: the kit's
-   padding leaves 158 px on a 320 px window), so no name or owner breaks inside a word (SC-N54). */
+/* A cell is the same two lines for every owner: the number and the owner on the first, the artifact on the second. The
+   owner takes the column beside the number and stands on one line in it, its tail ending in an ellipsis where the
+   column is short (D155), so a long name never moves the number to a line of its own. */
 .result-cases li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 2px var(--sk-space-1);
   padding: 6px var(--sk-space-1);
@@ -127,8 +145,16 @@
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
+/* The owner is the shared name (../lib/playerName.css, D155): one line, the tail ends in an ellipsis where the column is
+   short, so a long name never breaks into the number's line (BACKLOG 172). */
+.result-case-owner {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
 .result-cases .artifact {
-  flex: 1 1 100%;
+  grid-column: 1 / -1;
   flex-wrap: wrap;
 }
 

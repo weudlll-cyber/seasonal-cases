@@ -39,13 +39,13 @@ import {
   advanceShow,
   boardCase,
   openShow,
-  quickTestSealing,
   quickTestShow,
   signInApi,
   TO_LIVE,
   OWN_PAGE,
   LID_WAIT_MS,
 } from './helpers.js';
+import { quickTestSealing } from './quickTestSealing.js';
 import { deleteMailTo } from './mail.js';
 import { ownFindings } from './measure.js';
 import { KNOWN, START_SCROLLS } from './sweepKnown.js';
@@ -157,11 +157,17 @@ async function shootEarlyEnd(page: Page): Promise<void> {
 const capture = (page: Page, file: string) =>
   page.screenshot({ path: `${DIR}${file}`, animations: 'disabled' });
 
-async function shoot(page: Page, name: string, scrollTo?: Locator): Promise<void> {
+/** `heldClock`: the test holds the page's clock (`page.clock.pauseAt`), so the kit's wait advances it (KF-13). */
+async function shoot(
+  page: Page,
+  name: string,
+  scrollTo?: Locator,
+  heldClock = false,
+): Promise<void> {
   for (const theme of THEMES) {
     for (const [width, height] of SIZES) {
       await page.setViewportSize({ width, height });
-      await setTheme(page, theme);
+      await setTheme(page, theme, [], { heldClock });
       // The fit settles in the next frame after a resize.
       await page.waitForTimeout(350);
       // A part below the fold (the admin's settings) is scrolled into view at every size.
@@ -170,7 +176,7 @@ async function shoot(page: Page, name: string, scrollTo?: Locator): Promise<void
     }
   }
   // Back to a desktop in light, so the next steps find the direction bar under the stage.
-  await setTheme(page, 'light');
+  await setTheme(page, 'light', [], { heldClock });
   await page.setViewportSize({ width: 1280, height: 720 });
 }
 
@@ -347,7 +353,7 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
   // so nothing moves on. 1500 ms, not 10 or 250: on a loaded machine (a second job running beside the
   // sweep) more passes between the read and the pause, and a pause in the past is refused (SC-N32).
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1500);
-  await shoot(page, 'ceremony');
+  await shoot(page, 'ceremony', undefined, true);
   // The stage fits itself to a new size in an animation frame (the kit's `watchFit`,
   // src/fit.ts), which a held clock never gives, so a walk would judge a stale scale: the
   // ceremony runs on from here, and is walked as it stands then.

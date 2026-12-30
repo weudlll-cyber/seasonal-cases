@@ -27,12 +27,12 @@ import {
   endEarly,
   openMenu,
   openShow,
-  quickTestSealing,
   quickTestShow,
   signInApi,
   TO_LIVE,
   LID_WAIT_MS,
 } from './helpers.js';
+import { quickTestSealing } from './quickTestSealing.js';
 import { gameAt, sayOnSharedCall, startSite, type WebsiteStandIn } from './standIn.js';
 
 const OUT = process.env['SK_COMPARE_OUT'] ?? '';

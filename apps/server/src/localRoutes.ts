@@ -22,7 +22,7 @@
  *                   the account.
  *                 Registered only in local mode (./app.ts); website mode answers 404 here.
  * Depends on:     node:crypto, fastify (types), @seasonal/kit/server, @sc/contracts,
- *                 ./addressKey.js, ./addressLimit.js (types), ./auth/*, ./http.js,
+ *                 ./addressLimit.js, ./auth/*, ./http.js,
  *                 ./localAccounts.js (types), ./mail.js (types), ./registerRoute.js, ./session.js
  */
 import { randomBytes } from 'node:crypto';
@@ -36,7 +36,7 @@ import {
 } from '@sc/contracts';
 import type { FastifyRequest } from 'fastify';
 
-import { addressKey } from './addressKey.js';
+import { countedBy } from './addressLimit.js';
 import type { Account } from './auth/accounts.js';
 import { emailKey } from './auth/credentials.js';
 import { SignInBrake } from './auth/failureBrake.js';
@@ -145,7 +145,7 @@ function entryRoutes(ctx: Ctx, { credentials, perAddress }: LocalAccounts): void
   const accountCodeTries = new RateLimiter(LIMITS.codesEverywhere);
 
   app.post('/api/auth/sign-in', async (request, reply) => {
-    const address = `address:${addressKey(request.ip)}`;
+    const address = `address:${countedBy(request.ip)}`;
     if (brake.addressBraked(address)) throw tooMany();
     const { login, password, code } = parseBody(LocalSignInRequestSchema, request.body);
     const byEmail = login.includes('@');
@@ -165,7 +165,7 @@ function entryRoutes(ctx: Ctx, { credentials, perAddress }: LocalAccounts): void
     });
     const countTry = (accountId: string): void => {
       // Both limits take the try before either refuses, so a refused try counts on both.
-      const atAddress = codeTries.take(`${accountId}:${addressKey(request.ip)}`).allowed;
+      const atAddress = codeTries.take(`${accountId}:${countedBy(request.ip)}`).allowed;
       const everywhere = accountCodeTries.take(accountId).allowed;
       if (!atAddress || !everywhere) throw new Refusal(429, TOO_MANY_TRIES);
     };
@@ -183,7 +183,7 @@ function passwordRoutes(ctx: Ctx, local: LocalAccounts): void {
   const resets = new RateLimiter(LIMITS.resetPerAddress);
 
   app.post('/api/auth/forgot', (request) => {
-    limited(forgotten, addressKey(request.ip));
+    limited(forgotten, countedBy(request.ip));
     const { mailer } = local;
     if (mailer === null) throw new Refusal(503, 'mail is not set up on this server');
     const { email } = parseBody(ForgotRequestSchema, request.body);
@@ -195,7 +195,7 @@ function passwordRoutes(ctx: Ctx, local: LocalAccounts): void {
   });
 
   app.post('/api/auth/reset', async (request: FastifyRequest) => {
-    limited(resets, addressKey(request.ip));
+    limited(resets, countedBy(request.ip));
     const { token, password } = parseBody(ResetRequestSchema, request.body);
     newPassword(password);
     const accountId = await local.credentials.takeReset(tokenHash(token), auth.now());

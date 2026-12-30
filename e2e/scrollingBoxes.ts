@@ -2,7 +2,7 @@
  * @file   e2e/scrollingBoxes.ts
  * @brief  Which boxes of a page scroll now, for the look-through's `scrolls.json` (./review.spec.ts).
  *
- * Responsibility: `dockedOverflow` (how far the docked screen scrolls), `scrollMoreBoxes` (the look-through's second picture, a box scrolled to its end, SC-N52) and
+ * Responsibility: `dockedOverflow` (how far the docked screen scrolls), `scrollKitBoxes` (the look-through's second picture, a box scrolled to its end, SC-N52) and
  *                 `scrollingBoxes`: every element whose content is taller than its box by more than
  *                 a pixel and that scrolls vertically (or is the page), or wider and scrolls sideways, as a short
  *                 description (tag, class, scroll over client size).
@@ -10,10 +10,15 @@
  */
 import type { Page } from '@playwright/test';
 
-/** Scrolls every box of the kit's "More below" (`data-sk-scrolls`) to its end or back to its top; how many there are. */
-export function scrollMoreBoxes(page: Page, to: 'end' | 'top'): Promise<number> {
+/**
+ * Scrolls every box that scrolls now, the kit's ScrollBox (`sk-scroll-box`) or a screen the fit marked `data-sk-fit="scroll"`,
+ * to its end or back to its top; how many scroll.
+ */
+export function scrollKitBoxes(page: Page, to: 'end' | 'top'): Promise<number> {
   return page.evaluate((where) => {
-    const boxes = Array.from(document.querySelectorAll<HTMLElement>('[data-sk-scrolls="true"]'));
+    const boxes = Array.from(
+      document.querySelectorAll<HTMLElement>('.sk-scroll-box, [data-sk-fit="scroll"]'),
+    ).filter((box) => box.scrollHeight > box.clientHeight + 1 || box.scrollTop > 0);
     for (const box of boxes) box.scrollTop = where === 'end' ? box.scrollHeight : 0;
     return boxes.length;
   }, to);

@@ -12,16 +12,11 @@ lists "What holds today").
 
 ## Where things stand
 
-- Everything is on `master` (D183), version 1.3.0, kit v0.67.6 (`pnpm kit:check`). The server changes only when the
-  owner runs his update. The version 1.3.0 is tagged only after the owner's test (D209).
-- **Hold until the kit's list and fit rebuild is released (D205):** Cases changes only red CI, security and dependency
-  updates, and real game faults. No layout work on signs, fades, "More below" or pinned copies; no picture runs on the
-  old state; no new work on Cases' own account code (the kit's accounts module replaces it after the owner's test).
+- `master` is version 1.3.0 on kit v0.67.6. The branch `chore/kit-0.68.0` (draft PR #61, never merged by a task) adopts kit 0.68.0 and is pinned to the kit's **tag v0.68.0** (commit 994688d; package.json x4 and the two workflow pins say `v0.68.0`, the lockfile's tarball integrity changes with them, `pnpm install --frozen-lockfile` proves it); PR #61 is ready for the morning review. The server changes only when the owner runs his update. The version 1.3.0 is tagged only after the owner's test (D209).
+- **On the adoption branch:** the kit's musts are taken (`recoveryHash`, `rateLimitKey` null, 10 s default timeout, `useLeastRows(3)` on the start page, D211, `--sk-list-ground` on the lobby panel); round 2 and 3 items taken: `{ heldClock: true }` for the ceremony (KF-13), the focus ring that leaves the kit's scroll boxes (KF-17); the workarounds for signs, fades and pinned copies are gone; tap targets in dense lists stay at 24 px (D212); the start card's three layout rules stay in `shell.css` until the kit's fit takes the card's floor (BACKLOG 168; not re-tried on round 3). Round 3 fixed on the kit side what Cases had found: the start card is 0 px over after joins and `sk-refit` at 1280x630@1.5, 1279x663@1.5, 1024x600@1.5 and 390x844 (K293, KF-19); the start page's two fitted roots no longer flip the fit mark (0 writes in 6 s at 1024x600 16 px and 1920x950 32 px, before 80 to 102 a second; KF-22); the foot shadow is clipped and no longer lies over the docked chat (K294, KF-20). Cases has no own-row or list-shadow rule, so KF-18 and KF-21 need nothing. The three full runs on 6a56dd4 are green (Played match 52381902874, Sweep 52381912975, Browsers 52381922698); against master's last scheduled runs the played match has 54 findings stayed, 12 gone, 10 new (all owner tag or front case over dimmed rows' cases and plates, which D131 allows), the Sweep has none left (master 27), Browsers is green where master's firefox-webkit job failed.
+- **Kit v0.68.0 (tag, SC-N109):** the tag's tree equals round 6 (d1d590c) but for two kit docs; rounds 4 to 6 asked nothing of Cases (KF-24 measures a folded header again once the page's fit settles; KF-27 and KF-29 rebuild the held own row's plate, which Cases does not have). A kit round or tag needs only the re-pin, CI and what it touched (HOW-TO-CHECK "After a change"). D213: cosmetic faults outside the game screen no longer hold a release (BACKLOG 177).
+- **Kit findings still open:** none that Cases knows of on v0.68.0 apart from the old list in BACKLOG 116 (ResizeObserver loop notice, `.sk-result` least width, `.sk-result-more` padding, header and docked chat at 320x568 and 32 px). The pictures and recordings of the faults the kit has fixed (`SeasonalPlay/cases/n103/kit-finding/`) are gone: a local played match empties `SeasonalPlay/cases`; the n103 screen pictures survive in `.local/screens/n103/`.
 - **The plan:** "Umbau-Plan für Kit, Webseite und Spiele", <https://claude.ai/artifact/RqiEhKs4HYp6MNzcaz4gNt>.
-- **When the kit releases the rebuild, Cases:** adopts it (pins only, D180); removes its own workarounds for the sign and
-  the pinned copy; replaces the review helper's use of `data-sk-scrolls`; sets `--sk-list-ground` where a list sits on a
-  picture or gradient; runs journey 7 again (BACKLOG 160); then does one final picture run in game mode and website
-  mode.
 - Open items: [BACKLOG.md](BACKLOG.md). The full audit (`docs/audit/SIMPLER-2026-12-25.md`) is on the branch
   `audit/simpler-2026-12-25`, not merged; the owner's answers to it are D209 and D210.
 
@@ -40,4 +35,5 @@ lists "What holds today").
   on one line with an ellipsis; the screen reader hears the artifact at "Open" (D52), before it has risen.
 - The browser-test frame samplers (e2e1-04 of the audit) run only by hand and no workflow runs them: one shared
   `frameLoop` cannot be proven by CI; proposal: leave them as they are.
+- From the adoption (BACKLOG): 170 (registration page: the lobby panel starts below the fold at 1280x630@1.5; decided again once the kit fixes 168 and 169). On master the lobbyRoom spec's older two-row check fails 5 of 5 at 1920x950 (not a flake, not caused by the branch).
 - Needs the owner's hand: the Renovate app for the repository; the GitHub settings (BACKLOG 59).

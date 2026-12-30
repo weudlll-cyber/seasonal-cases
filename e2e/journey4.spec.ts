@@ -14,7 +14,9 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 import { figureSvg, parseFigure } from '@seasonal/kit';
 
-import { advanceShow, endEarly, openMenu, openShow, TO_LIVE } from './helpers.js';
+import { advanceShow, endEarly, endLeftLiveShows, openMenu, openShow, TO_LIVE } from './helpers.js';
+
+test.afterEach(endLeftLiveShows);
 import { gameAt, sayOnSharedCall, startSite, type WebsiteStandIn } from './standIn.js';
 import { ANA_FIGURE, STEP_ICON } from './stubShared.js';
 

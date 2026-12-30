@@ -1,15 +1,13 @@
 /**
  * @file   e2e/helpers.ts
- * @brief  The journeys' shared steps: signing in, setting up shows, and knowing a seed's sealing.
+ * @brief  The journeys' shared steps: signing in, setting up and ending shows, and the direction bar.
  *
- * Responsibility: sign in through the UI or the dev route (`actorPage`: a page of its own for a second person); create, open and advance shows through
- *                 the dev admin API (`createShow`, `openShow`, `advanceShow`, in either mode: `game`
- *                 is the game's address prefix); and learn which case holds which artifact for a Quick Test seed by
- *                 running the same Quick Test in memory: the seed reproduces the sealing
- *                 (CONCEPT §8), so the test can aim at the main prize without reading anything
- *                 the client receives; act on the direction bar on a desktop or a phone; open the
- *                 kit header's folded menu on a phone.
- * Depends on:     @playwright/test, @sc/application, @sc/domain
+ * Responsibility: sign in through the UI or the dev route (`actorPage`: a page of its own for a second person);
+ *                 create, open and advance shows through the dev admin API (`createShow`, `openShow`,
+ *                 `advanceShow`, in either mode: `game` is the game's address prefix); end a show a test left
+ *                 live (`endLeftLiveShows`); act on the direction bar on a desktop or a phone; open the kit
+ *                 header's folded menu on a phone. A seed's sealing is `./quickTestSealing.ts`.
+ * Depends on:     @playwright/test
  */
 import {
   expect,
@@ -19,8 +17,6 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
-import { createShowService, memoryStore } from '@sc/application';
-import { seededRandom } from '@sc/domain';
 
 export type Role = 'player' | 'organiser' | 'admin' | 'viewer';
 
@@ -115,6 +111,9 @@ export async function advanceShow(
   }
 }
 
+// The shows this test started, for `endLeftLiveShows`.
+const started: { id: string; game: string }[] = [];
+
 /** Creates a show (named, where `name` says so); returns its id. */
 export async function createShow(
   request: APIRequestContext,
@@ -126,7 +125,9 @@ export async function createShow(
     ...OWN_PAGE,
   });
   expect(created.ok()).toBe(true);
-  return ((await created.json()) as { id: string }).id;
+  const { id } = (await created.json()) as { id: string };
+  started.push({ id, game });
+  return id;
 }
 
 /** Creates a show and opens its registration; returns its id. */
@@ -152,36 +153,9 @@ export async function quickTestShow(
     ...OWN_PAGE,
   });
   expect(made.ok()).toBe(true);
-  return ((await made.json()) as { id: string }).id;
-}
-
-/** Case number → sealed artifact id of a Quick Test with this seed and setup. */
-export function quickTestSealing(
-  seed: string,
-  cases: number,
-  winners: number,
-): Map<string, number> {
-  let tick = 0;
-  const shows = createShowService({
-    clock: { now: () => new Date(Date.UTC(2026, 10, 21, 20, 0, tick++)).toISOString() },
-    ids: { showId: () => 'replay' },
-    random: {
-      secure: () => {
-        throw new Error('the replay uses the seed only');
-      },
-      seeded: seededRandom,
-    },
-    store: memoryStore(),
-  });
-  const outcome = shows.quickTest(
-    { cases, winners, labels: [], seed },
-    { id: 'replay', name: 'replay' },
-  );
-  if (!outcome.ok) throw new Error(outcome.error);
-  const byArtifact = new Map<string, number>();
-  for (const e of outcome.model.sealing?.assignment ?? [])
-    byArtifact.set(e.artifactId, e.caseNumber);
-  return byArtifact;
+  const { id } = (await made.json()) as { id: string };
+  started.push({ id, game: '/' });
+  return id;
 }
 
 /** The case card on the registration board. */
@@ -267,6 +241,25 @@ export async function endEarly(page: Page, hidden?: number): Promise<void> {
     }
     await question.getByRole('button', { name: 'End now' }).click();
   });
+}
+
+/**
+ * The journeys' `afterEach`: ends a show the test started and left live (a test that failed stops before its own
+ * end), so that the next journey, in this project or the next, does not meet its stage. The page that holds the
+ * direction (it has the bar or the "Direction" button) ends it; nothing is waited for or tried again.
+ */
+export async function endLeftLiveShows({ browser }: { browser: Browser }): Promise<void> {
+  const pages = browser.contexts().flatMap((context) => context.pages());
+  for (const { id, game } of started.splice(0)) {
+    const reading = await pages[0]?.request.get(`${game}api/shows/${id}`);
+    if (reading === undefined || !reading.ok()) continue;
+    if (((await reading.json()) as { state: string }).state !== 'live') continue;
+    for (const page of pages) {
+      if ((await directionBar(page).anywhere.count()) === 0) continue;
+      await endEarly(page);
+      break;
+    }
+  }
 }
 
 /**

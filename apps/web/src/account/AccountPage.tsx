@@ -16,7 +16,7 @@
 import { PASSWORD_LIMIT, type DeleteAccountRequest, type Me } from '@sc/contracts';
 import { useState } from 'react';
 
-import { api, post } from '../lib/base.js';
+import { api, LONG_CALL_MS, post } from '../lib/base.js';
 import { roleText } from '../lib/roleText.js';
 import { Link } from '../lib/router.js';
 import { useAction } from '../lib/useAction.js';
@@ -152,7 +152,8 @@ function DeleteForm({ onGone }: { onGone: () => Promise<void> }) {
 function DownloadData() {
   const action = useAction();
   const save = async (): Promise<void> => {
-    const data = await api<unknown>('/me/export');
+    // The export collects every row of the account: it may take longer than the kit's 10 s.
+    const data = await api<unknown>('/me/export', { timeoutMs: LONG_CALL_MS });
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
     );

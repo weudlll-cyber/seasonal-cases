@@ -34,6 +34,12 @@ as they are; this list is a finding aid, not a decision.
 - Failing admin section: "A failing admin section shows an error text instead of an empty panel" (D210).
 - Old event logs: "No event logs older than 2026-11-22 exist outside the development machine; the shims for old logs go"
   (D210).
+- Lists: "A list scrolls in its box, a half row at the edge is normal, three rows plus the own row are kept" (D211;
+  replaces D141, D188 and D189).
+- Tap targets: dense-list targets stay at the kit's 24 px, single buttons outside lists keep 44 px, no pixel rule of the
+  game's own (D212).
+- Cosmetic faults outside the game screen: "Cosmetic faults outside the game screen no longer hold a release; they are
+  fixed together in the next version." (D213).
 
 ## 2026-12-22, task SC-N87: fewer rules, smaller project
 
@@ -110,3 +116,12 @@ as they are; this list is a finding aid, not a decision.
 ## 2026-12-27
 
 - **D210 — Owner's answers of 2026-12-27.** A failing admin section shows an error text instead of an empty panel (webscreens-10). CONCEPT.md is brought in line with today's game, facts only; repository docs describe the current state and history stays in git (docsroot-03). Cases has never run on a real server, so no event logs older than 2026-11-22 exist outside the development machine; the shims for old logs go (packages-10). The chronicle takes the result page's styling with the kit rebuild, one style everywhere (webscreens-06).
+- **D211 — The kit's list rules replace Cases' own (owner, 2026-12-24; kit K262).** A list scrolls in its box, a half row at the edge is normal, three rows plus the own row are kept; D141, D188 and D189 no longer apply.
+
+## 2026-12-28
+
+- **D212 — Tap targets in dense lists stay at the kit's 24 px (owner, 2026-12-28, all games).** Tap targets inside dense lists (names; links such as the show list's "Result") stay at the kit dense list's 24 px. Single buttons outside lists keep the kit's `--sk-hit-target` (44 px). No game adds its own pixel rule for it.
+
+## 2026-12-29
+
+- **D213 — Cosmetic faults outside the game screen no longer hold a release (owner, 2026-12-29).** Cosmetic faults outside the game screen no longer hold a release; they are fixed together in the next version. For Cases the game screen is the show's stage while it runs; the start page, registration board, lobby and result page are other pages.

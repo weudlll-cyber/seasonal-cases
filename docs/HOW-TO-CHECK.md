@@ -49,6 +49,8 @@ pnpm exec prettier --check <files>
 - Lint: `max-lines` (300, tests 400) and `complexity` (12) mean split by responsibility.
 - `pnpm audit --audit-level high` before a task's first push; `pnpm kit:check` ends a chain (its line goes into
   HANDOVER); `pnpm exec knip` is report only.
+- A kit round or a kit tag needs only the re-pin, CI, and the checks of what that round touched, as its adoption list
+  names them. No Sweep, Played match or Browsers unless the round changes what they check.
 
 ## Browser tests
 
@@ -102,6 +104,12 @@ pnpm play
   are embedded in `index.html` (`<article><h3>…</h3><p><b>kind</b> finding</p><img src="data:image/jpeg;base64,…">`);
   a scratch regex writes them out. One window: `env SK_PLAY_PART=1/3 SK_PLAY_OUT=<folder> pnpm play`.
 - A night's seed: `env SC_PLAY_SEED=night-<run id> pnpm play`.
+- **Task pictures and evidence never go into `C:\Users\weudl\SeasonalPlay\cases`.** That is the run folder of the played
+  match: the kit empties it at the start of every local run (it carries the kit's marker `.sk-play`, `src/testing/play.ts`
+  `playFolder`, lines 109-124 on ecaf574), so only the last run's pictures stay. Task pictures, kit evidence and
+  recordings go to `C:\Users\weudl\SeasonalPlay\cases-tasks\<task>\` (for example `cases-tasks\n106\`). Lost that way:
+  `cases\n103\` (SC-N103) and `cases\n103\kit-finding\` (with `repro\`); not recoverable. The n103 screen pictures
+  survive as copies in `.local/screens/n103/` (`before`, `after-b`, `after-c`, 27 Dec 2026).
 
 ## Nightly runs (every task starts with them)
 
@@ -194,7 +202,7 @@ pnpm exec vitest run apps/server/src/websiteRoutes.test.ts --reporter=dot
 | Front case on a phone         | with the window        | 96 px wide (`frontBox.ts` `FRONT_LEAST`)                         |
 | Owner plates                  | width, up to 3 levels  | ten characters (D133)                                            |
 | Case number                   | with the case          | the kit's text floor, at most the display size (`case.css`)      |
-| "All shows" on the start page | gives way to the card  | two rows and the "More below" line (D141)                        |
+| "All shows" on the start page | gives way to the card  | three rows, the rest scrolls in its box (D211)                   |
 | Owner tag's medal             | with its name plate    | the plate's two lines, above the case number's title size (D156) |
 | Prize plaques                 | share the row          | at most 24 rem each; number and artifact name whole (D155)       |
 | Board and "All shows" lists   | to whole rows (D147)   | where not one row fits, nothing is cut (kit)                     |

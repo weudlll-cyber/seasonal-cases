@@ -9,7 +9,7 @@
  *                 its answer as it came. While the website's shared call is live, the kit's
  *                 "Back to the call" stands under the headline (D91).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts, @sc/ui,
- *                 ../lib/base.js, ../lib/PlayerFigure.js, ../lib/useAction.js, ../stage/ArtifactEmblem.js
+ *                 ../lib/base.js, ../lib/PlayerFigure.js, ../lib/PlayerName.js, ../lib/useAction.js, ../stage/ArtifactEmblem.js
  */
 import { BackToCall, ResultFrame } from '@seasonal/kit/react';
 import {
@@ -24,6 +24,7 @@ import { useEffect, useState } from 'react';
 
 import { api } from '../lib/base.js';
 import { PlayerFigure } from '../lib/PlayerFigure.js';
+import { PlayerName } from '../lib/PlayerName.js';
 import { sentenceOf } from '../lib/useAction.js';
 import {
   ArtifactEmblem,
@@ -94,7 +95,7 @@ function AllCases({ result }: { result: ShowResult }) {
             <span className="result-number show-font">{c.number}</span>
             <span className="result-case-owner">
               <PlayerFigure code={c.ownerFigure} name={ownerText(c.ownerName)} />
-              {ownerText(c.ownerName)}
+              <PlayerName name={ownerText(c.ownerName)} />
             </span>
             <ArtifactEmblem artifact={c.artifact} />
           </li>
