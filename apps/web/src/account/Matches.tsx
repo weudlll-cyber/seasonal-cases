@@ -20,7 +20,7 @@ function prizeText(match: Match): string {
   return match.owner ? 'Not opened yet' : 'Asked for; registration decides';
 }
 
-function MatchRows({ matches }: { matches: readonly Match[] }) {
+function MatchRows({ matches }: { readonly matches: readonly Match[] }) {
   if (matches.length === 0) {
     return <LoadState status="empty">You have not picked a case yet.</LoadState>;
   }
@@ -42,7 +42,7 @@ function MatchRows({ matches }: { matches: readonly Match[] }) {
   );
 }
 
-function MyMatches({ me }: { me: Me }) {
+function MyMatches({ me }: { readonly me: Me }) {
   const load = useLoad(() => api<Match[]>('/me/matches'), me.id);
   return (
     <main className="page">
@@ -60,7 +60,7 @@ function MyMatches({ me }: { me: Me }) {
   );
 }
 
-export function Matches({ me }: { me: Me | null }) {
+export function Matches({ me }: { readonly me: Me | null }) {
   if (me === null) return <main className="page sk-panel">Sign in to see your matches.</main>;
   return <MyMatches me={me} />;
 }

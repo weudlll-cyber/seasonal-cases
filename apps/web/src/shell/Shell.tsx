@@ -25,30 +25,26 @@ const ROOM = 'cases';
 // The stage's strip height, said once (../stage/chatRoom.ts); ./shell.css sets it on the stage screen.
 const CHAT_STRIP = { '--sc-chat-full': `${String(CHAT_FULL)}px` } as CSSProperties;
 
-function chatOf(mode: ServerMode): ReactNode {
-  if (mode.mode === 'website') return <WebsiteChatFrame room={ROOM} />;
-  return mode.chatOrigin === null ? null : <OriginChatFrame origin={mode.chatOrigin} room={ROOM} />;
-}
-
 /**
- * Every route sits in the kit's DockedScreen: with the chat where there is one, otherwise
- * `withoutChat` (a standalone install): no dock, and the page still follows the phone's keyboard.
+ * Every route sits in the kit's DockedScreen: with the chat where there is one (website mode, or development with a
+ * chat origin, D121), otherwise `withoutChat` (a standalone install): no dock, and the page still follows the phone's
+ * keyboard. The dock's own bar ("line") shows the unread count; the show's row has no chat button (D106). Only where a
+ * chat is docked does the dock hear the live shared call's id (`onSharedCall`); otherwise it frames no shared call.
  */
 function Screen(props: {
-  chat: ReactNode;
-  // Where a chat is docked (website mode, or development with a chat origin, D121): hears the live
-  // shared call's id; absent, the dock frames no shared call.
-  onSharedCall: ((callId: number | null) => void) | undefined;
-  children: ReactNode;
+  readonly mode: ServerMode;
+  readonly onSharedCall: ((callId: number | null) => void) | undefined;
+  readonly children: ReactNode;
 }) {
-  const { chat, onSharedCall, children } = props;
-  if (chat === null) return <DockedScreen withoutChat>{children}</DockedScreen>;
-  // The dock's own bar ("line") shows the unread count; the show's row has no chat button (D106).
-  return (
+  const { mode, onSharedCall, children } = props;
+  const docked = (chat: ReactNode) => (
     <DockedScreen chat={chat} bar="line" callId={null} onSharedCall={onSharedCall}>
       {children}
     </DockedScreen>
   );
+  if (mode.mode === 'website') return docked(<WebsiteChatFrame room={ROOM} />);
+  if (mode.chatOrigin === null) return <DockedScreen withoutChat>{children}</DockedScreen>;
+  return docked(<OriginChatFrame origin={mode.chatOrigin} room={ROOM} />);
 }
 
 export interface ShellProps {
@@ -64,7 +60,6 @@ export interface ShellProps {
 
 export function Shell(props: ShellProps) {
   const { route, me, mode, onSignOut, onDevSignIn, onSharedCall, children } = props;
-  const chat = chatOf(mode);
   // What the frame is, for a screen's recording: the privacy contact is no part of it (a line of the privacy page).
   const framing = { mode: mode.mode, dev: mode.dev, chatOrigin: mode.chatOrigin };
   useRecordedScreen(FRAME, {}, { route, me, mode: framing }, namesOf(me?.name));
@@ -78,7 +73,7 @@ export function Shell(props: ShellProps) {
         onSignOut={onSignOut}
         onDevSignIn={onDevSignIn}
       />
-      <Screen chat={chat} onSharedCall={chat === null ? undefined : onSharedCall}>
+      <Screen mode={mode} onSharedCall={onSharedCall}>
         {children}
       </Screen>
     </div>

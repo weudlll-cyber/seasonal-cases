@@ -25,6 +25,7 @@
  *                 ./stage/Stage.js, ./stage/chatRoom.js
  */
 import { useDockView, useTheme, LoadState } from '@seasonal/kit/react';
+import type { Me } from '@sc/contracts';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 
 import { AccountPage } from './account/AccountPage.js';
@@ -54,7 +55,7 @@ export function App() {
   return route.name === 'bench' ? <BenchRoute /> : <LiveApp route={route} />;
 }
 
-function LiveApp({ route }: { route: Route }) {
+function LiveApp({ route }: { readonly route: Route }) {
   const session = useSession();
   const mode = useServerMode();
   const current = useCurrentShow(route.name === 'stage');
@@ -117,7 +118,7 @@ const Bench = import.meta.env.DEV
   : null;
 
 /** A development page: null where the build has none (a production bundle has neither the page nor its path). */
-function DevPage({ page }: { page: ReactNode }) {
+function DevPage({ page }: { readonly page: ReactNode }) {
   if (page === null) return <main className="page">This page does not exist.</main>;
   return (
     <DevBoundary>
@@ -126,7 +127,7 @@ function DevPage({ page }: { page: ReactNode }) {
   );
 }
 
-function OpeningPage({ dev }: { dev: boolean }) {
+function OpeningPage({ dev }: { readonly dev: boolean }) {
   return <DevPage page={Showcase === null ? null : <Showcase dev={dev} />} />;
 }
 
@@ -157,41 +158,44 @@ function plainPage(
   return null;
 }
 
-function Routes(props: RoutesProps) {
-  const { route, mode, feed, current, session, phone, call, sound, reveal } = props;
-  const signedIn = session.me ?? null;
+/** The stage route: the stage itself, or the line that says why there is none. */
+function StageRoute(
+  props: Omit<RoutesProps, 'route' | 'mode' | 'session'> & { readonly me: Me | null },
+) {
+  const { feed, current, phone, call, sound, reveal, me } = props;
   const show = feed.show;
-  if (route.name === 'stage') {
-    // "No show" only where the server answered that there is none; while it is asked, or the
-    // show's view is on its way, the page says it is loading (D164).
-    if (show === null) {
-      if (current.id !== null) {
-        return (
-          <main className="page">
-            <LoadState status="loading" />
-          </main>
-        );
-      }
-      return (
-        <main className="page">
-          <LoadState status="empty">No show on the stage yet.</LoadState>
-        </main>
-      );
-    }
+  // "No show" only where the server answered that there is none; while it is asked, or the
+  // show's view is on its way, the page says it is loading (D164).
+  if (show === null) {
     return (
-      <Stage
-        show={show}
-        reveal={reveal}
-        organiser={feed.organiser}
-        me={signedIn}
-        direct={feed.direct}
-        barInline={!phone}
-        applause={feed.applause}
-        call={call}
-        sound={sound}
-      />
+      <main className="page">
+        {current.id !== null ? (
+          <LoadState status="loading" />
+        ) : (
+          <LoadState status="empty">No show on the stage yet.</LoadState>
+        )}
+      </main>
     );
   }
+  return (
+    <Stage
+      show={show}
+      reveal={reveal}
+      organiser={feed.organiser}
+      me={me}
+      direct={feed.direct}
+      barInline={!phone}
+      applause={feed.applause}
+      call={call}
+      sound={sound}
+    />
+  );
+}
+
+function Routes(props: RoutesProps) {
+  const { route, mode, feed, current, session, call } = props;
+  const signedIn = session.me ?? null;
+  if (route.name === 'stage') return <StageRoute {...props} me={signedIn} />;
   const plain = plainPage(route, mode, session, call);
   if (plain !== null) return plain;
   if (route.name === 'admin') {

@@ -106,7 +106,7 @@ function AllCases({ result }: { result: ShowResult }) {
 
 /** What the recorder reads of the page (K319): no screen shows the secret or the assignment, so a recording holds neither. */
 function useRecordedResult(result: ShowResult, call: number | null): void {
-  const { secret: _secret, assignment: _assignment, ...shown } = result;
+  const shown = { ...result, secret: undefined, assignment: undefined };
   useRecordedScreen(
     'result',
     { result: shown, call },
