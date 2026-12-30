@@ -112,13 +112,12 @@ pnpm play
   test route (`e2e/websiteServer.ts`, `apps/server/src/demoRoutes.ts`). The nightly run is `play-website.yml`, a workflow of
   its own: the kit's workflow names its picture artifacts `play-pictures-<n>`, so two calls in one run would clash.
 - Each mode writes into a subfolder of the game's folder (`SeasonalPlay\cases\match`, `SeasonalPlay\cases\website`;
-  `e2e/playFolder.ts`, given to the kit's `playMatch` as `out`, pinned by `tools/playFolder.test.ts`): the kit empties the
-  folder it is given at the start of a run (`playFolder`, `src/testing/play.ts` on v0.68.0, when it carries the marker
+  `runFolder` in `e2e/play.spec.ts`, built on the kit's `playOutFolder` and given to `playMatch` as `out`): the kit empties the
+  folder it is given at the start of a run (`playFolder`, `src/testing/play.ts`, when it carries the marker
   `.sk-play`), so a run can only empty what an earlier run of its mode wrote. `SK_PLAY_OUT` still names the folder
   (the kit's workflow, a one-window run). Files an older run left directly in `SeasonalPlay\cases` are stale.
 - **Task pictures and evidence never go into `C:\Users\weudl\SeasonalPlay\cases`** (not into `match` or `website`
-  either): the kit empties a run folder at the start of every local run, so only the last run's pictures stay. Before
-  `e2e/playFolder.ts` the run folder was `cases` itself. Task pictures, kit evidence and
+  either): the kit empties a run folder at the start of every local run, so only the last run's pictures stay. Task pictures, kit evidence and
   recordings go to `C:\Users\weudl\SeasonalPlay\cases-tasks\<task>\` (for example `cases-tasks\n106\`). Lost that way:
   `cases\n103\` (SC-N103) and `cases\n103\kit-finding\` (with `repro\`); not recoverable. The n103 screen pictures
   survive as copies in `.local/screens/n103/` (`before`, `after-b`, `after-c`, 27 Dec 2026).
