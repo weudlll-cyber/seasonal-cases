@@ -124,11 +124,7 @@ export function DirectionBar({
         </button>
       ))}
       <HandOver view={view} me={me} direct={direct} action={action} />
-      <EndShow
-        show={show}
-        end={() => direct('direction:end', { showId: show.id })}
-        action={action}
-      />
+      <EndShow show={show} end={() => direct('direction:end', { showId: show.id })} />
       {error !== null && (
         <span className="direction-error" role="alert">
           {error}

@@ -120,7 +120,7 @@ test('journey 1: Quick Test, four cases through the three steps, hand-over, veri
   await revealCase(page, third);
   await expect(page.locator('.plaque:not(.is-play)')).toHaveCount(3);
   await direct(page, (bar) =>
-    expect(bar.getByRole('button', { name: 'End show' })).toHaveClass(/is-ready/),
+    expect(bar.getByRole('button', { name: 'End show' })).toHaveClass(/sk-btn--primary/),
   );
 
   // A second organiser watches the stage in a second context; the direction goes to him.

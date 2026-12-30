@@ -54,7 +54,7 @@ describe('the take-over line', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Take over the direction' }));
     expect(screen.getByText('Take over the direction?')).toBeDefined();
     expect(direct).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'No' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
     expect(screen.queryByText('Take over the direction?')).toBeNull();
     expect(direct).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Take over the direction' }));

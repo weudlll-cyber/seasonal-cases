@@ -177,37 +177,26 @@
   gap: 6px;
 }
 
-.button-end.is-ready {
-  background: var(--sk-color-autumn);
-  color: var(--sk-color-on-season);
-  border-color: transparent;
-}
-
-/* "End show" asking before an early end (./EndShow.tsx): the question and its two answers in
-   the bar's row, wrapping where it is narrow. */
-.direction-confirm {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.direction-confirm-text {
-  font-weight: var(--sk-font-weight-strong);
-}
-
-/* While the question is open it is the whole bar: the other controls step aside, so the bar keeps its one line
-   (a second row was 40 px over the stage at 1024x600 and the kit's fit marked the stage `scroll`, SC-N49). */
-.direction-bar:has(.direction-confirm) > :not(.direction-confirm, .direction-error) {
+/* "End show" (./EndShow.tsx): the kit's button, and its question when prizes are still hidden. While the question is
+   open it is the whole bar: the other controls step aside, so the bar keeps its one line (a second row was 40 px over
+   the stage at 1024x600 and the kit's fit marked the stage `scroll`, SC-N49). */
+.direction-bar:has(.sk-confirm) > :not(.direction-end) {
   display: none;
 }
 
-.direction-bar:has(.direction-confirm) > .direction-confirm {
+.direction-bar:has(.sk-confirm) > .direction-end {
   flex: 1;
+}
+
+:root:not([data-sk-view='phone']) .direction-bar:has(.sk-confirm) .sk-confirm {
   justify-content: flex-end;
 }
 
-.direction-bar:has(.direction-confirm) .direction-confirm-text {
+.direction-bar:has(.sk-confirm) .sk-confirm-question {
+  font-weight: var(--sk-font-weight-strong);
+}
+
+:root:not([data-sk-view='phone']) .direction-bar:has(.sk-confirm) .sk-confirm-question {
   margin-right: auto;
 }
 
