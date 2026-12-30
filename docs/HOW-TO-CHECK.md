@@ -103,7 +103,14 @@ pnpm play
 - It ends red whenever it lists a finding; read `~/SeasonalPlay/cases/compare.md` (NEW, GONE, STAYED). Its pictures
   are embedded in `index.html` (`<article><h3>…</h3><p><b>kind</b> finding</p><img src="data:image/jpeg;base64,…">`);
   a scratch regex writes them out. One window: `env SK_PLAY_PART=1/3 SK_PLAY_OUT=<folder> pnpm play`.
-- A night's seed: `env SC_PLAY_SEED=night-<run id> pnpm play`.
+- A night's seed: `env SC_PLAY_SEED=night-<run id> pnpm play`. Every run on CI has its own seed (`e2e/playSeed.ts:15`),
+  so two runs seal other cases and open them in another order: a plate, lid or lower third lies over another row in
+  another window. Compare runs by family (window, kind, the two parts without their texts and rows), not by the full
+  line; the kit's own comparison is with the previous run of the same branch.
+- Website mode (D205): `pnpm play:website`, the same match behind the kit's stand-in website with the roles signed in as
+  members (Olga hosts, Ana plays, member 9 has no case, the viewer is a guest); the demo show starts on the harness's
+  test route (`e2e/websiteServer.ts`, `apps/server/src/demoRoutes.ts`). The nightly run is `play-website.yml`, a workflow of
+  its own: the kit's workflow names its picture artifacts `play-pictures-<n>`, so two calls in one run would clash.
 - **Task pictures and evidence never go into `C:\Users\weudl\SeasonalPlay\cases`.** That is the run folder of the played
   match: the kit empties it at the start of every local run (it carries the kit's marker `.sk-play`, `src/testing/play.ts`
   `playFolder`, lines 109-124 on ecaf574), so only the last run's pictures stay. Task pictures, kit evidence and
@@ -117,7 +124,7 @@ pnpm play
 gh run list --workflow sweep.yml --limit 3 --event schedule --json databaseId,conclusion,createdAt,headBranch
 ```
 
-- Once per workflow: `ci.yml`, `play.yml`, `browsers.yml`, `sweep.yml`, `knip.yml`, `static.yml`, `codeql.yml`.
+- Once per workflow: `ci.yml`, `play.yml`, `play-website.yml`, `browsers.yml`, `sweep.yml`, `knip.yml`, `static.yml`, `codeql.yml`.
 - A red run: `gh run view <run-id> --log-failed > .local/logs/<task>-nightly.txt`, search `✘`, `failed`, `Error:`.
 - A narrowed sweep on the PC (never the full one): `env SK_SWEEP_CHECKS=probe SK_SWEEP_ONLY=<screens> pnpm sweep > .local/logs/<task>-sweep-local.txt 2>&1`,
   search the log for `sweep found`.

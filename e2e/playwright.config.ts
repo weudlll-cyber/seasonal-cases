@@ -20,7 +20,8 @@
  *                 `flightFrames` and `headerSteps`. A new spec of this kind is added to that regex and named here.
  *                 The project `play` is the played match (`play.spec.ts`, `pnpm play`, K171):
  *                 sk-play's windows and report, locally after a change that alters a screen and nightly on
- *                 GitHub (.github/workflows/play.yml).
+ *                 GitHub (.github/workflows/play.yml); `play-website` is the same match in website mode
+ *                 (`pnpm play:website`, nightly in .github/workflows/play-website.yml, D205).
  *                 The four ports move together with `SK_E2E_PORT` (./ports.ts; default 5480, 3980, 3990, 5485).
  * Depends on:     @playwright/test, ./ports.ts, ./server.ts, ./websiteServer.ts, apps/web
  */
@@ -117,6 +118,12 @@ export default defineConfig({
     },
     {
       name: 'play',
+      testMatch: /play\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // The same match in website mode, behind the stand-in website (D205, `pnpm play:website`).
+      name: 'play-website',
       testMatch: /play\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
