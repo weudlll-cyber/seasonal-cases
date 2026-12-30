@@ -7,7 +7,7 @@
  *                 hard-codes `/api` or `/socket.io` at the root (GAME-INTEGRATION §1). The base
  *                 comes from Vite's `base` (apps/web/vite.config.ts, SC_MODE). `api` is the
  *                 kit's client under `<base>api`; a refusal is its `ApiError`, whose sentence
- *                 ./useAction.ts reads.
+ *                 the kit's `useAction` and `sentenceOf` read.
  * Depends on:     @seasonal/kit, vite (import.meta.env.BASE_URL)
  */
 import { createApiClient } from '@seasonal/kit';
