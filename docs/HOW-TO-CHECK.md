@@ -11,7 +11,7 @@ git-ignored `.local/logs/`; read only the failing part. What to run when: the ki
 | Development                  | client 5470, server 3970, stand-in website 5380                                |
 | Website-mode preview         | game server 3991, client 5486, preview 4420                                    |
 | Browser tests                | 3980, 5480, 3990, 5485 (own servers, in memory, `.local/e2e/`)                 |
-| Played matches, comparisons  | `~/SeasonalPlay/cases`, `~/SeasonalCompare/cases` (package.json `seasonalKit`) |
+| Played matches, comparisons  | `~/SeasonalPlay/cases/match` and `/website`, `~/SeasonalCompare/cases`         |
 | Build badge before measuring | `curl -s http://127.0.0.1:3970/healthz` (preview: `:3991/games/cases/healthz`) |
 
 `game` must be `cases` and `commit` the head under test (`git rev-parse HEAD`); else nothing is measured.
@@ -100,7 +100,7 @@ pnpm play
 ```
 
 - Only where a change can have altered what the match shows (D184). Alone on the PC; stop the dev server first.
-- It ends red whenever it lists a finding; read `~/SeasonalPlay/cases/compare.md` (NEW, GONE, STAYED). Its pictures
+- It ends red whenever it lists a finding; read `~/SeasonalPlay/cases/match/compare.md` (website mode: `.../website/compare.md`) (NEW, GONE, STAYED). Its pictures
   are embedded in `index.html` (`<article><h3>…</h3><p><b>kind</b> finding</p><img src="data:image/jpeg;base64,…">`);
   a scratch regex writes them out. One window: `env SK_PLAY_PART=1/3 SK_PLAY_OUT=<folder> pnpm play`.
 - A night's seed: `env SC_PLAY_SEED=night-<run id> pnpm play`. Every run on CI has its own seed (`e2e/playSeed.ts:15`),
@@ -111,9 +111,14 @@ pnpm play
   members (Olga hosts, Ana plays, member 9 has no case, the viewer is a guest); the demo show starts on the harness's
   test route (`e2e/websiteServer.ts`, `apps/server/src/demoRoutes.ts`). The nightly run is `play-website.yml`, a workflow of
   its own: the kit's workflow names its picture artifacts `play-pictures-<n>`, so two calls in one run would clash.
-- **Task pictures and evidence never go into `C:\Users\weudl\SeasonalPlay\cases`.** That is the run folder of the played
-  match: the kit empties it at the start of every local run (it carries the kit's marker `.sk-play`, `src/testing/play.ts`
-  `playFolder`, lines 109-124 on ecaf574), so only the last run's pictures stay. Task pictures, kit evidence and
+- Each mode writes into a subfolder of the game's folder (`SeasonalPlay\cases\match`, `SeasonalPlay\cases\website`;
+  `e2e/playFolder.ts`, given to the kit's `playMatch` as `out`, pinned by `tools/playFolder.test.ts`): the kit empties the
+  folder it is given at the start of a run (`playFolder`, `src/testing/play.ts` on v0.68.0, when it carries the marker
+  `.sk-play`), so a run can only empty what an earlier run of its mode wrote. `SK_PLAY_OUT` still names the folder
+  (the kit's workflow, a one-window run). Files an older run left directly in `SeasonalPlay\cases` are stale.
+- **Task pictures and evidence never go into `C:\Users\weudl\SeasonalPlay\cases`** (not into `match` or `website`
+  either): the kit empties a run folder at the start of every local run, so only the last run's pictures stay. Before
+  `e2e/playFolder.ts` the run folder was `cases` itself. Task pictures, kit evidence and
   recordings go to `C:\Users\weudl\SeasonalPlay\cases-tasks\<task>\` (for example `cases-tasks\n106\`). Lost that way:
   `cases\n103\` (SC-N103) and `cases\n103\kit-finding\` (with `repro\`); not recoverable. The n103 screen pictures
   survive as copies in `.local/screens/n103/` (`before`, `after-b`, `after-c`, 27 Dec 2026).
