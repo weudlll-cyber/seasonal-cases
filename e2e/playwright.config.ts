@@ -23,6 +23,8 @@
  *                 GitHub (.github/workflows/play.yml); `play-website` is the same match in website mode
  *                 (`pnpm play:website`, nightly in .github/workflows/play-website.yml, D205).
  *                 The four ports move together with `SK_E2E_PORT` (./ports.ts; default 5480, 3980, 3990, 5485).
+ *                 `play-website` starts only the website-mode servers, because its stand-in website takes the
+ *                 game's port 5480, which the game-mode client would hold.
  * Depends on:     @playwright/test, ./ports.ts, ./server.ts, ./websiteServer.ts, apps/web
  */
 import { defineConfig, devices } from '@playwright/test';
@@ -30,6 +32,59 @@ import { defineConfig, devices } from '@playwright/test';
 import { E2E_PORTS as P } from './ports.js';
 
 const CLIENT = `http://127.0.0.1:${String(P.client)}`;
+
+// The projects named on the command line (`--project=x` or `--project x`); none named means every project.
+function projectsAsked(argv: readonly string[]): string[] {
+  return argv.flatMap((arg, i) => {
+    if (arg.startsWith('--project=')) return [arg.slice('--project='.length)];
+    return arg === '--project' && argv[i + 1] !== undefined ? [argv[i + 1] ?? ''] : [];
+  });
+}
+const asked = projectsAsked(process.argv);
+// The website-mode match puts the kit's stand-in website on the game's fixed port (`play.spec.ts`), the port the
+// game-mode client holds on every address (Vite's `host`): on Linux the second bind is refused. So that match
+// starts only the website-mode servers; every other run keeps both stacks.
+const websiteMatchOnly = asked.length > 0 && asked.every((name) => name === 'play-website');
+
+const gameServers = [
+  {
+    command: 'node --import=tsx e2e/server.ts',
+    cwd: '..',
+    url: `http://127.0.0.1:${String(P.server)}/healthz`,
+    reuseExistingServer: false,
+    timeout: 60_000,
+  },
+  {
+    command: 'pnpm --filter @sc/web dev',
+    cwd: '..',
+    url: CLIENT,
+    env: { SC_WEB_PORT: String(P.client), SC_SERVER: `http://127.0.0.1:${String(P.server)}` },
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
+];
+
+const websiteServers = [
+  {
+    command: 'node --import=tsx e2e/websiteServer.ts',
+    cwd: '..',
+    url: `http://127.0.0.1:${String(P.websiteServer)}/games/cases/healthz`,
+    reuseExistingServer: false,
+    timeout: 60_000,
+  },
+  {
+    command: 'pnpm --filter @sc/web dev',
+    cwd: '..',
+    url: `http://127.0.0.1:${String(P.websiteClient)}/games/cases/`,
+    env: {
+      SC_MODE: 'website',
+      SC_WEB_PORT: String(P.websiteClient),
+      SC_SERVER: `http://127.0.0.1:${String(P.websiteServer)}`,
+    },
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
+];
 
 export default defineConfig({
   testDir: '.',
@@ -41,42 +96,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: [['list']],
   use: { baseURL: CLIENT, trace: 'retain-on-failure' },
-  webServer: [
-    {
-      command: 'node --import=tsx e2e/server.ts',
-      cwd: '..',
-      url: `http://127.0.0.1:${String(P.server)}/healthz`,
-      reuseExistingServer: false,
-      timeout: 60_000,
-    },
-    {
-      command: 'pnpm --filter @sc/web dev',
-      cwd: '..',
-      url: CLIENT,
-      env: { SC_WEB_PORT: String(P.client), SC_SERVER: `http://127.0.0.1:${String(P.server)}` },
-      reuseExistingServer: false,
-      timeout: 120_000,
-    },
-    {
-      command: 'node --import=tsx e2e/websiteServer.ts',
-      cwd: '..',
-      url: `http://127.0.0.1:${String(P.websiteServer)}/games/cases/healthz`,
-      reuseExistingServer: false,
-      timeout: 60_000,
-    },
-    {
-      command: 'pnpm --filter @sc/web dev',
-      cwd: '..',
-      url: `http://127.0.0.1:${String(P.websiteClient)}/games/cases/`,
-      env: {
-        SC_MODE: 'website',
-        SC_WEB_PORT: String(P.websiteClient),
-        SC_SERVER: `http://127.0.0.1:${String(P.websiteServer)}`,
-      },
-      reuseExistingServer: false,
-      timeout: 120_000,
-    },
-  ],
+  webServer: [...(websiteMatchOnly ? [] : gameServers), ...websiteServers],
   projects: [
     {
       name: 'chromium',
