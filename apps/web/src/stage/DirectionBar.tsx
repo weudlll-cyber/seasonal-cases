@@ -12,7 +12,7 @@
 import type { Ack, DirectionStep, Me, OrganiserView, RevealStep } from '@sc/contracts';
 import { useState } from 'react';
 
-import { useAction, type Action } from '@seasonal/kit/react';
+import { useAction, type Action, ActionMessage } from '@seasonal/kit/react';
 import { EndShow } from './EndShow.js';
 import type { AutoSteps } from './useAutoSteps.js';
 
@@ -125,11 +125,7 @@ export function DirectionBar({
       ))}
       <HandOver view={view} me={me} direct={direct} action={action} />
       <EndShow show={show} end={() => direct('direction:end', { showId: show.id })} />
-      {error !== null && (
-        <span className="direction-error" role="alert">
-          {error}
-        </span>
-      )}
+      {error !== null && <ActionMessage tone="error">{error}</ActionMessage>}
     </nav>
   );
 }

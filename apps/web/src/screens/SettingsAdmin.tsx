@@ -15,7 +15,7 @@ import { SettingsSchema, type Settings } from '@sc/contracts';
 import { useState } from 'react';
 
 import { post } from '../lib/base.js';
-import { useAction } from '@seasonal/kit/react';
+import { useAction, ActionMessage } from '@seasonal/kit/react';
 import { useApi } from '../lib/useApi.js';
 import { TextField } from './fields.js';
 import { ImagePicker } from './ImagePicker.js';
@@ -175,9 +175,9 @@ export function SettingsAdmin() {
       >
         Save settings
       </button>
-      {problem !== null && <p role="alert">{problem}</p>}
-      {saved && <p role="status">Saved. New shows use these values.</p>}
-      {action.error !== null && <p role="alert">{action.error}</p>}
+      {problem !== null && <ActionMessage tone="error">{problem}</ActionMessage>}
+      {saved && <ActionMessage tone="done">Saved. New shows use these values.</ActionMessage>}
+      {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
     </form>
   );
 }

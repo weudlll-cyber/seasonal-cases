@@ -200,10 +200,6 @@
   margin-right: auto;
 }
 
-.direction-error {
-  color: var(--sk-color-danger);
-}
-
 /* Below the floors the screen itself is the named scroll area ("Stage"), at every width: at a
    large root font the desktop stage scrolls as the phone one does (DECISIONS D98). */
 .stage-screen {

@@ -20,7 +20,7 @@ import { formatTime } from '@sc/ui';
 import { lazy, Suspense, useMemo } from 'react';
 
 import { post } from '../lib/base.js';
-import { useAction } from '@seasonal/kit/react';
+import { useAction, ActionMessage } from '@seasonal/kit/react';
 import { useApi } from '../lib/useApi.js';
 import { DevBoundary } from '../shell/DevBoundary.js';
 import { AdminAccounts } from './AccountsAdmin.js';
@@ -168,9 +168,9 @@ export function Admin({ me, onShowChanged, dev }: AdminProps) {
       {Object.entries({ defaultsError, listError, actionError: action.error }).map(
         ([which, error]) =>
           error !== null && (
-            <p key={which} className="admin-error" role="alert">
+            <ActionMessage key={which} tone="error">
               {error}
-            </p>
+            </ActionMessage>
           ),
       )}
       <ShowList shows={shows} busy={action.busy} act={act} dev={dev} />

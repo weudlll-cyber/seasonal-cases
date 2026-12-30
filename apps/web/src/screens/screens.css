@@ -135,12 +135,6 @@
   gap: var(--sk-space-1);
 }
 
-.admin-error {
-  margin: 0;
-  color: var(--sk-color-danger);
-  font-weight: var(--sk-font-weight-strong);
-}
-
 .admin-shows {
   display: flex;
   flex-direction: column;

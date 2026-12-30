@@ -28,7 +28,7 @@ import { useState } from 'react';
 
 import { post } from '../lib/base.js';
 import { Link } from '../lib/router.js';
-import { useAction } from '@seasonal/kit/react';
+import { useAction, ActionMessage } from '@seasonal/kit/react';
 import { TextField } from '../screens/fields.js';
 import './account.css';
 
@@ -105,7 +105,7 @@ function SignInForm({ onEnter }: { onEnter: (me: Me) => void }) {
         />
       )}
       <Submit busy={action.busy} tip="Sign in" label="Sign in" />
-      {action.error !== null && <p role="alert">{action.error}</p>}
+      {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
     </form>
   );
 }
@@ -164,7 +164,7 @@ function RegisterForm() {
         label="Create account"
       />
       {sent && <RegisterSent />}
-      {action.error !== null && <p role="alert">{action.error}</p>}
+      {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
     </form>
   );
 }
@@ -172,10 +172,10 @@ function RegisterForm() {
 // The same words for a new and a taken e-mail (D36); the account waits for the mail's link (D42).
 function RegisterSent() {
   return (
-    <p role="status">
+    <ActionMessage tone="done">
       Thank you. A mail to this address tells you how to go on: a new account is made once you open
       the link in it. Then sign in with your name and password.
-    </p>
+    </ActionMessage>
   );
 }
 
@@ -207,11 +207,11 @@ function ForgotForm() {
       />
       <Submit busy={action.busy} tip="Send a link to choose a new password" label="Send the link" />
       {sent && (
-        <p role="status">
+        <ActionMessage tone="done">
           If an account has this e-mail, a link is on its way. It works once, for one hour.
-        </p>
+        </ActionMessage>
       )}
-      {action.error !== null && <p role="alert">{action.error}</p>}
+      {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
     </form>
   );
 }

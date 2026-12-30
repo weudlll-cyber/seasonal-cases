@@ -19,6 +19,7 @@ import {
   useFitScale,
   useLeastRows,
   useScrollTabStop,
+  ActionMessage,
 } from '@seasonal/kit/react';
 import {
   ownerText,
@@ -187,9 +188,7 @@ export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardP
         <h2>{show.registrationOpen ? 'Pick a case' : 'The cases and their owners'}</h2>
         <PickLine personal={show.registrationOpen ? personal : null} />
         {error !== null && error !== undefined && (
-          <p className="board-error" role="alert">
-            {error}
-          </p>
+          <ActionMessage tone="error">{error}</ActionMessage>
         )}
       </header>
       {/* Not a fixed part of the fit: the cases scroll in their own box, which takes what the head and the

@@ -22,8 +22,7 @@
   gap: 0 var(--sk-space-2);
 }
 
-.board-pick,
-.board-error {
+.board-pick {
   margin: 0;
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
@@ -35,8 +34,7 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-.board-pick.is-losing,
-.board-error {
+.board-pick.is-losing {
   color: var(--sk-color-danger);
   font-weight: var(--sk-font-weight-strong);
 }

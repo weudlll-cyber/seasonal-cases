@@ -12,7 +12,7 @@ import { RANK_MAX, ROLES, type Rank, type Role } from '@sc/contracts';
 import { useState } from 'react';
 
 import type { DevSignInFn } from '../lib/devSignIn.js';
-import { useAction } from '@seasonal/kit/react';
+import { useAction, ActionMessage } from '@seasonal/kit/react';
 import { ChoiceField, TextField } from './fields.js';
 
 const ROLE_CHOICES = ROLES.map((r) => ({ value: r, text: r }));
@@ -66,7 +66,7 @@ export function SignIn({ onSignIn }: { onSignIn: DevSignInFn }) {
       >
         Sign in
       </button>
-      {action.error !== null && <p role="alert">{action.error}</p>}
+      {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
     </form>
   );
 }

@@ -12,7 +12,7 @@ import { PASSWORD_LIMIT, type RecoveryCodes, type RecoveryReissue } from '@sc/co
 import { useState } from 'react';
 
 import { post } from '../lib/base.js';
-import { useAction } from '@seasonal/kit/react';
+import { useAction, ActionMessage } from '@seasonal/kit/react';
 import { TextField } from '../screens/fields.js';
 import { RecoveryCodeList } from './TwoFactorSetup.js';
 
@@ -62,7 +62,7 @@ function ReissueForm({ onCodes }: { onCodes: (codes: readonly string[]) => void 
       >
         Make new codes
       </button>
-      {action.error !== null && <p role="alert">{action.error}</p>}
+      {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
     </form>
   );
 }

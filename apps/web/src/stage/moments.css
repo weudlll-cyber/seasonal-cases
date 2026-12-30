@@ -222,10 +222,6 @@
   background: var(--sk-color-surface);
 }
 
-.takeover-lost {
-  font-weight: var(--sk-font-weight-strong);
-}
-
 /* The direction in the phone's panel: the case over the full width, the steps in pairs, the
    hand-over and "End show" each on a row of their own (SC-N2 piece 8). */
 .focus-panel .direction-bar {
@@ -237,7 +233,7 @@
 .focus-panel .direction-hint,
 .focus-panel .direction-handover,
 .focus-panel .direction-end,
-.focus-panel .direction-error {
+.focus-panel .direction-bar > .sk-message {
   grid-column: 1 / -1;
 }
 

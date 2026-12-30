@@ -12,7 +12,7 @@
  *                 is null for them). The server's refusal, if any, is shown.
  * Depends on:     react, @seasonal/kit/react, ./holder.js
  */
-import { ConfirmButton } from '@seasonal/kit/react';
+import { ConfirmButton, ActionMessage } from '@seasonal/kit/react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { Direct } from './holder.js';
@@ -40,11 +40,7 @@ export interface TakeOverProps {
 export function TakeOver({ showId, holder, lost, direct }: TakeOverProps) {
   return (
     <div className="takeover-line" role="group" aria-label="Direction line" data-sk-fit-fixed>
-      {lost && (
-        <span className="takeover-lost" role="status">
-          You no longer direct this show.
-        </span>
-      )}
+      {lost && <ActionMessage tone="info">You no longer direct this show.</ActionMessage>}
       <span className="takeover-holder">{holder} directs this show.</span>
       <ConfirmButton
         label="Take over the direction"

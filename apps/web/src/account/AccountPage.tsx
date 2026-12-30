@@ -19,7 +19,7 @@ import { useState } from 'react';
 import { api, LONG_CALL_MS, post } from '../lib/base.js';
 import { roleText } from '../lib/roleText.js';
 import { Link } from '../lib/router.js';
-import { ActionButton, useAction } from '@seasonal/kit/react';
+import { ActionButton, useAction, ActionMessage } from '@seasonal/kit/react';
 import { TextField } from '../screens/fields.js';
 import './account.css';
 
@@ -139,7 +139,7 @@ function DeleteForm({ onGone }: { onGone: () => Promise<void> }) {
           setSecond(null);
         }}
       />
-      {action.error !== null && <p role="alert">{action.error}</p>}
+      {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
     </form>
   );
 }

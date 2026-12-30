@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { post } from '../lib/base.js';
 import { linkToken, spendToken } from '../lib/linkToken.js';
 import { Link } from '../lib/router.js';
-import { useAction } from '@seasonal/kit/react';
+import { useAction, ActionMessage } from '@seasonal/kit/react';
 import { TextField } from '../screens/fields.js';
 
 export function ResetPage() {
@@ -66,7 +66,7 @@ export function ResetPage() {
         >
           Set password
         </button>
-        {action.error !== null && <p role="alert">{action.error}</p>}
+        {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
       </form>
     </main>
   );

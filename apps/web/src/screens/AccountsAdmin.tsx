@@ -23,7 +23,7 @@ import {
 } from '@sc/contracts';
 
 import { post } from '../lib/base.js';
-import { useAction } from '@seasonal/kit/react';
+import { useAction, ActionMessage } from '@seasonal/kit/react';
 import { useApi } from '../lib/useApi.js';
 import { RecoveryReissue } from '../account/RecoveryReissue.js';
 import { TwoFactorSetup } from '../account/TwoFactorSetup.js';
@@ -113,7 +113,7 @@ function AccountsAdmin({ me }: { me: Me }) {
     <section className="sk-panel" aria-label="Accounts">
       <h2>Accounts</h2>
       {loadError !== null && <p role="alert">{loadError}</p>}
-      {action.error !== null && <p role="alert">{action.error}</p>}
+      {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
       <ul className="admin-accounts">
         {(rows ?? []).map((a) => (
           <AccountItem

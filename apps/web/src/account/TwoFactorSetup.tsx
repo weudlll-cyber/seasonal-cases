@@ -9,7 +9,7 @@
  * Depends on:     react, @sc/contracts (types), ../lib/*, ../screens/fields.js
  */
 import type { RecoveryCodes, TwoFactorSetup as Setup } from '@sc/contracts';
-import { ActionButton, useAction, type Action } from '@seasonal/kit/react';
+import { ActionButton, useAction, type Action, ActionMessage } from '@seasonal/kit/react';
 import { useState } from 'react';
 
 import { post } from '../lib/base.js';
@@ -109,7 +109,7 @@ export function TwoFactorSetup({ onEnabled }: { onEnabled: () => void }) {
       ) : (
         <ConfirmForm setup={setup} busy={action.busy} run={action.run} onCodes={setCodes} />
       )}
-      {action.error !== null && <p role="alert">{action.error}</p>}
+      {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
     </section>
   );
 }
