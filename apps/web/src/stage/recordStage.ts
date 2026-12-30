@@ -8,8 +8,16 @@
  *                 carry (../screens/benchScreens.tsx).
  * Depends on:     ../lib/gameRead.js, ./stageProps.js (type)
  */
+import type { PublicShowView } from '@sc/contracts';
+
 import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
 import type { StageProps } from './stageProps.js';
+
+/** The view without its result's secret and assignment: no stage draws them, and a recording holds what a screen shows. */
+function sealed(view: PublicShowView): unknown {
+  if (view.result === null) return view;
+  return { ...view, result: { ...view.result, secret: undefined, assignment: undefined } };
+}
 
 export function useRecordedStage(props: StageProps): void {
   const { show, reveal, organiser, me, applause, barInline, call } = props;
@@ -21,7 +29,7 @@ export function useRecordedStage(props: StageProps): void {
   );
   useRecordedScreen(
     organiser === null ? 'stage' : null,
-    { show, seen: reveal.seen ?? show, me, applause, barInline, call },
+    { show: sealed(show), seen: sealed(reveal.seen ?? show), me, applause, barInline, call },
     {},
     names,
   );

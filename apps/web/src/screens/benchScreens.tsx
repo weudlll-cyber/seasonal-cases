@@ -2,7 +2,8 @@
  * @file   apps/web/src/screens/benchScreens.tsx
  * @brief  The screens the kit's screen bench can draw for Cases: one `ScreenMount` for each name the recorder reads (K308, K319).
  *
- * Responsibility: a recording in, the screen's React element out. `stage` is the show's stage as a viewer sees it (a
+ * Responsibility: a recording in, the screen's React element out. A view's result is recorded without its secret and
+ *                 assignment too (the stage draws neither). `stage` is the show's stage as a viewer sees it (a
  *                 window that directs is not recorded: it holds the direction, which a recording does not carry): the
  *                 show, the view as the audience may read it (`seen`), the viewer, the applause, whether the bar sits
  *                 inline and the shared call; the stage's sound is off and a direction goes nowhere. `result` is the
@@ -18,6 +19,7 @@ import {
   ShowResultSchema,
   type Applause,
   type Me,
+  type PublicShowView,
 } from '@sc/contracts';
 import type { ReactElement } from 'react';
 
@@ -43,12 +45,21 @@ function meOf(value: unknown): Me | null {
 
 const callOf = (value: unknown): number | null => (typeof value === 'number' ? value : null);
 
+/** A recorded view: its result, where it has one, gets back the secret and assignment the recording left out. */
+function viewOf(value: unknown): PublicShowView {
+  const view = value as { result?: object | null } | null;
+  if (typeof view !== 'object' || view === null) return PublicShowViewSchema.parse(value);
+  const { result } = view;
+  if (typeof result !== 'object' || result === null) return PublicShowViewSchema.parse(value);
+  return PublicShowViewSchema.parse({ ...view, result: { ...result, secret: '', assignment: [] } });
+}
+
 function stage(recording: Recording): ReactElement {
   const { props } = recording;
   return (
     <Stage
-      show={PublicShowViewSchema.parse(props['show'])}
-      reveal={{ seen: PublicShowViewSchema.parse(props['seen']), onRisen: NOTHING }}
+      show={viewOf(props['show'])}
+      reveal={{ seen: viewOf(props['seen']), onRisen: NOTHING }}
       organiser={null}
       me={meOf(props['me'])}
       direct={() => Promise.resolve({ ok: true })}
