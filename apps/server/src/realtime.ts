@@ -38,7 +38,7 @@ import { clappers } from './socketAddress.js';
 import { sessionFromHeader, type Auth } from './session.js';
 
 /** What every socket carries from its connection: the user and the session it connected with. */
-export interface SocketData {
+interface SocketData {
   me: Me | null;
   sessionId: string | null;
 }
