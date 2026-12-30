@@ -77,7 +77,7 @@ describe('the stage without a show', () => {
   it('says it is loading, not that there is no show, while the current show is asked for', () => {
     serving(new Promise<Response>(() => {}));
     const { container } = render(<App />);
-    expect(container.querySelector('main')?.getAttribute('aria-busy')).toBe('true');
+    expect(container.querySelector('main [aria-busy="true"]')).not.toBeNull();
     expect(screen.getByText('Loading…')).toBeTruthy();
     expect(screen.queryByText('No show on the stage yet.')).toBeNull();
   });

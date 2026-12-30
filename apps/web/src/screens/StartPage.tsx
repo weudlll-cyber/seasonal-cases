@@ -17,7 +17,13 @@
  * Depends on:     @seasonal/kit/react, @sc/contracts, ../account/AccountEntry.js, ../lib/*,
  *                 ../board/*, ./BrandLogo.js, ./Lobby.js, ./SignIn.js
  */
-import { ScrollBox, StartCard, useDockView, useScrollTabStop } from '@seasonal/kit/react';
+import {
+  ScrollBox,
+  StartCard,
+  useDockView,
+  useScrollTabStop,
+  LoadState,
+} from '@seasonal/kit/react';
 import { counted, type Me, type PublicShowView } from '@sc/contracts';
 import { lazy, Suspense } from 'react';
 
@@ -132,11 +138,15 @@ function CurrentShow(props: {
   return (
     <>
       {showId === undefined && !hidden && (
-        <p className="sk-panel" aria-busy="true">
-          Loading…
-        </p>
+        <div className="sk-panel">
+          <LoadState status="loading" />
+        </div>
       )}
-      {showId === null && <p className="sk-panel">There is no show yet.</p>}
+      {showId === null && (
+        <div className="sk-panel">
+          <LoadState status="empty">There is no show yet.</LoadState>
+        </div>
+      )}
       {show !== null && !hidden && <ShowCard show={show} />}
     </>
   );

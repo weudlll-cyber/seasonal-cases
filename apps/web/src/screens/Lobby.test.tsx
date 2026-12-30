@@ -44,7 +44,7 @@ describe('the lobby', () => {
   it('shows the failure of a read instead of an empty place (D210)', async () => {
     vi.stubGlobal('fetch', () => Promise.resolve(Response.json({}, { status: 500 })));
     render(<Lobby current={null} />);
-    expect((await screen.findByRole('alert')).textContent).toBe('the server answered 500');
+    expect((await screen.findByRole('alert')).textContent).toBe('the server answered 500Try again');
     expect(screen.queryByRole('heading', { name: 'All shows' })).toBeNull();
   });
 

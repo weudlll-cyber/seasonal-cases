@@ -20,7 +20,7 @@ import { formatTime } from '@sc/ui';
 import { lazy, Suspense, useMemo } from 'react';
 
 import { post } from '../lib/base.js';
-import { useAction, ActionMessage } from '@seasonal/kit/react';
+import { useAction, ActionMessage, LoadState } from '@seasonal/kit/react';
 import { useApi } from '../lib/useApi.js';
 import { DevBoundary } from '../shell/DevBoundary.js';
 import { AdminAccounts } from './AccountsAdmin.js';
@@ -48,7 +48,8 @@ const QuickTest = import.meta.env.DEV
   : null;
 
 interface ShowListProps {
-  readonly shows: ShowSummary[];
+  // null while the list is still asked for.
+  readonly shows: ShowSummary[] | null;
   readonly busy: boolean;
   readonly act: Act;
   readonly dev: boolean;
@@ -59,9 +60,10 @@ function ShowList({ shows, busy, act, dev }: ShowListProps) {
   return (
     <section className="sk-panel" aria-label="Shows">
       <h2>Shows</h2>
-      {shows.length === 0 && <p>No show yet.</p>}
+      {shows === null && <LoadState status="loading" />}
+      {shows?.length === 0 && <LoadState status="empty">No show yet.</LoadState>}
       <ul className="admin-shows">
-        {shows.map((s) => (
+        {(shows ?? []).map((s) => (
           <li key={s.id} data-show={s.id}>
             {/* The show by name (D138); its id is the tooltip, the id is no text to read. */}
             <strong className="admin-show-name" title={s.id}>
@@ -101,15 +103,19 @@ type Defaults = { cases: number; winners: number } | null;
  * to be had (the form then starts from the catalogue's), with the failure's sentence when the
  * read failed.
  */
-function useDefaults(me: Me | null): { defaults: Defaults | undefined; error: string | null } {
+function useDefaults(me: Me | null): {
+  defaults: Defaults | undefined;
+  error: string | null;
+  reload: () => void;
+} {
   const may = me !== null && canDirect(me.role);
-  const { data, error } = useApi<Settings>(may ? '/settings' : null);
+  const { data, error, reload } = useApi<Settings>(may ? '/settings' : null);
   const defaults = useMemo<Defaults | undefined>(
     () => (data === null ? undefined : { cases: data.defaultCases, winners: data.defaultWinners }),
     [data],
   );
-  if (!may) return { defaults: null, error: null };
-  return error === null ? { defaults, error } : { defaults: null, error };
+  if (!may) return { defaults: null, error: null, reload };
+  return error === null ? { defaults, error, reload } : { defaults: null, error, reload };
 }
 
 export interface AdminProps {
@@ -120,10 +126,30 @@ export interface AdminProps {
   readonly dev: boolean;
 }
 
+/** The failed reads (each with its way to read again) and the refusal of the last action. */
+function Problems(props: {
+  readonly read: readonly (readonly [string | null, () => void])[];
+  readonly done: string | null;
+}) {
+  return (
+    <>
+      {props.read.map(
+        ([error, retry], at) =>
+          error !== null && (
+            // The two reads are fixed places, so the place is the key.
+            <LoadState key={at} status="failed" onRetry={retry}>
+              {error}
+            </LoadState>
+          ),
+      )}
+      {props.done !== null && <ActionMessage tone="error">{props.done}</ActionMessage>}
+    </>
+  );
+}
+
 export function Admin({ me, onShowChanged, dev }: AdminProps) {
   const { data: listed, error: listError, reload: refresh } = useApi<ShowSummary[]>('/shows');
-  const shows = listed ?? [];
-  const { defaults, error: defaultsError } = useDefaults(me);
+  const { defaults, error: defaultsError, reload: reloadDefaults } = useDefaults(me);
   const action = useAction();
   const act: Act = (call, then) => {
     void action.run(async () => {
@@ -156,7 +182,9 @@ export function Admin({ me, onShowChanged, dev }: AdminProps) {
       <h1>Admin</h1>
       {/* The form waits for the defaults: arriving later, they would replace what was typed. */}
       {defaults === undefined ? (
-        <p className="sk-panel">Loading the settings…</p>
+        <div className="sk-panel">
+          <LoadState status="loading" />
+        </div>
       ) : (
         <SetupForm
           {...(defaults === null ? {} : { defaults })}
@@ -165,15 +193,14 @@ export function Admin({ me, onShowChanged, dev }: AdminProps) {
           onCreate={create}
         />
       )}
-      {Object.entries({ defaultsError, listError, actionError: action.error }).map(
-        ([which, error]) =>
-          error !== null && (
-            <ActionMessage key={which} tone="error">
-              {error}
-            </ActionMessage>
-          ),
-      )}
-      <ShowList shows={shows} busy={action.busy} act={act} dev={dev} />
+      <Problems
+        read={[
+          [defaultsError, reloadDefaults],
+          [listError, refresh],
+        ]}
+        done={action.error}
+      />
+      <ShowList shows={listed} busy={action.busy} act={act} dev={dev} />
       {me.role === 'admin' && <AdminAccounts me={me} />}
     </main>
   );

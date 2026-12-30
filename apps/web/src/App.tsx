@@ -30,6 +30,7 @@ import {
   useDockView,
   useTheme,
   WebsiteChatFrame,
+  LoadState,
 } from '@seasonal/kit/react';
 import { lazy, Suspense, useState, type CSSProperties, type ReactNode } from 'react';
 
@@ -192,12 +193,16 @@ function Routes(props: RoutesProps) {
     if (show === null) {
       if (current.id !== null) {
         return (
-          <main className="page page-loading" aria-busy="true">
-            Loading…
+          <main className="page">
+            <LoadState status="loading" />
           </main>
         );
       }
-      return <main className="page">No show on the stage yet.</main>;
+      return (
+        <main className="page">
+          <LoadState status="empty">No show on the stage yet.</LoadState>
+        </main>
+      );
     }
     return (
       <Stage

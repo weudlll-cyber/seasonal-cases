@@ -4,45 +4,63 @@
  *
  * Responsibility: one row per show with the case, whether it is owned or only asked for, and the
  *                 prize once its case is open (the server never sends it earlier), linking to the
- *                 result of an ended show. A failed read shows its sentence, not an empty list
- *                 (`useApi`, D210).
- * Depends on:     react, @sc/contracts (types), @sc/ui, ../lib/*
+ *                 result of an ended show. A failed read shows its sentence and a "Try again", not an empty list
+ *                 (the kit's `useLoad` and `LoadState`, D210).
+ * Depends on:     @sc/contracts (types), @sc/ui, @seasonal/kit/react, ../lib/*
  */
 import type { Match, Me } from '@sc/contracts';
 import { formatTime } from '@sc/ui';
+import { LoadState, useLoad } from '@seasonal/kit/react';
 
+import { api } from '../lib/base.js';
 import { Link } from '../lib/router.js';
-import { useApi } from '../lib/useApi.js';
 
 function prizeText(match: Match): string {
   if (match.prize !== null) return match.prize;
   return match.owner ? 'Not opened yet' : 'Asked for; registration decides';
 }
 
-export function Matches({ me }: { me: Me | null }) {
-  const { data: matches, error } = useApi<Match[]>(me === null ? null : '/me/matches', me?.id);
-  if (me === null) return <main className="page sk-panel">Sign in to see your matches.</main>;
+function MatchRows({ matches }: { matches: readonly Match[] }) {
+  if (matches.length === 0) {
+    return <LoadState status="empty">You have not picked a case yet.</LoadState>;
+  }
+  return (
+    <ul className="match-list">
+      {matches.map((m) => (
+        <li key={m.showId}>
+          <span>{formatTime(m.createdAt)}</span>
+          <span>Case {m.caseNumber}</span>
+          <span>{prizeText(m)}</span>
+          {m.state === 'ended' && (
+            <Link to={`/results/${m.showId}`} className="tap">
+              Result
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function MyMatches({ me }: { me: Me }) {
+  const load = useLoad(() => api<Match[]>('/me/matches'), me.id);
   return (
     <main className="page">
       <section className="sk-panel" aria-label="My matches">
         <h1>My matches</h1>
-        {error !== null && <p role="alert">{error}</p>}
-        {matches?.length === 0 && <p>You have not picked a case yet.</p>}
-        <ul className="match-list">
-          {(matches ?? []).map((m) => (
-            <li key={m.showId}>
-              <span>{formatTime(m.createdAt)}</span>
-              <span>Case {m.caseNumber}</span>
-              <span>{prizeText(m)}</span>
-              {m.state === 'ended' && (
-                <Link to={`/results/${m.showId}`} className="tap">
-                  Result
-                </Link>
-              )}
-            </li>
-          ))}
-        </ul>
+        {load.kind === 'loading' && <LoadState status="loading" />}
+        {load.kind === 'failed' && (
+          <LoadState status="failed" onRetry={load.retry}>
+            {load.error}
+          </LoadState>
+        )}
+        {load.kind === 'ready' && <MatchRows matches={load.value} />}
       </section>
     </main>
   );
+}
+
+export function Matches({ me }: { me: Me | null }) {
+  if (me === null) return <main className="page sk-panel">Sign in to see your matches.</main>;
+  return <MyMatches me={me} />;
 }

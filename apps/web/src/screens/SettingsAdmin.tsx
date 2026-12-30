@@ -15,7 +15,7 @@ import { SettingsSchema, type Settings } from '@sc/contracts';
 import { useState } from 'react';
 
 import { post } from '../lib/base.js';
-import { useAction, ActionMessage } from '@seasonal/kit/react';
+import { useAction, ActionMessage, LoadState } from '@seasonal/kit/react';
 import { useApi } from '../lib/useApi.js';
 import { TextField } from './fields.js';
 import { ImagePicker } from './ImagePicker.js';
@@ -135,11 +135,22 @@ function Fields({ draft, change, replace }: PartProps & { replace: (s: Settings)
 }
 
 export function SettingsAdmin() {
-  const { data: draft, setData: setDraft, error: loadError } = useApi<Settings>('/settings');
+  const {
+    data: draft,
+    setData: setDraft,
+    error: loadError,
+    reload,
+  } = useApi<Settings>('/settings');
   const [saved, setSaved] = useState(false);
   const action = useAction();
-  if (loadError !== null) return <p role="alert">{loadError}</p>;
-  if (draft === null) return null;
+  if (loadError !== null) {
+    return (
+      <LoadState status="failed" onRetry={reload}>
+        {loadError}
+      </LoadState>
+    );
+  }
+  if (draft === null) return <LoadState status="loading" />;
   const checked = SettingsSchema.safeParse(draft);
   const problem = checked.success ? null : (checked.error.issues[0]?.message ?? 'not valid');
   return (

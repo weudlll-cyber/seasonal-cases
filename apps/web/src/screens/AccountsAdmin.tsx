@@ -23,7 +23,7 @@ import {
 } from '@sc/contracts';
 
 import { post } from '../lib/base.js';
-import { useAction, ActionMessage } from '@seasonal/kit/react';
+import { useAction, ActionMessage, LoadState } from '@seasonal/kit/react';
 import { useApi } from '../lib/useApi.js';
 import { RecoveryReissue } from '../account/RecoveryReissue.js';
 import { TwoFactorSetup } from '../account/TwoFactorSetup.js';
@@ -88,8 +88,14 @@ const NOT_ASKED: TwoFactorStatus = { required: false, enabled: false };
 export function AdminAccounts({ me }: { me: Me }) {
   // Only a missing route (404) means "not asked"; any other failure is shown, not taken for it.
   const { data: status, error: problem, reload: load } = useApi('/me/2fa', '', NOT_ASKED);
-  if (problem !== null) return <p role="alert">{problem}</p>;
-  if (status === null) return null;
+  if (problem !== null) {
+    return (
+      <LoadState status="failed" onRetry={load}>
+        {problem}
+      </LoadState>
+    );
+  }
+  if (status === null) return <LoadState status="loading" />;
   if (status.required && !status.enabled) return <TwoFactorSetup onEnabled={load} />;
   return (
     <>
@@ -112,7 +118,12 @@ function AccountsAdmin({ me }: { me: Me }) {
   return (
     <section className="sk-panel" aria-label="Accounts">
       <h2>Accounts</h2>
-      {loadError !== null && <p role="alert">{loadError}</p>}
+      {rows === null && loadError === null && <LoadState status="loading" />}
+      {loadError !== null && (
+        <LoadState status="failed" onRetry={refresh}>
+          {loadError}
+        </LoadState>
+      )}
       {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
       <ul className="admin-accounts">
         {(rows ?? []).map((a) => (

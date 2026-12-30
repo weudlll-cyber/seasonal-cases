@@ -42,12 +42,14 @@ describe('the admin accounts block and the two-factor status', () => {
   it('shows the failure and no accounts on any other answer or a missing server', async () => {
     stubServer(() => reply(500, {}));
     const { unmount } = render(<AdminAccounts me={MIA} />);
-    expect((await screen.findByRole('alert')).textContent).toBe('the server answered 500');
+    expect((await screen.findByRole('alert')).textContent).toBe('the server answered 500Try again');
     expect(screen.queryByRole('heading', { name: 'Accounts' })).toBeNull();
     unmount();
     stubServer(() => Promise.reject(new TypeError('network down')));
     render(<AdminAccounts me={MIA} />);
-    expect((await screen.findByRole('alert')).textContent).toBe('the server did not answer');
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'the server did not answerTry again',
+    );
     expect(screen.queryByRole('heading', { name: 'Accounts' })).toBeNull();
   });
 
@@ -66,7 +68,7 @@ describe('the admin accounts block and the two-factor status', () => {
     answer(() => reply(500, {}));
     const { unmount } = render(<AdminAccounts me={MIA} />);
     const alerts = await screen.findAllByRole('alert');
-    expect(alerts.map((a) => a.textContent)).toEqual(['the server answered 500']);
+    expect(alerts.map((a) => a.textContent)).toEqual(['the server answered 500Try again']);
     unmount();
     answer(() => reply(200, [{ id: 'a1', name: 'Zed', kind: 'local', role: 'player', rank: 1 }]));
     render(<AdminAccounts me={MIA} />);

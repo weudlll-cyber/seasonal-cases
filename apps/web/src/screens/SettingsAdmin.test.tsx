@@ -56,7 +56,7 @@ describe('the settings form', () => {
   it('shows the failure of the read, and no form (D210)', async () => {
     vi.stubGlobal('fetch', () => Promise.resolve(new Response('{}', { status: 500 })));
     render(<SettingsAdmin />);
-    expect((await screen.findByRole('alert')).textContent).toBe('the server answered 500');
+    expect((await screen.findByRole('alert')).textContent).toBe('the server answered 500Try again');
     expect(screen.queryByRole('form', { name: 'Settings' })).toBeNull();
   });
 
