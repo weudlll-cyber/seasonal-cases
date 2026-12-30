@@ -82,7 +82,7 @@ export async function measure(page: Page): Promise<Measures> {
 }
 
 /** The rows the game bar's visible items stand in, 0 where there is none: a phone's bar is one (D60). An item starts a new row when it begins below the last row's bottom. */
-export async function barRows(page: Page): Promise<number> {
+async function barRows(page: Page): Promise<number> {
   return page.evaluate(() => {
     const bar = document.querySelector('.sk-game-bar');
     if (bar === null) return 0;
