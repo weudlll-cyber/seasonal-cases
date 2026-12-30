@@ -197,7 +197,7 @@ function Routes(props: RoutesProps) {
   const signedIn = session.me ?? null;
   if (route.name === 'stage') return <StageRoute {...props} me={signedIn} />;
   const plain = plainPage(route, mode, session, call);
-  if (plain !== null) return plain;
+  if (plain !== null) return <>{plain}</>;
   if (route.name === 'admin') {
     return <Admin me={signedIn} onShowChanged={current.refresh} dev={mode.dev} />;
   }
