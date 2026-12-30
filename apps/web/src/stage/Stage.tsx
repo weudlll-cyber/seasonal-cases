@@ -23,10 +23,10 @@
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./applause.js, ./CaseToken.js, ./CentreStage.js, ./Ceremony.js, ./DirectionBar.js,
  *                 ./Confetti.js, ./OwnerBadge.js, ./motion.js, ./motionMark.js, ./Opening.js, ./ownerRule.js, ./Plaques.js,
  *                 ./flip.js, ./StageNotes.js, ./StageSet.js, ./StudioSet.js, ./travel.js, ./arenaStyle.js,
- *                 ./useStandingPlates.js, ./useAutoSteps.js, ./reveal.js (types), ./recordStage.js
+ *                 ./useStandingPlates.js, ./useAutoSteps.js, ./reveal.js (types), ./recordStage.js, ./stageProps.js (types)
  */
 import { useFitScale } from '@seasonal/kit/react';
-import type { Ack, Applause, Me, OrganiserView, PublicShowView } from '@sc/contracts';
+import type { Ack, Me, PublicShowView } from '@sc/contracts';
 import { useRef, useState } from 'react';
 
 import { useApplauseStep, type ApplauseStep } from './applause.js';
@@ -44,6 +44,7 @@ import { useMotionMark } from './motionMark.js';
 import { Opening } from './Opening.js';
 import { ownerLabel } from './ownerRule.js';
 import { Plaques } from './Plaques.js';
+import type { StageProps } from './stageProps.js';
 import { useRecordedStage } from './recordStage.js';
 import type { Reveal } from './reveal.js';
 import { TakeOver, useLostDirection } from './TakeOver.js';
@@ -54,24 +55,6 @@ import { useReturn } from './travel.js';
 import { arenaStyle } from './arenaStyle.js';
 import { useArenaPlates } from './useStandingPlates.js';
 import { useAutoSteps, type AutoSteps } from './useAutoSteps.js';
-
-export interface StageProps {
-  readonly show: PublicShowView;
-  // The reveal signal over this show (./reveal.ts `useReveal`).
-  readonly reveal: Reveal;
-  readonly organiser: OrganiserView | null;
-  readonly me: Me | null;
-  readonly direct: Direct;
-  // False on a phone, where the bar sits in the direction panel of the show's row.
-  readonly barInline?: boolean;
-  // The show's latest applause count (D39); the stage shows it and the confetti grows with it.
-  readonly applause?: Applause | null;
-  // The shared call's id in website mode while the call is live (the value the result page gets,
-  // D101); the ceremony's end offers "Back to the call" with it. Null: no call.
-  readonly call?: number | null;
-  // The stage's sound; with it a live show gets its row of buttons above the stage (D110).
-  readonly sound?: { readonly on: boolean; readonly toggle: () => void };
-}
 
 // The spotlight's fade (./stage.css, the kit's slow duration), for its motion mark.
 const SPOTLIGHT_FADE_MS = 700;

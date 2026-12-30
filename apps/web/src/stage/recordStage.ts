@@ -6,10 +6,10 @@
  *                 read it, the viewer, the applause, where the bar sits and the shared call, and the real names on it. A
  *                 window that directs (an organiser view) is not offered: it holds the direction, which a recording does not
  *                 carry (../screens/benchScreens.tsx).
- * Depends on:     ../lib/gameRead.js, ./Stage.js (type)
+ * Depends on:     ../lib/gameRead.js, ./stageProps.js (type)
  */
 import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
-import type { StageProps } from './Stage.js';
+import type { StageProps } from './stageProps.js';
 
 export function useRecordedStage(props: StageProps): void {
   const { show, reveal, organiser, me, applause, barInline, call } = props;

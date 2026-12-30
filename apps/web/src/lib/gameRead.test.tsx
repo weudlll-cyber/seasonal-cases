@@ -9,36 +9,30 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { FRAME, GAME_READ, jsonOf, namesOf, useRecordedScreen } from './gameRead.js';
+import { FRAME, GAME_READ, namesOf, useRecordedScreen } from './gameRead.js';
 
 const TOKEN = 'e9a726a8eb89e9a726a8eb89e9a726a8eb89e9a726a8eb89';
 
 function Offer({ screen, frame }: { screen: string | null; frame: boolean }) {
-  useRecordedScreen(screen, { id: TOKEN, name: 'Ana' }, { a: 1 }, ['Ben', 'Ana']);
+  useRecordedScreen(
+    screen,
+    { id: TOKEN, name: 'Ana', no: undefined, list: [TOKEN, true, null] },
+    { a: 1 },
+    ['Ben', 'Ana'],
+  );
   useRecordedScreen(frame ? FRAME : null, {}, { route: 'stage' }, ['Cleo']);
   return null;
 }
 
 describe('the page offers its recorder', () => {
-  it('cuts a long token to its first twelve characters and leaves everything else', () => {
-    expect(
-      jsonOf({ id: TOKEN, short: 'Ana', n: 3, no: undefined, list: [TOKEN, true, null] }),
-    ).toEqual({
-      id: TOKEN.slice(0, 12),
-      short: 'Ana',
-      n: 3,
-      list: [TOKEN.slice(0, 12), true, null],
-    });
-  });
-
   it('names each person once, in alphabetical order', () => {
     expect(namesOf('Ben', null, 'Ana', undefined, '', 'Ben')).toEqual(['Ana', 'Ben']);
   });
 
-  it('offers a screen while it is shown, with the frame it sits in, and no longer after', () => {
+  it('offers a screen as JSON with every long token cut and no undefined field, while it is shown, with the frame it sits in, and no longer after', () => {
     const { unmount } = render(<Offer screen="stage" frame />);
     expect(GAME_READ.read('stage')).toEqual({
-      props: { id: TOKEN.slice(0, 12), name: 'Ana' },
+      props: { id: TOKEN.slice(0, 12), name: 'Ana', list: [TOKEN.slice(0, 12), true, null] },
       state: { a: 1, shell: { route: 'stage' } },
     });
     expect(GAME_READ.names()).toEqual(['Ana', 'Ben', 'Cleo']);

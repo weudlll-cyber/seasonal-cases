@@ -29,26 +29,13 @@ export const FRAME = 'shell';
 const LONG_TOKEN = /^[A-Za-z0-9+/_=-]{32,}$/;
 const KEPT = 12;
 
-/** The JSON of a value with every long token cut to its first characters (undefined fields are left out). */
-export function jsonOf(value: unknown): Json {
-  if (typeof value === 'string') return LONG_TOKEN.test(value) ? value.slice(0, KEPT) : value;
-  if (Array.isArray(value)) return value.map(jsonOf);
-  if (typeof value === 'object' && value !== null) {
-    const out: Record<string, Json> = {};
-    for (const [key, entry] of Object.entries(value)) {
-      if (entry !== undefined) out[key] = jsonOf(entry);
-    }
-    return out;
-  }
-  return typeof value === 'number' || typeof value === 'boolean' ? value : null;
-}
+// A long token is cut to its first characters on the way into JSON; JSON leaves out a field that is undefined.
+const cut = (_key: string, entry: unknown): unknown =>
+  typeof entry === 'string' && LONG_TOKEN.test(entry) ? entry.slice(0, KEPT) : entry;
 
+/** The props as JSON: plain values, every long token cut. */
 function objectOf(value: RecordedProps): { readonly [key: string]: Json } {
-  return Object.fromEntries(
-    Object.entries(value)
-      .filter(([, entry]) => entry !== undefined)
-      .map(([key, entry]) => [key, jsonOf(entry)]),
-  );
+  return JSON.parse(JSON.stringify(value, cut)) as { readonly [key: string]: Json };
 }
 
 /**
@@ -73,7 +60,7 @@ export function useRecordedScreen(
 /** The names in a list of optional names, once each, in alphabetical order (a fixed order, as the kit asks). */
 export function namesOf(...names: readonly (string | null | undefined)[]): string[] {
   const named = names.filter((n): n is string => n !== null && n !== undefined && n !== '');
-  return [...new Set(named)].sort();
+  return [...new Set(named)].sort((a, b) => a.localeCompare(b, 'en'));
 }
 
 /** The page's answer to the recorder. */

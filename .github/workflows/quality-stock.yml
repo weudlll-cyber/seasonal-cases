@@ -10,7 +10,7 @@
 #                 new against the base; this report is where the old ones are read. No push and no pull request
 #                 trigger, no required check.
 # Depends on:     @seasonal/kit (the `sk-gate` command), sk-gate.json, knip.json, .jscpd.json,
-#                 .dependency-cruiser.cjs, eslint.config.js, eslint-sonarjs.config.js, stylelint.config.js,
+#                 .dependency-cruiser.cjs, eslint.config.js, stylelint.config.js,
 #                 .github/actions/setup
 # Source:         seasonal-kit .github/workflows/quality-stock.yml (v0.69.0), the command from the installed package;
 #                 the cron minute is the one of the knip.yml it replaces.
