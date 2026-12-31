@@ -12,7 +12,7 @@
   "dependencies": {
     "@sc/contracts": "workspace:*",
     "@sc/ui": "workspace:*",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#5771d83226dceed668d27ddce7c96fdd4404d642",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#a3aa3ef5bf6f0de7ac004110edca1d975a79f3c5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "socket.io-client": "4.8.4"
