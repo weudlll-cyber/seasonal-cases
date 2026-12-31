@@ -60,10 +60,10 @@ test('an organiser takes the direction over; the former holder loses the bar', a
     await expect(watcher.getByRole('button', { name: TAKE })).toHaveCount(0);
   }
 
-  // Noah is asked first; "Keep" leaves the direction where it is.
+  // Noah is asked first; "No" leaves the direction where it is.
   await line.getByRole('button', { name: TAKE }).click();
   await expect(line.getByText('Take over the direction?')).toBeVisible();
-  await line.getByRole('button', { name: 'Keep' }).click();
+  await line.getByRole('button', { name: 'No' }).click();
   await expect(line).toContainText('Mia directs this show.');
   await expect(line.getByRole('button', { name: TAKE })).toBeVisible();
   // Yes moves it, whether or not Mia does anything.

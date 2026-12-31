@@ -132,7 +132,7 @@ async function walk(
 
 /**
  * "End show" asking before an early end, at every size and theme: under the stage on a PC, in
- * the game bar's direction panel on a phone; each picture answers "Keep".
+ * the game bar's direction panel on a phone; each picture answers "Keep playing".
  */
 async function shootEarlyEnd(page: Page): Promise<void> {
   for (const theme of THEMES) {
@@ -146,7 +146,7 @@ async function shootEarlyEnd(page: Page): Promise<void> {
       await bar.getByRole('button', { name: 'End show' }).click();
       await expect(bar.getByRole('group', { name: /prizes? (is|are) still hidden/ })).toBeVisible();
       await capture(page, `early-end-${String(width)}x${String(height)}-${theme}.png`);
-      await bar.getByRole('button', { name: 'Keep' }).click();
+      await bar.getByRole('button', { name: 'Keep playing' }).click();
       if (phone) await page.keyboard.press('Escape');
     }
   }

@@ -4,7 +4,7 @@
  *
  * Responsibility: with every prize found the show ends at once, the button highlighted; with
  *                 prizes still hidden the first press asks, naming how many are hidden, and
- *                 "End now" ends it while "Keep" goes back. The same in the bar under
+ *                 "End now" ends it while "Keep playing" goes back. The same in the bar under
  *                 the stage and in the phone's direction panel. The server decides the end.
  * Depends on:     @sc/contracts (types), @seasonal/kit/react, ./facts.js
  */
@@ -31,6 +31,7 @@ export function EndShow({ show, end }: EndShowProps) {
           label="End show"
           question={hiddenText(prizesLeft)}
           confirmLabel="End now"
+          keepLabel="Keep playing"
           action={end}
         />
       ) : (

@@ -46,6 +46,7 @@ export function TakeOver({ showId, holder, lost, direct }: TakeOverProps) {
         label="Take over the direction"
         question="Take over the direction?"
         confirmLabel="Yes, take over"
+        keepLabel="No"
         action={() => direct('direction:takeOver', { showId })}
       />
     </div>

@@ -46,7 +46,7 @@ describe('"End show"', () => {
     });
     expect(question.textContent).toContain('2 prizes are still hidden. End the show now?');
     expect(direct).not.toHaveBeenCalled();
-    fireEvent.click(within(question).getByRole('button', { name: 'Keep' }));
+    fireEvent.click(within(question).getByRole('button', { name: 'Keep playing' }));
     expect(screen.queryByText('2 prizes are still hidden. End the show now?')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'End show' }));
     fireEvent.click(screen.getByRole('button', { name: 'End now' }));
