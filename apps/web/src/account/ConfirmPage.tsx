@@ -17,12 +17,11 @@ import { useState } from 'react';
 import { post } from '../lib/base.js';
 import { linkToken, spendToken } from '../lib/linkToken.js';
 import { Link } from '../lib/router.js';
-import { useAction } from '../lib/useAction.js';
+import { ActionButton } from '@seasonal/kit/react';
 
 export function ConfirmPage() {
   const [token] = useState(linkToken);
   const [made, setMade] = useState<string | null>(null);
-  const action = useAction();
   const body: ConfirmRequest = { token };
   if (made !== null) {
     return (
@@ -39,23 +38,18 @@ export function ConfirmPage() {
       <section className="sk-panel sign-in" aria-label="Confirm your account">
         <h2>Confirm your account</h2>
         <p>One press makes the account you registered.</p>
-        <button
-          type="button"
-          className="sk-btn sk-btn--primary"
-          disabled={action.busy || token === ''}
-          title="Make the account"
-          onClick={() => {
-            action.run(async () => {
-              const result = await post<ConfirmResult>('/auth/confirm', body);
-              // The token is spent: off the address, so a reload shows no dead button.
-              spendToken();
-              setMade(result.name);
-            });
+        <ActionButton
+          tone="primary"
+          disabled={token === ''}
+          action={async () => {
+            const result = await post<ConfirmResult>('/auth/confirm', body);
+            // The token is spent: off the address, so a reload shows no dead button.
+            spendToken();
+            setMade(result.name);
           }}
         >
           Confirm
-        </button>
-        {action.error !== null && <p role="alert">{action.error}</p>}
+        </ActionButton>
       </section>
     </main>
   );

@@ -234,7 +234,7 @@ export function pressInPage(page: Page, label: string): Promise<void> {
 export async function endEarly(page: Page, hidden?: number): Promise<void> {
   await direct(page, async (bar) => {
     await bar.getByRole('button', { name: 'End show' }).click();
-    const question = bar.getByRole('group', { name: 'End the show early?' });
+    const question = bar.getByRole('group', { name: /prizes? (is|are) still hidden/ });
     if (hidden !== undefined) {
       const words = hidden === 1 ? '1 prize is' : `${String(hidden)} prizes are`;
       await expect(question).toContainText(`${words} still hidden`);

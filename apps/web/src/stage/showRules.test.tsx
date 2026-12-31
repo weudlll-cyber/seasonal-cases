@@ -41,11 +41,13 @@ describe('"End show"', () => {
   it('asks first while prizes are hidden, naming how many', () => {
     const direct = bar(liveView('idle'));
     fireEvent.click(screen.getByRole('button', { name: 'End show' }));
-    const question = screen.getByRole('group', { name: 'End the show early?' });
+    const question = screen.getByRole('group', {
+      name: '2 prizes are still hidden. End the show now?',
+    });
     expect(question.textContent).toContain('2 prizes are still hidden. End the show now?');
     expect(direct).not.toHaveBeenCalled();
     fireEvent.click(within(question).getByRole('button', { name: 'Keep playing' }));
-    expect(screen.queryByRole('group', { name: 'End the show early?' })).toBeNull();
+    expect(screen.queryByText('2 prizes are still hidden. End the show now?')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'End show' }));
     fireEvent.click(screen.getByRole('button', { name: 'End now' }));
     expect(direct).toHaveBeenCalledWith('direction:end', { showId: 'show-1' });
@@ -54,12 +56,12 @@ describe('"End show"', () => {
   it('says "1 prize is" for one, and ends at once with none hidden', () => {
     bar(liveView('idle', STONE, { 3: STONE }));
     fireEvent.click(screen.getByRole('button', { name: 'End show' }));
-    expect(screen.getByRole('group').textContent).toContain('1 prize is still hidden');
+    expect(screen.getByText(/1 prize is still hidden/)).toBeDefined();
     cleanup();
     const found = { ...liveView('idle', STONE, { 3: STONE, 5: KEY }), allPrizesFound: true };
     const direct = bar(found);
     fireEvent.click(screen.getByRole('button', { name: 'End show' }));
-    expect(screen.queryByRole('group')).toBeNull();
+    expect(screen.queryByText(/still hidden/)).toBeNull();
     expect(direct).toHaveBeenCalledWith('direction:end', { showId: 'show-1' });
   });
 });

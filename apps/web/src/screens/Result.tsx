@@ -8,10 +8,10 @@
  *                 with the owners as `more`; each owner with their player figure (D128). The server checked the commitment; the client shows
  *                 its answer as it came. While the website's shared call is live, the kit's
  *                 "Back to the call" stands under the headline (D91).
- * Depends on:     react, @seasonal/kit/react, @sc/contracts, @sc/ui,
- *                 ../lib/base.js, ../lib/PlayerFigure.js, ../lib/PlayerName.js, ../lib/useAction.js, ../stage/ArtifactEmblem.js
+ * Depends on:     @seasonal/kit/react, @sc/contracts, @sc/ui,
+ *                 ../lib/base.js, ../lib/PlayerFigure.js, ../lib/PlayerName.js, ../stage/ArtifactEmblem.js
  */
-import { BackToCall, ResultFrame } from '@seasonal/kit/react';
+import { BackToCall, LoadState, ResultFrame, useLoad } from '@seasonal/kit/react';
 import {
   ownerText,
   prizeName,
@@ -20,12 +20,11 @@ import {
   type ShowResult,
 } from '@sc/contracts';
 import { formatTime, shortCommitment } from '@sc/ui';
-import { useEffect, useState } from 'react';
 
 import { api } from '../lib/base.js';
+import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
 import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { PlayerName } from '../lib/PlayerName.js';
-import { sentenceOf } from '../lib/useAction.js';
 import {
   ArtifactEmblem,
   ArtifactGem,
@@ -105,7 +104,19 @@ function AllCases({ result }: { result: ShowResult }) {
   );
 }
 
+/** What the recorder reads of the page (K319): no screen shows the secret or the assignment, so a recording holds neither. */
+function useRecordedResult(result: ShowResult, call: number | null): void {
+  const shown = { ...result, secret: undefined, assignment: undefined };
+  useRecordedScreen(
+    'result',
+    { result: shown, call },
+    {},
+    namesOf(...result.winners.map((w) => w.ownerName), ...result.cases.map((c) => c.ownerName)),
+  );
+}
+
 export function ResultView({ result, call }: { result: ShowResult; call: number | null }) {
+  useRecordedResult(result, call);
   return (
     <main className="page result-page" data-sk-game="cases">
       <ResultFrame
@@ -127,18 +138,30 @@ export function ResultView({ result, call }: { result: ShowResult; call: number 
 }
 
 export function Result({ showId, call }: { showId: string; call: number | null }) {
-  const [show, setShow] = useState<PublicShowView | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    api<PublicShowView>(`/shows/${showId}`)
-      .then(setShow)
-      .catch((e: unknown) => {
-        setError(sentenceOf(e));
-      });
-  }, [showId]);
-  if (error !== null) return <main className="page sk-panel">{error}</main>;
-  if (show === null) return <main className="page page-loading">Loading…</main>;
-  if (show.result === null)
-    return <main className="page sk-panel">This show has not ended yet.</main>;
-  return <ResultView result={show.result} call={call} />;
+  const load = useLoad(() => api<PublicShowView>(`/shows/${showId}`), showId);
+  if (load.kind === 'loading') {
+    return (
+      <main className="page">
+        <LoadState status="loading" />
+      </main>
+    );
+  }
+  if (load.kind === 'failed') {
+    return (
+      <main className="page sk-panel">
+        <LoadState status="failed" onRetry={load.retry}>
+          {load.error}
+        </LoadState>
+      </main>
+    );
+  }
+  const { result } = load.value;
+  if (result === null) {
+    return (
+      <main className="page sk-panel">
+        <LoadState status="unavailable">This show has not ended yet.</LoadState>
+      </main>
+    );
+  }
+  return <ResultView result={result} call={call} />;
 }

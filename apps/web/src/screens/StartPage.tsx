@@ -17,7 +17,13 @@
  * Depends on:     @seasonal/kit/react, @sc/contracts, ../account/AccountEntry.js, ../lib/*,
  *                 ../board/*, ./BrandLogo.js, ./Lobby.js, ./SignIn.js
  */
-import { ScrollBox, StartCard, useDockView, useScrollTabStop } from '@seasonal/kit/react';
+import {
+  ScrollBox,
+  StartCard,
+  useDockView,
+  useScrollTabStop,
+  LoadState,
+} from '@seasonal/kit/react';
 import { counted, type Me, type PublicShowView } from '@sc/contracts';
 import { lazy, Suspense } from 'react';
 
@@ -28,7 +34,7 @@ import { post } from '../lib/base.js';
 import type { ShowFeed } from '../lib/feed.js';
 import type { ServerMode } from '../lib/mode.js';
 import { Link } from '../lib/router.js';
-import { useAction } from '../lib/useAction.js';
+import { useAction } from '@seasonal/kit/react';
 import { BrandLogo } from './BrandLogo.js';
 import { Lobby } from './Lobby.js';
 import { seasonShow, stateText } from './showName.js';
@@ -132,11 +138,15 @@ function CurrentShow(props: {
   return (
     <>
       {showId === undefined && !hidden && (
-        <p className="sk-panel" aria-busy="true">
-          Loading…
-        </p>
+        <div className="sk-panel">
+          <LoadState status="loading" />
+        </div>
       )}
-      {showId === null && <p className="sk-panel">There is no show yet.</p>}
+      {showId === null && (
+        <div className="sk-panel">
+          <LoadState status="empty">There is no show yet.</LoadState>
+        </div>
+      )}
       {show !== null && !hidden && <ShowCard show={show} />}
     </>
   );
@@ -150,7 +160,7 @@ function useClaim(me: Me | null, show: PublicShowView | null) {
     claimable === null
       ? undefined
       : (caseNumber: number) => {
-          action.run(() => post(`/shows/${claimable}/claim`, { caseNumber }));
+          void action.run(() => post(`/shows/${claimable}/claim`, { caseNumber }));
         };
   return { onClaim, error: action.error };
 }

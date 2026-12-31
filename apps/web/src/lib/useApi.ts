@@ -9,13 +9,13 @@
  *                 screen follows). `missing` is what a 404 means for this path (a route a mode
  *                 does not have); without it a 404 is an error like any other (D210). A null path
  *                 reads nothing (a screen that may not ask).
- * Depends on:     @seasonal/kit, react, ./base.js, ./useAction.js
+ * Depends on:     @seasonal/kit, @seasonal/kit/react, react, ./base.js
  */
 import { ApiError } from '@seasonal/kit';
+import { sentenceOf } from '@seasonal/kit/react';
 import { useCallback, useEffect, useState } from 'react';
 
 import { api } from './base.js';
-import { sentenceOf } from './useAction.js';
 
 export interface Loaded<T> {
   readonly data: T | null;

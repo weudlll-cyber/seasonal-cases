@@ -48,10 +48,11 @@ export type Route =
   | { readonly name: 'chronicle' }
   | { readonly name: 'reset' }
   | { readonly name: 'confirm' }
-  | { readonly name: 'opening' };
+  | { readonly name: 'opening' }
+  | { readonly name: 'bench' };
 
-// The plain paths and their routes. The showcase exists in a development build only (D63): its path
-// is written inside the build-time branch, so a production bundle does not contain it.
+// The plain paths and their routes. The showcase and the screen bench exist in a development build only (D63): their paths
+// are written inside the build-time branch, so a production bundle does not contain it.
 const PLAIN: Readonly<Record<string, Route>> = {
   '/show': { name: 'stage' },
   '/admin': { name: 'admin' },
@@ -61,7 +62,9 @@ const PLAIN: Readonly<Record<string, Route>> = {
   '/chronicle': { name: 'chronicle' },
   '/reset': { name: 'reset' },
   '/confirm': { name: 'confirm' },
-  ...(import.meta.env.DEV ? { '/dev/opening': { name: 'opening' } } : {}),
+  ...(import.meta.env.DEV
+    ? { '/dev/opening': { name: 'opening' }, '/dev/bench': { name: 'bench' } }
+    : {}),
 };
 
 export function routeOf(path: string): Route {

@@ -1,23 +1,18 @@
 # @file   .github/workflows/static.yml
 # @brief  Static-analysis tools, nightly and by hand, report only (kit K165, docs/HANDBOOK.md
 #         "Check tiers", tier 3; Trivy fs since v0.67.2, K229). Copied from the kit's docs/templates/static.yml; the game adds
-#         gitleaks (history, redacted) and osv-scanner (SC-N88; knip has its own nightly run, knip.yml).
+#         gitleaks (history, redacted) and osv-scanner (SC-N88). Its jscpd and dependency-cruiser jobs and the nightly
+#         knip.yml are gone: the five code-quality gates count them in ./quality-stock.yml and judge a pull request in
+#         ci.yml (kit K300).
 #
-# Responsibility: zizmor and actionlint over the workflows, jscpd for copied code, Semgrep with its
-#                 default, TypeScript, React, Node.js and secrets rules, Trivy over the repository's files,
-#                 gitleaks and osv-scanner,
-#                 dependency-cruiser with the game's .dependency-cruiser.cjs (from the
-#                 kit's docs/templates/dependency-cruiser.cjs). Each tool is its own job, pinned to an
-#                 exact version and installed for that run: no devDependency, no change to the
+# Responsibility: zizmor and actionlint over the workflows, Semgrep with its default, TypeScript, React, Node.js and
+#                 secrets rules, Trivy over the repository's files, gitleaks and osv-scanner. Each tool is its own job,
+#                 pinned to an exact version and installed for that run: no devDependency, no change to the
 #                 lockfile. A finding never fails a run (it goes to the run's summary); a job is red
 #                 only where its tool cannot run. It has no `push` and no `pull_request` trigger:
 #                 these are never a check of a change, only the nightly report and the run before a
 #                 production release. A finding is fixed in a change of its own.
-# A game changes: the cron minute (its own), `src` in the jscpd and dependency-cruiser lines to
-#                 where its code is (`apps/server/src apps/web/src`), and the two rules of
-#                 .dependency-cruiser.cjs that name its folders; nothing else.
-#                 This game's changes to the template: its own cron minute (04:08 UTC) and `src` as the
-#                 source folders of its apps and packages (D171).
+# A game changes: the cron minute (its own); nothing else. This game's cron minute is 04:08 UTC.
 # Source:         seasonal-kit docs/templates/static.yml (v0.68.0)
 name: static analysis
 
@@ -56,25 +51,6 @@ jobs:
           "$(go env GOPATH)/bin/actionlint" -no-color | tee "$RUNNER_TEMP/actionlint.txt" || status=$?
           { echo '## actionlint'; echo '```'; head -c 60000 "$RUNNER_TEMP/actionlint.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           [ "$status" -le 1 ]
-
-  duplicates:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      # No threshold: jscpd then exits 0 whatever it finds. Tests are left out; the games' own
-      # tests repeat their setup on purpose.
-      - name: jscpd (report only)
-        run: |
-          pnpm dlx jscpd@5.4.3 --reporters console --min-lines 8 --ignore '**/*.test.*,**/dist/**' apps/server/src apps/web/src packages/application/src packages/contracts/src packages/domain/src packages/ui/src | tee "$RUNNER_TEMP/jscpd.txt"
-          { echo '## jscpd'; echo '```'; head -c 60000 "$RUNNER_TEMP/jscpd.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   semgrep:
     runs-on: ubuntu-latest
@@ -127,22 +103,3 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src "$OSV_IMAGE" scan source --lockfile pnpm-lock.yaml --format table 2>&1 | tee "$RUNNER_TEMP/osv.txt" || true
           { echo '## osv-scanner'; echo '```'; head -c 60000 "$RUNNER_TEMP/osv.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-
-  dependencies:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      # TypeScript beside it: dependency-cruiser reads the sources through it (and supports 5 and
-      # 6, and 7.1 or later, not 7.0). Rules `warn`, so the exit code stays 0.
-      - name: dependency-cruiser (report only)
-        run: |
-          pnpm dlx --package=dependency-cruiser@18.9.1 --package=typescript@5.9.3 depcruise --config .dependency-cruiser.cjs --output-type err-long apps/server/src apps/web/src packages/application/src packages/contracts/src packages/domain/src packages/ui/src | tee "$RUNNER_TEMP/depcruise.txt"
-          { echo '## dependency-cruiser'; echo '```'; head -c 60000 "$RUNNER_TEMP/depcruise.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

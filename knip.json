@@ -17,5 +17,5 @@
     }
   },
   "lefthook": true,
-  "ignoreDependencies": ["dependency-cruiser"]
+  "ignoreDependencies": ["jscpd"]
 }

@@ -26,3 +26,8 @@ tmp/
 # Editor and OS noise
 .DS_Store
 Thumbs.db
+
+# The tools of the code-quality gates write their reports here (kit K300).
+.jscpd-report/
+gate-stock/
+.base-checkout/

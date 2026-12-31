@@ -15,7 +15,8 @@
 #                 among it); `verify`, `deploy` and `e2e` report as skipped, which satisfies a
 #                 required check. `image` runs only when a Dockerfile, a compose file or the
 #                 lockfile changed; ./browsers.yml builds and scans it every night. Unclear means
-#                 every job.
+#                 every job. On a pull request the job `gate` (five runs, K300) fails for a code-quality
+#                 finding that is new against the base.
 #                 After seasonal-mini-games .github/workflows/ci.yml; action SHAs and image
 #                 digests are its own.
 # Depends on:     .github/actions/setup, .github/actions/image, seasonal-kit
@@ -56,7 +57,7 @@ jobs:
   # What the change touches: docs only, and whether the image's files changed. No Markdown under
   # docs/ is read by the app or a test, so `not-docs` stays empty.
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.68.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.69.0
 
   verify:
     needs: changes
@@ -153,6 +154,39 @@ jobs:
           FILES: ${{ needs.changes.outputs.files }}
         run: |
           printf '%s\n' "$FILES" | xargs -r -d '\n' pnpm exec prettier --check --ignore-unknown --no-error-on-unmatched-pattern
+
+  # The five code-quality gates (kit K272, K300, HANDBOOK "The code-quality gates"): knip (dead code), jscpd (copies),
+  # depcruise (import cycles and layers), sonarjs (complex or nested code) and stylelint (duplicate and dead style
+  # rules), each its own job beside the others. A gate fails only on findings new against the pull request's base
+  # branch (`sk-gate`: the base is checked out beside the change and judged by this tree's rules); the stock the
+  # repository already has never fails a pull request, it is counted nightly in ./quality-stock.yml. Only on a pull
+  # request: a push to master and the nightly run have no base to be new against.
+  gate:
+    name: gate ${{ matrix.gate }}
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true' }}
+    runs-on: ubuntu-latest
+    # About twice the slowest gate's measured time (sonarjs, 1 min 51 s on the last pull request run; kit K330).
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [knip, jscpd, depcruise, sonarjs, stylelint]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The base branch's tree, beside this one: the gate runs the tool on both.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .base-checkout
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: ${{ matrix.gate }}, new findings against the base
+        env:
+          GATE: ${{ matrix.gate }}
+        run: pnpm exec sk-gate "$GATE" --base .base-checkout
 
   deploy:
     needs: changes

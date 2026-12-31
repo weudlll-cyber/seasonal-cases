@@ -11,7 +11,7 @@
  *                 everything again; a refusal (wrong password, the last admin) is shown as the
  *                 sentence it comes with.
  * Depends on:     react, @sc/contracts, ../lib/base.js, ../lib/roleText.js, ../lib/router.js,
- *                 ../lib/useAction.js, ../screens/fields.js, ./account.css
+ *                 @seasonal/kit/react, ../screens/fields.js, ./account.css
  */
 import { PASSWORD_LIMIT, type DeleteAccountRequest, type Me } from '@sc/contracts';
 import { useState } from 'react';
@@ -19,7 +19,7 @@ import { useState } from 'react';
 import { api, LONG_CALL_MS, post } from '../lib/base.js';
 import { roleText } from '../lib/roleText.js';
 import { Link } from '../lib/router.js';
-import { useAction } from '../lib/useAction.js';
+import { ActionButton, useAction, ActionMessage } from '@seasonal/kit/react';
 import { TextField } from '../screens/fields.js';
 import './account.css';
 
@@ -99,18 +99,14 @@ function DeleteForm({ onGone }: { onGone: () => Promise<void> }) {
   const action = useAction();
   if (second === null) {
     return (
-      <button
-        type="button"
-        className="sk-btn sk-btn--danger"
-        disabled={action.busy}
-        onClick={() => {
-          action.run(async () => {
-            setSecond(await asksSecondFactor());
-          });
+      <ActionButton
+        tone="danger"
+        action={async () => {
+          setSecond(await asksSecondFactor());
         }}
       >
         Delete my account
-      </button>
+      </ActionButton>
     );
   }
   const body: DeleteAccountRequest = { password, ...(second ? { code: code.trim() } : {}) };
@@ -120,7 +116,7 @@ function DeleteForm({ onGone }: { onGone: () => Promise<void> }) {
       className="account-delete"
       onSubmit={(event) => {
         event.preventDefault();
-        action.run(async () => {
+        void action.run(async () => {
           await post('/me/delete', body);
           await onGone();
         });
@@ -143,14 +139,13 @@ function DeleteForm({ onGone }: { onGone: () => Promise<void> }) {
           setSecond(null);
         }}
       />
-      {action.error !== null && <p role="alert">{action.error}</p>}
+      {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
     </form>
   );
 }
 
 /** Saves the data file: fetched here, so a refusal is a sentence on the page, never the server's raw JSON (D138). */
 function DownloadData() {
-  const action = useAction();
   const save = async (): Promise<void> => {
     // The export collects every row of the account: it may take longer than the kit's 10 s.
     const data = await api<unknown>('/me/export', { timeoutMs: LONG_CALL_MS });
@@ -163,21 +158,7 @@ function DownloadData() {
     link.click();
     URL.revokeObjectURL(url);
   };
-  return (
-    <>
-      <button
-        type="button"
-        className="sk-btn"
-        disabled={action.busy}
-        onClick={() => {
-          action.run(save);
-        }}
-      >
-        Download my data
-      </button>
-      {action.error !== null && <p role="alert">{action.error}</p>}
-    </>
-  );
+  return <ActionButton action={save}>Download my data</ActionButton>;
 }
 
 export function AccountPage({ me, website, onGone }: AccountPageProps) {

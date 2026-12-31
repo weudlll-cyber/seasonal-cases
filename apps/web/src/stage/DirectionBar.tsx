@@ -7,12 +7,12 @@
  *                 "End show" (./EndShow.tsx), highlighted once every prize is found and asking
  *                 first while prizes are hidden. Every click goes to the server, whose ack or
  *                 refusal is shown; the server decides.
- * Depends on:     react, @sc/contracts (types), ../lib/useAction.js, ./EndShow.js, ./useAutoSteps.js (type)
+ * Depends on:     react, @sc/contracts (types), @seasonal/kit/react, ./EndShow.js, ./useAutoSteps.js (type)
  */
 import type { Ack, DirectionStep, Me, OrganiserView, RevealStep } from '@sc/contracts';
 import { useState } from 'react';
 
-import { useAction, type Action } from '../lib/useAction.js';
+import { useAction, type Action, ActionMessage } from '@seasonal/kit/react';
 import { EndShow } from './EndShow.js';
 import type { AutoSteps } from './useAutoSteps.js';
 
@@ -71,7 +71,7 @@ function HandOver({ view, me, direct, action }: PartProps) {
         disabled={target === undefined || action.busy}
         onClick={() => {
           if (target === undefined) return;
-          action.run(() =>
+          void action.run(() =>
             direct('direction:handOver', { showId: view.show.id, toOrganiserId: target.id }),
           );
         }}
@@ -117,23 +117,15 @@ export function DirectionBar({
           disabled={action.busy || show.live.step !== b.after}
           onClick={() => {
             auto.drop();
-            action.run(() => direct('direction:step', { showId: show.id, step: b.step }));
+            void action.run(() => direct('direction:step', { showId: show.id, step: b.step }));
           }}
         >
           {b.label}
         </button>
       ))}
       <HandOver view={view} me={me} direct={direct} action={action} />
-      <EndShow
-        show={show}
-        end={() => direct('direction:end', { showId: show.id })}
-        action={action}
-      />
-      {error !== null && (
-        <span className="direction-error" role="alert">
-          {error}
-        </span>
-      )}
+      <EndShow show={show} end={() => direct('direction:end', { showId: show.id })} />
+      {error !== null && <ActionMessage tone="error">{error}</ActionMessage>}
     </nav>
   );
 }

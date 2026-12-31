@@ -8,10 +8,10 @@
  *                 the account (`/account`, download and delete), the privacy page (`/privacy`),
  *                 the chronicle (`/chronicle`), the forgotten password's page (`/reset`), the
  *                 registration's confirmation (`/confirm`) and, in development only, the
- *                 opening's showcase (`/dev/opening`). The app header stays on every
+ *                 opening's showcase (`/dev/opening`) and the screen bench (`/dev/bench`, which asks the server nothing). The app header stays on every
  *                 route, a live show's too (D110); the show's own buttons are a row above the
  *                 stage (./shell/FocusBar.tsx, drawn by the stage), and on a phone the direction
- *                 bar lives in that row's panel. Every screen sits in the kit's `DockedScreen`: in
+ *                 bar lives in that row's panel. Every screen sits in the kit's `DockedScreen` (./shell/Shell.tsx): in
  *                 website mode, or locally with a chat origin, with the chat, mounted once
  *                 (GAME-INTEGRATION §5); with no chat as `withoutChat`, which still keeps the
  *                 page above the phone's keyboard (D62). In website mode only, the dock's slot
@@ -24,14 +24,9 @@
  * Depends on:     react, @seasonal/kit/react, ./account/*, ./lib/*, ./screens/*, ./shell/*,
  *                 ./stage/Stage.js, ./stage/chatRoom.js
  */
-import {
-  DockedScreen,
-  OriginChatFrame,
-  useDockView,
-  useTheme,
-  WebsiteChatFrame,
-} from '@seasonal/kit/react';
-import { lazy, Suspense, useState, type CSSProperties, type ReactNode } from 'react';
+import { useDockView, useTheme, LoadState } from '@seasonal/kit/react';
+import type { Me } from '@sc/contracts';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 
 import { AccountPage } from './account/AccountPage.js';
 import { ConfirmPage } from './account/ConfirmPage.js';
@@ -48,45 +43,19 @@ import { PrivacyPage } from './screens/PrivacyPage.js';
 import { Result } from './screens/Result.js';
 import { StartPage } from './screens/StartPage.js';
 import { DevBoundary } from './shell/DevBoundary.js';
-import { ShellBar } from './shell/ShellBar.js';
-import { CHAT_FULL } from './stage/chatRoom.js';
+import { Shell } from './shell/Shell.js';
 import { useReveal, type Reveal } from './stage/reveal.js';
 import { useSound } from './stage/sound.js';
 import { Stage } from './stage/Stage.js';
 
-const ROOM = 'cases';
-// The stage's strip height, said once (./stage/chatRoom.ts); ./shell/shell.css sets it on the stage screen.
-const CHAT_STRIP = { '--sc-chat-full': `${String(CHAT_FULL)}px` } as CSSProperties;
-
-function chatOf(mode: ServerMode): ReactNode {
-  if (mode.mode === 'website') return <WebsiteChatFrame room={ROOM} />;
-  return mode.chatOrigin === null ? null : <OriginChatFrame origin={mode.chatOrigin} room={ROOM} />;
-}
-
-/**
- * Every route sits in the kit's DockedScreen: with the chat where there is one, otherwise
- * `withoutChat` (a standalone install): no dock, and the page still follows the phone's keyboard.
- */
-function Screen(props: {
-  chat: ReactNode;
-  // Where a chat is docked (website mode, or development with a chat origin, D121): hears the live
-  // shared call's id; absent, the dock frames no shared call.
-  onSharedCall: ((callId: number | null) => void) | undefined;
-  children: ReactNode;
-}) {
-  const { chat, onSharedCall, children } = props;
-  if (chat === null) return <DockedScreen withoutChat>{children}</DockedScreen>;
-  // The dock's own bar ("line") shows the unread count; the show's row has no chat button (D106).
-  return (
-    <DockedScreen chat={chat} bar="line" callId={null} onSharedCall={onSharedCall}>
-      {children}
-    </DockedScreen>
-  );
-}
-
+/** The live app, or the screen bench in a development build: the bench asks the server nothing. */
 export function App() {
   useTheme();
   const route = routeOf(usePath());
+  return route.name === 'bench' ? <BenchRoute /> : <LiveApp route={route} />;
+}
+
+function LiveApp({ route }: { readonly route: Route }) {
   const session = useSession();
   const mode = useServerMode();
   const current = useCurrentShow(route.name === 'stage');
@@ -97,7 +66,6 @@ export function App() {
   const sound = useSound(reveal.seen);
   const me = session.me ?? null;
   const view = useDockView();
-  const chat = chatOf(mode);
   // The live shared call's id, or null (website mode only).
   const [call, setCall] = useState<number | null>(null);
   const content = (
@@ -114,19 +82,16 @@ export function App() {
     />
   );
   return (
-    <div className="shell sk-docked-page" data-screen={route.name} style={CHAT_STRIP}>
-      <ShellBar
-        route={route.name}
-        me={me}
-        website={mode.mode === 'website'}
-        dev={mode.dev}
-        onSignOut={session.signOut}
-        onDevSignIn={devSignInOf(session.enter)}
-      />
-      <Screen chat={chat} onSharedCall={chat === null ? undefined : setCall}>
-        {content}
-      </Screen>
-    </div>
+    <Shell
+      route={route.name}
+      me={me}
+      mode={mode}
+      onSignOut={session.signOut}
+      onDevSignIn={devSignInOf(session.enter)}
+      onSharedCall={setCall}
+    >
+      {content}
+    </Shell>
   );
 }
 
@@ -147,16 +112,27 @@ interface RoutesProps {
 const Showcase = import.meta.env.DEV
   ? lazy(() => import('./screens/OpeningShowcase.js').then((m) => ({ default: m.OpeningShowcase })))
   : null;
+// The screen bench's page (K308), the same way.
+const Bench = import.meta.env.DEV
+  ? lazy(() => import('./screens/BenchPage.js').then((m) => ({ default: m.BenchPage })))
+  : null;
 
-function OpeningPage({ dev }: { dev: boolean }) {
-  if (Showcase === null) return <main className="page">This page does not exist.</main>;
+/** A development page: null where the build has none (a production bundle has neither the page nor its path). */
+function DevPage({ page }: { readonly page: ReactNode }) {
+  if (page === null) return <main className="page">This page does not exist.</main>;
   return (
     <DevBoundary>
-      <Suspense fallback={null}>
-        <Showcase dev={dev} />
-      </Suspense>
+      <Suspense fallback={null}>{page}</Suspense>
     </DevBoundary>
   );
+}
+
+function OpeningPage({ dev }: { readonly dev: boolean }) {
+  return <DevPage page={Showcase === null ? null : <Showcase dev={dev} />} />;
+}
+
+function BenchRoute() {
+  return <DevPage page={Bench === null ? null : <Bench />} />;
 }
 
 /** The pages that need no feed: the result, the account area, the chronicle, the mail links. */
@@ -182,39 +158,46 @@ function plainPage(
   return null;
 }
 
-function Routes(props: RoutesProps) {
-  const { route, mode, feed, current, session, phone, call, sound, reveal } = props;
-  const signedIn = session.me ?? null;
+/** The stage route: the stage itself, or the line that says why there is none. */
+function StageRoute(
+  props: Omit<RoutesProps, 'route' | 'mode' | 'session'> & { readonly me: Me | null },
+) {
+  const { feed, current, phone, call, sound, reveal, me } = props;
   const show = feed.show;
-  if (route.name === 'stage') {
-    // "No show" only where the server answered that there is none; while it is asked, or the
-    // show's view is on its way, the page says it is loading (D164).
-    if (show === null) {
-      if (current.id !== null) {
-        return (
-          <main className="page page-loading" aria-busy="true">
-            Loading…
-          </main>
-        );
-      }
-      return <main className="page">No show on the stage yet.</main>;
-    }
+  // "No show" only where the server answered that there is none; while it is asked, or the
+  // show's view is on its way, the page says it is loading (D164).
+  if (show === null) {
     return (
-      <Stage
-        show={show}
-        reveal={reveal}
-        organiser={feed.organiser}
-        me={signedIn}
-        direct={feed.direct}
-        barInline={!phone}
-        applause={feed.applause}
-        call={call}
-        sound={sound}
-      />
+      <main className="page">
+        {current.id !== null ? (
+          <LoadState status="loading" />
+        ) : (
+          <LoadState status="empty">No show on the stage yet.</LoadState>
+        )}
+      </main>
     );
   }
+  return (
+    <Stage
+      show={show}
+      reveal={reveal}
+      organiser={feed.organiser}
+      me={me}
+      direct={feed.direct}
+      barInline={!phone}
+      applause={feed.applause}
+      call={call}
+      sound={sound}
+    />
+  );
+}
+
+function Routes(props: RoutesProps) {
+  const { route, mode, feed, current, session, call } = props;
+  const signedIn = session.me ?? null;
+  if (route.name === 'stage') return <StageRoute {...props} me={signedIn} />;
   const plain = plainPage(route, mode, session, call);
-  if (plain !== null) return plain;
+  if (plain !== null) return <>{plain}</>;
   if (route.name === 'admin') {
     return <Admin me={signedIn} onShowChanged={current.refresh} dev={mode.dev} />;
   }

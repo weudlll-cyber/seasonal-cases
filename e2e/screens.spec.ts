@@ -144,7 +144,7 @@ async function shootEarlyEnd(page: Page): Promise<void> {
       if (phone) await page.getByRole('button', { name: 'Direction', exact: true }).click();
       const bar = page.getByRole('navigation', { name: 'Direction' });
       await bar.getByRole('button', { name: 'End show' }).click();
-      await expect(bar.getByRole('group', { name: 'End the show early?' })).toBeVisible();
+      await expect(bar.getByRole('group', { name: /prizes? (is|are) still hidden/ })).toBeVisible();
       await capture(page, `early-end-${String(width)}x${String(height)}-${theme}.png`);
       await bar.getByRole('button', { name: 'Keep playing' }).click();
       if (phone) await page.keyboard.press('Escape');
@@ -320,7 +320,7 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
   await shootEarlyEnd(page);
   await bar.getByRole('button', { name: 'End show' }).click();
   await bar
-    .getByRole('group', { name: 'End the show early?' })
+    .getByRole('group', { name: /prizes? (is|are) still hidden/ })
     .getByRole('button', { name: 'End now' })
     .click();
   await expect(page.getByRole('region', { name: 'The winners' })).toBeVisible();

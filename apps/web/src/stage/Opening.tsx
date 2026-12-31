@@ -8,11 +8,11 @@
  *                 (./stage.css, `data-opening`); for the direction holder only, "Begin", which
  *                 ends the opening on the server (`direction:begin`). Until then no case can be
  *                 selected: the server refuses it, and the stage offers no click.
- * Depends on:     @sc/contracts, ../lib/useAction.js, ./ArtifactEmblem.js
+ * Depends on:     @sc/contracts, @seasonal/kit/react, ./ArtifactEmblem.js
  */
 import { counted, prizeTitle, type Ack, type PublicShowView } from '@sc/contracts';
 
-import { useAction } from '../lib/useAction.js';
+import { ActionButton } from '@seasonal/kit/react';
 import { ArtifactEmblem } from './ArtifactEmblem.js';
 
 export interface OpeningProps {
@@ -22,7 +22,6 @@ export interface OpeningProps {
 }
 
 export function Opening({ show, onBegin }: OpeningProps) {
-  const action = useAction();
   return (
     <section className="opening" aria-label="Opening">
       <h2 className="opening-title show-font">{show.name === '' ? 'Seasonal Cases' : show.name}</h2>
@@ -41,19 +40,10 @@ export function Opening({ show, onBegin }: OpeningProps) {
         })}
       </ul>
       {onBegin !== undefined && (
-        <button
-          type="button"
-          className="sk-btn sk-btn--primary opening-begin"
-          title="End the opening: from now on you can click a case"
-          disabled={action.busy}
-          onClick={() => {
-            action.run(onBegin);
-          }}
-        >
+        <ActionButton tone="primary" action={onBegin}>
           Begin
-        </button>
+        </ActionButton>
       )}
-      {action.error !== null && <p role="alert">{action.error}</p>}
     </section>
   );
 }

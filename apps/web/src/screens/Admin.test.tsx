@@ -46,7 +46,8 @@ describe('the admin page', () => {
   it('shows the setup form only once the defaults are in, starting from them', async () => {
     const release = stubServer();
     render(<Admin me={MIA} onShowChanged={() => Promise.resolve()} dev={false} />);
-    expect(screen.getByText('Loading the settings…')).toBeDefined();
+    // The settings and the list of shows are both still asked for.
+    expect(screen.getAllByText('Loading…')).toHaveLength(2);
     expect(screen.queryByLabelText('Cases (N)')).toBeNull();
     release();
     const cases = await screen.findByLabelText('Cases (N)');
@@ -61,8 +62,8 @@ describe('the admin page', () => {
     render(<Admin me={MIA} onShowChanged={() => Promise.resolve()} dev={false} />);
     // One alert for the defaults, one for the list.
     expect((await screen.findAllByRole('alert')).map((a) => a.textContent)).toEqual([
-      'the server answered 500',
-      'the server answered 500',
+      'the server answered 500Try again',
+      'the server answered 500Try again',
     ]);
     expect(await screen.findByLabelText('Cases (N)')).toBeDefined();
   });

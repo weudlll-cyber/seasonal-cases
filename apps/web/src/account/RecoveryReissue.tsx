@@ -12,7 +12,7 @@ import { PASSWORD_LIMIT, type RecoveryCodes, type RecoveryReissue } from '@sc/co
 import { useState } from 'react';
 
 import { post } from '../lib/base.js';
-import { useAction } from '../lib/useAction.js';
+import { useAction, ActionMessage } from '@seasonal/kit/react';
 import { TextField } from '../screens/fields.js';
 import { RecoveryCodeList } from './TwoFactorSetup.js';
 
@@ -27,7 +27,7 @@ function ReissueForm({ onCodes }: { onCodes: (codes: readonly string[]) => void 
       aria-label="New recovery codes"
       onSubmit={(event) => {
         event.preventDefault();
-        action.run(async () => {
+        void action.run(async () => {
           const answer = await post<RecoveryCodes>('/me/2fa/recovery', body);
           setPassword('');
           setCode('');
@@ -62,7 +62,7 @@ function ReissueForm({ onCodes }: { onCodes: (codes: readonly string[]) => void 
       >
         Make new codes
       </button>
-      {action.error !== null && <p role="alert">{action.error}</p>}
+      {action.error !== null && <ActionMessage tone="error">{action.error}</ActionMessage>}
     </form>
   );
 }

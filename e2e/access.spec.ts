@@ -192,7 +192,7 @@ test('axe finds nothing serious on any screen, light and dark, desktop and phone
     await expect.poll(() => viewOf(page)).toBe(view);
     await direct(page, async (bar) => {
       await bar.getByRole('button', { name: 'End show' }).click();
-      const question = bar.getByRole('group', { name: 'End the show early?' });
+      const question = bar.getByRole('group', { name: /prizes? (is|are) still hidden/ });
       await expect(question).toBeVisible();
       await check(page, `early-end ${theme}`);
       await question.getByRole('button', { name: 'Keep playing' }).click();

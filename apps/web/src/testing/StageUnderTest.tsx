@@ -4,7 +4,8 @@
  * Depends on:     ../stage/reveal.js, ../stage/Stage.js
  */
 import { useReveal } from '../stage/reveal.js';
-import { Stage, type StageProps } from '../stage/Stage.js';
+import { Stage } from '../stage/Stage.js';
+import type { StageProps } from '../stage/stageProps.js';
 
 export function StageUnderTest(props: Omit<StageProps, 'reveal'>) {
   const reveal = useReveal(props.show);

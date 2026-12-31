@@ -12,7 +12,7 @@
  * Depends on:     react, @seasonal/kit/react, @sc/contracts, @sc/ui, ../lib/*
  */
 import { counted, type PublicShowView, type ShowSummary } from '@sc/contracts';
-import { ScrollBox, useLeastRows, useScrollTabStop } from '@seasonal/kit/react';
+import { LoadState, ScrollBox, useLeastRows, useScrollTabStop } from '@seasonal/kit/react';
 import { formatTime } from '@sc/ui';
 
 import { Link } from '../lib/router.js';
@@ -35,16 +35,26 @@ function asLive(shows: ShowSummary[], current: PublicShowView | null): ShowSumma
 
 export function Lobby({ current }: { current: PublicShowView | null }) {
   const signature = current === null ? '' : `${current.id}:${current.state}`;
-  const { data: listed, error } = useApi<ShowSummary[]>('/shows', signature);
+  const { data: listed, error, reload } = useApi<ShowSummary[]>('/shows', signature);
   const shows = asLive(listed ?? [], current);
   const listBox = useScrollTabStop(undefined, 'All shows');
   // The kit's rule for a list (D211): its first three rows stay whole, the rest scrolls in the box.
   const floor = useLeastRows(3);
-  if (shows.length === 0) return error === null ? null : <p role="alert">{error}</p>;
+  if (shows.length === 0) {
+    return error === null ? null : (
+      <LoadState status="failed" onRetry={reload}>
+        {error}
+      </LoadState>
+    );
+  }
   return (
     <section className="sk-panel lobby" aria-label="All shows" ref={floor}>
       <h2>All shows</h2>
-      {error !== null && <p role="alert">{error}</p>}
+      {error !== null && (
+        <LoadState status="failed" onRetry={reload}>
+          {error}
+        </LoadState>
+      )}
       <ScrollBox className="lobby-scroll" boxRef={listBox}>
         <ul className="lobby-list sk-dense-list">
           {shows.map((s) => (

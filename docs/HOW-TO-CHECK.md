@@ -110,15 +110,23 @@ pnpm play
 - Website mode (D205): `pnpm play:website`, the same match behind the kit's stand-in website with the roles signed in as
   members (Olga hosts, Ana plays, member 9 has no case, the viewer is a guest); the demo show starts on the harness's
   test route (`e2e/websiteServer.ts`, `apps/server/src/demoRoutes.ts`). The nightly run is `play-website.yml`, a workflow of
-  its own: the kit's workflow names its picture artifacts `play-pictures-<n>`, so two calls in one run would clash.
+  its own, on a schedule of its own. Both nightly matches fail for a run without a result (no `compare.md` or no
+  `summary.md`; kit K317): a green run has its report, a run page says which of the three it was.
+- The match also records the screens the kit's bench can draw (K319): the stage as a viewer sees it and the result page,
+  for every window at each change of phase, as `recordings/<screen>@<window>-<hash>.json` next to the pictures (made-up names
+  become "Player 1", "Player 2"). The page offers them as `window.__game` (`apps/web/src/lib/gameRead.ts`), the registration
+  is `e2e/screenRecorder.ts`, the bench page `/dev/bench` (`apps/web/src/screens/BenchPage.tsx`, development build only)
+  draws a recording in the live frame. The proof that it draws what the live page draws, byte for byte at 1280x630@1.5 and
+  390x844: `pnpm e2e --project=screens e2e/bench.spec.ts --reporter=line` (about 6 minutes, alone on the PC). Today the
+  phone and the result page are byte for byte, the idle and owner stage at 1280x630@1.5 are not (BACKLOG 179): the spec
+  reports each state that differs, the pictures are in its test-results folder.
 - Each mode writes into a subfolder of the game's folder (`SeasonalPlay\cases\match`, `SeasonalPlay\cases\website`;
-  `e2e/playFolder.ts`, given to the kit's `playMatch` as `out`, pinned by `tools/playFolder.test.ts`): the kit empties the
-  folder it is given at the start of a run (`playFolder`, `src/testing/play.ts` on v0.68.0, when it carries the marker
+  `runFolder` in `e2e/play.spec.ts`, built on the kit's `playOutFolder` and given to `playMatch` as `out`): the kit empties the
+  folder it is given at the start of a run (`playFolder`, `src/testing/play.ts`, when it carries the marker
   `.sk-play`), so a run can only empty what an earlier run of its mode wrote. `SK_PLAY_OUT` still names the folder
   (the kit's workflow, a one-window run). Files an older run left directly in `SeasonalPlay\cases` are stale.
 - **Task pictures and evidence never go into `C:\Users\weudl\SeasonalPlay\cases`** (not into `match` or `website`
-  either): the kit empties a run folder at the start of every local run, so only the last run's pictures stay. Before
-  `e2e/playFolder.ts` the run folder was `cases` itself. Task pictures, kit evidence and
+  either): the kit empties a run folder at the start of every local run, so only the last run's pictures stay. Task pictures, kit evidence and
   recordings go to `C:\Users\weudl\SeasonalPlay\cases-tasks\<task>\` (for example `cases-tasks\n106\`). Lost that way:
   `cases\n103\` (SC-N103) and `cases\n103\kit-finding\` (with `repro\`); not recoverable. The n103 screen pictures
   survive as copies in `.local/screens/n103/` (`before`, `after-b`, `after-c`, 27 Dec 2026).
@@ -129,11 +137,14 @@ pnpm play
 gh run list --workflow sweep.yml --limit 3 --event schedule --json databaseId,conclusion,createdAt,headBranch
 ```
 
-- Once per workflow: `ci.yml`, `play.yml`, `play-website.yml`, `browsers.yml`, `sweep.yml`, `knip.yml`, `static.yml`, `codeql.yml`.
+- Once per workflow: `ci.yml`, `play.yml`, `play-website.yml`, `browsers.yml`, `sweep.yml`, `quality-stock.yml`, `static.yml`, `codeql.yml`.
 - A red run: `gh run view <run-id> --log-failed > .local/logs/<task>-nightly.txt`, search `✘`, `failed`, `Error:`.
 - A narrowed sweep on the PC (never the full one): `env SK_SWEEP_CHECKS=probe SK_SWEEP_ONLY=<screens> pnpm sweep > .local/logs/<task>-sweep-local.txt 2>&1`,
   search the log for `sweep found`.
 - Kit pins: `pnpm exec vitest run tools/kitPins.test.ts --reporter=dot`.
+- The five code-quality gates (kit K300; knip, jscpd, depcruise, sonarjs, stylelint): a pull request runs the job `gate` of `ci.yml`
+  (new findings against its base only); the whole stock is counted by `quality-stock.yml` (summary and artifact `gate-stock`).
+  By hand: `pnpm exec sk-gate stock --out .local/gate-stock` (several minutes, silent until it ends; settings in `sk-gate.json`).
 
 ## CI
 

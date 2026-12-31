@@ -7,13 +7,16 @@
  *                 domain ← application ← apps/server (eslint-plugin-boundaries) and the ban on
  *                 Math.random outside tests (CONCEPT §8). Formatting is left to Prettier.
  *                 After the pattern of seasonal-mini-games eslint.config.js.
+ *                 The sonarjs block of the gate is part of it (`SK_SONARJS=1` only).
  * Depends on:     tsconfig.json of the root and of every workspace project (typed linting),
- *                 tsconfig.base.json (the "@sc/*" aliases)
+ *                 tsconfig.base.json (the "@sc/*" aliases), eslint-plugin-sonarjs (the gate's block)
  */
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import { defineConfig } from 'eslint/config';
 import boundariesModule from 'eslint-plugin-boundaries';
+import sonarjs from 'eslint-plugin-sonarjs';
+import process from 'node:process';
 import tseslint from 'typescript-eslint';
 
 // The package types declare an ESM default export, but the package is CommonJS and its
@@ -56,6 +59,26 @@ const NO_DEFAULT_EXPORT = [
   { selector: 'ExportDefaultDeclaration', message: 'Use a named export.' },
   { selector: 'ExportSpecifier[exported.name="default"]', message: 'Use a named export.' },
 ];
+
+// The sonarjs block of the code-quality gate (kit K272, K300; after the kit's docs/templates/eslint-sonarjs.config.js): empty
+// unless `SK_SONARJS=1` is set (`sk-gate sonarjs` sets it), so `pnpm lint` runs what it ran without it. It stands in this
+// file, not in a file of its own, because the gate judges the base branch with the five files of `sk-gate.json` copied over it:
+// a second file would be missing there. Tests and specs are left out; they nest \`describe\`s and repeat setup on purpose.
+const SONARJS_GATE =
+  process.env['SK_SONARJS'] === '1'
+    ? [
+        {
+          ...sonarjs.configs.recommended,
+          files: [
+            'apps/**/src/**/*.{ts,tsx}',
+            'packages/**/src/**/*.{ts,tsx}',
+            'e2e/**/*.ts',
+            'tools/**/*.{ts,mjs}',
+          ],
+          ignores: ['**/*.test.*', '**/*.spec.*', '**/dist/**'],
+        },
+      ]
+    : [];
 
 export default defineConfig(
   // Build and test output, and the git-ignored local folder of runs and data; and the nightly static analysis's
@@ -125,4 +148,6 @@ export default defineConfig(
     rules: { 'no-restricted-syntax': 'off' },
   },
   prettier,
+  // Only where the gate sets SK_SONARJS=1 (kit K300): complex and nested code, never part of `pnpm lint`.
+  ...SONARJS_GATE,
 );

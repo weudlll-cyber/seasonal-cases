@@ -1,16 +1,16 @@
 /**
  * @file   .dependency-cruiser.cjs
- * @brief  A game's dependency rules for dependency-cruiser, run nightly and report only (kit K165).
+ * @brief  The dependency rules of the depcruise gate (kit K165, K272, K300): a pull request fails only on a violation new against its base; the nightly stock counts them all.
  *         Copied from the kit's docs/templates/dependency-cruiser.cjs.
  *
- * Responsibility: the rules every game wants, all `warn` so the nightly run stays green:
+ * Responsibility: the rules every game wants, all `warn` (the gate reads the violations, not the exit code):
  *                 - no-circular: no import cycle;
  *                 - no-test-import: a source file imports no test file;
  *                 - web-not-server: the web app imports nothing from the server's folder, and the
  *                   server nothing from the web app's (they share only a shared package).
  * A game changes: the two folder patterns of web-not-server (`apps/web`, `apps/server`) to its own;
  *                 add a rule only with the decision that makes it.
- * Source:         seasonal-kit docs/templates/dependency-cruiser.cjs (v0.58.0)
+ * Source:         seasonal-kit docs/templates/dependency-cruiser.cjs (v0.69.0)
  */
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
