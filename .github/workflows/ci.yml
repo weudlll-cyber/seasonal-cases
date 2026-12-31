@@ -166,7 +166,8 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # About twice the slowest gate's measured time (sonarjs, 1 min 51 s on the last pull request run; kit K330).
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
