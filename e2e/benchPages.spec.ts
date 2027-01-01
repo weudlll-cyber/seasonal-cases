@@ -13,7 +13,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { expectSamePicture, type ProofAt } from './benchProof.js';
+import { expectSamePicture, LAPTOP, type ProofAt } from './benchProof.js';
 import { actorPage, beginQuickTest, endEarly, openShow, signInApi } from './helpers.js';
 
 // A state's proof takes the show's setup, two pictures of the live page and two of the bench's: the first run on GitHub
@@ -52,15 +52,15 @@ test('the bench draws the start page with the registration open', async ({ brows
   );
 });
 
-// BACKLOG 180: the start page with the show live at 1280x630@1.5 does not come to rest in some GitHub runs (the kit's
-// `watchBar`, src/barFit.ts:46-58; fix in kit v0.70.0). Not built around.
-test.fixme('the bench draws the start page with the show live', async ({ browser }, info) => {
+test('the bench draws the start page with the show live', async ({ browser }, info) => {
   const host = await actorPage(browser, { name: 'Mia', role: 'organiser' });
   await beginQuickTest(host.page, { cases: 12, seed: 'sc-n119-bench' });
   const viewer = await actorPage(browser, { name: 'Ana', role: 'player' });
+  // BACKLOG 180: at 1280x630@1.5 the page does not come to rest in some GitHub runs (the kit's `watchBar`,
+  // src/barFit.ts:46-58; fix in kit v0.70.0). Not built around.
   await expectSamePicture(
     viewer.context,
-    at('start', 'start-live', '/', 'a:has-text("Go to the stage")'),
+    { ...at('start', 'start-live', '/', 'a:has-text("Go to the stage")'), fixme: [LAPTOP] },
     info,
   );
   await endEarly(host.page);

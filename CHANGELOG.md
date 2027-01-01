@@ -5,8 +5,10 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 
 ## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D210; SC-N98 and SC-N99 merged in SC-N100)
 
-- **Bench proofs (SC-N120):** three bench proofs that differ in some GitHub runs are `test.fixme` until the kit's `watchBar`
-  fix (BACKLOG 180); the temporary push triggers of `Bench` and `Baseline` are removed (`workflow_dispatch` only).
+- **Bench proofs (SC-N120, SC-N121):** three (state, window) pairs that differ in some GitHub runs are left out of the proof
+  (`ProofAt.fixme`, named in the run's annotations) until the kit's `watchBar` fix (BACKLOG 180): stage owner at
+  412x915@2.625, result at 1280x630@1.5, start page live at 1280x630@1.5; every other picture is proved. The temporary push
+  triggers of `Bench` and `Baseline` are removed (`workflow_dispatch` only).
 - **Step A prepared (SC-N119, branch `chore/sc-n119-night`, draft PR):** the screen bench draws every screen (start page,
   stage, result, admin, my matches, my account, privacy, chronicle, the two mail-link pages) from a recording that holds the
   reads the page made (`recordedApi.ts`); the workflows `Bench` (proof, live against bench) and `Baseline` (the pictures of
