@@ -29,6 +29,14 @@ const WINDOWS = [
 // The root font of 16 px and of 32 px (the owner's large-font setting), each in its own folder (`font-16`, `font-32`).
 const ROOT_FONTS = [16, 32];
 
+// The element the end picture scrolls to the top of: the page stops at its end whatever is shorter than the window. Where
+// the page's last box is taller than the window, its last row stands for it.
+const LAST_LINE: Record<string, string> = {
+  result: '.result-cases .sk-rank-row:last-child',
+  'start-registration': '.lobby-list li:last-child',
+  'start-live': '.lobby-list li:last-child',
+};
+
 test.beforeEach(() => {
   // Twelve pictures of a state, each with its settling: the runs on GitHub say the normal time.
   test.setTimeout(600_000);
@@ -54,7 +62,7 @@ for (const file of readdirSync(FOLDER).filter((f) => f.endsWith('.json'))) {
       ? [{ name: state, open }]
       : [
           { name: state, open },
-          { name: `${state}-end`, open, scrollTo: 'main > :last-child' },
+          { name: `${state}-end`, open, scrollTo: LAST_LINE[state] ?? 'main > :last-child' },
         ];
     for (const rootFontPx of ROOT_FONTS) {
       const taken = await capture(page, screens, {
