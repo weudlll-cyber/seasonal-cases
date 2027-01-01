@@ -4,7 +4,7 @@
  *         does, never below the kit's least strip.
  *
  * Responsibility: pure. The stage sets the kit's docked strip at `CHAT_FULL` px (D134; the one place the number
- *                 stands, ../App.tsx hands it to ../shell/shell.css as `--sc-chat-full`);
+ *                 stands, ../shell/Shell.tsx hands it to ../shell/shell.css as `--sc-chat-full`);
  *                 the kit's least is `DOCK_STRIP.least` (its css/dock.css clamps to it). The strip gives the
  *                 least of the steps at which the studio screen stands at its full height, else all of them;
  *                 after that the screen yields, then the cases (./rowsSearch.ts, D135). Knows no DOM:

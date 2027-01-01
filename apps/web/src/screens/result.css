@@ -89,10 +89,7 @@
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
-.result-cases .sk-rank-place {
-  text-align: start;
-}
-
+.result-cases .sk-rank-place,
 .result-cases .sk-rank-figure {
   text-align: start;
 }
