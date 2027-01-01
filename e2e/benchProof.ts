@@ -3,8 +3,7 @@
  * @brief  The screen bench's proof, shared by the specs that hold it: a live screen and the bench's drawing of its recording
  *         are the same picture, byte for byte (kit K308, K319).
  *
- * Responsibility: `WINDOWS` are the two windows of the proof (`LAPTOP`, the owner's laptop at 150 %, and `PHONE`, D160); a
- *                 `ProofAt.leftOut` names the windows left out of one state's proof (BACKLOG 180). `recordingOf`
+ * Responsibility: `WINDOWS` are the two windows of the proof (the owner's laptop at 150 % and a phone, D160). `recordingOf`
  *                 reads a screen as the recorder does (`window.__game`, ./screenRecorder.ts) and checks the kit would accept
  *                 it as a recording (`parseRecording`: no secret, no address, no long token). `expectSamePicture` opens the live
  *                 screen, records it, hands the recording to a second page of the same context before that page loads
@@ -21,9 +20,10 @@ import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { capture, parseRecording, RECORDING_VERSION } from '@seasonal/kit/testing';
 
 // The owner's laptop window at 150 % and a phone (D160).
-export const LAPTOP = { width: 1280, height: 630, scale: 1.5 };
-export const PHONE = { width: 412, height: 915, scale: 2.625 };
-const WINDOWS = [LAPTOP, PHONE];
+const WINDOWS = [
+  { width: 1280, height: 630, scale: 1.5 },
+  { width: 412, height: 915, scale: 2.625 },
+];
 
 /** What the page offers its recorder for `screen` now (apps/web/src/lib/gameRead.ts), as a recording of it. */
 async function recordingOf(page: Page, screen: string): Promise<unknown> {
@@ -128,30 +128,19 @@ export interface ProofAt {
   readonly state: string;
   readonly path: string;
   readonly ready: string;
-  /** The windows whose proof is left out (BACKLOG 180): not drawn, and named in the run's annotations. */
-  readonly leftOut?: readonly (typeof LAPTOP | typeof PHONE)[];
 }
 
 /**
- * The live screen's picture and the bench's, in each window not left out: the same bytes, both taken by the kit's `capture`
- * (stills, no motion).
+ * The live screen's picture and the bench's, in each window: the same bytes, both taken by the kit's `capture` (stills, no
+ * motion).
  */
 export async function expectSamePicture(
   context: BrowserContext,
   at: ProofAt,
-  info: {
-    outputPath: (...parts: string[]) => string;
-    annotations: { type: string; description?: string }[];
-  },
+  info: { outputPath: (...parts: string[]) => string },
 ): Promise<void> {
   const { screen, state, path, ready } = at;
-  const windows = WINDOWS.filter((w) => !at.leftOut?.includes(w));
-  for (const w of at.leftOut ?? [])
-    info.annotations.push({
-      type: 'left out',
-      description: `${state} at ${String(w.width)}x${String(w.height)}@${String(w.scale)}: BACKLOG 180, the kit's watchBar`,
-    });
-  const options = { sizes: windows, schemes: ['light'] as const };
+  const options = { sizes: WINDOWS, schemes: ['light'] as const };
   const live = await context.newPage();
   const open = async (page: Page): Promise<void> => {
     await page.goto(path);
@@ -176,7 +165,7 @@ export async function expectSamePicture(
   );
   if ([...seen, ...drawn].some((e) => e.notComparable !== undefined))
     await unrest(bench, live, info, state);
-  expect(seen).toHaveLength(windows.length);
+  expect(seen).toHaveLength(WINDOWS.length);
   expect(drawn.map((e) => e.file)).toEqual(seen.map((e) => e.file));
   for (const e of [...seen, ...drawn]) expect(e.notComparable, e.file).toBeUndefined();
   for (const { file } of seen) {
