@@ -11,7 +11,7 @@
  *                 A screen that reads the server is answered from the recording's `answers` (../lib/recordedApi.ts): the bench
  *                 asks nothing.
  * Depends on:     react, @seasonal/kit/testing (types), ../lib/devSignIn.js, ../lib/recordedApi.js, ../lib/router.js (types),
- *                 ../shell/Shell.js, ./benchFrame.js, ./benchScreens.js
+ *                 ../shell/Shell.js, ../stage/useFontsLoaded.js, ./benchFrame.js, ./benchScreens.js
  */
 import type { Recording } from '@seasonal/kit/testing';
 import type { ReactElement } from 'react';
@@ -20,6 +20,7 @@ import { devSignInOf } from '../lib/devSignIn.js';
 import { serve } from '../lib/recordedApi.js';
 import type { Route } from '../lib/router.js';
 import { Shell } from '../shell/Shell.js';
+import { useFontsLoaded } from '../stage/useFontsLoaded.js';
 import { frameOf } from './benchFrame.js';
 import { BENCH_MOUNTS } from './benchScreens.js';
 
@@ -68,6 +69,10 @@ function drawn(): ReactElement {
   }
 }
 
-export function BenchPage(): ReactElement {
-  return drawn();
+export function BenchPage(): ReactElement | null {
+  // The live page mounts a screen after a round trip to the server, with the web fonts loaded; the bench has the recording
+  // at once. The screen is mounted when the fonts are in (the browser's own event, no timer), so that what the kit fits and
+  // what the screen measures are measured with the fonts they are drawn with, as on a live page.
+  const fonts = useFontsLoaded();
+  return fonts === 0 ? null : drawn();
 }
