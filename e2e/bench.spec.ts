@@ -10,7 +10,7 @@
  */
 import { expect, test } from '@playwright/test';
 
-import { expectSamePicture, LAPTOP, PHONE } from './benchProof.js';
+import { expectSamePicture, PHONE } from './benchProof.js';
 import { actorPage, beginQuickTest, direct, endEarly } from './helpers.js';
 
 const STAGE = { screen: 'stage', path: '/show' } as const;
@@ -41,7 +41,10 @@ test('the bench draws the stage as the live stage is drawn', async ({ browser },
   await endEarly(host.page);
 });
 
-test('the bench draws the result page as the live result page is drawn', async ({
+// BACKLOG 180: the result differs in some GitHub runs in both windows, the same text each time, the commitment line (1280x630@1.5:
+// 857 pixels; 412x915@2.625: 862 pixels in a 100x11 box at x 41, y 194, Bench run 53137295045); the kit's `watchBar`,
+// src/barFit.ts:46-58, fix in kit v0.70.0. Not built around.
+test.fixme('the bench draws the result page as the live result page is drawn', async ({
   browser,
 }, info) => {
   test.setTimeout(600_000);
@@ -54,14 +57,6 @@ test('the bench draws the result page as the live result page is drawn', async (
   await expect(viewer.page.getByRole('link', { name: 'See the result' })).toBeVisible({
     timeout: 90_000,
   });
-  // BACKLOG 180: the result at 1280x630@1.5 differs in some GitHub runs (the kit's `watchBar`, src/barFit.ts:46-58; fix in kit
-  // v0.70.0). Not built around.
-  const at = {
-    screen: 'result',
-    state: 'result',
-    path: `/results/${show}`,
-    ready: 'h1',
-    fixme: [LAPTOP],
-  };
+  const at = { screen: 'result', state: 'result', path: `/results/${show}`, ready: 'h1' };
   await expectSamePicture(viewer.context, at, info);
 });
