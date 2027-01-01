@@ -6,7 +6,12 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 ## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D210; SC-N98 and SC-N99 merged in SC-N100)
 
 - **Kit v0.70.0 (SC-N123, branch `chore/kit-0.70.0-step-a`, draft PR):** the pins say `v0.70.0` (`package.json` x4, `ci.yml`,
-  `play.yml`, `play-website.yml`); the `Baseline` draws every state at the root font of 16 px and 32 px.
+  `play.yml`, `play-website.yml`); the `Baseline` draws every state at the root font of 16 px and 32 px, and the `Baseline`
+  and the `Bench` take 390x844 (scale 1) as a fourth window (Baseline run 53212549378: the eight stage pictures at 390x844
+  opened, the stage at 32 px shows its arena cut by the chat strip as at 412x915, as before step A). End runs on the branch:
+  Played match 53181280074, Played match website mode 53184414733, Sweep 53179211180, Browsers 53187162998, all green; their
+  families against master's last scheduled runs (53070789976, 53071758099) differ in the board's scroll box (`sk-ranking`
+  for `board-scroll`) and in which stage plates lie over a number in a run, none of a new kind.
 - **Step A swaps (SC-N123):** the result page's placings are the kit's `Podium` prize plaques and its list of every case is
   the kit's `Ranking` (`screens/Result.tsx`, `result.css`; the page's two-line layout stays as CSS on the kit's classes).
   The chronicle's show card is the kit's `Panel` (title, winners, proof as its foot) and shares the result page's winner
@@ -17,10 +22,11 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
   shell is the page of `DockedScreen` by `markPage=".shell"` (the fixed class `sk-docked-page` is gone). The prize legend stays Cases' own: the kit's `Panel` keeps its body at
   least three text lines, which makes the two-line legend taller and is a finding of the kit's own probe. On the stage, the least chat strip is the kit's `DOCK_STRIP.least`
   (`CHAT_LEAST` is gone from `stage/chatRoom.ts` and `e2e/stageTemplate.ts`), the players' sheet under the show's row is a
-  `Panel` and its roster a `Ranking` whose place cell is the case number (`placeText`, shown from the case's Owner step).
+  `Panel` and its roster a `Ranking` whose place cell is the case number (`placeText`, shown from the case's Owner step). A winner plaque narrower than 17 rem (a 32 px root font on a phone) gives
+  the artifact a line of its own, so no word breaks ("Pri/ze"; `winnerPlaques.css`).
 - **CLAUDE.md (SC-N122):** its played-match sentence points to "What proves a change" in `docs/HOW-TO-CHECK.md`.
 - **Bench proofs (SC-N120 to SC-N123):** on kit v0.70.0 (`watchBar` follows a header that moves, K363) every bench picture is
-  proved but three pairs (BACKLOG 180, `ProofAt.leftOut`, named in the run's annotations): the start page live at 1280x630@1.5 and the result at both windows (the hash's anti-aliasing);
+  proved but three pairs (BACKLOG 180, `ProofAt.leftOut`, named in the run's annotations): the start page live at 1280x630@1.5 and the result at 1280x630@1.5 and 412x915@2.625 (the hash's anti-aliasing);
   the stage as owner at 412x915@2.625 is proved again. The temporary push
   triggers of `Bench` and `Baseline` are removed (`workflow_dispatch` only).
 - **Step A prepared (SC-N119, branch `chore/sc-n119-night`, draft PR):** the screen bench draws every screen (start page,
