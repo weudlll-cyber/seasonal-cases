@@ -23,6 +23,6 @@ permissions:
 
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@v0.70.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@da94d66057565e479465d0c7e83d0ce1244a6744
     with:
       command: pnpm play:website

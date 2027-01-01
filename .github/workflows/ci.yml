@@ -57,7 +57,7 @@ jobs:
   # What the change touches: docs only, and whether the image's files changed. No Markdown under
   # docs/ is read by the app or a test, so `not-docs` stays empty.
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.70.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@da94d66057565e479465d0c7e83d0ce1244a6744
 
   verify:
     needs: changes
