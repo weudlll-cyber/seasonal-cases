@@ -57,6 +57,71 @@ export async function recordingOf(page: Page, screen: string): Promise<unknown> 
   return recording;
 }
 
+/** The part of a page element the sampler reads. */
+interface Box {
+  readonly children: { readonly length: number };
+  readonly className: unknown;
+  getBoundingClientRect(): { top: number; height: number; width: number };
+}
+
+/**
+ * What the kit calls a page that does not come to rest, as evidence: each page's boxes per animation frame at the laptop window
+ * (the distinct lines, in order), kept as `<state>/unrest.json`, so the cause can be read from the artifact.
+ */
+async function unrest(
+  bench: Page,
+  live: Page,
+  info: { outputPath: (...parts: string[]) => string },
+  state: string,
+): Promise<void> {
+  const sample = (page: Page): Promise<string[]> =>
+    page.evaluate(
+      () =>
+        new Promise<string[]>((resolve) => {
+          const seen: string[] = [];
+          let n = 0;
+          const tick = (): void => {
+            // This folder's types have no DOM: the page's `document` is read through the shape used here.
+            const doc = (
+              globalThis as unknown as { document: { querySelectorAll(s: string): Box[] } }
+            ).document;
+            const boxes = [...doc.querySelectorAll('.shell *')]
+              .filter((e) => e.children.length > 0)
+              .slice(0, 400)
+              .map((e) => {
+                const r = e.getBoundingClientRect();
+                return `${String(e.className).slice(0, 30)}:${r.top.toFixed(1)},${r.height.toFixed(1)},${r.width.toFixed(1)}`;
+              });
+            const line = boxes.join('|');
+            if (seen[seen.length - 1] !== line) seen.push(line);
+            n += 1;
+            if (n < 240) requestAnimationFrame(tick);
+            else resolve(seen);
+          };
+          requestAnimationFrame(tick);
+        }),
+    );
+  const [first] = WINDOWS;
+  for (const [name, page] of [
+    ['bench', bench],
+    ['live', live],
+  ] as const) {
+    await page.setViewportSize({ width: first?.width ?? 1280, height: first?.height ?? 630 });
+    const lines = await sample(page);
+    const changed = lines.slice(1).map((line, at) => {
+      const before = (lines[at] ?? '').split('|');
+      return line
+        .split('|')
+        .filter((box, i) => box !== before[i])
+        .slice(0, 6);
+    });
+    writeFileSync(
+      info.outputPath(state, `unrest-${name}.json`),
+      JSON.stringify({ distinctFrames: lines.length, changed: changed.slice(0, 12) }, null, 2),
+    );
+  }
+}
+
 /** Where a screen is, what shows it is there, and what the picture's files are called. */
 export interface ProofAt {
   readonly screen: string;
@@ -98,6 +163,8 @@ export async function expectSamePicture(
     [{ name: state, open: (page) => page.goto('/dev/bench').then(() => undefined) }],
     { ...options, out: info.outputPath(state, 'bench') },
   );
+  if ([...seen, ...drawn].some((e) => e.notComparable !== undefined))
+    await unrest(bench, live, info, state);
   expect(seen).toHaveLength(WINDOWS.length);
   expect(drawn.map((e) => e.file)).toEqual(seen.map((e) => e.file));
   for (const e of [...seen, ...drawn]) expect(e.notComparable, e.file).toBeUndefined();
