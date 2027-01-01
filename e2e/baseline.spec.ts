@@ -29,14 +29,6 @@ const WINDOWS = [
 // The root font of 16 px and of 32 px (the owner's large-font setting), each in its own folder (`font-16`, `font-32`).
 const ROOT_FONTS = [16, 32];
 
-// The element the end picture scrolls to the top of: the page stops at its end whatever is shorter than the window. Where
-// the page's last box is taller than the window, its last row stands for it.
-const LAST_LINE: Record<string, string> = {
-  result: '.result-cases .sk-rank-row:last-child',
-  'start-registration': '.lobby-list li:last-child',
-  'start-live': '.lobby-list li:last-child',
-};
-
 test.beforeEach(() => {
   // Twelve pictures of a state, each with its settling: the runs on GitHub say the normal time.
   test.setTimeout(600_000);
@@ -56,13 +48,25 @@ for (const file of readdirSync(FOLDER).filter((f) => f.endsWith('.json'))) {
       await p.goto('/dev/bench');
       await expect(p.locator('[data-sk-bench-error]')).toHaveCount(0);
     };
+    const openEnd = async (p: Page) => {
+      await open(p);
+      // A one-pixel mark at the document's very foot (the page's own box, not the window's): scrolled to the top of the
+      // window it stops the page at its end whatever is taller than the window, as a real reader does.
+      await p.evaluate(() => {
+        document.documentElement.style.position = 'relative';
+        const end = document.createElement('i');
+        end.dataset['skEnd'] = '';
+        end.style.cssText = 'position:absolute;left:0;bottom:0;width:1px;height:1px';
+        document.documentElement.append(end);
+      });
+    };
     // A scrolling page is also taken scrolled to its end (`<state>-end`), so that its last line is seen to be reachable
     // above the chat strip; the show stage does not scroll.
     const screens = state.startsWith('stage')
       ? [{ name: state, open }]
       : [
           { name: state, open },
-          { name: `${state}-end`, open, scrollTo: LAST_LINE[state] ?? 'main > :last-child' },
+          { name: `${state}-end`, open: openEnd, scrollTo: '[data-sk-end]' },
         ];
     for (const rootFontPx of ROOT_FONTS) {
       const taken = await capture(page, screens, {
