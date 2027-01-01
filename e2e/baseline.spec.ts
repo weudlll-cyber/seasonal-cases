@@ -6,12 +6,12 @@
  *                 names, no secret, checked by the kit's `parseRecording`). The bench draws it (`/dev/bench`, the recording
  *                 handed to the page before it loads, nothing asked of the server) and the kit's `capture` takes it at the
  *                 owner's windows (1280x630@1.5, 1279x663@1.5, 412x915@2.625 and 390x844), in the light and the dark scheme, at the root
- *                 font of 16 px and of 32 px (`rootFontPx`, kit K362). A scrolling page has a second picture of each, scrolled to its end (`<state>-end`). The pictures are kept in the test's output
+ *                 font of 16 px and of 32 px (`rootFontPx`, kit K362). A scrolling page has a second picture of each, scrolled to its end (`<state>-end`); `<state>/heights.json` says per window and font whether the page fits or scrolls, with its height. The pictures are kept in the test's output
  *                 folder, `<state>/font-16` and `<state>/font-32`. A test restarts alone: a state is one test. The run is the workflow `Baseline` (.github/workflows/baseline.yml), never this PC. A recording that
  *                 cannot be drawn shows one line saying why (the page's `data-sk-bench-error`), which fails the test.
  * Depends on:     node:fs, node:path, @playwright/test, @seasonal/kit/testing
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { expect, test, type Page } from '@playwright/test';
@@ -78,6 +78,27 @@ for (const file of readdirSync(FOLDER).filter((f) => f.endsWith('.json'))) {
       });
       expect(taken).toHaveLength(WINDOWS.length * 2 * screens.length);
     }
+    // Fits or scrolls (D214): the height of the page against the window, each window and root font, written as `heights.json`
+    // beside the pictures (the scheme changes no height).
+    const heights: Record<string, { page: number; window: number; scrolls: boolean }> = {};
+    for (const rootFontPx of ROOT_FONTS) {
+      for (const w of WINDOWS) {
+        await page.setViewportSize({ width: w.width, height: w.height });
+        await open(page);
+        await page.evaluate((px: number) => {
+          document.documentElement.style.fontSize = `${String(px)}px`;
+        }, rootFontPx);
+        const size = await page.evaluate(() => ({
+          page: document.documentElement.scrollHeight,
+          window: window.innerHeight,
+        }));
+        heights[`${String(w.width)}x${String(w.height)}@font-${String(rootFontPx)}`] = {
+          ...size,
+          scrolls: size.page > size.window,
+        };
+      }
+    }
+    writeFileSync(info.outputPath(state, 'heights.json'), JSON.stringify(heights, null, 2));
     await context.close();
   });
 }
