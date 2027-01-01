@@ -24,7 +24,7 @@ const reader =
     page.evaluate((name) => (globalThis as { __game?: Offer }).__game?.read(name), screen);
 
 // Every screen the bench can draw (apps/web/src/screens/benchScreens.tsx): the page's own name for each.
-export const SCREEN_NAMES = [
+const SCREEN_NAMES = [
   'start',
   'stage',
   'result',

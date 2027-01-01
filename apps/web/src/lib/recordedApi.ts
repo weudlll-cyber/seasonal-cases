@@ -34,9 +34,15 @@ export function serve(answers: Answers): void {
   served = answers;
 }
 
+function urlOf(input: RequestInfo | URL): string {
+  if (typeof input === 'string') return input;
+  if (input instanceof URL) return input.href;
+  return input.url;
+}
+
 /** The path of a call under the API prefix (`/shows`, `/me/matches`): what a screen asked for. */
 function pathOf(input: RequestInfo | URL, prefix: string): string {
-  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  const url = urlOf(input);
   const at = url.indexOf(prefix);
   return at < 0 ? url : url.slice(at + prefix.length);
 }

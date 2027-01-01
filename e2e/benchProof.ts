@@ -20,13 +20,13 @@ import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { capture, parseRecording, RECORDING_VERSION } from '@seasonal/kit/testing';
 
 // The owner's laptop window at 150 % and a phone (D160).
-export const WINDOWS = [
+const WINDOWS = [
   { width: 1280, height: 630, scale: 1.5 },
   { width: 412, height: 915, scale: 2.625 },
 ];
 
 /** What the page offers its recorder for `screen` now (apps/web/src/lib/gameRead.ts), as a recording of it. */
-export async function recordingOf(page: Page, screen: string): Promise<unknown> {
+async function recordingOf(page: Page, screen: string): Promise<unknown> {
   const readNow = (): Promise<string> =>
     page.evaluate(
       (name) =>
@@ -75,32 +75,32 @@ async function unrest(
   state: string,
 ): Promise<void> {
   const sample = (page: Page): Promise<string[]> =>
-    page.evaluate(
-      () =>
-        new Promise<string[]>((resolve) => {
-          const seen: string[] = [];
-          let n = 0;
-          const tick = (): void => {
-            // This folder's types have no DOM: the page's `document` is read through the shape used here.
-            const doc = (
-              globalThis as unknown as { document: { querySelectorAll(s: string): Box[] } }
-            ).document;
-            const boxes = [...doc.querySelectorAll('.shell *')]
-              .filter((e) => e.children.length > 0)
-              .slice(0, 400)
-              .map((e) => {
-                const r = e.getBoundingClientRect();
-                return `${String(e.className).slice(0, 30)}:${r.top.toFixed(1)},${r.height.toFixed(1)},${r.width.toFixed(1)}`;
-              });
-            const line = boxes.join('|');
-            if (seen[seen.length - 1] !== line) seen.push(line);
-            n += 1;
-            if (n < 240) requestAnimationFrame(tick);
-            else resolve(seen);
-          };
-          requestAnimationFrame(tick);
-        }),
-    );
+    page.evaluate(() => {
+      // This folder's types have no DOM: the page's `document` is read through the shape used here.
+      const doc = (globalThis as unknown as { document: { querySelectorAll(s: string): Box[] } })
+        .document;
+      const hasChildren = (e: Box): boolean => e.children.length > 0;
+      const describe = (e: Box): string => {
+        const r = e.getBoundingClientRect();
+        return `${String(e.className).slice(0, 30)}:${r.top.toFixed(1)},${r.height.toFixed(1)},${r.width.toFixed(1)}`;
+      };
+      return new Promise<string[]>((resolve) => {
+        const seen: string[] = [];
+        let n = 0;
+        const tick = (): void => {
+          const line = [...doc.querySelectorAll('.shell *')]
+            .filter(hasChildren)
+            .slice(0, 400)
+            .map(describe)
+            .join('|');
+          if (seen[seen.length - 1] !== line) seen.push(line);
+          n += 1;
+          if (n < 240) requestAnimationFrame(tick);
+          else resolve(seen);
+        };
+        requestAnimationFrame(tick);
+      });
+    });
   const [first] = WINDOWS;
   for (const [name, page] of [
     ['bench', bench],
