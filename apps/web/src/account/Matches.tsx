@@ -55,7 +55,7 @@ function MyMatches({ me }: { readonly me: Me }) {
   );
   return (
     <main className="page">
-      <section className="sk-panel" aria-label="My matches">
+      <section className="sk-panel sk-panel--bare" aria-label="My matches">
         <h1>My matches</h1>
         {load.kind === 'loading' && <LoadState status="loading" />}
         {load.kind === 'failed' && (
