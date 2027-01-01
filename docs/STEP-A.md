@@ -4,7 +4,7 @@
 
 State today: master `553d06a`, kit pinned at v0.69.0, the kit's parts Panel, Ranking, Podium, head and bars are not adopted anywhere.
 This is a read-only inventory of what each part would replace and what it cannot meet as the kit's list describes it; no code changes, no adoption.
-Every file, line count and line range was read at `553d06a` (paths under `apps/web/src/` unless stated); "kit" is the kit's list of 2026-12-30, "game screen" is the show stage `/show` only, every other route is an "other page".
+Every file, line count and line range was read at `553d06a` (paths under `apps/web/src/` unless stated; SC-N119 changed Chronicle.tsx, StartPage.tsx, Admin.tsx and PrivacyPage.tsx after that, so their lines have shifted by a few); "kit" is the kit's list of 2026-12-30, "game screen" is the show stage `/show` only, every other route is an "other page".
 Where the kit's list is silent the tables and needs say "the kit text does not say"; nothing is filled in by guess.
 
 ## Inventory
