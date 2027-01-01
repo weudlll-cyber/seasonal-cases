@@ -46,13 +46,18 @@ const asked = projectsAsked(process.argv);
 // starts only the website-mode servers; every other run keeps both stacks.
 const websiteMatchOnly = asked.length > 0 && asked.every((name) => name === 'play-website');
 
+// The time a server is given to answer its health check. Normal: the server's module graph loads in about 20 s with a
+// warm file cache and in 46 to 73 s on the owner's PC with a cold one (measured 2027-01-01, SC-N119 piece 0; GitHub's
+// runners take a few seconds), so the limit is two to three times the loaded PC's time. The clients' 120 s is the same.
+const SERVER_START_MS = 120_000;
+
 const gameServers = [
   {
     command: 'node --import=tsx e2e/server.ts',
     cwd: '..',
     url: `http://127.0.0.1:${String(P.server)}/healthz`,
     reuseExistingServer: false,
-    timeout: 60_000,
+    timeout: SERVER_START_MS,
   },
   {
     command: 'pnpm --filter @sc/web dev',
@@ -70,7 +75,7 @@ const websiteServers = [
     cwd: '..',
     url: `http://127.0.0.1:${String(P.websiteServer)}/games/cases/healthz`,
     reuseExistingServer: false,
-    timeout: 60_000,
+    timeout: SERVER_START_MS,
   },
   {
     command: 'pnpm --filter @sc/web dev',
