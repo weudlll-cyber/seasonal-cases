@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "screen": "account",
+  "props": {
+    "website": false
+  },
+  "state": {
+    "shell": {
+      "route": "account",
+      "me": {
+        "id": "3a9fb00a-d04",
+        "name": "Ana",
+        "role": "player",
+        "rank": 1
+      },
+      "mode": {
+        "mode": "local",
+        "dev": true,
+        "chatOrigin": "http://localhost:5380"
+      }
+    }
+  }
+}

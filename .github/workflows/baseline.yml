@@ -1,0 +1,45 @@
+# @file   .github/workflows/baseline.yml
+# @brief  The baseline pictures of every Cases screen, drawn from the checked-in recordings on the screen bench, on demand.
+#
+# Responsibility: one job runs e2e/baseline.spec.ts: every recording in e2e/recordings/ is drawn by the bench (/dev/bench, no
+#                 server answer needed) at 1280x630@1.5, 1279x663@1.5 and 412x915@2.625, in the light and the dark scheme, with
+#                 the root font at 16 px and at 32 px. The pictures are the artifact `baseline` (14 days), folders
+#                 `<state>/16px` and `<state>/32px`. Started by hand on the branch chosen (docs/HOW-TO-CHECK.md, "The baseline");
+#                 it runs on no schedule, and one run at a time per branch. GitHub dispatches a workflow only once its file is on
+#                 master: until then a push that changes this file, on the branch that adds it, starts it (SC-N119); the trigger
+#                 goes when the file is on master.
+# Depends on:     .github/actions/setup, e2e/baseline.spec.ts, e2e/recordings/
+name: Baseline
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [chore/sc-n119-night]
+    paths: ['.github/workflows/baseline.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baseline-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Playwright browser (Chromium)
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Every screen from its recording
+        run: pnpm e2e --project=screens e2e/baseline.spec.ts --reporter=line
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: baseline
+          path: test-results
+          retention-days: 14

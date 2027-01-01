@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "screen": "matches",
+  "props": {
+    "answers": {
+      "/me/matches": [
+        {
+          "showId": "show-c1e5d9e1",
+          "state": "registration",
+          "createdAt": "2027-01-01T02:06:26.809Z",
+          "caseNumber": 1,
+          "owner": false,
+          "prize": null
+        },
+        {
+          "showId": "show-89cf06b0",
+          "state": "registration",
+          "createdAt": "2027-01-01T02:05:56.496Z",
+          "caseNumber": 1,
+          "owner": false,
+          "prize": null
+        }
+      ]
+    }
+  },
+  "state": {
+    "shell": {
+      "route": "matches",
+      "me": {
+        "id": "3a9fb00a-d04",
+        "name": "Ana",
+        "role": "player",
+        "rank": 1
+      },
+      "mode": {
+        "mode": "local",
+        "dev": true,
+        "chatOrigin": "http://localhost:5380"
+      }
+    }
+  }
+}

@@ -127,6 +127,12 @@ pnpm play
   admin, matches, account, chronicle, privacy, reset, confirm). The artifacts `bench-stage` and `bench-pages` (14 days) hold,
   per state, `<state>/live`, `<state>/bench` (the pictures) and `<state>/recording.json`. The shared code is
   `e2e/benchProof.ts`. One state on this PC, to check a fix: `pnpm e2e --project=screens e2e/benchPages.spec.ts -g "chronicle"`.
+- **The baseline** (every screen's pictures from recordings, for the step-A adoptions): the GitHub workflow `Baseline`
+  (`.github/workflows/baseline.yml`, started like `Bench`), never on this PC. It draws each recording in `e2e/recordings/`
+  (`<state>.json`: screens as the recorder wrote them, made-up names, no secret; taken from the artifacts of a `Bench` run,
+  `<state>/recording.json`) on the bench at 1280x630@1.5, 1279x663@1.5 and 412x915@2.625, light and dark, root font 16 px and
+  32 px (`e2e/baseline.spec.ts`), and keeps them as the artifact `baseline` (14 days): `<state>/16px`, `<state>/32px`. To change
+  what is drawn, replace the recording of that state from a newer `Bench` artifact in the same commit as the change.
 - Each mode writes into a subfolder of the game's folder (`SeasonalPlay\cases\match`, `SeasonalPlay\cases\website`;
   `runFolder` in `e2e/play.spec.ts`, built on the kit's `playOutFolder` and given to `playMatch` as `out`): the kit empties the
   folder it is given at the start of a run (`playFolder`, `src/testing/play.ts`, when it carries the marker

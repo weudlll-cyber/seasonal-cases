@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "screen": "privacy",
+  "props": {
+    "website": false,
+    "contact": ""
+  },
+  "state": {
+    "shell": {
+      "route": "privacy",
+      "me": null,
+      "mode": {
+        "mode": "local",
+        "dev": true,
+        "chatOrigin": "http://localhost:5380"
+      }
+    }
+  }
+}

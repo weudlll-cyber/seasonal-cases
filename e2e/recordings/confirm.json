@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "screen": "confirm",
+  "props": {},
+  "state": {
+    "shell": {
+      "route": "confirm",
+      "me": null,
+      "mode": {
+        "mode": "local",
+        "dev": true,
+        "chatOrigin": "http://localhost:5380"
+      }
+    }
+  }
+}
