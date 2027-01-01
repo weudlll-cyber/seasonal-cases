@@ -14,7 +14,9 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
   `result-owner` (BACKLOG 166 closed), its own `.chronicle-winners` rules are deleted. The start page's "All shows" is a
   `Panel` (`leastRows` 3, the kit's scroll body), the artifact legend a `Panel` (no scroll, a fixed part of the board's
   fit, the commitment its foot once sealed), the board's claim cards the rows of a `Ranking` with no place, and the
-  shell is the page of `DockedScreen` by `markPage=".shell"` (the fixed class `sk-docked-page` is gone).
+  shell is the page of `DockedScreen` by `markPage=".shell"` (the fixed class `sk-docked-page` is gone). On the stage, the least chat strip is the kit's `DOCK_STRIP.least`
+  (`CHAT_LEAST` is gone from `stage/chatRoom.ts` and `e2e/stageTemplate.ts`), the players' sheet under the show's row is a
+  `Panel` and its roster a `Ranking` whose place cell is the case number (`placeText`, shown from the case's Owner step).
 - **CLAUDE.md (SC-N122):** its played-match sentence points to "What proves a change" in `docs/HOW-TO-CHECK.md`.
 - **Bench proofs (SC-N120 to SC-N123):** on kit v0.70.0 (`watchBar` follows a header that moves, K363) every bench picture is
   proved but two pairs (BACKLOG 180, `ProofAt.leftOut`, named in the run's annotations): the start page live and the result,

@@ -3,10 +3,11 @@
  * @brief  The giving-way order's first two steps (D143): the chat strip shrinks before the studio screen
  *         does and never below the kit's least; the screen is at half its full height at least or gone.
  */
+import { DOCK_STRIP } from '@seasonal/kit';
 import { describe, expect, it, vi } from 'vitest';
 
 import { CASE_RATIO } from './caseBox.js';
-import { CHAT_FULL, CHAT_LEAST, planWithChat } from './chatRoom.js';
+import { CHAT_FULL, planWithChat } from './chatRoom.js';
 import { DEFAULT_PARTS } from './frontBox.js';
 import { screenIsFull } from './rowsScreen.js';
 import { planRows } from './rowsSearch.js';
@@ -30,9 +31,9 @@ describe.each(ARENAS)('the chat strip over an arena of %d x %d', (width, height)
     for (const n of [12, 24, 30]) {
       const { plan, give } = planWithChat(input, n);
       expect(give).toBeGreaterThanOrEqual(0);
-      expect(give).toBeLessThanOrEqual(CHAT_FULL - CHAT_LEAST);
+      expect(give).toBeLessThanOrEqual(CHAT_FULL - DOCK_STRIP.least);
       // Nothing given: the screen was full. Something kept back: what was given made it full.
-      if (give < CHAT_FULL - CHAT_LEAST) expect(screenIsFull(plan.shape)).toBe(true);
+      if (give < CHAT_FULL - DOCK_STRIP.least) expect(screenIsFull(plan.shape)).toBe(true);
       if (give > 0) expect(screenIsFull(planRows(input, n).shape)).toBe(false);
       expect(plan.shape.height).toBe(height + give);
       const high = plan.shape.screenBottom - plan.shape.screenTop;

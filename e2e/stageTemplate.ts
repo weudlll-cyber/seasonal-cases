@@ -9,8 +9,9 @@
  * Responsibility: each function takes the reads of ./stageReads.ts and returns the faults it found as short
  *                 English lines; none means the template holds. The shares of the arena height H are the
  *                 template's (./apps/web/src/stage/rowsShape.ts `AT`, `SAG`; ./rowsShift.ts `FRONT_TIMES`).
- * Depends on:     ./boxes.ts, ./stageReads.ts (types)
+ * Depends on:     @seasonal/kit (DOCK_STRIP), ./boxes.ts, ./stageReads.ts (types)
  */
+import { DOCK_STRIP } from '@seasonal/kit';
 import { mostFor } from '../apps/web/src/stage/rowsPlan.js';
 import { FLOOR_GAP } from '../apps/web/src/stage/rowsRoom.js';
 import { AT, SAG, SCREEN_FLOOR, spanOf } from '../apps/web/src/stage/rowsShape.js';
@@ -25,8 +26,6 @@ import type { ArenaRead, CaseRead, FrontRead, SetRead } from './stageReads.js';
 // and 0.64 H) and 0.08 H lower at their spans' ends (0.84 and 0.90 of the width), 0.02 H of play, the least
 // distance between the rows; the front case 1.7 times a row case, 10 % either way. The screen's full height is
 // from 0.045 to 0.30 H, and it is shown at half of that at least (D143).
-// The kit's least chat strip height, px (css/dock.css:35).
-const CHAT_LEAST = 100;
 const FEET_PLAY = 0.02;
 // The plate levels a PC's row keeps under its highest (D133): all but the highest.
 const KEPT_LEVELS = PC_LEVELS - 1;
@@ -128,8 +127,8 @@ function floorOf(cases: readonly CaseRead[], box: Box): number | null {
 
 /** On a PC with the chat docked, its strip never under the kit's least height (D143); null: no strip. */
 export function chatOf(height: number | null): string[] {
-  return height !== null && height < CHAT_LEAST - 0.5
-    ? [`chat strip ${px(height)} px, the kit's least is ${String(CHAT_LEAST)}`]
+  return height !== null && height < DOCK_STRIP.least - 0.5
+    ? [`chat strip ${px(height)} px, the kit's least is ${String(DOCK_STRIP.least)}`]
     : [];
 }
 
