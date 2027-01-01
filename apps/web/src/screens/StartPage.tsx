@@ -131,12 +131,12 @@ function CurrentShow(props: { show: PublicShowView | null; showId: string | null
   return (
     <>
       {showId === undefined && (
-        <div className="sk-panel">
+        <div className="sk-panel sk-panel--bare">
           <LoadState status="loading" />
         </div>
       )}
       {showId === null && (
-        <div className="sk-panel">
+        <div className="sk-panel sk-panel--bare">
           <LoadState status="empty">There is no show yet.</LoadState>
         </div>
       )}

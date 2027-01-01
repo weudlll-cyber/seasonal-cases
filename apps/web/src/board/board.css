@@ -149,10 +149,8 @@ button.board-case-body:hover {
      which made this two-line legend 9 px taller and the board's fit smaller, and with that floor taken away the kit's
      own probe reports the panel under its least (Sweep run 53176247664). */
   flex: none;
-  padding: var(--sk-space-1) var(--sk-space-2);
-  border: 1px solid var(--sk-color-border);
-  border-radius: var(--sk-radius);
-  background: var(--sk-color-card);
+  /* Flat, as the panels of the other pages (the owner's rule of 2027-01-01: no card frame outside the game screen). */
+  padding: var(--sk-space-1) 0;
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 

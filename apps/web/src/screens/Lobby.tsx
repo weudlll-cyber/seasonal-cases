@@ -43,7 +43,7 @@ export function Lobby({ current }: { current: PublicShowView | null }) {
     );
   }
   return (
-    <Panel title="All shows" level={2} className="lobby">
+    <Panel title="All shows" level={2} look="plain" className="lobby">
       {error !== null && (
         <LoadState status="failed" onRetry={reload}>
           {error}
