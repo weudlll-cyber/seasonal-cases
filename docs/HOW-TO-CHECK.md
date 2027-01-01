@@ -52,6 +52,17 @@ pnpm exec prettier --check <files>
 - A kit round or a kit tag needs only the re-pin, CI, and the checks of what that round touched, as its adoption list
   names them. No Sweep, Played match or Browsers unless the round changes what they check.
 
+## What proves a change (standing rule, SC-N121)
+
+1. A change to how a screen looks is proven with the screen bench: the screen drawn from its recording at 1280x630@1.5,
+   1279x663@1.5 and 412x915@2.625, compared with the baseline artifact (Baseline workflow, "The baseline"). Every picture
+   that differs is opened at full size. No Played match and no Sweep for that.
+2. Played match (both modes), Sweep and Browsers run once at the end of a whole rebuild, or when a change touches the show's
+   flow, the server, or what a recording contains. Never per piece, never per fix.
+3. A screen that has no recording yet gets its recording and mount first, in the same task, if the task changes that screen.
+4. After a merged visible change the Baseline workflow runs again on master, and this file names that run (now: Baseline run
+   53077708484), so the next comparison starts from today's state.
+
 ## Browser tests
 
 Always through the scripts (they pass `-c e2e/playwright.config.ts`):
@@ -99,7 +110,8 @@ pnpm review:pictures --screens all --out .local/screens/<topic> --count 30 --see
 pnpm play
 ```
 
-- Only where a change can have altered what the match shows (D184). Alone on the PC; stop the dev server first.
+- When it runs: see "What proves a change" (replaces "Only where a change can have altered what the match shows (D184)").
+  Alone on the PC; stop the dev server first.
 - It ends red whenever it lists a finding; read `~/SeasonalPlay/cases/match/compare.md` (website mode: `.../website/compare.md`) (NEW, GONE, STAYED). Its pictures
   are embedded in `index.html` (`<article><h3>…</h3><p><b>kind</b> finding</p><img src="data:image/jpeg;base64,…">`);
   a scratch regex writes them out. One window: `env SK_PLAY_PART=1/3 SK_PLAY_OUT=<folder> pnpm play`.
