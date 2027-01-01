@@ -151,6 +151,8 @@ button.board-case-body:hover {
 .artifact-table {
   /* The prize legend stands whole: the cases box above it gives up room, never the legend (D189). */
   flex: none;
+  /* The legend keeps its own slim padding: the kit's panel padding made it taller and the board's fit smaller (Baseline 53166036391). */
+  padding: var(--sk-space-1) var(--sk-space-2);
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
