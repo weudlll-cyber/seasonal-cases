@@ -7,6 +7,8 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 
 - **Kit v0.70.0 (SC-N123, branch `chore/kit-0.70.0-step-a`, draft PR):** the pins say `v0.70.0` (`package.json` x4, `ci.yml`,
   `play.yml`, `play-website.yml`); the `Baseline` draws every state at the root font of 16 px and 32 px.
+- **Step A swaps (SC-N123):** the result page's placings are the kit's `Podium` prize plaques and its list of every case is
+  the kit's `Ranking` (`screens/Result.tsx`, `result.css`; the page's two-line layout stays as CSS on the kit's classes).
 - **CLAUDE.md (SC-N122):** its played-match sentence points to "What proves a change" in `docs/HOW-TO-CHECK.md`.
 - **Bench proofs (SC-N120 to SC-N123):** on kit v0.70.0 (`watchBar` follows a header that moves, K363) every bench picture is
   proved but two pairs (BACKLOG 180, `ProofAt.leftOut`, named in the run's annotations): the start page live and the result,
