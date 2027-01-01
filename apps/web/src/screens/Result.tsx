@@ -63,7 +63,7 @@ function Reveal({ result }: { result: ShowResult }) {
 
 function AllCases({ result }: { result: ShowResult }) {
   return (
-    <Panel title="All cases" level={2}>
+    <Panel title="All cases" level={2} look="plain">
       <Ranking
         label="All cases"
         className="result-cases"
@@ -101,7 +101,7 @@ export function ResultView({ result, call }: { result: ShowResult; call: number 
       <BackToCall callId={call} className="sk-btn result-call" />
       <WinnerPlaques winners={result.winners} />
       <Proof result={result} />
-      <Panel title="Every case" level={2} className="result-reveal-panel">
+      <Panel title="Every case" level={2} look="plain" className="result-reveal-panel">
         <Reveal result={result} />
       </Panel>
       <AllCases result={result} />
