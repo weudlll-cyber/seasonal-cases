@@ -15,7 +15,9 @@ import { actorPage, beginQuickTest, direct, endEarly } from './helpers.js';
 
 const STAGE = { screen: 'stage', path: '/show' } as const;
 
-test('the bench draws the stage as the live stage is drawn', async ({ browser }, info) => {
+// BACKLOG 180: the stage as owner at 412x915@2.625 differs in some GitHub runs (the kit's `watchBar`, src/barFit.ts:46-58, does
+// not measure again when the header moves; fix in kit v0.70.0). Not built around.
+test.fixme('the bench draws the stage as the live stage is drawn', async ({ browser }, info) => {
   test.setTimeout(600_000);
   const host = await actorPage(browser, { name: 'Mia', role: 'organiser' });
   await beginQuickTest(host.page, { cases: 12, seed: 'sc-n113-bench' });
@@ -39,7 +41,9 @@ test('the bench draws the stage as the live stage is drawn', async ({ browser },
   await endEarly(host.page);
 });
 
-test('the bench draws the result page as the live result page is drawn', async ({
+// BACKLOG 180: the result at 1280x630@1.5 differs in some GitHub runs (the kit's `watchBar`, src/barFit.ts:46-58; fix in kit
+// v0.70.0). Not built around.
+test.fixme('the bench draws the result page as the live result page is drawn', async ({
   browser,
 }, info) => {
   test.setTimeout(600_000);

@@ -52,7 +52,9 @@ test('the bench draws the start page with the registration open', async ({ brows
   );
 });
 
-test('the bench draws the start page with the show live', async ({ browser }, info) => {
+// BACKLOG 180: the start page with the show live at 1280x630@1.5 does not come to rest in some GitHub runs (the kit's
+// `watchBar`, src/barFit.ts:46-58; fix in kit v0.70.0). Not built around.
+test.fixme('the bench draws the start page with the show live', async ({ browser }, info) => {
   const host = await actorPage(browser, { name: 'Mia', role: 'organiser' });
   await beginQuickTest(host.page, { cases: 12, seed: 'sc-n119-bench' });
   const viewer = await actorPage(browser, { name: 'Ana', role: 'player' });

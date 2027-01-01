@@ -5,17 +5,13 @@
 #                 server answer needed) at 1280x630@1.5, 1279x663@1.5 and 412x915@2.625, in the light and the dark scheme, at the
 #                 root font of 16 px (the kit's `capture` puts the root font back to 16 px after a screen opened: no 32 px picture).
 #                 The pictures are the artifact `baseline` (14 days), one folder per state. Started by hand on the branch chosen (docs/HOW-TO-CHECK.md, "The baseline");
-#                 it runs on no schedule, and one run at a time per branch. GitHub dispatches a workflow only once its file is on
-#                 master: until then a push that changes this file, on the branch that adds it, starts it (SC-N119); the trigger
-#                 goes when the file is on master.
+#                 it runs on no schedule and on no push (workflow_dispatch only: `gh workflow run baseline.yml --ref <branch>`), and
+#                 one run at a time per branch.
 # Depends on:     .github/actions/setup, e2e/baseline.spec.ts, e2e/recordings/
 name: Baseline
 
 on:
   workflow_dispatch:
-  push:
-    branches: [chore/sc-n119-night]
-    paths: ['.github/workflows/baseline.yml']
 
 permissions:
   contents: read
