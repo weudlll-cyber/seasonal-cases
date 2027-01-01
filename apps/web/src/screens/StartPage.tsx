@@ -14,6 +14,8 @@
  *                 for the current show. The top block is the kit's ScrollBox: on a PC with a board a
  *                 guest's column is the sign-in box and the lobby, the box whole (D165, ../shell/shell.css); the card
  *                 and the development form are not rendered there (D168).
+ *                 The page offers the current show and the lobby's list to the screen recorder (`start`,
+ *                 ../lib/gameRead.ts); the bench serves the list back.
  * Depends on:     @seasonal/kit/react, @sc/contracts, ../account/AccountEntry.js, ../lib/*,
  *                 ../board/*, ./BrandLogo.js, ./Lobby.js, ./SignIn.js
  */
@@ -32,6 +34,8 @@ import { RegistrationBoard } from '../board/RegistrationBoard.js';
 import type { DevSignInFn } from '../lib/devSignIn.js';
 import { post } from '../lib/base.js';
 import type { ShowFeed } from '../lib/feed.js';
+import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
+import { useAnswers } from '../lib/recordedApi.js';
 import type { ServerMode } from '../lib/mode.js';
 import { Link } from '../lib/router.js';
 import { useAction } from '@seasonal/kit/react';
@@ -196,9 +200,25 @@ function TopBlock(
   );
 }
 
+/** The recorder's view of the page (../lib/gameRead.ts), once the current show is known; the bench serves the lobby's list back. */
+function useRecordedStart(me: Me | null, feed: ShowFeed, showId: string | null | undefined): void {
+  const { show } = feed;
+  useRecordedScreen(
+    showId === undefined ? null : 'start',
+    { show, personal: feed.personal, showId, answers: useAnswers(['/shows']) },
+    {},
+    namesOf(
+      me?.name,
+      ...(show?.players.map((p) => p.name) ?? []),
+      ...(show?.board?.map((c) => c.holder?.name) ?? []),
+    ),
+  );
+}
+
 export function StartPage({ me, mode, feed, showId, onSignIn, onEnter }: StartPageProps) {
   const { show } = feed;
   const { onClaim, error } = useClaim(me, show);
+  useRecordedStart(me, feed, showId);
   return (
     <main className="page start-page" data-sk-game="cases">
       <header className="start-brand">

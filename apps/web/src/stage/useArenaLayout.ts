@@ -7,7 +7,7 @@
  *                 ./phonePlan.ts on a phone, D118), give the front case's width to ./front.css as
  *                 `--front-cw` on the stage (on a PC also its column's place, `--front-bottom`, and the
  *                 owner tag's box, `--tag-bottom`, `--tag-end`, `--tag-width`, D131), set the chat strip as much lower as the plan needs (D143, ./chatRoom.ts), and plan
- *                 again when the kit's box changes (`useDrawingBox`: width, height, fit scale) or `extra` plate
+ *                 again when a web font finishes loading (the front parts' text sizes change) or the kit's box changes (`useDrawingBox`: width, height, fit scale) or `extra` plate
  *                 levels are asked for (./useStandingPlates.ts). On a phone the planned rows are the box's least
  *                 height; `ref` goes on the arena's scroll area. The plan needs no measuring of
  *                 the cases themselves: a case's box follows from its size. A PC plan has two sets of spots, idle and
@@ -16,7 +16,7 @@
  *                 both for the plates. Returns the spots in px, the arena's height, the size to set as `--token`, and on
  *                 a phone the rows' shelves; null where the box cannot be measured (a test's DOM has no size), so the
  *                 cases then stand in the middle.
- * Depends on:     react, react-dom, @seasonal/kit/react, ./chatRoom.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
+ * Depends on:     react, react-dom, ./useFontsLoaded.js, @seasonal/kit/react, ./chatRoom.js, ./rowsShape.js (type), ./phonePlan.js, ./plates.js,
  *                 ./arenaReading.js, ./frontBox.js, ./caseBox.js, ./spots.js (types), ./ownerTag.js, ./stageMarks.js
  */
 import { useDockView, useDrawingBox } from '@seasonal/kit/react';
@@ -33,6 +33,7 @@ import { boxOf, CASE_RATIO, widestPlate, type Box } from './caseBox.js';
 import { planWithChat } from './chatRoom.js';
 import type { RowsPlan } from './rowsPlan.js';
 import { giveChat, placeFront, placeTag } from './stageMarks.js';
+import { useFontsLoaded } from './useFontsLoaded.js';
 import type { StageShape } from './rowsShape.js';
 import type { TagBox } from './ownerTag.js';
 
@@ -235,6 +236,7 @@ export function useArenaLayout(
   plans: BothPlans | null;
 } {
   const phone = useDockView() === 'phone';
+  const fonts = useFontsLoaded();
   const { scroller, ref, box, setRows } = useArenaBox(phone);
   const [plans, setPlans] = useState<BothPlans | null>(null);
   const seen = useRef('');
@@ -261,7 +263,7 @@ export function useArenaLayout(
     setPlans(made);
     // A phone's box is never lower than its rows; the kit scales the least with the fit again.
     setRows(phone ? Math.ceil(made.idle.height / box.fit) : 0);
-  }, [box, count, phone, extra, scroller, setRows]);
+  }, [box, count, phone, extra, fonts, scroller, setRows]);
   const layout = plans === null ? null : held ? plans.held : plans.idle;
   return { scroller, ref, layout, plans };
 }

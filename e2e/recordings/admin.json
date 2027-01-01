@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "screen": "admin",
+  "props": {
+    "dev": true,
+    "answers": {
+      "/shows": [
+        {
+          "id": "show-cb5ddbfb",
+          "name": "",
+          "season": "winter",
+          "state": "registration",
+          "registrationOpen": true,
+          "caseCount": 12,
+          "winnerCount": 3,
+          "createdAt": "2027-01-01T02:06:17.615Z"
+        },
+        {
+          "id": "show-69d5b73b",
+          "name": "",
+          "season": "winter",
+          "state": "live",
+          "registrationOpen": false,
+          "caseCount": 12,
+          "winnerCount": 3,
+          "createdAt": "2027-01-01T02:06:06.013Z"
+        },
+        {
+          "id": "show-89cf06b0",
+          "name": "",
+          "season": "winter",
+          "state": "registration",
+          "registrationOpen": true,
+          "caseCount": 12,
+          "winnerCount": 3,
+          "createdAt": "2027-01-01T02:05:56.496Z"
+        }
+      ],
+      "/settings": {
+        "defaultCases": 24,
+        "defaultWinners": 3,
+        "prizeArtifacts": [
+          {
+            "name": "Halving Stone",
+            "season": "all"
+          },
+          {
+            "name": "Season Key",
+            "season": "autumn"
+          },
+          {
+            "name": "Winter Crystal",
+            "season": "winter"
+          },
+          {
+            "name": "Spring Seed",
+            "season": "spring"
+          },
+          {
+            "name": "Summer Flame",
+            "season": "summer"
+          },
+          {
+            "name": "Ancient Leaf",
+            "season": "autumn"
+          }
+        ],
+        "relicName": "Relic #{n}",
+        "blankName": "Fallen Leaf",
+        "presentation": {
+          "travelMs": 800,
+          "openMs": 1600,
+          "confetti": true,
+          "volume": 60,
+          "autoSeconds": 3
+        }
+      }
+    }
+  },
+  "state": {
+    "shell": {
+      "route": "admin",
+      "me": {
+        "id": "edd49378-20a",
+        "name": "Mia",
+        "role": "organiser",
+        "rank": 0
+      },
+      "mode": {
+        "mode": "local",
+        "dev": true,
+        "chatOrigin": "http://localhost:5380"
+      }
+    }
+  }
+}

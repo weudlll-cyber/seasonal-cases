@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "screen": "reset",
+  "props": {},
+  "state": {
+    "shell": {
+      "route": "reset",
+      "me": null,
+      "mode": {
+        "mode": "local",
+        "dev": true,
+        "chatOrigin": "http://localhost:5380"
+      }
+    }
+  }
+}

@@ -9,12 +9,17 @@
  *                 inline and the shared call; the stage's sound is off and a direction goes nowhere. `result` is the
  *                 result page: the result without its secret and its assignment (no screen shows them; a recording holds
  *                 what a screen shows). What a recording holds is checked by the contracts' schemas, so a recording of
- *                 another shape shows one line saying why and never a half-drawn page.
- * Depends on:     react, @seasonal/kit/testing (types), @sc/contracts, ./Result.js, ../stage/Stage.js
+ *                 another shape shows one line saying why and never a half-drawn page. `start` is the start page (the
+ *                 registration board and the lobby, or the card of a live show), `admin`, `matches`, `account`, `privacy`,
+ *                 `chronicle`, `reset` and `confirm` are the other pages as their route draws them: the page itself, its reads
+ *                 answered from the recording (../lib/recordedApi.ts), so the bench draws the live screen's own code.
+ * Depends on:     react, @seasonal/kit/testing (types), @sc/contracts, ../account/*, ../lib/devSignIn.js, ../stage/Stage.js,
+ *                 ./benchFrame.js, ./Admin.js, ./Chronicle.js, ./PrivacyPage.js, ./Result.js, ./StartPage.js
  */
 import type { Recording, ScreenMount } from '@seasonal/kit/testing';
 import {
   MeSchema,
+  PersonalViewSchema,
   PublicShowViewSchema,
   ShowResultSchema,
   type Applause,
@@ -23,8 +28,18 @@ import {
 } from '@sc/contracts';
 import type { ReactElement } from 'react';
 
+import { AccountPage } from '../account/AccountPage.js';
+import { ConfirmPage } from '../account/ConfirmPage.js';
+import { Matches } from '../account/Matches.js';
+import { ResetPage } from '../account/ResetPage.js';
+import { devSignInOf } from '../lib/devSignIn.js';
 import { Stage } from '../stage/Stage.js';
+import { Admin } from './Admin.js';
+import { frameOf } from './benchFrame.js';
+import { Chronicle } from './Chronicle.js';
+import { PrivacyPage } from './PrivacyPage.js';
 import { ResultView } from './Result.js';
+import { StartPage } from './StartPage.js';
 
 const NOTHING = (): void => undefined;
 const SEALED = ShowResultSchema.omit({ secret: true, assignment: true });
@@ -81,4 +96,62 @@ function result(recording: Recording): ReactElement {
   );
 }
 
-export const BENCH_MOUNTS: Readonly<Record<string, ScreenMount<ReactElement>>> = { stage, result };
+/** The start page: the current show as the feed holds it, the viewer and the mode of the frame; the lobby's list is served. */
+function start(recording: Recording): ReactElement {
+  const { props } = recording;
+  const { me, mode } = frameOf(recording);
+  const personal = props['personal'];
+  const show = props['show'];
+  const showId = props['showId'];
+  const feed = {
+    show: show === null || show === undefined ? null : viewOf(show),
+    organiser: null,
+    personal:
+      personal === null || personal === undefined ? null : PersonalViewSchema.parse(personal),
+    applause: null,
+    direct: () => Promise.resolve({ ok: true as const }),
+  };
+  return (
+    <StartPage
+      me={me}
+      mode={mode}
+      feed={feed}
+      showId={typeof showId === 'string' ? showId : null}
+      onSignIn={devSignInOf(NOTHING)}
+      onEnter={NOTHING}
+    />
+  );
+}
+
+const done = (): Promise<void> => Promise.resolve();
+
+/** The pages that read the server: the page as the frame's viewer sees it, each read answered from the recording. */
+const admin = (r: Recording): ReactElement => (
+  <Admin me={frameOf(r).me} onShowChanged={done} dev={r.props['dev'] === true} />
+);
+const matches = (r: Recording): ReactElement => <Matches me={frameOf(r).me} />;
+const account = (r: Recording): ReactElement => (
+  <AccountPage me={frameOf(r).me} website={r.props['website'] === true} onGone={done} />
+);
+const privacy = (r: Recording): ReactElement => (
+  <PrivacyPage
+    website={r.props['website'] === true}
+    contact={typeof r.props['contact'] === 'string' ? r.props['contact'] : ''}
+  />
+);
+const chronicle = (): ReactElement => <Chronicle />;
+const reset = (): ReactElement => <ResetPage />;
+const confirm = (): ReactElement => <ConfirmPage />;
+
+export const BENCH_MOUNTS: Readonly<Record<string, ScreenMount<ReactElement>>> = {
+  start,
+  stage,
+  result,
+  admin,
+  matches,
+  account,
+  privacy,
+  chronicle,
+  reset,
+  confirm,
+};

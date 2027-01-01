@@ -1,0 +1,543 @@
+{
+  "version": 1,
+  "screen": "stage",
+  "props": {
+    "show": {
+      "id": "show-2f7c7274",
+      "name": "",
+      "state": "live",
+      "registrationOpen": false,
+      "createdAt": "2027-01-01T02:06:26.718Z",
+      "caseCount": 12,
+      "winnerCount": 3,
+      "prizeSlots": [
+        {
+          "slot": 1,
+          "label": ""
+        },
+        {
+          "slot": 2,
+          "label": ""
+        },
+        {
+          "slot": 3,
+          "label": ""
+        }
+      ],
+      "artifactTable": [
+        {
+          "id": "prize-1",
+          "name": "Halving Stone",
+          "season": "all",
+          "prizeSlot": 1
+        },
+        {
+          "id": "prize-2",
+          "name": "Season Key",
+          "season": "autumn",
+          "prizeSlot": 2
+        },
+        {
+          "id": "prize-3",
+          "name": "Winter Crystal",
+          "season": "winter",
+          "prizeSlot": 3
+        },
+        {
+          "id": "blank",
+          "name": "Fallen Leaf",
+          "season": "winter",
+          "prizeSlot": null
+        }
+      ],
+      "cases": [
+        {
+          "number": 1,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 2,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 3,
+          "ownerId": "bot-3",
+          "ownerName": "bot-3",
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": 3,
+          "opened": true,
+          "artifact": {
+            "id": "blank-2",
+            "name": "Fallen Leaf",
+            "season": "winter",
+            "prizeSlot": null
+          }
+        },
+        {
+          "number": 4,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 5,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 6,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 7,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 8,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 9,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 10,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 11,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 12,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        }
+      ],
+      "players": [
+        {
+          "name": "bot-1",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-10",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-11",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-12",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-2",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-3",
+          "figure": null,
+          "caseNumber": 3
+        },
+        {
+          "name": "bot-4",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-5",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-6",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-7",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-8",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-9",
+          "figure": null,
+          "caseNumber": null
+        }
+      ],
+      "board": null,
+      "commitment": "e9a726a8eb89",
+      "sealedAt": "2027-01-01T02:06:26.720Z",
+      "live": {
+        "begun": true,
+        "selected": 3,
+        "step": "owner"
+      },
+      "season": "winter",
+      "allPrizesFound": false,
+      "presentation": {
+        "travelMs": 800,
+        "openMs": 1600,
+        "confetti": true,
+        "volume": 60,
+        "autoSeconds": 3
+      },
+      "result": null
+    },
+    "seen": {
+      "id": "show-2f7c7274",
+      "name": "",
+      "state": "live",
+      "registrationOpen": false,
+      "createdAt": "2027-01-01T02:06:26.718Z",
+      "caseCount": 12,
+      "winnerCount": 3,
+      "prizeSlots": [
+        {
+          "slot": 1,
+          "label": ""
+        },
+        {
+          "slot": 2,
+          "label": ""
+        },
+        {
+          "slot": 3,
+          "label": ""
+        }
+      ],
+      "artifactTable": [
+        {
+          "id": "prize-1",
+          "name": "Halving Stone",
+          "season": "all",
+          "prizeSlot": 1
+        },
+        {
+          "id": "prize-2",
+          "name": "Season Key",
+          "season": "autumn",
+          "prizeSlot": 2
+        },
+        {
+          "id": "prize-3",
+          "name": "Winter Crystal",
+          "season": "winter",
+          "prizeSlot": 3
+        },
+        {
+          "id": "blank",
+          "name": "Fallen Leaf",
+          "season": "winter",
+          "prizeSlot": null
+        }
+      ],
+      "cases": [
+        {
+          "number": 1,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 2,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 3,
+          "ownerId": "bot-3",
+          "ownerName": "bot-3",
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": 3,
+          "opened": true,
+          "artifact": {
+            "id": "blank-2",
+            "name": "Fallen Leaf",
+            "season": "winter",
+            "prizeSlot": null
+          }
+        },
+        {
+          "number": 4,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 5,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 6,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 7,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 8,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 9,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 10,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 11,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        },
+        {
+          "number": 12,
+          "ownerId": null,
+          "ownerName": null,
+          "ownerFigure": null,
+          "ownerSteps": [],
+          "ownerRank": null,
+          "opened": false,
+          "artifact": null
+        }
+      ],
+      "players": [
+        {
+          "name": "bot-1",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-10",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-11",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-12",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-2",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-3",
+          "figure": null,
+          "caseNumber": 3
+        },
+        {
+          "name": "bot-4",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-5",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-6",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-7",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-8",
+          "figure": null,
+          "caseNumber": null
+        },
+        {
+          "name": "bot-9",
+          "figure": null,
+          "caseNumber": null
+        }
+      ],
+      "board": null,
+      "commitment": "e9a726a8eb89",
+      "sealedAt": "2027-01-01T02:06:26.720Z",
+      "live": {
+        "begun": true,
+        "selected": 3,
+        "step": "owner"
+      },
+      "season": "winter",
+      "allPrizesFound": false,
+      "presentation": {
+        "travelMs": 800,
+        "openMs": 1600,
+        "confetti": true,
+        "volume": 60,
+        "autoSeconds": 3
+      },
+      "result": null
+    },
+    "me": {
+      "id": "d17522ac-f65",
+      "name": "Ana",
+      "role": "player",
+      "rank": 1
+    },
+    "applause": null,
+    "barInline": true,
+    "call": 7
+  },
+  "state": {
+    "shell": {
+      "route": "stage",
+      "me": {
+        "id": "d17522ac-f65",
+        "name": "Ana",
+        "role": "player",
+        "rank": 1
+      },
+      "mode": {
+        "mode": "local",
+        "dev": true,
+        "chatOrigin": "http://localhost:5380"
+      }
+    }
+  }
+}

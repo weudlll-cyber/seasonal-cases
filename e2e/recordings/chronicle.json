@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "screen": "chronicle",
+  "props": {
+    "answers": {
+      "/chronicle": [
+        {
+          "id": "show-65cddd8d",
+          "name": "",
+          "endedAt": "2027-01-01T02:06:45.814Z",
+          "caseCount": 12,
+          "winners": [
+            {
+              "slot": 1,
+              "label": "",
+              "artifact": {
+                "id": "prize-1",
+                "name": "Halving Stone",
+                "season": "all",
+                "prizeSlot": 1
+              },
+              "caseNumber": 7,
+              "ownerName": "bot-7",
+              "ownerFigure": null
+            },
+            {
+              "slot": 2,
+              "label": "",
+              "artifact": {
+                "id": "prize-2",
+                "name": "Season Key",
+                "season": "autumn",
+                "prizeSlot": 2
+              },
+              "caseNumber": 3,
+              "ownerName": "bot-3",
+              "ownerFigure": null
+            },
+            {
+              "slot": 3,
+              "label": "",
+              "artifact": {
+                "id": "prize-3",
+                "name": "Winter Crystal",
+                "season": "winter",
+                "prizeSlot": 3
+              },
+              "caseNumber": 11,
+              "ownerName": "bot-11",
+              "ownerFigure": null
+            }
+          ],
+          "commitment": "26ec851cd001",
+          "verified": true
+        }
+      ]
+    }
+  },
+  "state": {
+    "shell": {
+      "route": "chronicle",
+      "me": null,
+      "mode": {
+        "mode": "local",
+        "dev": true,
+        "chatOrigin": "http://localhost:5380"
+      }
+    }
+  }
+}

@@ -7,16 +7,23 @@
  *                 hard-codes `/api` or `/socket.io` at the root (GAME-INTEGRATION §1). The base
  *                 comes from Vite's `base` (apps/web/vite.config.ts, SC_MODE). `api` is the
  *                 kit's client under `<base>api`; a refusal is its `ApiError`, whose sentence
- *                 the kit's `useAction` and `sentenceOf` read.
- * Depends on:     @seasonal/kit, vite (import.meta.env.BASE_URL)
+ *                 the kit's `useAction` and `sentenceOf` read. Its `fetch` is the page's own, which remembers what a
+ *                 screen read for the screen recorder and, in the bench, answers from a recording (./recordedApi.ts).
+ * Depends on:     @seasonal/kit, ./recordedApi.js, vite (import.meta.env.BASE_URL)
  */
 import { createApiClient } from '@seasonal/kit';
+
+import { recordedFetch } from './recordedApi.js';
 
 // Always ends with "/".
 export const BASE = import.meta.env.BASE_URL;
 
 // The base is named: a page's own folder is not the client's on a nested route.
-export const api = createApiClient({ basePath: BASE, prefix: 'api' });
+export const api = createApiClient({
+  basePath: BASE,
+  prefix: 'api',
+  fetch: recordedFetch(`${BASE}api`),
+});
 
 /**
  * What the few calls that take long by design wait for: the kit's client ends every call after 10 s (`NO_ANSWER`).

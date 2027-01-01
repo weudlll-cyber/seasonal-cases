@@ -112,14 +112,39 @@ pnpm play
   test route (`e2e/websiteServer.ts`, `apps/server/src/demoRoutes.ts`). The nightly run is `play-website.yml`, a workflow of
   its own, on a schedule of its own. Both nightly matches fail for a run without a result (no `compare.md` or no
   `summary.md`; kit K317): a green run has its report, a run page says which of the three it was.
-- The match also records the screens the kit's bench can draw (K319): the stage as a viewer sees it and the result page,
-  for every window at each change of phase, as `recordings/<screen>@<window>-<hash>.json` next to the pictures (made-up names
-  become "Player 1", "Player 2"). The page offers them as `window.__game` (`apps/web/src/lib/gameRead.ts`), the registration
-  is `e2e/screenRecorder.ts`, the bench page `/dev/bench` (`apps/web/src/screens/BenchPage.tsx`, development build only)
-  draws a recording in the live frame. The proof that it draws what the live page draws, byte for byte at 1280x630@1.5 and
-  390x844: `pnpm e2e --project=screens e2e/bench.spec.ts --reporter=line` (about 6 minutes, alone on the PC). Today the
-  phone and the result page are byte for byte, the idle and owner stage at 1280x630@1.5 are not (BACKLOG 179): the spec
-  reports each state that differs, the pictures are in its test-results folder.
+- The match also records the screens the kit's bench can draw (K319): the start page, the stage as a viewer sees it, the
+  result page, the admin page, my matches, my account, the privacy page, the chronicle and the two mail-link pages (the names
+  in `SCREEN_NAMES`, `e2e/screenRecorder.ts`), for every window at each change of phase where the match shows them, as
+  `recordings/<screen>@<window>-<hash>.json` next to the pictures (made-up names become "Player 1", "Player 2"). The page
+  offers them as `window.__game` (`apps/web/src/lib/gameRead.ts`); a screen that reads the server hands what it read to the
+  recorder as `answers` (by path, `apps/web/src/lib/recordedApi.ts`), so the recording holds everything the screen drew. The
+  bench page `/dev/bench` (`apps/web/src/screens/BenchPage.tsx`, development build only) draws a recording in the live frame
+  with the live screen's own code, and answers its reads from `answers`: it asks the server nothing and sends nothing.
+- **The screen bench's proof** (live screen and bench picture byte for byte at 1280x630@1.5 and 412x915@2.625) runs in the
+  GitHub workflow `Bench` (`.github/workflows/bench.yml`, `gh workflow run bench.yml --ref <branch>`; it runs on no push), never on this PC. Three proofs are
+  `test.fixme` until the kit's `watchBar` fix (BACKLOG 180): the start page with the show live, the stage, the result. Two jobs, so that a restart repeats only its part: `stage` (`e2e/bench.spec.ts`: the stage idle and
+  owner, the result) and `pages` (`e2e/benchPages.spec.ts`: the start page with the registration open and with the show live,
+  admin, matches, account, chronicle, privacy, reset, confirm). The artifacts `bench-stage` and `bench-pages` (14 days) hold,
+  per state, `<state>/live`, `<state>/bench` (the pictures) and `<state>/recording.json`. The shared code is
+  `e2e/benchProof.ts`. What the proof finds today (Bench run 53077402023, the same in runs 53073378405 to 53076588852): admin,
+  matches, account, chronicle, privacy, reset, confirm, the start page with the registration open and the stage idle are byte
+  for byte at both windows; the start page with the show live at 1280x630 does not come to rest on GitHub (the kit reports it
+  not comparable; `unrest-*.json` in the artifact holds the boxes that move, only the kit's start card re-fitting); the stage as
+  owner at 412x915 differs by 18 pixels (level 11 at most, the stage card's top corners) in some runs and the result page at
+  1280x630 by 857 pixels (the commitment text, a sub-pixel shift) in some runs; a mount after the web fonts did not change this
+  (run 53076588852) and was taken back. Not reproducible on this PC. One state on this PC, to check a fix: `pnpm e2e --project=screens e2e/benchPages.spec.ts -g "chronicle"`.
+- **The baseline** (every screen's pictures from recordings, for the step-A adoptions): the GitHub workflow `Baseline`
+  (`.github/workflows/baseline.yml`, started like `Bench`), never on this PC. It draws each recording in `e2e/recordings/`
+  (`<state>.json`: screens as the recorder wrote them, made-up names, no secret; taken from the artifacts of a `Bench` run,
+  `<state>/recording.json`) on the bench at 1280x630@1.5, 1279x663@1.5 and 412x915@2.625, light and dark, root font 16 px
+  (`e2e/baseline.spec.ts`), and keeps them as the artifact `baseline` (14 days), one folder per state. The kit's `capture` sets
+  the root font back to 16 px after a screen opened (`settle`, `src/testing/capture.ts`), so there is no 32 px picture from it
+  (the first run drew them byte for byte as the 16 px ones); a kit finding, nothing is built around it. The run of record is
+  Baseline run 53077708484 (branch `chore/sc-n119-night`, artifact `baseline`): twelve states, 70 pictures; the start page
+  with the show live has no picture at 1280x630 and 1279x663 (the kit reports them not comparable: it does not come to rest on
+  GitHub), the other eleven states have all six. A sample of every screen in every window (light) was opened, none broken.
+  To change
+  what is drawn, replace the recording of that state from a newer `Bench` artifact in the same commit as the change.
 - Each mode writes into a subfolder of the game's folder (`SeasonalPlay\cases\match`, `SeasonalPlay\cases\website`;
   `runFolder` in `e2e/play.spec.ts`, built on the kit's `playOutFolder` and given to `playMatch` as `out`): the kit empties the
   folder it is given at the start of a run (`playFolder`, `src/testing/play.ts`, when it carries the marker
@@ -190,6 +215,28 @@ pnpm exec sk-preview --slug cases --app http://127.0.0.1:5486 --secret-header X-
 - `SC_PROXY_SECRET` is the secret of `.local/probe/preview-server.mjs` (never printed or committed). The preview:
   http://127.0.0.1:4420/preview/ (members "Preview Host", "Preview Player", "Preview Tester"; the bar switches them).
   Throw the database away only when the task allows: `docker exec sc-dev-postgres-1 dropdb -U sc sc_preview`.
+
+## Time limits and restarts
+
+Nothing heavy runs on this PC. A run of more than 5 minutes goes to a GitHub workflow (CI, Sweep, Browsers, the played
+matches, the quality stock, the bench proof and the baseline); locally only the tests of what changed and one screen in
+one window to check a fix. Never two heavy commands at once.
+
+Every time limit hit and every run started again after a stop, 2026-12-25 to 2027-01-01 (GitHub: the failed and
+cancelled runs and their logs; this PC: the session log, counted once per tool result, in UTC days, including limit text
+read from GitHub's logs). "Normal" is the median of the green runs (GitHub, 2026-12-18 on) or of the measured starts (this PC).
+
+| What ran                                                       | Limit                        | Normal                          | Times in 7 days                                      | Cause and state                                                                                                                                                                                                                                                                                                     |
+| -------------------------------------------------------------- | ---------------------------- | ------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browsers, journey 7 on `chromium-mobile` ("Begin" click)       | test 90 s                    | 6.5 s                           | 16 of the 24 failed Browsers runs, 25 to 30 Dec      | The click found `.stage` and `.opening-facts` over "Begin" and retried to the limit (run 52663603306). All on kit v0.68.0 or older. The Browsers run on the pin v0.69.0 (52851071678) is green. Not reproduced on v0.69.0, so no cause to fix yet; the next Browsers run (SC-N119 piece 5) says whether it is gone. |
+| Browsers, journey 3 on `firefox-mobile`                        | test 90 s                    | 13.8 s                          | 3 (27 Dec, branch `chore/sc-n102`)                   | A hang, not slowness (90 s is six times normal). Not seen since 27 Dec.                                                                                                                                                                                                                                             |
+| Browsers, journey 6 on `webkit`                                | test 240 s                   | 13.7 s                          | 1 (27 Dec)                                           | As above.                                                                                                                                                                                                                                                                                                           |
+| CI e2e and Browsers `screens`, `startFits.spec.ts` at 1920x950 | `expect.poll` 10 s           | 10.3 s for the test             | 2 (27 Dec, kit v0.68.0)                              | The page's fit mark still read `fit` when the poll ended (a page that did not come to rest). Not seen in the last 12 green CI runs.                                                                                                                                                                                 |
+| CI `verify` (vitest)                                           | vitest's close wait 10 s     | none (only after a failing run) | 6 (5 on `proto/simple-fit`, 1 on `chore/kit-0.69.0`) | "close timed out after 10000ms" is printed after a run with a failing test; it is not the cause of the failure (30 Dec: two assertion failures in `useApi.test.tsx`, fixed in the branch). No limit to change.                                                                                                      |
+| The e2e server's start on this PC (`e2e/playwright.config.ts`) | health check 60 s            | 20 s warm, 46 to 73 s cold      | 23 (log count; 4 in the night of 1 Jan)              | The server's module graph is compiled by `tsx` at every start and the PC's file cache was cold. Limit set to 120 s (`SERVER_START_MS`), two to three times the cold time. GitHub's runners did not hit it.                                                                                                          |
+| A command of a session on this PC past its tool limit          | 2 or 10 minutes (the tool's) | 5 to 30 minutes                 | 72 (moved to the background)                         | Heavy runs on the PC (browser tests, picture sets, installs). They go to GitHub workflows now (the rule above); a long run is split so that a restart repeats only its part: Sweep (3 parts), the played matches (4 parts), Browsers (2 jobs), and from SC-N119 the bench proof per screen.                         |
+| Workflow jobs past `timeout-minutes`                           | 10 to 60 min per job         | 0.4 to 12 min                   | 0                                                    | No job reached its limit. The 12 failed Sweep runs carry no time-limit message in their logs (their causes are not part of this count); the 4 failed Played match runs of 30 Dec failed on refused recordings (`props.show.result`), fixed since.                                                                   |
+| Runs cancelled                                                 | concurrency (ci.yml:43)      | 7.5 min (CI)                    | 6 (CI 5, Browsers 1)                                 | A new commit of the same pull request cancels the run before it (ci.yml:43 to 45); the run of the newer head is the one that counts. The Browsers run's group does not cancel (browsers.yml:27 to 29), so that one was stopped from outside.                                                                        |
 
 ## Comparing
 

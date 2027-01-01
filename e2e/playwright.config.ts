@@ -17,7 +17,7 @@
  *                 (the capture test of the kit's `sk-compare`, K140), `review`, `ownerScreens` (named screens at
  *                 the owner's three windows, D160), and the measuring specs `stageOverlap`, `ownerView`,
  *                 `noScroll`, `startFits`, `phonePlaques`, `lobbyRoom`, `stageFill`, `glide`,
- *                 `flightFrames` and `headerSteps`, and `bench` (the screen bench against the live screens, K319). A new spec of this kind is added to that regex and named here.
+ *                 `flightFrames` and `headerSteps`, and `bench`, `benchPages` (the screen bench against the live screens, K319) and `baseline` (every screen's pictures from the checked-in recordings). A new spec of this kind is added to that regex and named here.
  *                 The project `play` is the played match (`play.spec.ts`, `pnpm play`, K171):
  *                 sk-play's windows and report, locally after a change that alters a screen and nightly on
  *                 GitHub (.github/workflows/play.yml); `play-website` is the same match in website mode
@@ -46,13 +46,18 @@ const asked = projectsAsked(process.argv);
 // starts only the website-mode servers; every other run keeps both stacks.
 const websiteMatchOnly = asked.length > 0 && asked.every((name) => name === 'play-website');
 
+// The time a server is given to answer its health check. Normal: the server's module graph loads in about 20 s with a
+// warm file cache and in 46 to 73 s on the owner's PC with a cold one (measured 2027-01-01, SC-N119 piece 0; GitHub's
+// runners take a few seconds), so the limit is two to three times the loaded PC's time. The clients' 120 s is the same.
+const SERVER_START_MS = 120_000;
+
 const gameServers = [
   {
     command: 'node --import=tsx e2e/server.ts',
     cwd: '..',
     url: `http://127.0.0.1:${String(P.server)}/healthz`,
     reuseExistingServer: false,
-    timeout: 60_000,
+    timeout: SERVER_START_MS,
   },
   {
     command: 'pnpm --filter @sc/web dev',
@@ -70,7 +75,7 @@ const websiteServers = [
     cwd: '..',
     url: `http://127.0.0.1:${String(P.websiteServer)}/games/cases/healthz`,
     reuseExistingServer: false,
-    timeout: 60_000,
+    timeout: SERVER_START_MS,
   },
   {
     command: 'pnpm --filter @sc/web dev',
@@ -150,7 +155,7 @@ export default defineConfig({
     {
       name: 'screens',
       testMatch:
-        /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startFits|phonePlaques|lobbyRoom|stageFill|ownerScreens|glide|flightFrames|bench)\.spec\.ts/,
+        /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startFits|phonePlaques|lobbyRoom|stageFill|ownerScreens|glide|flightFrames|bench|benchPages|baseline)\.spec\.ts/,
       // `screens.spec.ts`'s sweep walks ten screens at many sizes and takes about half an hour: the hour its spec
       // means. Without it the report said "Test timeout of 90000ms exceeded" (the file's 90 s
       // default) after the findings, although the spec sets one hour for the test itself.

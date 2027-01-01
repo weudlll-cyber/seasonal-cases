@@ -6,7 +6,8 @@
  *                 artifact, owner with their player figure, D128, case) and its proof
  *                 (commitment, verified), with the way to its full result. Everything comes from the server's chronicle, which holds only ended
  *                 shows, so nothing here was ever hidden. A failed read shows its sentence and a "Try again", not
- *                 "No show has ended yet" (the kit's `useLoad` and `LoadState`, D210).
+ *                 "No show has ended yet" (the kit's `useLoad` and `LoadState`, D210). The page offers what it read to
+ *                 the screen recorder (`chronicle`, ../lib/gameRead.ts), and the bench serves it back.
  * Depends on:     @sc/contracts (types), @sc/ui, @seasonal/kit/react, ../lib/* (PlayerFigure among them),
  *                 ../stage/ArtifactEmblem.js
  */
@@ -15,7 +16,9 @@ import { formatTime, shortCommitment } from '@sc/ui';
 import { LoadState, useLoad } from '@seasonal/kit/react';
 
 import { api } from '../lib/base.js';
+import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
 import { PlayerFigure } from '../lib/PlayerFigure.js';
+import { useAnswers } from '../lib/recordedApi.js';
 import { Link } from '../lib/router.js';
 import { ArtifactEmblem } from '../stage/ArtifactEmblem.js';
 
@@ -52,6 +55,14 @@ function Entry({ entry }: { entry: ChronicleEntry }) {
 
 export function Chronicle() {
   const load = useLoad(() => api<ChronicleEntry[]>('/chronicle'));
+  const entries = load.kind === 'ready' ? load.value : [];
+  // Recorded once the list is read: a page still loading, or one that failed, is not a screen to draw again.
+  useRecordedScreen(
+    load.kind === 'ready' ? 'chronicle' : null,
+    { answers: useAnswers(['/chronicle']) },
+    {},
+    namesOf(...entries.flatMap((e) => e.winners.map((w) => w.ownerName))),
+  );
   return (
     <main className="page chronicle">
       <h1>Chronicle</h1>

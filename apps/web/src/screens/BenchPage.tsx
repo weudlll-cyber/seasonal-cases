@@ -8,46 +8,48 @@
  *                 picture of it is a picture of the live screen. A recording that cannot be drawn shows one line saying
  *                 why, never a blank page. A development build only (../App.tsx): a production bundle has neither the
  *                 page nor its path.
- * Depends on:     react, @seasonal/kit/testing (types), @sc/contracts, ../lib/devSignIn.js, ../lib/mode.js (types),
- *                 ../shell/Shell.js, ./benchScreens.js
+ *                 A screen that reads the server is answered from the recording's `answers` (../lib/recordedApi.ts): the bench
+ *                 asks nothing.
+ * Depends on:     react, @seasonal/kit/testing (types), ../lib/devSignIn.js, ../lib/recordedApi.js, ../lib/router.js (types),
+ *                 ../shell/Shell.js, ./benchFrame.js, ./benchScreens.js
  */
 import type { Recording } from '@seasonal/kit/testing';
-import { MeSchema, type Me } from '@sc/contracts';
 import type { ReactElement } from 'react';
 
 import { devSignInOf } from '../lib/devSignIn.js';
-import type { ServerMode } from '../lib/mode.js';
+import { serve } from '../lib/recordedApi.js';
+import type { Route } from '../lib/router.js';
 import { Shell } from '../shell/Shell.js';
+import { frameOf } from './benchFrame.js';
 import { BENCH_MOUNTS } from './benchScreens.js';
 
 // The frame has what the live page's has: the dock frames the website's shared call only where a page listens for it, and the
 // header offers the development sign-in (nothing is signed in from here).
 const NOTHING = (): void => undefined;
-const ROUTES = { stage: 'stage', result: 'results' } as const;
-
-/** The frame a recording was taken in: the viewer and the mode, with the privacy contact left out (no screen here shows it). */
-function frameOf(recording: Recording): { me: Me | null; mode: ServerMode } {
-  const shell = recording.state['shell'] as
-    { me?: unknown; mode?: Partial<ServerMode> } | undefined;
-  const mode = shell?.mode;
-  return {
-    me: shell?.me === null || shell?.me === undefined ? null : MeSchema.parse(shell.me),
-    mode: {
-      mode: mode?.mode === 'website' ? 'website' : 'local',
-      dev: mode?.dev === true,
-      chatOrigin: mode?.chatOrigin ?? null,
-      privacyContact: '',
-    },
-  };
-}
+// The route each screen's frame carries (`data-screen`): the screen's own name where the route has the same.
+const ROUTES: Readonly<Record<string, Route['name']>> = {
+  start: 'start',
+  stage: 'stage',
+  result: 'results',
+  admin: 'admin',
+  matches: 'matches',
+  account: 'account',
+  privacy: 'privacy',
+  chronicle: 'chronicle',
+  reset: 'reset',
+  confirm: 'confirm',
+};
 
 function drawn(): ReactElement {
   try {
     const recording = Reflect.get(globalThis, '__skBenchRecording') as Recording | undefined;
     if (recording === undefined) throw new Error('no recording was handed to the page');
     const mount = BENCH_MOUNTS[recording.screen];
-    const route = ROUTES[recording.screen as keyof typeof ROUTES];
     if (mount === undefined) throw new Error(`no bench screen named "${recording.screen}"`);
+    const route = ROUTES[recording.screen];
+    if (route === undefined) throw new Error(`no route for the bench screen "${recording.screen}"`);
+    // A screen that reads the server is answered from the recording (what the screen read, by path), nothing is asked.
+    serve((recording.props['answers'] ?? {}) as Record<string, unknown>);
     const { me, mode } = frameOf(recording);
     return (
       <Shell

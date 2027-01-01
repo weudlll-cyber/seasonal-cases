@@ -15,6 +15,7 @@ import type { ConfirmRequest, ConfirmResult } from '@sc/contracts';
 import { useState } from 'react';
 
 import { post } from '../lib/base.js';
+import { useRecordedScreen } from '../lib/gameRead.js';
 import { linkToken, spendToken } from '../lib/linkToken.js';
 import { Link } from '../lib/router.js';
 import { ActionButton } from '@seasonal/kit/react';
@@ -22,6 +23,8 @@ import { ActionButton } from '@seasonal/kit/react';
 export function ConfirmPage() {
   const [token] = useState(linkToken);
   const [made, setMade] = useState<string | null>(null);
+  // The page as its mail link opens it (the token is not recorded: a secret); the bench draws this form's first state.
+  useRecordedScreen(token === '' && made === null ? 'confirm' : null, {}, {}, []);
   const body: ConfirmRequest = { token };
   if (made !== null) {
     return (
