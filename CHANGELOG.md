@@ -5,6 +5,12 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 
 ## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D210; SC-N98 and SC-N99 merged in SC-N100)
 
+- **Step B preview (SC-N123, branch `proto/step-b`, draft PR #73, never merged without the owner):** the kit is pinned to
+  the commit `da94d66` of its branch `proto/step-b`; every page but the show stage is a normal scrolling page
+  (`DockedScreen otherPage`, `Shell.tsx`); the start page is one column; the result page shows the first three under the
+  headline, then the proof, the reveal and the full list; the fit, grid and box code only those pages used, and the specs
+  that tested it (`startFits`, `lobbyRoom`), are deleted; `startScrolls.spec.ts` proves the last line reachable; the
+  `Baseline` also draws each scrolling page scrolled to its end (`<state>-end`).
 - **Kit v0.70.0 (SC-N123, branch `chore/kit-0.70.0-step-a`, draft PR):** the pins say `v0.70.0` (`package.json` x4, `ci.yml`,
   `play.yml`, `play-website.yml`); the `Baseline` draws every state at the root font of 16 px and 32 px.
 - **Step A swaps (SC-N123):** the result page's placings are the kit's `Podium` prize plaques and its list of every case is

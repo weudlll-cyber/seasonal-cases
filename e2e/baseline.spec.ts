@@ -6,7 +6,7 @@
  *                 names, no secret, checked by the kit's `parseRecording`). The bench draws it (`/dev/bench`, the recording
  *                 handed to the page before it loads, nothing asked of the server) and the kit's `capture` takes it at the
  *                 owner's three windows (1280x630@1.5, 1279x663@1.5, 412x915@2.625), in the light and the dark scheme, at the root
- *                 font of 16 px and of 32 px (`rootFontPx`, kit K362). The pictures are kept in the test's output
+ *                 font of 16 px and of 32 px (`rootFontPx`, kit K362). A scrolling page has a second picture of each, scrolled to its end (`<state>-end`). The pictures are kept in the test's output
  *                 folder, `<state>/font-16` and `<state>/font-32`. A test restarts alone: a state is one test. The run is the workflow `Baseline` (.github/workflows/baseline.yml), never this PC. A recording that
  *                 cannot be drawn shows one line saying why (the page's `data-sk-bench-error`), which fails the test.
  * Depends on:     node:fs, node:path, @playwright/test, @seasonal/kit/testing
@@ -44,15 +44,18 @@ for (const file of readdirSync(FOLDER).filter((f) => f.endsWith('.json'))) {
     await page.addInitScript((text: string) => {
       Reflect.set(globalThis, '__skBenchRecording', JSON.parse(text));
     }, json);
-    const screens = [
-      {
-        name: state,
-        open: async (p: Page) => {
-          await p.goto('/dev/bench');
-          await expect(p.locator('[data-sk-bench-error]')).toHaveCount(0);
-        },
-      },
-    ];
+    const open = async (p: Page) => {
+      await p.goto('/dev/bench');
+      await expect(p.locator('[data-sk-bench-error]')).toHaveCount(0);
+    };
+    // A scrolling page is also taken scrolled to its end (`<state>-end`), so that its last line is seen to be reachable
+    // above the chat strip; the show stage does not scroll.
+    const screens = state.startsWith('stage')
+      ? [{ name: state, open }]
+      : [
+          { name: state, open },
+          { name: `${state}-end`, open, scrollTo: 'main > :last-child' },
+        ];
     for (const rootFontPx of ROOT_FONTS) {
       const taken = await capture(page, screens, {
         sizes: WINDOWS,
@@ -60,7 +63,7 @@ for (const file of readdirSync(FOLDER).filter((f) => f.endsWith('.json'))) {
         rootFontPx,
         out: info.outputPath(state, `font-${String(rootFontPx)}`),
       });
-      expect(taken).toHaveLength(WINDOWS.length * 2);
+      expect(taken).toHaveLength(WINDOWS.length * 2 * screens.length);
     }
     await context.close();
   });

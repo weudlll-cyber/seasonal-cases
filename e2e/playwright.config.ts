@@ -16,7 +16,7 @@
  *                 `openingFrames` (the opening's frames into .local/screens/opening-frames/), `compare`
  *                 (the capture test of the kit's `sk-compare`, K140), `review`, `ownerScreens` (named screens at
  *                 the owner's three windows, D160), and the measuring specs `stageOverlap`, `ownerView`,
- *                 `noScroll`, `startFits`, `phonePlaques`, `lobbyRoom`, `stageFill`, `glide`,
+ *                 `noScroll`, `startScrolls`, `phonePlaques`, `stageFill`, `glide`,
  *                 `flightFrames` and `headerSteps`, and `bench`, `benchPages` (the screen bench against the live screens, K319) and `baseline` (every screen's pictures from the checked-in recordings). A new spec of this kind is added to that regex and named here.
  *                 The project `play` is the played match (`play.spec.ts`, `pnpm play`, K171):
  *                 sk-play's windows and report, locally after a change that alters a screen and nightly on
@@ -155,7 +155,7 @@ export default defineConfig({
     {
       name: 'screens',
       testMatch:
-        /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startFits|phonePlaques|lobbyRoom|stageFill|ownerScreens|glide|flightFrames|bench|benchPages|baseline)\.spec\.ts/,
+        /(screens|openingFrames|headerSteps|compare|review|stageOverlap|ownerView|noScroll|startScrolls|phonePlaques|stageFill|ownerScreens|glide|flightFrames|bench|benchPages|baseline)\.spec\.ts/,
       // `screens.spec.ts`'s sweep walks ten screens at many sizes and takes about half an hour: the hour its spec
       // means. Without it the report said "Test timeout of 90000ms exceeded" (the file's 90 s
       // default) after the findings, although the spec sets one hour for the test itself.

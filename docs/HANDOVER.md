@@ -38,5 +38,5 @@ lists "What holds today").
   on one line with an ellipsis; the screen reader hears the artifact at "Open" (D52), before it has risen.
 - The browser-test frame samplers (e2e1-04 of the audit) run only by hand and no workflow runs them: one shared
   `frameLoop` cannot be proven by CI; proposal: leave them as they are.
-- From the adoption (BACKLOG): 170 (registration page: the lobby panel starts below the fold at 1280x630@1.5; decided again once the kit fixes 168 and 169). On master the lobbyRoom spec's older two-row check fails 5 of 5 at 1920x950 (not a flake, not caused by the branch).
+- From the adoption (BACKLOG): 170 (registration page: the lobby panel starts below the fold at 1280x630@1.5; decided again once the kit fixes 168 and 169).
 - Needs the owner's hand: the Renovate app for the repository; the GitHub settings (BACKLOG 59).
