@@ -14,7 +14,7 @@
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./ArtifactTable.js,
  *                 ../lib/PlayerFigure.js, ../lib/PlayerName.js, ../stage/ownerRule.js
  */
-import { ActionMessage, Ranking, StepBadges, useFitScale } from '@seasonal/kit/react';
+import { ActionMessage, Ranking, StepBadges, useFitScale, useLeastRows } from '@seasonal/kit/react';
 import {
   ownerText,
   type BoardCase,
@@ -157,6 +157,9 @@ function owners(show: PublicShowView, me: Me | null): Entry[] {
 
 export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardProps) {
   const fitRef = useFitScale<HTMLElement>(`${show.id}:${String(show.caseCount)}`, true);
+  // The kit's rule for a list (D211): the first three lines of cases stay whole, the rest scrolls in the ranking's box.
+  // The floor is read on the whole screen, so the head and the legend around the box count in the least height.
+  const floor = useLeastRows(3);
   const standings = new Map(personal?.standings.map((s) => [s.number, s.standing]) ?? []);
   const entries: Entry[] = show.board ?? owners(show, me);
   // A claim row is a kit ranking row with no place: its number is its own mark (C1).
@@ -173,7 +176,10 @@ export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardP
     <section
       className="board-screen"
       data-sk-game="cases"
-      ref={fitRef}
+      ref={(el) => {
+        fitRef.current = el;
+        return floor(el);
+      }}
       aria-label="Registration board"
     >
       <header className="board-head" data-sk-fit-fixed>
@@ -185,7 +191,7 @@ export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardP
       </header>
       {/* Not a fixed part of the fit: the cases scroll in the ranking's own box, which takes what the head and the
           table leave, and what it holds beyond its box is no overflow of the screen. The first three cases stay whole
-          (D211, the kit's least rows). */}
+          (D211). */}
       <Ranking
         label="Cases"
         className="board-cases"
