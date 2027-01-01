@@ -10,8 +10,9 @@
  *                 holding the direction) and "Fill with bots" exist in a development build only
  *                 (D34, D63): their parts are loaded on demand under Vite's DEV flag, so a
  *                 production bundle has neither their words nor their paths. A failed read of the
- *                 defaults or of the list of shows shows its sentence (`useApi`, D210).
- * Depends on:     react, @sc/contracts, @sc/ui, ../lib/base.js, ../lib/router.js,
+ *                 defaults or of the list of shows shows its sentence (`useApi`, D210). The page offers what it read to the
+ *                 screen recorder (`admin`, ../lib/gameRead.ts) and the bench serves it back.
+ * Depends on:     react, @sc/contracts, @sc/ui, ../lib/base.js, ../lib/router.js, ../lib/gameRead.js, ../lib/recordedApi.js,
  *                 @seasonal/kit/react, ../lib/useApi.js, ../shell/DevBoundary.js, ./AccountsAdmin.js,
  *                 ./QuickTestParts.js (lazy, development only), ./SetupForm.js
  */
@@ -21,6 +22,8 @@ import { lazy, Suspense, useMemo } from 'react';
 
 import { post } from '../lib/base.js';
 import { useAction, ActionMessage, LoadState } from '@seasonal/kit/react';
+import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
+import { answersOf } from '../lib/recordedApi.js';
 import { useApi } from '../lib/useApi.js';
 import { DevBoundary } from '../shell/DevBoundary.js';
 import { AdminAccounts } from './AccountsAdmin.js';
@@ -96,6 +99,9 @@ function ShowList({ shows, busy, act, dev }: ShowListProps) {
   );
 }
 
+// What the admin page reads, by path: the list of shows, the settings, and for an admin the accounts (./AccountsAdmin.tsx).
+const ADMIN_READS = ['/shows', '/settings', '/me/2fa', '/admin/accounts'];
+
 type Defaults = { cases: number; winners: number } | null;
 
 /**
@@ -116,6 +122,16 @@ function useDefaults(me: Me | null): {
   );
   if (!may) return { defaults: null, error: null, reload };
   return error === null ? { defaults, error, reload } : { defaults: null, error, reload };
+}
+
+/** The recorder's view of the page (../lib/gameRead.ts), once both lists are read; the bench serves the reads back. */
+function useRecordedAdmin(me: Me | null, dev: boolean, read: boolean): void {
+  useRecordedScreen(
+    read && me !== null && canDirect(me.role) ? 'admin' : null,
+    { dev, answers: answersOf(ADMIN_READS) },
+    {},
+    namesOf(me?.name),
+  );
 }
 
 export interface AdminProps {
@@ -151,6 +167,7 @@ export function Admin({ me, onShowChanged, dev }: AdminProps) {
   const { data: listed, error: listError, reload: refresh } = useApi<ShowSummary[]>('/shows');
   const { defaults, error: defaultsError, reload: reloadDefaults } = useDefaults(me);
   const action = useAction();
+  useRecordedAdmin(me, dev, defaults !== undefined && listed !== null);
   const act: Act = (call, then) => {
     void action.run(async () => {
       await call();

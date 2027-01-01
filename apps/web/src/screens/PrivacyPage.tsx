@@ -10,9 +10,10 @@
  *                 belongs to the website, which deletes and exports it; the page says so. The
  *                 contact comes from the server's config (`SC_PRIVACY_CONTACT`); until the
  *                 operator sets one, the page names "the operator of this site".
- * Depends on:     ../lib/router.js, ../account/account.css
+ * Depends on:     ../lib/router.js, ../lib/gameRead.js (the screen recorder), ../account/account.css
  */
 import '../account/account.css';
+import { useRecordedScreen } from '../lib/gameRead.js';
 import { Link } from '../lib/router.js';
 
 const FALLBACK_CONTACT = 'the operator of this site';
@@ -83,6 +84,7 @@ function Website() {
 
 export function PrivacyPage({ website, contact }: PrivacyPageProps) {
   const who = contact.trim() === '' ? FALLBACK_CONTACT : contact.trim();
+  useRecordedScreen('privacy', { website, contact }, {}, []);
   return (
     <main className="page">
       <section className="sk-panel privacy-page" aria-label="Privacy">

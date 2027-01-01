@@ -12,6 +12,7 @@ import { PASSWORD_LIMIT, type ResetRequest } from '@sc/contracts';
 import { useState } from 'react';
 
 import { post } from '../lib/base.js';
+import { useRecordedScreen } from '../lib/gameRead.js';
 import { linkToken, spendToken } from '../lib/linkToken.js';
 import { Link } from '../lib/router.js';
 import { useAction, ActionMessage } from '@seasonal/kit/react';
@@ -22,6 +23,8 @@ export function ResetPage() {
   const [password, setPassword] = useState('');
   const [done, setDone] = useState(false);
   const action = useAction();
+  // The form as its mail link opens it, without a token in the address (a token is a secret, never recorded).
+  useRecordedScreen(token === '' && !done ? 'reset' : null, {}, {}, []);
   const body: ResetRequest = { token, password };
   if (done) {
     return (

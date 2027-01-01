@@ -1,0 +1,62 @@
+# @file   .github/workflows/bench.yml
+# @brief  The screen bench's proof, on demand: every screen drawn from its recording is the live screen's picture, byte for byte.
+#
+# Responsibility: two jobs, so that a restart repeats only the part that stopped: `stage` (the stage at idle and at owner, and the
+#                 result page: e2e/bench.spec.ts) and `pages` (the start page with the registration open and with the show live,
+#                 the admin page, my matches, my account, the chronicle, the privacy page and the two mail-link pages:
+#                 e2e/benchPages.spec.ts). Each screen is compared at 1280x630@1.5 and 412x915@2.625. Each job keeps its
+#                 test-results folder as an artifact (`bench-stage`, `bench-pages`, 14 days): the pictures of both sides
+#                 (`<state>/live`, `<state>/bench`) and the recording of each state (`<state>/recording.json`, made-up names only,
+#                 no secret). Started by hand on the branch chosen (docs/HOW-TO-CHECK.md, "The screen bench"); it runs on no push
+#                 and no schedule, and one run at a time per branch.
+# Depends on:     .github/actions/setup, e2e/bench.spec.ts, e2e/benchPages.spec.ts
+name: Bench
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Playwright browser (Chromium)
+        run: pnpm exec playwright install --with-deps chromium
+      - name: The stage and the result page, live and on the bench
+        run: pnpm e2e --project=screens e2e/bench.spec.ts --reporter=line
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-stage
+          path: test-results
+          retention-days: 14
+
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Playwright browser (Chromium)
+        run: pnpm exec playwright install --with-deps chromium
+      - name: The other pages, live and on the bench
+        run: pnpm e2e --project=screens e2e/benchPages.spec.ts --reporter=line
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-pages
+          path: test-results
+          retention-days: 14

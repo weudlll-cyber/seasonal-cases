@@ -17,6 +17,7 @@ import { PASSWORD_LIMIT, type DeleteAccountRequest, type Me } from '@sc/contract
 import { useState } from 'react';
 
 import { api, LONG_CALL_MS, post } from '../lib/base.js';
+import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
 import { roleText } from '../lib/roleText.js';
 import { Link } from '../lib/router.js';
 import { ActionButton, useAction, ActionMessage } from '@seasonal/kit/react';
@@ -162,6 +163,7 @@ function DownloadData() {
 }
 
 export function AccountPage({ me, website, onGone }: AccountPageProps) {
+  useRecordedScreen(me === null ? null : 'account', { website }, {}, namesOf(me?.name));
   if (me === null) return <main className="page sk-panel">Sign in to see your account.</main>;
   return (
     <main className="page">

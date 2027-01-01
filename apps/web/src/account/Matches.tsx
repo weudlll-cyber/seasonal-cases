@@ -13,6 +13,8 @@ import { formatTime } from '@sc/ui';
 import { LoadState, useLoad } from '@seasonal/kit/react';
 
 import { api } from '../lib/base.js';
+import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
+import { answersOf } from '../lib/recordedApi.js';
 import { Link } from '../lib/router.js';
 
 function prizeText(match: Match): string {
@@ -44,6 +46,13 @@ function MatchRows({ matches }: { readonly matches: readonly Match[] }) {
 
 function MyMatches({ me }: { readonly me: Me }) {
   const load = useLoad(() => api<Match[]>('/me/matches'), me.id);
+  // Recorded once the rows are read (../lib/gameRead.ts); the bench serves them back.
+  useRecordedScreen(
+    load.kind === 'ready' ? 'matches' : null,
+    { answers: answersOf(['/me/matches']) },
+    {},
+    namesOf(me.name),
+  );
   return (
     <main className="page">
       <section className="sk-panel" aria-label="My matches">
