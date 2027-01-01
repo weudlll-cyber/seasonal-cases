@@ -30,7 +30,6 @@ function Entry({ entry }: { entry: ChronicleEntry }) {
       level={2}
       aria-label={`Show of ${title}`}
       className="chronicle-entry"
-      scroll={false}
       foot={
         <p className="chronicle-proof">
           {entry.caseCount} cases · commitment {shortCommitment(entry.commitment)} ·{' '}

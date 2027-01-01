@@ -67,7 +67,6 @@ function AllCases({ result }: { result: ShowResult }) {
       <Ranking
         label="All cases"
         className="result-cases"
-        scroll={false}
         rows={result.cases.map((c) => ({ key: String(c.number), place: null, c }))}
         placeText={({ c }) => <span className="result-number show-font">{c.number}</span>}
         renderRow={({ c }) => (
