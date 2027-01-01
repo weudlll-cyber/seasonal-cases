@@ -149,16 +149,16 @@ button.board-case-body:hover {
 }
 
 .artifact-table {
-  /* The prize legend stands whole: the cases box above it gives up room, never the legend (D189). */
+  /* The prize legend stands whole: the cases box above it gives up room, never the legend (D189). It is Cases' own,
+     not the kit's Panel: a Panel keeps its body at least three lines of text (the kit's css/panel.css `.sk-panel-body`),
+     which made this two-line legend 9 px taller and the board's fit smaller, and with that floor taken away the kit's
+     own probe reports the panel under its least (Sweep run 53176247664). */
   flex: none;
-  /* The legend keeps its own slim padding: the kit's panel padding made it taller and the board's fit smaller (Baseline 53166036391). */
   padding: var(--sk-space-1) var(--sk-space-2);
+  border: 1px solid var(--sk-color-border);
+  border-radius: var(--sk-radius);
+  background: var(--sk-color-card);
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
-}
-
-.artifact-table .sk-panel-body {
-  /* The legend is no list that scrolls: the kit's floor of three text lines made it taller than its own two (Baseline 53166997547). */
-  min-height: 0;
 }
 
 .artifact-table ul {
@@ -181,7 +181,7 @@ button.board-case-body:hover {
 }
 
 .artifact-commitment {
-  margin: 0;
+  margin: 4px 0 0;
   color: var(--sk-color-text-muted);
 }
 
