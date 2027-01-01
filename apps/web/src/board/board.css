@@ -2,9 +2,8 @@
  * @file   apps/web/src/board/board.css
  * @brief  The registration board and the artifact table.
  *
- * Responsibility: a stage screen (CONCEPT §7): it scales down evenly with `--fit`, takes the
- *                 box the docked screen leaves it (DECISIONS D7), and its cases sit in a
- *                 named scroll area that takes what does not fit. Colours only from the kit's
+ * Responsibility: a part of the normal scrolling start page (the kit's `otherPage`): the cases are a grid of
+ *                 cards in the page's flow, nothing held or scaled. Colours only from the kit's
  *                 tokens; the standing hints are told by text and colour together.
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/fit.css (the cases floors), ../shell/shell.css
  */
@@ -40,14 +39,10 @@
 }
 
 /* The cases are the kit's Ranking with no place cell: its list is this board's grid of cards, its row only the card's
-   holder (the kit's divider, padding and least height give way). The box takes what the head and the table leave. */
-.board-cases {
-  flex: 1;
-}
-
+   holder (the kit's divider, padding and least height give way). */
 .board-cases .sk-rank-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(9.5rem, calc(var(--fit, 1) * 11rem)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   gap: var(--sk-space-1);
   padding: 2px;
 }
@@ -183,10 +178,4 @@ button.board-case-body:hover {
 .artifact-commitment {
   margin: 4px 0 0;
   color: var(--sk-color-text-muted);
-}
-
-/* A phone: the lobby is a normal page that scrolls (CONCEPT §7), the board in its flow. */
-:root[data-sk-view='phone'] .board-cases {
-  flex: none;
-  overflow: visible;
 }

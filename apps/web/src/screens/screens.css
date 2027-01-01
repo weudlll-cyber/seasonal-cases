@@ -23,13 +23,7 @@
   flex: 1 1 auto;
 }
 
-/* On a desktop the app header already names the game and the card has the emblem: the logo and the title
-   are read out and not drawn, so the page keeps the room for the card and the board (D137, the screen fits). */
-:root[data-sk-view='desktop'] .start-brand {
-  display: contents;
-}
-
-:root[data-sk-view='desktop'] .start-brand .start-logo {
+.start-logo {
   display: none;
 }
 
@@ -49,15 +43,7 @@
   height: auto;
 }
 
-/* The card keeps its content's height where what stands around it scrolls (the page on a phone, CONCEPT §7; a
-   guest's column, ../shell/shell.css), so it is never squeezed until it cuts its own icon and facts. */
-:root[data-sk-view='phone'] .start-page .start-top > .sk-start-card,
-.start-page .start-top.has-forms > .sk-start-card {
-  flex-shrink: 0;
-}
-
-/* The top block (sign-in forms, the card) takes part in the page's own layout; a PC with a board makes it a
-   column (../shell/shell.css). */
+/* The top block (sign-in forms, the card) takes part in the page's own column. */
 .start-top {
   display: contents;
 }

@@ -35,15 +35,15 @@ describe('the client renders, the server decides', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('fills the result frame: headline, placings, proof, reveal and the full list', () => {
+  it('fills the result page: headline, the first three, proof, reveal and the full list', () => {
     render(<ResultView result={resultOf(true)} call={null} />);
     const frame = screen.getByTestId('result');
     expect(within(frame).getByRole('heading', { level: 1 }).textContent).toBe('The winners');
-    const places = frame.querySelector('.sk-result-places');
-    expect(places?.textContent).toContain('Prize 1 · GoldHalving StoneAnacase 4');
+    const places = frame.querySelector('.winner-plaques');
+    expect(places?.textContent).toContain('Halving StonePrize 1 · GoldAnacase 4');
     // An empty label is not repeated: "Prize 2" once.
-    expect(places?.textContent).toContain('Prize 2Season Keybot-9case 9');
-    expect(frame.querySelector('.sk-result-proof')?.textContent).toMatch(
+    expect(places?.textContent).toContain('Season KeyPrize 2bot-9case 9');
+    expect(frame.querySelector('.result-seal')?.textContent).toMatch(
       /^sealed at .+ · commitment 0123456789ab · verified$/,
     );
     const reveal = screen.getByRole('list', { name: 'Every case' });
