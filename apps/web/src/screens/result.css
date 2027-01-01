@@ -1,6 +1,6 @@
 /**
  * @file   apps/web/src/screens/result.css
- * @brief  The result page's parts inside the kit's result frame: placings, proof, reveal, list.
+ * @brief  The result page's parts inside the kit's result frame: proof, reveal, list (the placings are ./winnerPlaques.css).
  *
  * Responsibility: the frame's layout is the kit's (`@seasonal/kit/frames.css`); these rules fill
  *                 its slots. Colours only from the kit's tokens; text never under the cases'
@@ -63,57 +63,6 @@
 .result-reveal li.is-prize {
   background: var(--sk-color-surface);
   box-shadow: 0 0 0 2px var(--sk-color-autumn);
-}
-
-.result-slot,
-.result-owner {
-  font-weight: var(--sk-font-weight-strong);
-}
-
-/* The kit's plaques (`Podium` prizes) stand in one column, the plaques of the frame's placings slot. */
-.result-winners .sk-prizes {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
-}
-
-/* A placing is the same two lines for every prize and every name (D148): the slot and the artifact on the first,
-   the owner and the case on the second. The artifact's name wraps at its spaces inside its own column, and the case
-   keeps its place beside the owner, so no row gets a third line or a broken word. The kit's name cells give way to
-   the page's own slot and owner. */
-.result-winners .sk-prizes > li {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'slot emblem emblem'
-    'owner owner case';
-  place-items: center start;
-  gap: 4px var(--sk-space-2);
-  padding: var(--sk-space-1) var(--sk-space-2);
-  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
-  text-align: start;
-}
-
-.result-winners .sk-podium-name {
-  display: contents;
-}
-
-.result-winners .sk-podium-figure {
-  grid-area: emblem;
-  min-width: 0;
-  place-items: center start;
-}
-
-.result-winners .result-slot {
-  grid-area: slot;
-}
-
-.result-winners .result-owner {
-  grid-area: owner;
-  overflow-wrap: anywhere;
-}
-
-.result-winners .sk-prize-state {
-  grid-area: case;
-  font-size: inherit;
 }
 
 .result-cases .sk-rank-list {

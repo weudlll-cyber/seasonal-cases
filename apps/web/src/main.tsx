@@ -50,6 +50,7 @@ import './screens/screens.css';
 import './screens/detailPages.css';
 import './screens/imagePicker.css';
 import './screens/result.css';
+import './screens/winnerPlaques.css';
 import './lib/playerFigure.css';
 import './lib/playerName.css';
 
