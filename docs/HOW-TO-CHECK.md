@@ -126,14 +126,24 @@ pnpm play
   owner, the result) and `pages` (`e2e/benchPages.spec.ts`: the start page with the registration open and with the show live,
   admin, matches, account, chronicle, privacy, reset, confirm). The artifacts `bench-stage` and `bench-pages` (14 days) hold,
   per state, `<state>/live`, `<state>/bench` (the pictures) and `<state>/recording.json`. The shared code is
-  `e2e/benchProof.ts`. One state on this PC, to check a fix: `pnpm e2e --project=screens e2e/benchPages.spec.ts -g "chronicle"`.
+  `e2e/benchProof.ts`. What the proof finds today (Bench run 53077402023, the same in runs 53073378405 to 53076588852): admin,
+  matches, account, chronicle, privacy, reset, confirm, the start page with the registration open and the stage idle are byte
+  for byte at both windows; the start page with the show live at 1280x630 does not come to rest on GitHub (the kit reports it
+  not comparable; `unrest-*.json` in the artifact holds the boxes that move, only the kit's start card re-fitting); the stage as
+  owner at 412x915 differs by 18 pixels (level 11 at most, the stage card's top corners) in some runs and the result page at
+  1280x630 by 857 pixels (the commitment text, a sub-pixel shift) in some runs; a mount after the web fonts did not change this
+  (run 53076588852) and was taken back. Not reproducible on this PC. One state on this PC, to check a fix: `pnpm e2e --project=screens e2e/benchPages.spec.ts -g "chronicle"`.
 - **The baseline** (every screen's pictures from recordings, for the step-A adoptions): the GitHub workflow `Baseline`
   (`.github/workflows/baseline.yml`, started like `Bench`), never on this PC. It draws each recording in `e2e/recordings/`
   (`<state>.json`: screens as the recorder wrote them, made-up names, no secret; taken from the artifacts of a `Bench` run,
   `<state>/recording.json`) on the bench at 1280x630@1.5, 1279x663@1.5 and 412x915@2.625, light and dark, root font 16 px
   (`e2e/baseline.spec.ts`), and keeps them as the artifact `baseline` (14 days), one folder per state. The kit's `capture` sets
   the root font back to 16 px after a screen opened (`settle`, `src/testing/capture.ts`), so there is no 32 px picture from it
-  (the first run drew them byte for byte as the 16 px ones); a kit finding, nothing is built around it. To change
+  (the first run drew them byte for byte as the 16 px ones); a kit finding, nothing is built around it. The run of record is
+  Baseline run 53077708484 (branch `chore/sc-n119-night`, artifact `baseline`): twelve states, 70 pictures; the start page
+  with the show live has no picture at 1280x630 and 1279x663 (the kit reports them not comparable: it does not come to rest on
+  GitHub), the other eleven states have all six. A sample of every screen in every window (light) was opened, none broken.
+  To change
   what is drawn, replace the recording of that state from a newer `Bench` artifact in the same commit as the change.
 - Each mode writes into a subfolder of the game's folder (`SeasonalPlay\cases\match`, `SeasonalPlay\cases\website`;
   `runFolder` in `e2e/play.spec.ts`, built on the kit's `playOutFolder` and given to `playMatch` as `out`): the kit empties the
