@@ -12,6 +12,8 @@
 .winner-plaques .sk-prizes {
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
+  /* What the container query at the foot asks about. */
+  container-type: inline-size;
 }
 
 .winner-plaques .sk-prizes > li {
@@ -43,6 +45,7 @@
 
 .winner-plaques .winner-slot {
   grid-area: slot;
+  white-space: nowrap;
 }
 
 .winner-plaques .winner-owner {
@@ -53,4 +56,17 @@
 .winner-plaques .sk-prize-state {
   grid-area: case;
   font-size: inherit;
+  white-space: nowrap;
+}
+
+/* Where the plaque is too narrow for its three columns (a large root font on a phone: 17 rem is the width the slot, the
+   artifact's words and the case need side by side), the artifact takes a line of its own, so no word is broken. */
+@container (max-width: 17rem) {
+  .winner-plaques .sk-prizes > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'slot case'
+      'emblem emblem'
+      'owner owner';
+  }
 }
