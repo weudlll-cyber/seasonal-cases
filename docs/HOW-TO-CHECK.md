@@ -133,9 +133,9 @@ pnpm play
   bench page `/dev/bench` (`apps/web/src/screens/BenchPage.tsx`, development build only) draws a recording in the live frame
   with the live screen's own code, and answers its reads from `answers`: it asks the server nothing and sends nothing.
 - **The screen bench's proof** (live screen and bench picture byte for byte at 1280x630@1.5 and 412x915@2.625) runs in the
-  GitHub workflow `Bench` (`.github/workflows/bench.yml`, `gh workflow run bench.yml --ref <branch>`; it runs on no push), never on this PC. Two pairs are left out
-  (`ProofAt.leftOut`, in the run's annotations; BACKLOG 180): start page live at 1280x630@1.5 and result at 1280x630@1.5;
-  every other picture is proved (Bench run 53162965600 on kit v0.70.0). Two jobs, so that a restart repeats only its part: `stage` (`e2e/bench.spec.ts`: the stage idle and
+  GitHub workflow `Bench` (`.github/workflows/bench.yml`, `gh workflow run bench.yml --ref <branch>`; it runs on no push), never on this PC. Three pairs are left out
+  (`ProofAt.leftOut`, in the run's annotations; BACKLOG 180): start page live at 1280x630@1.5, result at 1280x630@1.5 and
+  result at 412x915@2.625; every other picture is proved (Bench run 53162965600 on kit v0.70.0, the result at 412 as of Bench runs 53168770352 and 53169079056). Two jobs, so that a restart repeats only its part: `stage` (`e2e/bench.spec.ts`: the stage idle and
   owner, the result) and `pages` (`e2e/benchPages.spec.ts`: the start page with the registration open and with the show live,
   admin, matches, account, chronicle, privacy, reset, confirm). The artifacts `bench-stage` and `bench-pages` (14 days) hold,
   per state, `<state>/live`, `<state>/bench` (the pictures) and `<state>/recording.json`. The shared code is

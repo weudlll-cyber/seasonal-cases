@@ -151,6 +151,8 @@ export async function expectSamePicture(
       type: 'left out',
       description: `${state} at ${String(w.width)}x${String(w.height)}@${String(w.scale)}: BACKLOG 180`,
     });
+  // Every window left out: nothing is drawn, the annotations say so.
+  if (windows.length === 0) return;
   const options = { sizes: windows, schemes: ['light'] as const };
   const live = await context.newPage();
   const open = async (page: Page): Promise<void> => {

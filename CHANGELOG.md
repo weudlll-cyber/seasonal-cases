@@ -19,8 +19,8 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
   `Panel` and its roster a `Ranking` whose place cell is the case number (`placeText`, shown from the case's Owner step).
 - **CLAUDE.md (SC-N122):** its played-match sentence points to "What proves a change" in `docs/HOW-TO-CHECK.md`.
 - **Bench proofs (SC-N120 to SC-N123):** on kit v0.70.0 (`watchBar` follows a header that moves, K363) every bench picture is
-  proved but two pairs (BACKLOG 180, `ProofAt.leftOut`, named in the run's annotations): the start page live and the result,
-  both at 1280x630@1.5; the stage as owner and the result at 412x915@2.625 are proved again. The temporary push
+  proved but three pairs (BACKLOG 180, `ProofAt.leftOut`, named in the run's annotations): the start page live at 1280x630@1.5 and the result at both windows (the hash's anti-aliasing);
+  the stage as owner at 412x915@2.625 is proved again. The temporary push
   triggers of `Bench` and `Baseline` are removed (`workflow_dispatch` only).
 - **Step A prepared (SC-N119, branch `chore/sc-n119-night`, draft PR):** the screen bench draws every screen (start page,
   stage, result, admin, my matches, my account, privacy, chronicle, the two mail-link pages) from a recording that holds the
