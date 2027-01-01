@@ -156,6 +156,11 @@ button.board-case-body:hover {
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
+.artifact-table .sk-panel-body {
+  /* The legend is no list that scrolls: the kit's floor of three text lines made it taller than its own two (Baseline 53166997547). */
+  min-height: 0;
+}
+
 .artifact-table ul {
   display: flex;
   flex-wrap: wrap;
