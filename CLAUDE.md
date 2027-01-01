@@ -39,7 +39,7 @@ around it (D179). The kit reviews its releases in Cases: working branch **`maste
 - Fix a fault at once; if the last change caused it, rework that change. Look at history before repairing a spot.
 - After a change: the unit tests of the touched files and the changed part on one screen in one window. Once at the
   end: the touched screens at the owner's three windows (1280x630@1.5, 1279x663@1.5, 390x844), every picture looked at.
-  No second runs. A played match only where a change can alter what it shows (D184).
+  No second runs. What proves a change (screen bench, when the played match, Sweep and Browsers run) is in docs/HOW-TO-CHECK.md "What proves a change".
 - Commands are in [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md). Whatever had to be searched goes in it, same commit.
 - Servers run hidden. Read `/healthz` for the build badge before measuring. Tests remove their own data and never touch
   the development database. Screenshots stay under `.local/screens/<topic>/`, never in git.
