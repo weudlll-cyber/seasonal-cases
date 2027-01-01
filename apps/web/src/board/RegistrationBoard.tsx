@@ -191,11 +191,11 @@ export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardP
       </header>
       {/* Not a fixed part of the fit: the cases scroll in the ranking's own box, which takes what the head and the
           table leave, and what it holds beyond its box is no overflow of the screen. The first three cases stay whole
-          (D211). */}
+          (D211): the floor is the screen's (`useLeastRows`, above), so the ranking's own floor is none. */}
       <Ranking
         label="Cases"
         className="board-cases"
-        leastRows={3}
+        leastRows={0}
         rows={rows}
         renderRow={(r) => (
           <CaseBody
