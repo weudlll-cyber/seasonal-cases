@@ -6,16 +6,28 @@
  * Responsibility: `recordedFetch` is the `fetch` of the client in ./base.ts. On a live production page it is the browser's
  *                 `fetch`. On a development page it also keeps each answer to a GET (the path under the API prefix and
  *                 its JSON) before the client sees it, so that a screen which reads the server (the chronicle, the lists
- *                 of the admin page) can hand what it read to `useRecordedScreen` (`answersOf`). In the bench (`serve`,
+ *                 of the admin page) can hand what it read to `useRecordedScreen` (`useAnswers`). In the bench (`serve`,
  *                 called by ../screens/BenchPage.tsx before the screen is drawn) no request leaves the page: a GET is
  *                 answered from the recording, a path the recording does not hold is a 404 and anything but a GET is
  *                 refused with a sentence, so the bench sends nothing and changes nothing. No storage, no timer.
- * Depends on:     nothing (the browser's fetch; ./base.ts gives the prefix)
+ * Depends on:     react (the hook `useAnswers`), the browser's fetch (./base.ts gives the prefix)
  */
+import { useSyncExternalStore } from 'react';
+
 type Answers = Readonly<Record<string, unknown>>;
 
 const seen = new Map<string, unknown>();
+const listeners = new Set<() => void>();
+let version = 0;
 let served: Answers | null = null;
+
+const subscribe = (listener: () => void): (() => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+const versionNow = (): number => version;
 
 /** The bench serves `answers` from now on, nothing else. */
 export function serve(answers: Answers): void {
@@ -46,7 +58,11 @@ async function kept(response: Response, path: string): Promise<Response> {
     .clone()
     .json()
     .catch(() => undefined);
-  if (body !== undefined) seen.set(path, body);
+  if (body !== undefined) {
+    seen.set(path, body);
+    version += 1;
+    for (const listener of listeners) listener();
+  }
   return response;
 }
 
@@ -61,7 +77,15 @@ export function recordedFetch(prefix: string): typeof fetch {
   };
 }
 
-/** What the page read on `paths` (the ones it has read), for the recording of the screen that read them. */
-export function answersOf(paths: readonly string[]): Answers {
-  return Object.fromEntries(paths.filter((p) => seen.has(p)).map((p) => [p, seen.get(p)]));
+/**
+ * What the page has read on `paths`, for the recording of the screen that read them. The screen draws again when a later read
+ * arrives (the lobby's list comes after the start page's first render), so its recording always holds what it shows.
+ */
+export function useAnswers(paths: readonly string[]): Answers {
+  // The version makes the screen draw again when an answer arrives; what it reads is then the new answer.
+  useSyncExternalStore(subscribe, versionNow);
+  return pick(paths);
 }
+
+const pick = (paths: readonly string[]): Answers =>
+  Object.fromEntries(paths.filter((p) => seen.has(p)).map((p) => [p, seen.get(p)]));

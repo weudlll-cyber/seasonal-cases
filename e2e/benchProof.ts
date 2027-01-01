@@ -60,7 +60,7 @@ export async function expectSamePicture(
   const live = await context.newPage();
   const open = async (page: Page): Promise<void> => {
     await page.goto(path);
-    await expect(page.locator(ready)).toBeVisible();
+    await expect(page.locator(ready).first()).toBeVisible();
   };
   await open(live);
   const recording = await recordingOf(live, screen);

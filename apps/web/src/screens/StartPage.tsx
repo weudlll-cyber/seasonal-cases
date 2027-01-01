@@ -35,7 +35,7 @@ import type { DevSignInFn } from '../lib/devSignIn.js';
 import { post } from '../lib/base.js';
 import type { ShowFeed } from '../lib/feed.js';
 import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
-import { answersOf } from '../lib/recordedApi.js';
+import { useAnswers } from '../lib/recordedApi.js';
 import type { ServerMode } from '../lib/mode.js';
 import { Link } from '../lib/router.js';
 import { useAction } from '@seasonal/kit/react';
@@ -205,7 +205,7 @@ function useRecordedStart(me: Me | null, feed: ShowFeed, showId: string | null |
   const { show } = feed;
   useRecordedScreen(
     showId === undefined ? null : 'start',
-    { show, personal: feed.personal, showId, answers: answersOf(['/shows']) },
+    { show, personal: feed.personal, showId, answers: useAnswers(['/shows']) },
     {},
     namesOf(
       me?.name,

@@ -23,7 +23,7 @@ import { lazy, Suspense, useMemo } from 'react';
 import { post } from '../lib/base.js';
 import { useAction, ActionMessage, LoadState } from '@seasonal/kit/react';
 import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
-import { answersOf } from '../lib/recordedApi.js';
+import { useAnswers } from '../lib/recordedApi.js';
 import { useApi } from '../lib/useApi.js';
 import { DevBoundary } from '../shell/DevBoundary.js';
 import { AdminAccounts } from './AccountsAdmin.js';
@@ -128,7 +128,7 @@ function useDefaults(me: Me | null): {
 function useRecordedAdmin(me: Me | null, dev: boolean, read: boolean): void {
   useRecordedScreen(
     read && me !== null && canDirect(me.role) ? 'admin' : null,
-    { dev, answers: answersOf(ADMIN_READS) },
+    { dev, answers: useAnswers(ADMIN_READS) },
     {},
     namesOf(me?.name),
   );

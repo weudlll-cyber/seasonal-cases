@@ -8,7 +8,8 @@
 #                 test-results folder as an artifact (`bench-stage`, `bench-pages`, 14 days): the pictures of both sides
 #                 (`<state>/live`, `<state>/bench`) and the recording of each state (`<state>/recording.json`, made-up names only,
 #                 no secret). Started by hand on the branch chosen (docs/HOW-TO-CHECK.md, "The screen bench"); it runs on no push
-#                 and no schedule, and one run at a time per branch.
+#                 and no schedule, and one run at a time per branch. A page that reads the server is recorded with its reads
+#                 (`answers`), the bench serves them back.
 # Depends on:     .github/actions/setup, e2e/bench.spec.ts, e2e/benchPages.spec.ts
 name: Bench
 

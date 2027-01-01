@@ -18,7 +18,7 @@ import { LoadState, useLoad } from '@seasonal/kit/react';
 import { api } from '../lib/base.js';
 import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
 import { PlayerFigure } from '../lib/PlayerFigure.js';
-import { answersOf } from '../lib/recordedApi.js';
+import { useAnswers } from '../lib/recordedApi.js';
 import { Link } from '../lib/router.js';
 import { ArtifactEmblem } from '../stage/ArtifactEmblem.js';
 
@@ -59,7 +59,7 @@ export function Chronicle() {
   // Recorded once the list is read: a page still loading, or one that failed, is not a screen to draw again.
   useRecordedScreen(
     load.kind === 'ready' ? 'chronicle' : null,
-    { answers: answersOf(['/chronicle']) },
+    { answers: useAnswers(['/chronicle']) },
     {},
     namesOf(...entries.flatMap((e) => e.winners.map((w) => w.ownerName))),
   );

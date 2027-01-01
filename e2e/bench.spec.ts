@@ -45,6 +45,12 @@ test('the bench draws the result page as the live result page is drawn', async (
   const viewer = await actorPage(browser, { name: 'Ana', role: 'player' });
   await viewer.page.goto('/show');
   await expect(viewer.page.locator('.stage-screen[data-step="idle"]')).toBeVisible();
+  // The show ends as it did when the owner step was shown: a case opened, then back to the stage, then the end.
+  await host.page.locator('.case-token[data-case="3"] .case-body').click();
+  await direct(host.page, (bar) => bar.getByRole('button', { name: 'Open' }).click());
+  await direct(host.page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
+  await expect(viewer.page.locator('.owner-badge')).toBeVisible();
+  await direct(host.page, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
   await endEarly(host.page);
   await expect(viewer.page.getByRole('link', { name: 'See the result' })).toBeVisible({
     timeout: 90_000,

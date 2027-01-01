@@ -14,7 +14,7 @@ import { LoadState, useLoad } from '@seasonal/kit/react';
 
 import { api } from '../lib/base.js';
 import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
-import { answersOf } from '../lib/recordedApi.js';
+import { useAnswers } from '../lib/recordedApi.js';
 import { Link } from '../lib/router.js';
 
 function prizeText(match: Match): string {
@@ -49,7 +49,7 @@ function MyMatches({ me }: { readonly me: Me }) {
   // Recorded once the rows are read (../lib/gameRead.ts); the bench serves them back.
   useRecordedScreen(
     load.kind === 'ready' ? 'matches' : null,
-    { answers: answersOf(['/me/matches']) },
+    { answers: useAnswers(['/me/matches']) },
     {},
     namesOf(me.name),
   );
