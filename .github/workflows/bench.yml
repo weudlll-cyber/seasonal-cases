@@ -14,6 +14,11 @@ name: Bench
 
 on:
   workflow_dispatch:
+  # GitHub dispatches a workflow only once its file is on master. Until this one is, a push that changes this file, on the
+  # branch that adds it, starts it (SC-N119); the trigger goes when the file is on master.
+  push:
+    branches: [chore/sc-n119-night]
+    paths: ['.github/workflows/bench.yml']
 
 permissions:
   contents: read
