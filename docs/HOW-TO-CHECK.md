@@ -130,8 +130,10 @@ pnpm play
 - **The baseline** (every screen's pictures from recordings, for the step-A adoptions): the GitHub workflow `Baseline`
   (`.github/workflows/baseline.yml`, started like `Bench`), never on this PC. It draws each recording in `e2e/recordings/`
   (`<state>.json`: screens as the recorder wrote them, made-up names, no secret; taken from the artifacts of a `Bench` run,
-  `<state>/recording.json`) on the bench at 1280x630@1.5, 1279x663@1.5 and 412x915@2.625, light and dark, root font 16 px and
-  32 px (`e2e/baseline.spec.ts`), and keeps them as the artifact `baseline` (14 days): `<state>/16px`, `<state>/32px`. To change
+  `<state>/recording.json`) on the bench at 1280x630@1.5, 1279x663@1.5 and 412x915@2.625, light and dark, root font 16 px
+  (`e2e/baseline.spec.ts`), and keeps them as the artifact `baseline` (14 days), one folder per state. The kit's `capture` sets
+  the root font back to 16 px after a screen opened (`settle`, `src/testing/capture.ts`), so there is no 32 px picture from it
+  (the first run drew them byte for byte as the 16 px ones); a kit finding, nothing is built around it. To change
   what is drawn, replace the recording of that state from a newer `Bench` artifact in the same commit as the change.
 - Each mode writes into a subfolder of the game's folder (`SeasonalPlay\cases\match`, `SeasonalPlay\cases\website`;
   `runFolder` in `e2e/play.spec.ts`, built on the kit's `playOutFolder` and given to `playMatch` as `out`): the kit empties the

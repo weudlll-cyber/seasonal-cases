@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "screen": "result",
+  "props": {
+    "result": {
+      "name": "",
+      "winners": [
+        {
+          "slot": 1,
+          "label": "",
+          "artifact": {
+            "id": "prize-1",
+            "name": "Halving Stone",
+            "season": "all",
+            "prizeSlot": 1
+          },
+          "caseNumber": 4,
+          "ownerName": "bot-4",
+          "ownerFigure": null
+        },
+        {
+          "slot": 2,
+          "label": "",
+          "artifact": {
+            "id": "prize-2",
+            "name": "Season Key",
+            "season": "autumn",
+            "prizeSlot": 2
+          },
+          "caseNumber": 2,
+          "ownerName": "bot-2",
+          "ownerFigure": null
+        },
+        {
+          "slot": 3,
+          "label": "",
+          "artifact": {
+            "id": "prize-3",
+            "name": "Winter Crystal",
+            "season": "winter",
+            "prizeSlot": 3
+          },
+          "caseNumber": 9,
+          "ownerName": "bot-9",
+          "ownerFigure": null
+        }
+      ],
+      "cases": [
+        {
+          "number": 1,
+          "ownerName": "bot-1",
+          "ownerFigure": null,
+          "artifact": {
+            "id": "blank-9",
+            "name": "Fallen Leaf",
+            "season": "winter",
+            "prizeSlot": null
+          }
+        },
+        {
+          "number": 2,
+          "ownerName": "bot-2",
+          "ownerFigure": null,
+          "artifact": {
+            "id": "prize-2",
+            "name": "Season Key",
+            "season": "autumn",
+            "prizeSlot": 2
+          }
+        },
+        {
+          "number": 3,
+          "ownerName": "bot-3",
+          "ownerFigure": null,
+          "artifact": {
+            "id": "blank-2",
+            "name": "Fallen Leaf",
+            "season": "winter",
+            "prizeSlot": null
+          }
+        },
+        {
+          "number": 4,
+          "ownerName": "bot-4",
+          "ownerFigure": null,
+          "artifact": {
+            "id": "prize-1",
+            "name": "Halving Stone",
+            "season": "all",
+            "prizeSlot": 1
+          }
+        },
+        {
+          "number": 5,
+          "ownerName": "bot-5",
+          "ownerFigure": null,
+          "artifact": {
+            "id": "blank-5",
+            "name": "Fallen Leaf",
+            "season": "winter",
+            "prizeSlot": null
+          }
+        },
+        {
+          "number": 6,
+          "ownerName": "bot-6",
+          "ownerFigure": null,
+          "artifact": {
+            "id": "blank-3",
+            "name": "Fallen Leaf",
+            "season": "winter",
+            "prizeSlot": null
+          }
+        },
+        {
+          "number": 7,
+          "ownerName": "bot-7",
+          "ownerFigure": null,
+          "artifact": {
+            "id": "blank-8",
+            "name": "Fallen Leaf",
+            "season": "winter",
+            "prizeSlot": null
+          }
+        },
+        {
+          "number": 8,
+          "ownerName": "bot-8",
+          "ownerFigure": null,
+          "artifact": {
+            "id": "blank-1",
+            "name": "Fallen Leaf",
+            "season": "winter",
+            "prizeSlot": null
+          }
+        },
+        {
+          "number": 9,
+          "ownerName": "bot-9",
+          "ownerFigure": null,
+          "artifact": {
+            "id": "prize-3",
+            "name": "Winter Crystal",
+            "season": "winter",
+            "prizeSlot": 3
+          }
+        },
+        {
+          "number": 10,
+          "ownerName": "bot-10",
+          "ownerFigure": null,
+          "artifact": {
+            "id": "blank-7",
+            "name": "Fallen Leaf",
+            "season": "winter",
+            "prizeSlot": null
+          }
+        },
+        {
+          "number": 11,
+          "ownerName": "bot-11",
+          "ownerFigure": null,
+          "artifact": {
+            "id": "blank-6",
+            "name": "Fallen Leaf",
+            "season": "winter",
+            "prizeSlot": null
+          }
+        },
+        {
+          "number": 12,
+          "ownerName": "bot-12",
+          "ownerFigure": null,
+          "artifact": {
+            "id": "blank-4",
+            "name": "Fallen Leaf",
+            "season": "winter",
+            "prizeSlot": null
+          }
+        }
+      ],
+      "sealedAt": "2027-01-01T02:28:12.584Z",
+      "endedAt": "2027-01-01T02:28:13.985Z",
+      "commitment": "e9a726a8eb89",
+      "verified": true
+    },
+    "call": 7
+  },
+  "state": {
+    "shell": {
+      "route": "results",
+      "me": {
+        "id": "876d7e85-27a",
+        "name": "Ana",
+        "role": "player",
+        "rank": 1
+      },
+      "mode": {
+        "mode": "local",
+        "dev": true,
+        "chatOrigin": "http://localhost:5380"
+      }
+    }
+  }
+}
