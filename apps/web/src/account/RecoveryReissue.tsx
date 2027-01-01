@@ -80,7 +80,7 @@ export function RecoveryReissue() {
     );
   }
   return (
-    <section className="sk-panel two-factor" aria-label="New recovery codes">
+    <section className="sk-panel sk-panel--bare two-factor" aria-label="New recovery codes">
       <h2>New recovery codes</h2>
       <p>Ten new codes replace your old ones; the old ones stop working at once.</p>
       <ReissueForm onCodes={setCodes} />
