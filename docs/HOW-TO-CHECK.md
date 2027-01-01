@@ -61,7 +61,7 @@ pnpm exec prettier --check <files>
    flow, the server, or what a recording contains. Never per piece, never per fix.
 3. A screen that has no recording yet gets its recording and mount first, in the same task, if the task changes that screen.
 4. After a merged visible change the Baseline workflow runs again on master, and this file names that run (now: Baseline run
-   53077708484), so the next comparison starts from today's state.
+   53161663490), so the next comparison starts from today's state.
 
 ## Browser tests
 
@@ -152,10 +152,11 @@ pnpm play
   `<state>/recording.json`) on the bench at 1280x630@1.5, 1279x663@1.5 and 412x915@2.625, light and dark, root font 16 px
   and 32 px (`rootFontPx`, kit K362; `e2e/baseline.spec.ts`), and keeps them as the artifact `baseline` (14 days), one folder
   per state with `font-16` and `font-32`. The run of record is
-  Baseline run 53077708484 (branch `chore/sc-n119-night`, artifact `baseline`): twelve states, 70 pictures; the start page
-  with the show live has no picture at 1280x630 and 1279x663 (the kit reports them not comparable: it does not come to rest on
-  GitHub), the other eleven states have all six. A sample of every screen in every window (light) was opened, none broken.
-  To change
+  Baseline run 53161663490 (branch `chore/kit-0.70.0-step-a`, kit v0.70.0, artifact `baseline`): twelve states, 138 pictures
+  (three windows, two schemes, two root fonts; the start page with the show live has none at 1280x630 light and at 1279x663,
+  both schemes: the kit reports them not comparable, it does not come to rest, BACKLOG 180). Against Baseline run
+  53077708484 (kit v0.69.0) the 16 px pictures differ in 14 of 68: the start page's registration board at 1280x630 and 1279x663 (the list's foot shadow, a 12 %
+  fade since K365: the kit's look) and the stage (1 to 6 pixels by one level). To change
   what is drawn, replace the recording of that state from a newer `Bench` artifact in the same commit as the change.
 - Each mode writes into a subfolder of the game's folder (`SeasonalPlay\cases\match`, `SeasonalPlay\cases\website`;
   `runFolder` in `e2e/play.spec.ts`, built on the kit's `playOutFolder` and given to `playMatch` as `out`): the kit empties the

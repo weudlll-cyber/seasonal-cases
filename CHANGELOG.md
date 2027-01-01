@@ -5,6 +5,8 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 
 ## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D210; SC-N98 and SC-N99 merged in SC-N100)
 
+- **Kit v0.70.0 (SC-N123, branch `chore/kit-0.70.0-step-a`, draft PR):** the pins say `v0.70.0` (`package.json` x4, `ci.yml`,
+  `play.yml`, `play-website.yml`); the `Baseline` draws every state at the root font of 16 px and 32 px.
 - **CLAUDE.md (SC-N122):** its played-match sentence points to "What proves a change" in `docs/HOW-TO-CHECK.md`.
 - **Bench proofs (SC-N120, SC-N121):** four (state, window) pairs that differ in some GitHub runs are left out of the proof
   until the kit's `watchBar` fix (BACKLOG 180): stage owner at 412x915@2.625 and start page live at 1280x630@1.5
