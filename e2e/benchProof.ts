@@ -27,10 +27,29 @@ export const WINDOWS = [
 
 /** What the page offers its recorder for `screen` now (apps/web/src/lib/gameRead.ts), as a recording of it. */
 export async function recordingOf(page: Page, screen: string): Promise<unknown> {
-  const read = await page.evaluate(
-    (name) => (globalThis as { __game?: { read(s: string): unknown } }).__game?.read(name),
-    screen,
-  );
+  const readNow = (): Promise<string> =>
+    page.evaluate(
+      (name) =>
+        JSON.stringify(
+          (globalThis as { __game?: { read(s: string): unknown } }).__game?.read(name) ?? null,
+        ),
+      screen,
+    );
+  // A screen is offered once everything it reads has arrived, and offered again with each later read: the recording is
+  // taken when it is offered and reads the same twice in a row (no timer: the polls are the test's own).
+  let before = '';
+  await expect
+    .poll(
+      async () => {
+        const now = await readNow();
+        const settled = now !== 'null' && now === before;
+        before = now;
+        return settled;
+      },
+      { message: `the page offers no settled "${screen}"` },
+    )
+    .toBe(true);
+  const read = JSON.parse(await readNow()) as object | null;
   expect(read, `the page offers no "${screen}"`).toBeTruthy();
   const recording = { version: RECORDING_VERSION, screen, ...(read as object) };
   // The kit's own check of what a recorder may write: a secret, an address or a long token is refused by its path.

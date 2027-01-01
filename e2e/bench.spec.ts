@@ -51,6 +51,8 @@ test('the bench draws the result page as the live result page is drawn', async (
   await direct(host.page, (bar) => bar.getByRole('button', { name: 'Owner' }).click());
   await expect(viewer.page.locator('.owner-badge')).toBeVisible();
   await direct(host.page, (bar) => bar.getByRole('button', { name: 'Back to stage' }).click());
+  // The viewer is back on the stage before the show is ended: ending it mid-step left the case open on the stage.
+  await expect(viewer.page.locator('.owner-badge')).toBeHidden();
   await endEarly(host.page);
   await expect(viewer.page.getByRole('link', { name: 'See the result' })).toBeVisible({
     timeout: 90_000,

@@ -9,7 +9,7 @@
 #                 (`<state>/live`, `<state>/bench`) and the recording of each state (`<state>/recording.json`, made-up names only,
 #                 no secret). Started by hand on the branch chosen (docs/HOW-TO-CHECK.md, "The screen bench"); it runs on no push
 #                 and no schedule, and one run at a time per branch. A page that reads the server is recorded with its reads
-#                 (`answers`), the bench serves them back.
+#                 (`answers`), the bench serves them back; the proof takes a recording once the page offers the same one twice.
 # Depends on:     .github/actions/setup, e2e/bench.spec.ts, e2e/benchPages.spec.ts
 name: Bench
 
