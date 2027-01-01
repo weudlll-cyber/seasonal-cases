@@ -34,11 +34,15 @@
   list-style: none;
 }
 
-/* The chronicle (./Chronicle.tsx): one card per ended show. */
+/* The chronicle (./Chronicle.tsx): one flat section per ended show, a hairline between them. */
 .chronicle {
   display: flex;
   flex-direction: column;
   gap: var(--sk-space-2);
+}
+
+.chronicle > .chronicle-entry + .chronicle-entry {
+  border-top: 1px solid var(--sk-color-border);
 }
 
 .chronicle-proof {

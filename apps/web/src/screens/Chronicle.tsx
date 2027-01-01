@@ -28,6 +28,7 @@ function Entry({ entry }: { entry: ChronicleEntry }) {
     <Panel
       title={title}
       level={2}
+      look="plain"
       aria-label={`Show of ${title}`}
       className="chronicle-entry"
       foot={
