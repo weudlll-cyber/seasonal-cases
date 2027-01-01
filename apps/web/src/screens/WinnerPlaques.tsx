@@ -14,7 +14,7 @@ import { Podium } from '@seasonal/kit/react';
 import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { ArtifactEmblem } from '../stage/ArtifactEmblem.js';
 
-export function WinnerPlaques({ winners }: { winners: readonly FoundPrize[] }) {
+export function WinnerPlaques({ winners }: Readonly<{ winners: readonly FoundPrize[] }>) {
   return (
     <Podium
       label="The winners"
