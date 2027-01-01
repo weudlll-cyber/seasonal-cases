@@ -5,7 +5,7 @@
  * Responsibility: one test for each recording in `e2e/recordings/` (`<state>.json`, a screen as the recorder wrote it: made-up
  *                 names, no secret, checked by the kit's `parseRecording`). The bench draws it (`/dev/bench`, the recording
  *                 handed to the page before it loads, nothing asked of the server) and the kit's `capture` takes it at the
- *                 owner's three windows (1280x630@1.5, 1279x663@1.5, 412x915@2.625), in the light and the dark scheme, at the root
+ *                 owner's windows (1280x630@1.5, 1279x663@1.5, 412x915@2.625 and 390x844), in the light and the dark scheme, at the root
  *                 font of 16 px and of 32 px (`rootFontPx`, kit K362). A scrolling page has a second picture of each, scrolled to its end (`<state>-end`). The pictures are kept in the test's output
  *                 folder, `<state>/font-16` and `<state>/font-32`. A test restarts alone: a state is one test. The run is the workflow `Baseline` (.github/workflows/baseline.yml), never this PC. A recording that
  *                 cannot be drawn shows one line saying why (the page's `data-sk-bench-error`), which fails the test.
@@ -19,11 +19,12 @@ import { capture, parseRecording } from '@seasonal/kit/testing';
 
 // The repository root is the working folder of `pnpm e2e`.
 const FOLDER = join(process.cwd(), 'e2e', 'recordings');
-// The owner's three windows (D160).
+// The owner's three windows (D160) and the small phone window 390x844 (scale 1, HOW-TO-CHECK).
 const WINDOWS = [
   { width: 1280, height: 630, scale: 1.5 },
   { width: 1279, height: 663, scale: 1.5 },
   { width: 412, height: 915, scale: 2.625 },
+  { width: 390, height: 844, scale: 1 },
 ];
 
 // The root font of 16 px and of 32 px (the owner's large-font setting), each in its own folder (`font-16`, `font-32`).

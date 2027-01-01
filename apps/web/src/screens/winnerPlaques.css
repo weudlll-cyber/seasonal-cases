@@ -5,7 +5,8 @@
  * Responsibility: a placing is the same two lines for every prize and every name (D148): the slot and the artifact on the
  *                 first, the owner and the case on the second. The artifact's name wraps at its spaces inside its own
  *                 column, and the case keeps its place beside the owner, so no row gets a third line or a broken word. The
- *                 kit's name cells give way to the page's own slot and owner. Colours and sizes from the kit's tokens.
+ *                 kit's name cells give way to the page's own slot and owner. Where the column is narrower than 17 rem (a
+ *                 root font of 32 px on a phone) the artifact takes a line of its own. Colours and sizes from the kit's tokens.
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/fit.css (the cases floors)
  */
 

@@ -132,7 +132,7 @@ pnpm play
   recorder as `answers` (by path, `apps/web/src/lib/recordedApi.ts`), so the recording holds everything the screen drew. The
   bench page `/dev/bench` (`apps/web/src/screens/BenchPage.tsx`, development build only) draws a recording in the live frame
   with the live screen's own code, and answers its reads from `answers`: it asks the server nothing and sends nothing.
-- **The screen bench's proof** (live screen and bench picture byte for byte at 1280x630@1.5 and 412x915@2.625) runs in the
+- **The screen bench's proof** (live screen and bench picture byte for byte at 1280x630@1.5, 412x915@2.625 and 390x844; 390x844 has no reference run before Bench on the commit that added it) runs in the
   GitHub workflow `Bench` (`.github/workflows/bench.yml`, `gh workflow run bench.yml --ref <branch>`; it runs on no push), never on this PC. Three pairs are left out
   (`ProofAt.leftOut`, in the run's annotations; BACKLOG 180): start page live at 1280x630@1.5, result at 1280x630@1.5 and
   result at 412x915@2.625; every other picture is proved (Bench run 53162965600 on kit v0.70.0, the result at 412 as of Bench runs 53168770352 and 53169079056). Two jobs, so that a restart repeats only its part: `stage` (`e2e/bench.spec.ts`: the stage idle and
@@ -149,7 +149,7 @@ pnpm play
 - **The baseline** (every screen's pictures from recordings, for the step-A adoptions): the GitHub workflow `Baseline`
   (`.github/workflows/baseline.yml`, started like `Bench`), never on this PC. It draws each recording in `e2e/recordings/`
   (`<state>.json`: screens as the recorder wrote them, made-up names, no secret; taken from the artifacts of a `Bench` run,
-  `<state>/recording.json`) on the bench at 1280x630@1.5, 1279x663@1.5 and 412x915@2.625, light and dark, root font 16 px
+  `<state>/recording.json`) on the bench at 1280x630@1.5, 1279x663@1.5, 412x915@2.625 and 390x844, light and dark, root font 16 px
   and 32 px (`rootFontPx`, kit K362; `e2e/baseline.spec.ts`), and keeps them as the artifact `baseline` (14 days), one folder
   per state with `font-16` and `font-32`. The run of record is
   Baseline run 53161663490 (branch `chore/kit-0.70.0-step-a`, kit v0.70.0, artifact `baseline`): twelve states, 138 pictures
