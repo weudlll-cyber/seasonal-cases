@@ -4,7 +4,7 @@
  *         start state (SC-N53 piece 1; the count is the kit's rule for a list, D211).
  *
  * Responsibility: the goal in numbers, computed from the page and never judged by eye: with the lobby up, the
- *                 `.lobby-scroll` box shows at least three whole rows at rest (a half row at its edge is normal), or all of
+ *                 `.lobby .sk-panel-body` box shows at least three whole rows at rest (a half row at its edge is normal), or all of
  *                 them where the list is shorter.
  *                 It walks a guest, an organiser, a player and a viewer through an upcoming show, an open
  *                 registration (empty, with picks, with 30 players), a live show and an ended one, at each window of
@@ -56,7 +56,7 @@ function measure(page: Page): Promise<Room | null> {
       card === null
         ? '-'
         : `${card.dataset['skFit'] ?? '-'} ${String(Math.round(card.clientHeight))}/${String(card.scrollHeight)}`;
-    const box = document.querySelector<HTMLElement>('.lobby-scroll');
+    const box = document.querySelector<HTMLElement>('.lobby .sk-panel-body');
     if (box === null) return null;
     const at = box.getBoundingClientRect();
     const items = Array.from(box.querySelectorAll('li'));
@@ -90,7 +90,7 @@ type Actor = Awaited<ReturnType<typeof actor>>;
 /** Every window at both fonts for one actor on the start page in `state`; one table row each. */
 async function walk(who: Actor, state: string): Promise<void> {
   await who.page.goto('/');
-  await expect(who.page.locator('.lobby-scroll')).toBeVisible();
+  await expect(who.page.locator('.lobby .sk-panel-body')).toBeVisible();
   for (const font of FONTS) {
     for (const w of SIZES) {
       await placeAt(who.page, w, font, 900);

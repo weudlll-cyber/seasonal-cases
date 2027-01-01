@@ -119,7 +119,7 @@ textarea {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 
-/* Every screen sits in the kit's DockedScreen and the shell is its page (`sk-docked-page`, ../App.tsx):
+/* Every screen sits in the kit's DockedScreen and the shell is its page (`markPage`, ./Shell.tsx):
    the kit sizes both, on a phone to the visible height (D62, D176). */
 
 /* The stage screen sets the kit's docked chat strip lower (D134): the chat stays visible and scrolls,
@@ -140,17 +140,6 @@ textarea {
 /* On a phone the page scrolls as a whole (the kit marks the layout on <html>, K164). */
 :root[data-sk-view='desktop'] .shell .start-page {
   height: 100%;
-}
-
-/* The lobby's list scrolls inside its own box (the kit's ScrollBox); beside the board it has at most a third.
-   The panel is never lower than three of its rows (D211): the kit's least rows (../screens/Lobby.tsx). */
-:root[data-sk-view='desktop'] .shell .start-page > .lobby {
-  display: flex;
-  flex-direction: column;
-}
-
-:root[data-sk-view='desktop'] .shell .start-page > .lobby > h2 {
-  line-height: 1.25;
 }
 
 /* The card takes what the page leaves it. It sits in this game's own column (`.start-top`), which the kit's docked
@@ -213,12 +202,6 @@ textarea {
   grid-area: board;
   /* It spans both rows: its content (up to 30 cases) must not size them either. */
   contain: size;
-}
-
-/* The list stands on its panel, not on the page: the kit's foot shadow and held own row take this flat colour as
-   their ground (`--sk-list-ground`, D211). */
-.lobby-scroll {
-  --sk-list-ground: var(--sk-color-card);
 }
 
 /* The stage's column: the show's row (while the show is live) above the stage, which takes what the

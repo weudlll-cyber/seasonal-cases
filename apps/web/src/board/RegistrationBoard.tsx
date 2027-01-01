@@ -7,20 +7,14 @@
  *                 sent them; a player picks or changes a case with one click. After the close the
  *                 board shows no owner but the viewer's own, until a case's Owner step (D103). A holder's
  *                 player figure stands before their name (D128). The screen scales down evenly and keeps the
- *                 dock's height free (DECISIONS D7); the cases sit in a named scroll area.
+ *                 dock's height free (DECISIONS D7); the cases are the kit's Ranking, rows with no place, in its
+ *                 named scroll box.
  *                 A holder's name stands on one line and, where the card is too narrow, ends with "…" after its
  *                 first ten characters (../lib/PlayerName.tsx, D155, D203).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./ArtifactTable.js,
  *                 ../lib/PlayerFigure.js, ../lib/PlayerName.js, ../stage/ownerRule.js
  */
-import {
-  ScrollBox,
-  StepBadges,
-  useFitScale,
-  useLeastRows,
-  useScrollTabStop,
-  ActionMessage,
-} from '@seasonal/kit/react';
+import { ActionMessage, Ranking, StepBadges, useFitScale } from '@seasonal/kit/react';
 import {
   ownerText,
   type BoardCase,
@@ -103,7 +97,7 @@ function Claimants({ entry, closed }: { entry: Entry; closed: boolean }) {
   );
 }
 
-function BoardCaseCard({
+function CaseBody({
   entry,
   standing,
   onClaim,
@@ -123,23 +117,18 @@ function BoardCaseCard({
       )}
     </>
   );
+  if (onClaim === undefined) return <div className="board-case-body">{body}</div>;
   return (
-    <li className={`board-case${standing === 'yours' ? ' is-mine' : ''}`} data-case={entry.number}>
-      {onClaim === undefined ? (
-        <div className="board-case-body">{body}</div>
-      ) : (
-        <button
-          type="button"
-          className="board-case-body"
-          title={`Pick case ${String(entry.number)}`}
-          onClick={() => {
-            onClaim(entry.number);
-          }}
-        >
-          {body}
-        </button>
-      )}
-    </li>
+    <button
+      type="button"
+      className="board-case-body"
+      title={`Pick case ${String(entry.number)}`}
+      onClick={() => {
+        onClaim(entry.number);
+      }}
+    >
+      {body}
+    </button>
   );
 }
 
@@ -167,21 +156,24 @@ function owners(show: PublicShowView, me: Me | null): Entry[] {
 }
 
 export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardProps) {
-  // The cases scroll inside their own box; the box is a named Tab stop while it scrolls (D137).
-  const casesBox = useScrollTabStop(undefined, 'Cases');
   const fitRef = useFitScale<HTMLElement>(`${show.id}:${String(show.caseCount)}`, true);
-  // The kit's rule for a list (D211): the first three cases stay whole, the rest scrolls in the box.
-  const floor = useLeastRows(3);
   const standings = new Map(personal?.standings.map((s) => [s.number, s.standing]) ?? []);
   const entries: Entry[] = show.board ?? owners(show, me);
+  // A claim row is a kit ranking row with no place: its number is its own mark (C1).
+  const rows = entries.map((entry) => ({
+    key: String(entry.number),
+    place: null,
+    entry,
+    attrs: {
+      'data-case': entry.number,
+      className: `board-case${standings.get(entry.number) === 'yours' ? ' is-mine' : ''}`,
+    },
+  }));
   return (
     <section
       className="board-screen"
       data-sk-game="cases"
-      ref={(el) => {
-        fitRef.current = el;
-        return floor(el);
-      }}
+      ref={fitRef}
       aria-label="Registration board"
     >
       <header className="board-head" data-sk-fit-fixed>
@@ -191,21 +183,23 @@ export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardP
           <ActionMessage tone="error">{error}</ActionMessage>
         )}
       </header>
-      {/* Not a fixed part of the fit: the cases scroll in their own box, which takes what the head and the
-          table leave, and what it holds beyond its box is no overflow of the screen. */}
-      <ScrollBox className="board-scroll" boxRef={casesBox}>
-        <ol className="board-grid">
-          {entries.map((entry) => (
-            <BoardCaseCard
-              key={entry.number}
-              entry={entry}
-              standing={standings.get(entry.number)}
-              onClaim={onClaim}
-              closed={show.board === null}
-            />
-          ))}
-        </ol>
-      </ScrollBox>
+      {/* Not a fixed part of the fit: the cases scroll in the ranking's own box, which takes what the head and the
+          table leave, and what it holds beyond its box is no overflow of the screen. The first three cases stay whole
+          (D211, the kit's least rows). */}
+      <Ranking
+        label="Cases"
+        className="board-cases"
+        leastRows={3}
+        rows={rows}
+        renderRow={(r) => (
+          <CaseBody
+            entry={r.entry}
+            standing={standings.get(r.entry.number)}
+            onClaim={onClaim}
+            closed={show.board === null}
+          />
+        )}
+      />
       <ArtifactTable show={show} />
     </section>
   );

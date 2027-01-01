@@ -4,16 +4,35 @@
  *
  * Responsibility: shown to everyone from registration on (CONCEPT §3.1, §6), from the view's
  *                 `artifactTable` and `prizeSlots`; the commitment once the show is sealed.
- * Depends on:     @sc/contracts, @sc/ui, ../stage/ArtifactEmblem.js
+ *                 It is the kit's Panel (no scroll, a fixed part of the board's fit; the commitment is its foot,
+ *                 only once sealed).
+ * Depends on:     @sc/contracts, @sc/ui, @seasonal/kit/react, ../stage/ArtifactEmblem.js
  */
 import { prizeTitle, type PublicShowView } from '@sc/contracts';
+import { Panel } from '@seasonal/kit/react';
 import { formatTime, shortCommitment } from '@sc/ui';
 
 import { ArtifactEmblem } from '../stage/ArtifactEmblem.js';
 
 export function ArtifactTable({ show }: { show: PublicShowView }) {
+  const { commitment, sealedAt } = show;
+  const foot =
+    commitment !== null && sealedAt !== null ? (
+      <p className="artifact-commitment" title={`Commitment ${commitment}`}>
+        Sealed at <span data-sk-volatile>{formatTime(sealedAt)}</span> · commitment{' '}
+        <span className="commitment" data-commitment={commitment}>
+          {shortCommitment(commitment)}
+        </span>
+      </p>
+    ) : undefined;
   return (
-    <aside className="artifact-table" aria-label="Artifact table" data-sk-fit-fixed>
+    <Panel
+      label="Artifact table"
+      className="artifact-table"
+      scroll={false}
+      data-sk-fit-fixed
+      foot={foot}
+    >
       <ul>
         {show.artifactTable.map((a) => {
           const slot = show.prizeSlots.find((s) => s.slot === a.prizeSlot);
@@ -27,14 +46,6 @@ export function ArtifactTable({ show }: { show: PublicShowView }) {
           );
         })}
       </ul>
-      {show.commitment !== null && show.sealedAt !== null && (
-        <p className="artifact-commitment" title={`Commitment ${show.commitment}`}>
-          Sealed at <span data-sk-volatile>{formatTime(show.sealedAt)}</span> · commitment{' '}
-          <span className="commitment" data-commitment={show.commitment}>
-            {shortCommitment(show.commitment)}
-          </span>
-        </p>
-      )}
-    </aside>
+    </Panel>
   );
 }

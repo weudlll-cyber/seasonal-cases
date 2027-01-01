@@ -11,7 +11,10 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
   the kit's `Ranking` (`screens/Result.tsx`, `result.css`; the page's two-line layout stays as CSS on the kit's classes).
   The chronicle's show card is the kit's `Panel` (title, winners, proof as its foot) and shares the result page's winner
   plaques (`screens/WinnerPlaques.tsx`, `winnerPlaques.css`): the chronicle no longer borrows `result-slot` and
-  `result-owner` (BACKLOG 166 closed), its own `.chronicle-winners` rules are deleted.
+  `result-owner` (BACKLOG 166 closed), its own `.chronicle-winners` rules are deleted. The start page's "All shows" is a
+  `Panel` (`leastRows` 3, the kit's scroll body), the artifact legend a `Panel` (no scroll, a fixed part of the board's
+  fit, the commitment its foot once sealed), the board's claim cards the rows of a `Ranking` with no place, and the
+  shell is the page of `DockedScreen` by `markPage=".shell"` (the fixed class `sk-docked-page` is gone).
 - **CLAUDE.md (SC-N122):** its played-match sentence points to "What proves a change" in `docs/HOW-TO-CHECK.md`.
 - **Bench proofs (SC-N120 to SC-N123):** on kit v0.70.0 (`watchBar` follows a header that moves, K363) every bench picture is
   proved but two pairs (BACKLOG 180, `ProofAt.leftOut`, named in the run's annotations): the start page live and the result,

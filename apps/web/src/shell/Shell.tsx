@@ -26,7 +26,7 @@ const ROOM = 'cases';
 const CHAT_STRIP = { '--sc-chat-full': `${String(CHAT_FULL)}px` } as CSSProperties;
 
 /**
- * Every route sits in the kit's DockedScreen: with the chat where there is one (website mode, or development with a
+ * Every route sits in the kit's DockedScreen, which marks the shell as its page (`markPage`, K325): with the chat where there is one (website mode, or development with a
  * chat origin, D121), otherwise `withoutChat` (a standalone install): no dock, and the page still follows the phone's
  * keyboard. The dock's own bar ("line") shows the unread count; the show's row has no chat button (D106). Only where a
  * chat is docked does the dock hear the live shared call's id (`onSharedCall`); otherwise it frames no shared call.
@@ -38,12 +38,24 @@ function Screen(props: {
 }) {
   const { mode, onSharedCall, children } = props;
   const docked = (chat: ReactNode) => (
-    <DockedScreen chat={chat} bar="line" callId={null} onSharedCall={onSharedCall}>
+    <DockedScreen
+      chat={chat}
+      bar="line"
+      callId={null}
+      onSharedCall={onSharedCall}
+      markPage=".shell"
+    >
       {children}
     </DockedScreen>
   );
   if (mode.mode === 'website') return docked(<WebsiteChatFrame room={ROOM} />);
-  if (mode.chatOrigin === null) return <DockedScreen withoutChat>{children}</DockedScreen>;
+  if (mode.chatOrigin === null) {
+    return (
+      <DockedScreen withoutChat markPage=".shell">
+        {children}
+      </DockedScreen>
+    );
+  }
   return docked(<OriginChatFrame origin={mode.chatOrigin} room={ROOM} />);
 }
 
@@ -64,7 +76,7 @@ export function Shell(props: ShellProps) {
   const framing = { mode: mode.mode, dev: mode.dev, chatOrigin: mode.chatOrigin };
   useRecordedScreen(FRAME, {}, { route, me, mode: framing }, namesOf(me?.name));
   return (
-    <div className="shell sk-docked-page" data-screen={route} style={CHAT_STRIP}>
+    <div className="shell" data-screen={route} style={CHAT_STRIP}>
       <ShellBar
         route={route}
         me={me}
