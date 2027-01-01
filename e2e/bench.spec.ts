@@ -33,7 +33,7 @@ test('the bench draws the stage as the live stage is drawn', async ({ browser },
   // measure again when the header moves; fix in kit v0.70.0). Not built around.
   await expectSamePicture(
     viewer.context,
-    { ...STAGE, state: 'stage-owner', ready: '.owner-badge', fixme: [PHONE] },
+    { ...STAGE, state: 'stage-owner', ready: '.owner-badge', leftOut: [PHONE] },
     info,
   );
   // The show is ended: the next test's viewer follows the current show, which would be this live one.

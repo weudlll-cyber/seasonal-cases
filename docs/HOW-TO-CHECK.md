@@ -135,7 +135,7 @@ pnpm play
 - **The screen bench's proof** (live screen and bench picture byte for byte at 1280x630@1.5 and 412x915@2.625) runs in the
   GitHub workflow `Bench` (`.github/workflows/bench.yml`, `gh workflow run bench.yml --ref <branch>`; it runs on no push), never on this PC. Four pairs are left out
   until the kit's `watchBar` fix (BACKLOG 180): stage owner at 412x915@2.625 and start page live at 1280x630@1.5
-  (`ProofAt.fixme`, in the run's annotations), the result at both windows (`test.fixme`). Two jobs, so that a restart repeats only its part: `stage` (`e2e/bench.spec.ts`: the stage idle and
+  (`ProofAt.leftOut`, in the run's annotations), the result at both windows (`test.fixme`). Two jobs, so that a restart repeats only its part: `stage` (`e2e/bench.spec.ts`: the stage idle and
   owner, the result) and `pages` (`e2e/benchPages.spec.ts`: the start page with the registration open and with the show live,
   admin, matches, account, chronicle, privacy, reset, confirm). The artifacts `bench-stage` and `bench-pages` (14 days) hold,
   per state, `<state>/live`, `<state>/bench` (the pictures) and `<state>/recording.json`. The shared code is

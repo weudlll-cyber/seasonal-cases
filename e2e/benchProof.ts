@@ -4,7 +4,7 @@
  *         are the same picture, byte for byte (kit K308, K319).
  *
  * Responsibility: `WINDOWS` are the two windows of the proof (`LAPTOP`, the owner's laptop at 150 %, and `PHONE`, D160); a
- *                 `ProofAt.fixme` names the windows left out of one state's proof (BACKLOG 180). `recordingOf`
+ *                 `ProofAt.leftOut` names the windows left out of one state's proof (BACKLOG 180). `recordingOf`
  *                 reads a screen as the recorder does (`window.__game`, ./screenRecorder.ts) and checks the kit would accept
  *                 it as a recording (`parseRecording`: no secret, no address, no long token). `expectSamePicture` opens the live
  *                 screen, records it, hands the recording to a second page of the same context before that page loads
@@ -128,12 +128,12 @@ export interface ProofAt {
   readonly state: string;
   readonly path: string;
   readonly ready: string;
-  /** The windows whose proof is `fixme` (BACKLOG 180): not drawn, and named in the run's annotations. */
-  readonly fixme?: readonly (typeof LAPTOP | typeof PHONE)[];
+  /** The windows whose proof is left out (BACKLOG 180): not drawn, and named in the run's annotations. */
+  readonly leftOut?: readonly (typeof LAPTOP | typeof PHONE)[];
 }
 
 /**
- * The live screen's picture and the bench's, in each window not `fixme`: the same bytes, both taken by the kit's `capture`
+ * The live screen's picture and the bench's, in each window not left out: the same bytes, both taken by the kit's `capture`
  * (stills, no motion).
  */
 export async function expectSamePicture(
@@ -145,10 +145,10 @@ export async function expectSamePicture(
   },
 ): Promise<void> {
   const { screen, state, path, ready } = at;
-  const windows = WINDOWS.filter((w) => !at.fixme?.includes(w));
-  for (const w of at.fixme ?? [])
+  const windows = WINDOWS.filter((w) => !at.leftOut?.includes(w));
+  for (const w of at.leftOut ?? [])
     info.annotations.push({
-      type: 'fixme',
+      type: 'left out',
       description: `${state} at ${String(w.width)}x${String(w.height)}@${String(w.scale)}: BACKLOG 180, the kit's watchBar`,
     });
   const options = { sizes: windows, schemes: ['light'] as const };

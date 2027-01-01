@@ -60,7 +60,7 @@ test('the bench draws the start page with the show live', async ({ browser }, in
   // src/barFit.ts:46-58; fix in kit v0.70.0). Not built around.
   await expectSamePicture(
     viewer.context,
-    { ...at('start', 'start-live', '/', 'a:has-text("Go to the stage")'), fixme: [LAPTOP] },
+    { ...at('start', 'start-live', '/', 'a:has-text("Go to the stage")'), leftOut: [LAPTOP] },
     info,
   );
   await endEarly(host.page);
