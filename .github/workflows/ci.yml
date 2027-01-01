@@ -246,7 +246,7 @@ jobs:
       - run: pnpm e2e --project=chromium
       # The start screen with a full board fits its window (D137): after the journeys, so their show is not the
       # current one. A new run, a new stack.
-      - run: pnpm e2e --project=screens e2e/startScrolls.spec.ts
+      - run: pnpm e2e --project=screens e2e/startScrolls.spec.ts e2e/stripClear.spec.ts
       # On a failure: the traces of the failed tests, for a week.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

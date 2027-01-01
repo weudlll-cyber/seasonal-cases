@@ -54,29 +54,40 @@ const axe = (page: Page) =>
     .options({ rules: { 'target-size': { enabled: true } } })
     .analyze();
 
-/** Runs axe on the page as it is now and keeps what it finds, named by screen, size and theme. */
+/**
+ * Runs axe on the page as a user sees it, the held chat strip included, and keeps what it finds, named by screen, size and
+ * theme. The strip is held over the window's foot by design (the kit's `otherPage`), so axe reads a control it half covers
+ * at this scroll position as a `target-size` finding (admin settings at 390x844: `.admin-setup > .admin-buttons` of
+ * SetupForm.tsx:151, run 53188648347). Such a finding is dropped only when it is gone once that control is scrolled clear of
+ * the strip and read again: the control can be reached and used by scrolling (./stripClear.spec.ts scrolls every control of
+ * every scrolling page clear of the strip and focuses it, at three windows). Every other finding stands.
+ */
 async function check(page: Page, label: string): Promise<void> {
-  // A normal scrolling page (the kit's `otherPage`) has the chat strip held over the window's foot by design: a control
-  // behind it is reached by scrolling, but axe reads it as partly covered. The strip is read on the stage, where it is
-  // the same, so this page is read without it.
-  const held = page.locator('[data-sk-page="other"] > .sk-chat-dock');
-  await held.evaluateAll((els) => {
-    for (const el of els) (el as HTMLElement).style.visibility = 'hidden';
-  });
   const result = await axe(page);
-  await held.evaluateAll((els) => {
-    for (const el of els) (el as HTMLElement).style.visibility = '';
-  });
   const size = `${String(page.viewportSize()?.width)}x${String(page.viewportSize()?.height)}`;
   for (const v of result.violations) {
     for (const node of v.nodes) {
       const selector = node.target.join(' ');
+      if (v.id === 'target-size' && (await clearOfStrip(page, selector))) continue;
       found.push({
         impact: v.impact ?? 'minor',
         text: `${v.impact ?? '?'} ${v.id} | ${selector} | ${label} ${size}`,
       });
     }
   }
+}
+
+/** Whether axe's `target-size` is satisfied by this control once it is scrolled to the window's middle, clear of the strip. */
+async function clearOfStrip(page: Page, selector: string): Promise<boolean> {
+  const control = page.locator(selector).first();
+  await control.evaluate((el) => {
+    el.scrollIntoView({ block: 'center' });
+  });
+  const again = await new AxeBuilder({ page })
+    .include(selector)
+    .withRules(['target-size'])
+    .analyze();
+  return again.violations.length === 0;
 }
 
 /**

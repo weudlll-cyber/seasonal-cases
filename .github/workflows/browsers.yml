@@ -77,7 +77,7 @@ jobs:
         run: pnpm e2e:sizes --reporter=dot
       # Its own run: the start page shows the show that is current, and the stage specs leave a live one.
       - name: The start screen at the 150 % windows
-        run: pnpm e2e --project=screens e2e/startScrolls.spec.ts --reporter=dot
+        run: pnpm e2e --project=screens e2e/startScrolls.spec.ts e2e/stripClear.spec.ts --reporter=dot
       - name: The stage size specs at the 150 % windows
         run: pnpm e2e --project=screens e2e/noScroll.spec.ts e2e/stageOverlap.spec.ts e2e/ownerView.spec.ts --reporter=dot
       - if: failure()
