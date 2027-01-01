@@ -85,11 +85,14 @@ for (const file of readdirSync(FOLDER).filter((f) => f.endsWith('.json'))) {
       for (const w of WINDOWS) {
         await page.setViewportSize({ width: w.width, height: w.height });
         await open(page);
+        // The bench draws after the load: wait for the page's own mark, then let it settle at the new font.
+        await page.locator('[data-sk-page]').first().waitFor();
         await page.evaluate((px: number) => {
           document.documentElement.style.fontSize = `${String(px)}px`;
         }, rootFontPx);
+        await page.waitForTimeout(1000);
         const size = await page.evaluate(() => ({
-          page: document.documentElement.scrollHeight,
+          page: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
           window: window.innerHeight,
         }));
         heights[`${String(w.width)}x${String(w.height)}@font-${String(rootFontPx)}`] = {
