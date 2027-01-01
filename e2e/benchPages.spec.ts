@@ -13,7 +13,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { expectSamePicture, type ProofAt } from './benchProof.js';
+import { expectSamePicture, LAPTOP, type ProofAt } from './benchProof.js';
 import { actorPage, beginQuickTest, endEarly, openShow, signInApi } from './helpers.js';
 
 // A state's proof takes the show's setup, two pictures of the live page and two of the bench's: the first run on GitHub
@@ -56,9 +56,11 @@ test('the bench draws the start page with the show live', async ({ browser }, in
   const host = await actorPage(browser, { name: 'Mia', role: 'organiser' });
   await beginQuickTest(host.page, { cases: 12, seed: 'sc-n119-bench' });
   const viewer = await actorPage(browser, { name: 'Ana', role: 'player' });
+  // BACKLOG 180: at 1280x630@1.5 the start card's fit scale changes over three frames after the window is set (the kit's
+  // `settle`, src/fitSettle.ts; `unrest-live.json` of Bench run 53162965600), so the kit reports the picture not comparable.
   await expectSamePicture(
     viewer.context,
-    at('start', 'start-live', '/', 'a:has-text("Go to the stage")'),
+    { ...at('start', 'start-live', '/', 'a:has-text("Go to the stage")'), leftOut: [LAPTOP] },
     info,
   );
   await endEarly(host.page);

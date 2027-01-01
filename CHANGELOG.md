@@ -8,9 +8,9 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 - **Kit v0.70.0 (SC-N123, branch `chore/kit-0.70.0-step-a`, draft PR):** the pins say `v0.70.0` (`package.json` x4, `ci.yml`,
   `play.yml`, `play-website.yml`); the `Baseline` draws every state at the root font of 16 px and 32 px.
 - **CLAUDE.md (SC-N122):** its played-match sentence points to "What proves a change" in `docs/HOW-TO-CHECK.md`.
-- **Bench proofs (SC-N120, SC-N121):** four (state, window) pairs that differ in some GitHub runs are left out of the proof
-  until the kit's `watchBar` fix (BACKLOG 180): stage owner at 412x915@2.625 and start page live at 1280x630@1.5
-  (`ProofAt.leftOut`, named in the run's annotations), the result at both windows (`test.fixme`); every other picture is proved. The temporary push
+- **Bench proofs (SC-N120 to SC-N123):** on kit v0.70.0 (`watchBar` follows a header that moves, K363) every bench picture is
+  proved but two pairs (BACKLOG 180, `ProofAt.leftOut`, named in the run's annotations): the start page live and the result,
+  both at 1280x630@1.5; the stage as owner and the result at 412x915@2.625 are proved again. The temporary push
   triggers of `Bench` and `Baseline` are removed (`workflow_dispatch` only).
 - **Step A prepared (SC-N119, branch `chore/sc-n119-night`, draft PR):** the screen bench draws every screen (start page,
   stage, result, admin, my matches, my account, privacy, chronicle, the two mail-link pages) from a recording that holds the
