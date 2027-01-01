@@ -56,7 +56,17 @@ const axe = (page: Page) =>
 
 /** Runs axe on the page as it is now and keeps what it finds, named by screen, size and theme. */
 async function check(page: Page, label: string): Promise<void> {
+  // A normal scrolling page (the kit's `otherPage`) has the chat strip held over the window's foot by design: a control
+  // behind it is reached by scrolling, but axe reads it as partly covered. The strip is read on the stage, where it is
+  // the same, so this page is read without it.
+  const held = page.locator('[data-sk-page="other"] > .sk-chat-dock');
+  await held.evaluateAll((els) => {
+    for (const el of els) (el as HTMLElement).style.visibility = 'hidden';
+  });
   const result = await axe(page);
+  await held.evaluateAll((els) => {
+    for (const el of els) (el as HTMLElement).style.visibility = '';
+  });
   const size = `${String(page.viewportSize()?.width)}x${String(page.viewportSize()?.height)}`;
   for (const v of result.violations) {
     for (const node of v.nodes) {
