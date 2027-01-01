@@ -3,8 +3,8 @@
 #
 # Responsibility: one job runs e2e/baseline.spec.ts: every recording in e2e/recordings/ is drawn by the bench (/dev/bench, no
 #                 server answer needed) at 1280x630@1.5, 1279x663@1.5 and 412x915@2.625, in the light and the dark scheme, at the
-#                 root font of 16 px (the kit's `capture` puts the root font back to 16 px after a screen opened: no 32 px picture).
-#                 The pictures are the artifact `baseline` (14 days), one folder per state. Started by hand on the branch chosen (docs/HOW-TO-CHECK.md, "The baseline");
+#                 root font of 16 px and of 32 px (`rootFontPx` of the kit's `capture`, K362).
+#                 The pictures are the artifact `baseline` (14 days), one folder per state with `font-16` and `font-32`. Started by hand on the branch chosen (docs/HOW-TO-CHECK.md, "The baseline");
 #                 it runs on no schedule and on no push (workflow_dispatch only: `gh workflow run baseline.yml --ref <branch>`), and
 #                 one run at a time per branch.
 # Depends on:     .github/actions/setup, e2e/baseline.spec.ts, e2e/recordings/
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   pictures:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

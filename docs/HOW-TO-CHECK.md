@@ -150,9 +150,8 @@ pnpm play
   (`.github/workflows/baseline.yml`, started like `Bench`), never on this PC. It draws each recording in `e2e/recordings/`
   (`<state>.json`: screens as the recorder wrote them, made-up names, no secret; taken from the artifacts of a `Bench` run,
   `<state>/recording.json`) on the bench at 1280x630@1.5, 1279x663@1.5 and 412x915@2.625, light and dark, root font 16 px
-  (`e2e/baseline.spec.ts`), and keeps them as the artifact `baseline` (14 days), one folder per state. The kit's `capture` sets
-  the root font back to 16 px after a screen opened (`settle`, `src/testing/capture.ts`), so there is no 32 px picture from it
-  (the first run drew them byte for byte as the 16 px ones); a kit finding, nothing is built around it. The run of record is
+  and 32 px (`rootFontPx`, kit K362; `e2e/baseline.spec.ts`), and keeps them as the artifact `baseline` (14 days), one folder
+  per state with `font-16` and `font-32`. The run of record is
   Baseline run 53077708484 (branch `chore/sc-n119-night`, artifact `baseline`): twelve states, 70 pictures; the start page
   with the show live has no picture at 1280x630 and 1279x663 (the kit reports them not comparable: it does not come to rest on
   GitHub), the other eleven states have all six. A sample of every screen in every window (light) was opened, none broken.
