@@ -169,6 +169,47 @@ pnpm play
   `cases\n103\` (SC-N103) and `cases\n103\kit-finding\` (with `repro\`); not recoverable. The n103 screen pictures
   survive as copies in `.local/screens/n103/` (`before`, `after-b`, `after-c`, 27 Dec 2026).
 
+## The step-A review (SC-N124, today's state)
+
+Step A (PR #72, kit v0.70.0, head `6cd398f`) against two references: Baseline run 53077708484 (master, kit v0.69.0, 16 px
+only, three windows) and run 53161663490 (the pin alone, kit v0.70.0, 16 and 32 px, three windows). Compared: Baseline run
+53214050603 (head `e385368`, four windows), then 53286974557 and 53287843233 after the faults below. Every picture listed was
+opened at full size: **99 of 99** (51 differing, 8 stage at 390x844, 40 others at 390x844); what the fix runs changed was opened too.
+Verdicts of the 51: 18 "intended by the swap", 33 "the kit's look", 0 faults. Of the 48 at 390x844: 46 fine, 2 faults (fixed).
+
+Differing pictures (light and dark each, unless named):
+
+- chronicle, 16 and 32 px, 1280x630@1.5, 1279x663@1.5, 412x915@2.625 (12): the show card is the kit's `Panel` with a caption-style date
+  and flat two-line plaques, the case at the line end — intended by the swap (c0211f8). At 412x915 and 32 px the plaque now
+  takes four lines (slot, artifact, owner, case); before 6cd398f three, fine there, taller by one line now.
+- result, 16 px, three windows (6): prizes are the kit's `Podium` plaques, the list the kit's `Ranking`; layout as before, 2–3
+  levels at the desktop windows, boxes shift at 412 — the kit's look (`Podium`, `Ranking`; b727f84).
+- result, 32 px, three windows (6): `ResultFrame` stacks head, reveal, places (`css/frames-base.css:59`), so where the window is
+  narrow the case grid stands above the prize plaques; before, the prizes came first — the kit's look (`ResultFrame`). A layout
+  change for the planner to know; the reference also broke "Halving Stone" into letters at 412 (fixed by e385368).
+- start-live, 16 px, 412x915 (2): the "All shows" lobby is the kit's `Panel`, caption-style title, slimmer padding — intended
+  by the swap (b05f08b). start-live, 32 px, 1279x663 dark and 412x915 dark (2): the brand logo's edge, no layout change —
+  the kit's look (`BrandLogo` raster).
+- start-registration, 16 px, 1280x630 and 1279x663 (4): "All shows" as a `Panel`, board rows the kit's `Ranking`, legend
+  slimmer, a few px — intended by the swap (b05f08b).
+- start-registration, 32 px, three windows (6): header and page shell 1–2 px apart (`DockedScreen`), content the same —
+  the kit's look.
+- stage-owner, 32 px, 1279x663, 1280x630, 412x915, light (3): 18 px, level 8–11, the commitment row only (hash
+  anti-aliasing, BACKLOG 180) — the kit's look.
+- stage-idle (6) and stage-owner (4) at 16 px against master only: 1–6 px, level 1, kit v0.70.0's raster (K361), not visible —
+  the kit's look. Not drawn by the head run: start-live 16 px 1280x630 dark, 32 px 1279x663 light, 1280x630 dark and light,
+  412x915 light (the state does not settle, a kit finding in `fitSettle`); the later runs drew some others, same cause.
+
+390x844 (no reference): stage-idle and stage-owner, 16 and 32 px, light and dark (8): fine. Others (40), 16 and 32 px, light
+and dark: account, admin, confirm, matches, privacy, reset, result, start-live, start-registration (36): fine. chronicle at
+32 px (2, light and dark): **fault** — "Prize 1" touched "case 7" (the slot column shrank under its nowrap text); fixed at its
+cause in `winnerPlaques.css` (697dfcb), which then broke "bot-7"; 6cd398f gives slot, artifact, owner and case a line each. Fine
+now, and chronicle 16 px (2): fine.
+
+What the fix runs changed (53286974557, 53287843233, against 53214050603): chronicle 32 px at 390x844 and 412x915, light and
+dark (4), opened, fine; stage pictures 1–6 px at level 1 (raster noise, 25); start-registration 16 px 390x844 light, the logo
+row (2627 px, level 36, image timing); start-live 32 px drawn or not drawn between runs (the settling finding above).
+
 ## Nightly runs (every task starts with them)
 
 ```sh
