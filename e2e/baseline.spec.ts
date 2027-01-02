@@ -14,7 +14,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { capture, parseRecording } from '@seasonal/kit/testing';
 
 // The repository root is the working folder of `pnpm e2e`.
@@ -34,6 +34,45 @@ test.beforeEach(() => {
   // Twelve pictures of a state, each with its settling: the runs on GitHub say the normal time.
   test.setTimeout(600_000);
 });
+
+type Heights = Record<string, { page: number; window: number; scrolls: boolean }>;
+
+// The height of the page against the window, each window and root font. Every window is a context of its own (the
+// kit's `capture` fixes the window it draws in, a `setViewportSize` after it would not hold); the scheme changes no height.
+async function heightsOf(browser: Browser, json: string): Promise<Heights> {
+  const heights: Heights = {};
+  for (const rootFontPx of ROOT_FONTS) {
+    for (const w of WINDOWS) {
+      const context = await browser.newContext({
+        viewport: { width: w.width, height: w.height },
+        deviceScaleFactor: w.scale,
+      });
+      const page = await context.newPage();
+      await page.addInitScript((text: string) => {
+        Reflect.set(globalThis, '__skBenchRecording', JSON.parse(text));
+      }, json);
+      await page.goto('/dev/bench');
+      // The bench draws after the load: wait for the first drawn text, then let the page settle at the new font.
+      await page.waitForFunction(() => document.body.innerText.trim().length > 0, null, {
+        timeout: 30_000,
+      });
+      await page.evaluate((px: number) => {
+        document.documentElement.style.fontSize = `${String(px)}px`;
+      }, rootFontPx);
+      await page.waitForTimeout(1000);
+      const size = await page.evaluate(() => ({
+        page: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
+        window: window.innerHeight,
+      }));
+      heights[`${String(w.width)}x${String(w.height)}@font-${String(rootFontPx)}`] = {
+        ...size,
+        scrolls: size.page > size.window,
+      };
+      await context.close();
+    }
+  }
+  return heights;
+}
 
 for (const file of readdirSync(FOLDER).filter((f) => f.endsWith('.json'))) {
   const state = file.replace(/\.json$/, '');
@@ -78,30 +117,11 @@ for (const file of readdirSync(FOLDER).filter((f) => f.endsWith('.json'))) {
       });
       expect(taken).toHaveLength(WINDOWS.length * 2 * screens.length);
     }
-    // Fits or scrolls (D214): the height of the page against the window, each window and root font, written as `heights.json`
-    // beside the pictures (the scheme changes no height).
-    const heights: Record<string, { page: number; window: number; scrolls: boolean }> = {};
-    for (const rootFontPx of ROOT_FONTS) {
-      for (const w of WINDOWS) {
-        await page.setViewportSize({ width: w.width, height: w.height });
-        await open(page);
-        // The bench draws after the load: wait for the page's own mark, then let it settle at the new font.
-        await page.locator('[data-sk-page]').first().waitFor();
-        await page.evaluate((px: number) => {
-          document.documentElement.style.fontSize = `${String(px)}px`;
-        }, rootFontPx);
-        await page.waitForTimeout(1000);
-        const size = await page.evaluate(() => ({
-          page: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
-          window: window.innerHeight,
-        }));
-        heights[`${String(w.width)}x${String(w.height)}@font-${String(rootFontPx)}`] = {
-          ...size,
-          scrolls: size.page > size.window,
-        };
-      }
-    }
-    writeFileSync(info.outputPath(state, 'heights.json'), JSON.stringify(heights, null, 2));
+    // Fits or scrolls (D214): written as `heights.json` beside the pictures.
+    writeFileSync(
+      info.outputPath(state, 'heights.json'),
+      JSON.stringify(await heightsOf(browser, json), null, 2),
+    );
     await context.close();
   });
 }
