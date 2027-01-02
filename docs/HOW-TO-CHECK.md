@@ -151,7 +151,12 @@ pnpm play
   (`<state>.json`: screens as the recorder wrote them, made-up names, no secret; taken from the artifacts of a `Bench` run,
   `<state>/recording.json`) on the bench at 1280x630@1.5, 1279x663@1.5, 412x915@2.625 and 390x844, light and dark, root font 16 px
   and 32 px (`rootFontPx`, kit K362; `e2e/baseline.spec.ts`), and keeps them as the artifact `baseline` (14 days), one folder
-  per state with `font-16` and `font-32`. The run of record is
+  per state with `font-16` and `font-32`. On step B a scrolling page has a second picture of each, taken scrolled to its end
+  (`<state>-end`, one pixel mark at the document's foot), and each state folder holds `heights.json`: the page's height
+  against the window's for every window and root font, read in a browser context of its own per window (the kit's `capture`
+  fixes its window, so a resize after it would not hold), with `scrolls` true or false. This says "fits" or "scrolls" (D214); a
+  page that scrolls where its content would fit laid out compactly is a fault. Every picture is opened (a contact sheet
+  counts, each tile is one picture), and the count is given as opened of total. The run of record is
   Baseline run 53161663490 (branch `chore/kit-0.70.0-step-a`, kit v0.70.0, artifact `baseline`): twelve states, 138 pictures
   (three windows, two schemes, two root fonts; the start page with the show live has none at 1280x630 light and at 1279x663,
   both schemes: the kit reports them not comparable, it does not come to rest, BACKLOG 180). Against Baseline run
