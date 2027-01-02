@@ -102,6 +102,10 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: var(--sk-space-2);
+  /* As wide as the window, never as wide as its widest content: `margin: auto` in a column flex box lets the box take
+     its content's width, and the kit's start card asks 412 px at a 32 px root font (a kit finding), which made the whole
+     page and its lists wider than a 390 px window (D214). */
+  width: 100%;
   max-width: var(--sk-content-width);
   margin: 0 auto;
   padding: var(--sk-space-2) var(--sk-gutter);
