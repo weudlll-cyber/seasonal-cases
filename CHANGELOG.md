@@ -23,7 +23,8 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
   least three text lines, which makes the two-line legend taller and is a finding of the kit's own probe. On the stage, the least chat strip is the kit's `DOCK_STRIP.least`
   (`CHAT_LEAST` is gone from `stage/chatRoom.ts` and `e2e/stageTemplate.ts`), the players' sheet under the show's row is a
   `Panel` and its roster a `Ranking` whose place cell is the case number (`placeText`, shown from the case's Owner step). A winner plaque narrower than 17 rem (a 32 px root font on a phone) gives
-  the artifact a line of its own, so no word breaks ("Pri/ze"; `winnerPlaques.css`).
+  the artifact a line of its own, so no word breaks ("Pri/ze"; `winnerPlaques.css`); there the slot stands alone above it
+  and the case stays beside the owner, so "Prize 1" and "case 7" no longer touch at 390 px (SC-N124).
 - **CLAUDE.md (SC-N122):** its played-match sentence points to "What proves a change" in `docs/HOW-TO-CHECK.md`.
 - **Bench proofs (SC-N120 to SC-N123):** on kit v0.70.0 (`watchBar` follows a header that moves, K363) every bench picture is
   proved but three pairs (BACKLOG 180, `ProofAt.leftOut`, named in the run's annotations): the start page live at 1280x630@1.5 and the result at 1280x630@1.5 and 412x915@2.625 (the hash's anti-aliasing);

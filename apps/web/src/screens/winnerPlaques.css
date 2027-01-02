@@ -61,13 +61,15 @@
 }
 
 /* Where the plaque is too narrow for its three columns (a large root font on a phone: 17 rem is the width the slot, the
-   artifact's words and the case need side by side), the artifact takes a line of its own, so no word is broken. */
+   artifact's words and the case need side by side), the artifact takes a line of its own, so no word is broken. The slot
+   stands alone above it: the case stays beside the owner as in the wide plaque, because a slot and a case on one line
+   ("Prize 1" and "case 7" at 32 px on 390 px) do not fit and ran into each other. */
 @container (max-width: 17rem) {
   .winner-plaques .sk-prizes > li {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'slot case'
+      'slot slot'
       'emblem emblem'
-      'owner owner';
+      'owner case';
   }
 }
