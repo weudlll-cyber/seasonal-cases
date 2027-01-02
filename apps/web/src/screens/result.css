@@ -64,8 +64,10 @@
 }
 
 /* The list of all cases sits on a page that scrolls as a whole (D214): its box never scrolls on its own (the played
-   match found a scrollbar on it with a long owner name); the cells are minmax(0) grid tracks, so nothing is wider. */
-.result-cases {
+   match found a scrollbar on it with a long owner name); the cells are grid tracks that cut a long name with an ellipsis,
+   so nothing is wider. The kit gives a Ranking on such a page `overflow-x: auto` (`css/page.css:30`, a wide table
+   scrolls sideways), which makes its y axis auto too; the selector is as specific as that rule's and one class more. */
+.sk-docked[data-sk-page='other'] .sk-ranking.result-cases {
   overflow: visible;
 }
 
