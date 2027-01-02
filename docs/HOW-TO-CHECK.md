@@ -61,7 +61,7 @@ pnpm exec prettier --check <files>
    flow, the server, or what a recording contains. Never per piece, never per fix.
 3. A screen that has no recording yet gets its recording and mount first, in the same task, if the task changes that screen.
 4. After a merged visible change the Baseline workflow runs again on master, and this file names that run (now: Baseline run
-   53077708484), so the next comparison starts from today's state.
+   53161663490), so the next comparison starts from today's state.
 
 ## Browser tests
 
@@ -132,10 +132,10 @@ pnpm play
   recorder as `answers` (by path, `apps/web/src/lib/recordedApi.ts`), so the recording holds everything the screen drew. The
   bench page `/dev/bench` (`apps/web/src/screens/BenchPage.tsx`, development build only) draws a recording in the live frame
   with the live screen's own code, and answers its reads from `answers`: it asks the server nothing and sends nothing.
-- **The screen bench's proof** (live screen and bench picture byte for byte at 1280x630@1.5 and 412x915@2.625) runs in the
-  GitHub workflow `Bench` (`.github/workflows/bench.yml`, `gh workflow run bench.yml --ref <branch>`; it runs on no push), never on this PC. Four pairs are left out
-  until the kit's `watchBar` fix (BACKLOG 180): stage owner at 412x915@2.625 and start page live at 1280x630@1.5
-  (`ProofAt.leftOut`, in the run's annotations), the result at both windows (`test.fixme`). Two jobs, so that a restart repeats only its part: `stage` (`e2e/bench.spec.ts`: the stage idle and
+- **The screen bench's proof** (live screen and bench picture byte for byte at 1280x630@1.5, 412x915@2.625 and 390x844; 390x844 has no reference run before Bench on the commit that added it) runs in the
+  GitHub workflow `Bench` (`.github/workflows/bench.yml`, `gh workflow run bench.yml --ref <branch>`; it runs on no push), never on this PC. Three pairs are left out
+  (`ProofAt.leftOut`, in the run's annotations; BACKLOG 180): start page live at 1280x630@1.5, result at 1280x630@1.5 and
+  result at 412x915@2.625; every other picture is proved (Bench run 53162965600 on kit v0.70.0, the result at 412 as of Bench runs 53168770352 and 53169079056). Two jobs, so that a restart repeats only its part: `stage` (`e2e/bench.spec.ts`: the stage idle and
   owner, the result) and `pages` (`e2e/benchPages.spec.ts`: the start page with the registration open and with the show live,
   admin, matches, account, chronicle, privacy, reset, confirm). The artifacts `bench-stage` and `bench-pages` (14 days) hold,
   per state, `<state>/live`, `<state>/bench` (the pictures) and `<state>/recording.json`. The shared code is
@@ -149,14 +149,14 @@ pnpm play
 - **The baseline** (every screen's pictures from recordings, for the step-A adoptions): the GitHub workflow `Baseline`
   (`.github/workflows/baseline.yml`, started like `Bench`), never on this PC. It draws each recording in `e2e/recordings/`
   (`<state>.json`: screens as the recorder wrote them, made-up names, no secret; taken from the artifacts of a `Bench` run,
-  `<state>/recording.json`) on the bench at 1280x630@1.5, 1279x663@1.5 and 412x915@2.625, light and dark, root font 16 px
-  (`e2e/baseline.spec.ts`), and keeps them as the artifact `baseline` (14 days), one folder per state. The kit's `capture` sets
-  the root font back to 16 px after a screen opened (`settle`, `src/testing/capture.ts`), so there is no 32 px picture from it
-  (the first run drew them byte for byte as the 16 px ones); a kit finding, nothing is built around it. The run of record is
-  Baseline run 53077708484 (branch `chore/sc-n119-night`, artifact `baseline`): twelve states, 70 pictures; the start page
-  with the show live has no picture at 1280x630 and 1279x663 (the kit reports them not comparable: it does not come to rest on
-  GitHub), the other eleven states have all six. A sample of every screen in every window (light) was opened, none broken.
-  To change
+  `<state>/recording.json`) on the bench at 1280x630@1.5, 1279x663@1.5, 412x915@2.625 and 390x844, light and dark, root font 16 px
+  and 32 px (`rootFontPx`, kit K362; `e2e/baseline.spec.ts`), and keeps them as the artifact `baseline` (14 days), one folder
+  per state with `font-16` and `font-32`. The run of record is
+  Baseline run 53161663490 (branch `chore/kit-0.70.0-step-a`, kit v0.70.0, artifact `baseline`): twelve states, 138 pictures
+  (three windows, two schemes, two root fonts; the start page with the show live has none at 1280x630 light and at 1279x663,
+  both schemes: the kit reports them not comparable, it does not come to rest, BACKLOG 180). Against Baseline run
+  53077708484 (kit v0.69.0) the 16 px pictures differ in 14 of 68: the start page's registration board at 1280x630 and 1279x663 (the list's foot shadow, a 12 %
+  fade since K365: the kit's look) and the stage (1 to 6 pixels by one level). To change
   what is drawn, replace the recording of that state from a newer `Bench` artifact in the same commit as the change.
 - Each mode writes into a subfolder of the game's folder (`SeasonalPlay\cases\match`, `SeasonalPlay\cases\website`;
   `runFolder` in `e2e/play.spec.ts`, built on the kit's `playOutFolder` and given to `playMatch` as `out`): the kit empties the
@@ -168,6 +168,47 @@ pnpm play
   recordings go to `C:\Users\weudl\SeasonalPlay\cases-tasks\<task>\` (for example `cases-tasks\n106\`). Lost that way:
   `cases\n103\` (SC-N103) and `cases\n103\kit-finding\` (with `repro\`); not recoverable. The n103 screen pictures
   survive as copies in `.local/screens/n103/` (`before`, `after-b`, `after-c`, 27 Dec 2026).
+
+## The step-A review (SC-N124, today's state)
+
+Step A (PR #72, kit v0.70.0, head `6cd398f`) against two references: Baseline run 53077708484 (master, kit v0.69.0, 16 px
+only, three windows) and run 53161663490 (the pin alone, kit v0.70.0, 16 and 32 px, three windows). Compared: Baseline run
+53214050603 (head `e385368`, four windows), then 53286974557 and 53287843233 after the faults below. Every picture listed was
+opened at full size: **99 of 99** (51 differing, 8 stage at 390x844, 40 others at 390x844); what the fix runs changed was opened too.
+Verdicts of the 51: 18 "intended by the swap", 33 "the kit's look", 0 faults. Of the 48 at 390x844: 46 fine, 2 faults (fixed).
+
+Differing pictures (light and dark each, unless named):
+
+- chronicle, 16 and 32 px, 1280x630@1.5, 1279x663@1.5, 412x915@2.625 (12): the show card is the kit's `Panel` with a caption-style date
+  and flat two-line plaques, the case at the line end — intended by the swap (c0211f8). At 412x915 and 32 px the plaque now
+  takes four lines (slot, artifact, owner, case); before 6cd398f three, fine there, taller by one line now.
+- result, 16 px, three windows (6): prizes are the kit's `Podium` plaques, the list the kit's `Ranking`; layout as before, 2–3
+  levels at the desktop windows, boxes shift at 412 — the kit's look (`Podium`, `Ranking`; b727f84).
+- result, 32 px, three windows (6): `ResultFrame` stacks head, reveal, places (`css/frames-base.css:59`), so where the window is
+  narrow the case grid stands above the prize plaques; before, the prizes came first — the kit's look (`ResultFrame`). A layout
+  change for the planner to know; the reference also broke "Halving Stone" into letters at 412 (fixed by e385368).
+- start-live, 16 px, 412x915 (2): the "All shows" lobby is the kit's `Panel`, caption-style title, slimmer padding — intended
+  by the swap (b05f08b). start-live, 32 px, 1279x663 dark and 412x915 dark (2): the brand logo's edge, no layout change —
+  the kit's look (`BrandLogo` raster).
+- start-registration, 16 px, 1280x630 and 1279x663 (4): "All shows" as a `Panel`, board rows the kit's `Ranking`, legend
+  slimmer, a few px — intended by the swap (b05f08b).
+- start-registration, 32 px, three windows (6): header and page shell 1–2 px apart (`DockedScreen`), content the same —
+  the kit's look.
+- stage-owner, 32 px, 1279x663, 1280x630, 412x915, light (3): 18 px, level 8–11, the commitment row only (hash
+  anti-aliasing, BACKLOG 180) — the kit's look.
+- stage-idle (6) and stage-owner (4) at 16 px against master only: 1–6 px, level 1, kit v0.70.0's raster (K361), not visible —
+  the kit's look. Not drawn by the head run: start-live 16 px 1280x630 dark, 32 px 1279x663 light, 1280x630 dark and light,
+  412x915 light (the state does not settle, a kit finding in `fitSettle`); the later runs drew some others, same cause.
+
+390x844 (no reference): stage-idle and stage-owner, 16 and 32 px, light and dark (8): fine. Others (40), 16 and 32 px, light
+and dark: account, admin, confirm, matches, privacy, reset, result, start-live, start-registration (36): fine. chronicle at
+32 px (2, light and dark): **fault** — "Prize 1" touched "case 7" (the slot column shrank under its nowrap text); fixed at its
+cause in `winnerPlaques.css` (697dfcb), which then broke "bot-7"; 6cd398f gives slot, artifact, owner and case a line each. Fine
+now, and chronicle 16 px (2): fine.
+
+What the fix runs changed (53286974557, 53287843233, against 53214050603): chronicle 32 px at 390x844 and 412x915, light and
+dark (4), opened, fine; stage pictures 1–6 px at level 1 (raster noise, 25); start-registration 16 px 390x844 light, the logo
+row (2627 px, level 36, image timing); start-live 32 px drawn or not drawn between runs (the settling finding above).
 
 ## Nightly runs (every task starts with them)
 

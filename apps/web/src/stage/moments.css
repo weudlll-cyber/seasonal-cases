@@ -23,9 +23,7 @@
   width: min(calc(100% - 2 * var(--sk-gutter)), 26rem);
   max-height: 100%;
   overflow: auto;
-  padding: var(--sk-space-1);
-  border: 1px solid var(--sk-color-border);
-  border-radius: var(--sk-radius);
+  /* A sheet over the stage: opaque, where the kit's panel ground is translucent. */
   background: var(--sk-color-surface);
   box-shadow: var(--sk-shadow-raised);
 }
@@ -36,15 +34,29 @@
   font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
+/* The roster is the kit's Ranking, its rows set down in columns as many as the panel holds (a column is at most the
+   panel's width, so at a large root font one column fits whole, SC-N54); a row is the figure and the name, the case
+   number before them once that case reached its Owner step. */
 .focus-players {
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+}
+
+.focus-players .sk-rank-list {
   display: grid;
-  /* A column is at most the panel's width, so at a large root font one column fits whole (SC-N54). */
   grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
   gap: 4px var(--sk-space-1);
-  margin: 0;
+}
+
+.focus-players .sk-rank-row {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'place body';
+  min-height: 0;
   padding: 0;
-  list-style: none;
-  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  border: 0;
+}
+
+.focus-players .sk-rank-place:empty {
+  display: none;
 }
 
 /* The opening: title, facts and table over the stage; the cases roll in. */

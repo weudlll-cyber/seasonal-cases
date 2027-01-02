@@ -32,10 +32,10 @@ describe('the show’s row', () => {
     render(bar());
     const button = screen.getByRole('button', { name: 'Players' });
     fireEvent.click(button);
-    expect(screen.getByRole('complementary', { name: 'players' })).toBeDefined();
+    expect(screen.getByRole('region', { name: 'players' })).toBeDefined();
     // From the page, not from inside the panel: the focus may be anywhere.
     fireEvent.keyDown(document.body, { key: 'Escape' });
-    expect(screen.queryByRole('complementary', { name: 'players' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'players' })).toBeNull();
     expect(document.activeElement).toBe(button);
   });
 
@@ -61,7 +61,7 @@ describe('the show’s row', () => {
     unmount();
     render(bar({ show: liveView('owner') }));
     fireEvent.click(screen.getByRole('button', { name: 'Players' }));
-    expect(names()).toContain('7 Ana');
+    expect(names()).toContain('7Ana');
   });
 
   it('tells the owner alone which case is theirs', () => {
@@ -84,7 +84,7 @@ describe('the show’s row', () => {
     expect(applaud.getAttribute('aria-expanded')).toBeNull();
     fireEvent.click(applaud);
     expect(sent).toEqual(['show:applaud']);
-    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
   });
 
   it('has no chat button: the dock keeps the chat and its unread count (D106)', () => {

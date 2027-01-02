@@ -148,8 +148,8 @@ test('journey 1: Quick Test, four cases through the three steps, hand-over, veri
   expect(await noah.locator('.result-seal .commitment').getAttribute('data-commitment')).toBe(
     commitment?.replace('Commitment ', ''),
   );
-  await expect(noah.locator('.result-winners li')).toHaveCount(3);
-  await expect(noah.locator('.result-winners li').first()).toContainText('Halving Stone');
+  await expect(noah.locator('.winner-plaques li')).toHaveCount(3);
+  await expect(noah.locator('.winner-plaques li').first()).toContainText('Halving Stone');
   // The dev stack shows the call place with the kit's stand-in (D121), so nothing is asserted about it here.
   await other.close();
 
@@ -186,5 +186,5 @@ async function unclaimedShow(page: Page): Promise<void> {
   const ceremony = page.getByRole('region', { name: 'The winners' });
   await expect(ceremony.getByRole('status')).toContainText('not won');
   await ceremony.getByRole('link', { name: 'See the result' }).click();
-  await expect(page.locator('.result-winners li')).toContainText('not won');
+  await expect(page.locator('.winner-plaques li')).toContainText('not won');
 }

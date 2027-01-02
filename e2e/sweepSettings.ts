@@ -32,7 +32,7 @@ export const EDGES = [
 // number and no owner decision of this game's own. The placings are `li`, which the kit's default
 // rows selector matches; the game names no size and no font.
 export const RESULT_FLOORS = [
-  { selector: '.result-winners li', least: 3, first: true, decision: 'K138' },
+  { selector: '.winner-plaques li', least: 3, first: true, decision: 'K138' },
 ];
 
 // What the run checks (kit ADOPTION "The sweep's checks"); empty or unset, the full run.

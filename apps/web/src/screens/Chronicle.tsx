@@ -2,54 +2,47 @@
  * @file   apps/web/src/screens/Chronicle.tsx
  * @brief  `/chronicle`: the past shows with their winners and prizes (CONCEPT §3.5).
  *
- * Responsibility: one card per ended show, newest first: when it ended, its winners (prize,
+ * Responsibility: one kit Panel per ended show, newest first: when it ended, its winners (prize,
  *                 artifact, owner with their player figure, D128, case) and its proof
  *                 (commitment, verified), with the way to its full result. Everything comes from the server's chronicle, which holds only ended
  *                 shows, so nothing here was ever hidden. A failed read shows its sentence and a "Try again", not
  *                 "No show has ended yet" (the kit's `useLoad` and `LoadState`, D210). The page offers what it read to
  *                 the screen recorder (`chronicle`, ../lib/gameRead.ts), and the bench serves it back.
- * Depends on:     @sc/contracts (types), @sc/ui, @seasonal/kit/react, ../lib/* (PlayerFigure among them),
- *                 ../stage/ArtifactEmblem.js
+ * Depends on:     @sc/contracts (types), @sc/ui, @seasonal/kit/react (Panel), ../lib/*, ./WinnerPlaques.js
  */
-import { prizeName, winnerText, type ChronicleEntry } from '@sc/contracts';
+import type { ChronicleEntry } from '@sc/contracts';
 import { formatTime, shortCommitment } from '@sc/ui';
-import { LoadState, useLoad } from '@seasonal/kit/react';
+import { LoadState, Panel, useLoad } from '@seasonal/kit/react';
 
 import { api } from '../lib/base.js';
 import { namesOf, useRecordedScreen } from '../lib/gameRead.js';
-import { PlayerFigure } from '../lib/PlayerFigure.js';
 import { useAnswers } from '../lib/recordedApi.js';
 import { Link } from '../lib/router.js';
-import { ArtifactEmblem } from '../stage/ArtifactEmblem.js';
+import { WinnerPlaques } from './WinnerPlaques.js';
 
 function Entry({ entry }: { entry: ChronicleEntry }) {
   // The show's own name leads where it has one (D137); else the date alone, as before.
   const title =
     entry.name === '' ? formatTime(entry.endedAt) : `${entry.name} · ${formatTime(entry.endedAt)}`;
   return (
-    <article className="sk-panel chronicle-entry" aria-label={`Show of ${title}`}>
-      <h2>{title}</h2>
-      <ol className="chronicle-winners">
-        {entry.winners.map((w) => (
-          <li key={w.slot}>
-            <span className="result-slot">{prizeName(w.slot, w.label)}</span>
-            <ArtifactEmblem artifact={w.artifact} />
-            <span className="result-owner">
-              <PlayerFigure code={w.ownerFigure} name={winnerText(w.ownerName)} />
-              {winnerText(w.ownerName)}
-            </span>
-            <span>case {w.caseNumber}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="chronicle-proof">
-        {entry.caseCount} cases · commitment {shortCommitment(entry.commitment)} ·{' '}
-        {entry.verified ? 'verified' : 'NOT verified'} ·{' '}
-        <Link to={`/results/${entry.id}`} className="tap">
-          Full result
-        </Link>
-      </p>
-    </article>
+    <Panel
+      title={title}
+      level={2}
+      aria-label={`Show of ${title}`}
+      className="chronicle-entry"
+      scroll={false}
+      foot={
+        <p className="chronicle-proof">
+          {entry.caseCount} cases · commitment {shortCommitment(entry.commitment)} ·{' '}
+          {entry.verified ? 'verified' : 'NOT verified'} ·{' '}
+          <Link to={`/results/${entry.id}`} className="tap">
+            Full result
+          </Link>
+        </p>
+      }
+    >
+      <WinnerPlaques winners={entry.winners} />
+    </Panel>
   );
 }
 

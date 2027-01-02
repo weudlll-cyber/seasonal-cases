@@ -309,7 +309,7 @@ test('screens: sign-in, start, opening, selected, open, owner, ceremony, result,
     await page.setViewportSize({ width: 390, height: 844 });
     await setTheme(page, theme);
     await page.getByRole('button', { name: 'Direction' }).click();
-    await expect(page.getByRole('complementary', { name: 'direction' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'direction' })).toBeVisible();
     await page.waitForTimeout(350);
     await page.screenshot({ path: `${DIR}direction-panel-390x844-${theme}.png` });
     await page.getByRole('button', { name: 'Direction' }).click();

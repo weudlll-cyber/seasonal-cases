@@ -56,8 +56,8 @@ test('the bench draws the start page with the show live', async ({ browser }, in
   const host = await actorPage(browser, { name: 'Mia', role: 'organiser' });
   await beginQuickTest(host.page, { cases: 12, seed: 'sc-n119-bench' });
   const viewer = await actorPage(browser, { name: 'Ana', role: 'player' });
-  // BACKLOG 180: at 1280x630@1.5 the page does not come to rest in some GitHub runs (the kit's `watchBar`,
-  // src/barFit.ts:46-58; fix in kit v0.70.0). Not built around.
+  // BACKLOG 180: at 1280x630@1.5 the start card's fit scale changes over three frames after the window is set (the kit's
+  // `settle`, src/fitSettle.ts; `unrest-live.json` of Bench run 53162965600), so the kit reports the picture not comparable.
   await expectSamePicture(
     viewer.context,
     { ...at('start', 'start-live', '/', 'a:has-text("Go to the stage")'), leftOut: [LAPTOP] },

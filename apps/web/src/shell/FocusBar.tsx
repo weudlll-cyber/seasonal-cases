@@ -16,7 +16,7 @@
  *                 dock's own bar keeps the chat and its unread count (D106). The sound is the
  *                 kit's toggle (v0.11.0); "Applaud" for everyone watching (D39, sent as
  *                 `show:applaud`) is the kit's press button (`presses`, v0.13.0). One panel at a
- *                 time (`usePanels`), a sheet under the row; Escape closes the open one from
+ *                 time (`usePanels`), a sheet under the row, the kit's Panel, its roster the kit's Ranking with the case number as the place; Escape closes the open one from
  *                 anywhere on the page, as Mini Games' focus shell does from its bar (the kit's
  *                 hook leaves the key to the game).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts, ../lib/PlayerFigure.js, ../stage/DirectionBar.js,
@@ -24,6 +24,8 @@
  */
 import {
   GameBar,
+  Panel,
+  Ranking,
   useDockView,
   useFullscreen,
   usePanels,
@@ -62,17 +64,31 @@ function Players({ show }: { show: PublicShowView }) {
   // Nobody yet: say so rather than show an empty bar (D136).
   if (show.players.length === 0)
     return <p className="focus-players-empty">No players have joined yet</p>;
+  // The roster has no id: a name may repeat, so the place in the (fixed) order is the key. The case number is the
+  // row's place cell, and only once its case reached its Owner step (D103).
+  const rows = show.players.map((p, i) => ({
+    key: `${p.name}:${String(i)}`,
+    place: p.caseNumber,
+    player: p,
+  }));
   return (
-    <ul className="focus-players">
-      {show.players.map((p, i) => (
-        // The roster has no id: a name may repeat, so the place in the (fixed) order is the key.
-        <li key={`${p.name}:${String(i)}`}>
-          {p.caseNumber !== null && <span className="show-font">{p.caseNumber}</span>}{' '}
-          <PlayerFigure code={p.figure} name={p.name} />
-          {p.name}
-        </li>
-      ))}
-    </ul>
+    <Ranking
+      label="Players"
+      className="focus-players"
+      scroll={false}
+      rows={rows}
+      placeText={(r) =>
+        r.player.caseNumber === null ? null : (
+          <span className="show-font">{r.player.caseNumber}</span>
+        )
+      }
+      renderRow={(r) => (
+        <>
+          <PlayerFigure code={r.player.figure} name={r.player.name} />
+          {r.player.name}
+        </>
+      )}
+    />
   );
 }
 
@@ -149,12 +165,12 @@ export function FocusBar(props: FocusBarProps) {
         fullscreen={fullscreen}
       />
       {panels.open !== null && (
-        <aside className="focus-panel" id={PANEL_ID} aria-label={panels.open}>
+        <Panel className="focus-panel" id={PANEL_ID} label={panels.open} scroll={false}>
           {panels.open === 'players' && <Players show={show} />}
           {panels.open === 'direction' && holder !== null && me !== null && (
             <DirectionBar view={holder} me={me} direct={direct} auto={auto} />
           )}
-        </aside>
+        </Panel>
       )}
     </>
   );

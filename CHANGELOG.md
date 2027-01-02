@@ -5,17 +5,37 @@ What changed, by release. Older releases: [docs/archive/CHANGELOG-1.3.md](docs/a
 
 ## Unreleased on `master` (SC-N97, SC-N92 and SC-N93, D201 to D210; SC-N98 and SC-N99 merged in SC-N100)
 
+- **Kit v0.70.0 (SC-N123, branch `chore/kit-0.70.0-step-a`, draft PR):** the pins say `v0.70.0` (`package.json` x4, `ci.yml`,
+  `play.yml`, `play-website.yml`); the `Baseline` draws every state at the root font of 16 px and 32 px, and the `Baseline`
+  and the `Bench` take 390x844 (scale 1) as a fourth window (Baseline run 53212549378: the eight stage pictures at 390x844
+  opened, the stage at 32 px shows its arena cut by the chat strip as at 412x915, as before step A). End runs on the branch:
+  Played match 53181280074, Played match website mode 53184414733, Sweep 53179211180, Browsers 53187162998, all green; their
+  families against master's last scheduled runs (53070789976, 53071758099) differ in the board's scroll box (`sk-ranking`
+  for `board-scroll`) and in which stage plates lie over a number in a run, none of a new kind.
+- **Step A swaps (SC-N123):** the result page's placings are the kit's `Podium` prize plaques and its list of every case is
+  the kit's `Ranking` (`screens/Result.tsx`, `result.css`; the page's two-line layout stays as CSS on the kit's classes).
+  The chronicle's show card is the kit's `Panel` (title, winners, proof as its foot) and shares the result page's winner
+  plaques (`screens/WinnerPlaques.tsx`, `winnerPlaques.css`): the chronicle no longer borrows `result-slot` and
+  `result-owner` (BACKLOG 166 closed), its own `.chronicle-winners` rules are deleted. The start page's "All shows" is a
+  `Panel` (`leastRows` 3, the kit's scroll body), the board's claim cards the rows of a `Ranking` with no place (the
+  screen keeps the least-rows floor, the ranking's own is none), and the
+  shell is the page of `DockedScreen` by `markPage=".shell"` (the fixed class `sk-docked-page` is gone). The prize legend stays Cases' own: the kit's `Panel` keeps its body at
+  least three text lines, which makes the two-line legend taller and is a finding of the kit's own probe. On the stage, the least chat strip is the kit's `DOCK_STRIP.least`
+  (`CHAT_LEAST` is gone from `stage/chatRoom.ts` and `e2e/stageTemplate.ts`), the players' sheet under the show's row is a
+  `Panel` and its roster a `Ranking` whose place cell is the case number (`placeText`, shown from the case's Owner step). A winner plaque narrower than 17 rem (a 32 px root font on a phone) gives
+  the artifact a line of its own, so no word breaks ("Pri/ze"; `winnerPlaques.css`); there slot, artifact, owner and case
+  each take a line, so "Prize 1" and "case 7" no longer touch at 390 px and "bot-7" stays whole (SC-N124).
 - **CLAUDE.md (SC-N122):** its played-match sentence points to "What proves a change" in `docs/HOW-TO-CHECK.md`.
-- **Bench proofs (SC-N120, SC-N121):** four (state, window) pairs that differ in some GitHub runs are left out of the proof
-  until the kit's `watchBar` fix (BACKLOG 180): stage owner at 412x915@2.625 and start page live at 1280x630@1.5
-  (`ProofAt.leftOut`, named in the run's annotations), the result at both windows (`test.fixme`); every other picture is proved. The temporary push
+- **Bench proofs (SC-N120 to SC-N123):** on kit v0.70.0 (`watchBar` follows a header that moves, K363) every bench picture is
+  proved but three pairs (BACKLOG 180, `ProofAt.leftOut`, named in the run's annotations): the start page live at 1280x630@1.5 and the result at 1280x630@1.5 and 412x915@2.625 (the hash's anti-aliasing);
+  the stage as owner at 412x915@2.625 is proved again. The temporary push
   triggers of `Bench` and `Baseline` are removed (`workflow_dispatch` only).
 - **Step A prepared (SC-N119, branch `chore/sc-n119-night`, draft PR):** the screen bench draws every screen (start page,
   stage, result, admin, my matches, my account, privacy, chronicle, the two mail-link pages) from a recording that holds the
   reads the page made (`recordedApi.ts`); the workflows `Bench` (proof, live against bench) and `Baseline` (the pictures of
   twelve recorded states at the owner's three windows, light and dark; `e2e/recordings/`); the stage re-plans when the web
   fonts are loaded (`useFontsLoaded`): BACKLOG 179 closed; BACKLOG 127's server-start cause is known and fixed (the start
-  limit is 120 s, `e2e/playwright.config.ts`, table "Time limits and restarts" in `docs/HOW-TO-CHECK.md`); `docs/STEP-A.md`
+  limit is 120 s, `e2e/playwright.config.ts`, table "Time limits and restarts" in `docs/HOW-TO-CHECK.md`); `docs/archive/STEP-A.md`
   is the inventory of the kit's step-A parts against this tree.
 
 - **Kit v0.69.0 adoption (SC-N113, SC-N117 and SC-N118, branch `chore/kit-0.69.0`, PR #67; kit tag v0.69.0, commit 527299a, whose tree is the adoption's round 3, a3aa3ef, but for three kit docs):** the pins go to the tag in `package.json` (x4), `ci.yml`, `play.yml`, `play-website.yml` and the lockfile (tarball integrity from the tag commit's own bytes); the played match uses the kit's `playOutFolder` (`e2e/playFolder.ts` is gone) and fails without a report (K315, K317); one `CrashBoundary` at the client's root (K299); the five code-quality gates run as the kit's `sk-gate` (K300: pull-request jobs in `ci.yml`, the nightly stock in `quality-stock.yml`; `knip.yml` and the jscpd and dependency-cruiser jobs of `static.yml` are gone, BACKLOG 174 closed); the base blocks are the kit's: `useAction`/`ActionButton` (`lib/useAction.ts` is gone), `ConfirmButton` for "End show" and "Take over the direction" (`keepLabel` keeps the screens' own words, "Keep playing" and "No", K333), `ActionMessage` for every error and done line, `LoadState`/`useLoad` for the lists and pages that read once (`useApi` stays where `useLoad` cannot hold the last answer, an edited answer or a 404); the screen bench: the page offers the stage and the result page to the recorder (`window.__game`), the played match records them in both modes and `/dev/bench` (development build) draws a recording in the live frame, byte for byte as the live page (`e2e/bench.spec.ts`); two unused exports of the first gate stock are no exports; the bench draws the phone and the result page byte for byte, the stage at 1280x630@1.5 differs a little (BACKLOG 179). The gate jobs time out at 10 minutes (about twice sonarjs's 1 min 51 s). Runs on the branch at the earlier pin 5771d83: Played match 52847815167, Played match website mode 52849289631, Browsers 52851071678 and Sweep 52852648223 green. What players see: the end-show and take-over questions, the error and done lines and the loading and empty lines are the kit's look (same words, one line on a PC).

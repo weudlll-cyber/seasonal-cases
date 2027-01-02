@@ -191,7 +191,7 @@ export function directionBar(page: Page) {
   return {
     inline: page.locator('.stage-screen').getByRole('navigation', { name: 'Direction' }),
     toggle,
-    panel: page.getByRole('complementary', { name: 'direction' }),
+    panel: page.getByRole('region', { name: 'direction' }),
     anywhere: nav.or(toggle),
   };
 }

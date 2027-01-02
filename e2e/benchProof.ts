@@ -3,7 +3,7 @@
  * @brief  The screen bench's proof, shared by the specs that hold it: a live screen and the bench's drawing of its recording
  *         are the same picture, byte for byte (kit K308, K319).
  *
- * Responsibility: `WINDOWS` are the two windows of the proof (`LAPTOP`, the owner's laptop at 150 %, and `PHONE`, D160); a
+ * Responsibility: `WINDOWS` are the three windows of the proof (`LAPTOP`, the owner's laptop at 150 %, `PHONE`, D160, and `SMALL`); a
  *                 `ProofAt.leftOut` names the windows left out of one state's proof (BACKLOG 180). `recordingOf`
  *                 reads a screen as the recorder does (`window.__game`, ./screenRecorder.ts) and checks the kit would accept
  *                 it as a recording (`parseRecording`: no secret, no address, no long token). `expectSamePicture` opens the live
@@ -20,10 +20,11 @@ import { join } from 'node:path';
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { capture, parseRecording, RECORDING_VERSION } from '@seasonal/kit/testing';
 
-// The owner's laptop window at 150 % and a phone (D160).
+// The owner's laptop window at 150 %, a phone (D160) and the small phone window of HOW-TO-CHECK (390x844, scale 1).
 export const LAPTOP = { width: 1280, height: 630, scale: 1.5 };
 export const PHONE = { width: 412, height: 915, scale: 2.625 };
-const WINDOWS = [LAPTOP, PHONE];
+const SMALL = { width: 390, height: 844, scale: 1 };
+const WINDOWS = [LAPTOP, PHONE, SMALL];
 
 /** What the page offers its recorder for `screen` now (apps/web/src/lib/gameRead.ts), as a recording of it. */
 async function recordingOf(page: Page, screen: string): Promise<unknown> {
@@ -129,7 +130,7 @@ export interface ProofAt {
   readonly path: string;
   readonly ready: string;
   /** The windows whose proof is left out (BACKLOG 180): not drawn, and named in the run's annotations. */
-  readonly leftOut?: readonly (typeof LAPTOP | typeof PHONE)[];
+  readonly leftOut?: readonly (typeof LAPTOP | typeof PHONE | typeof SMALL)[];
 }
 
 /**
@@ -149,8 +150,10 @@ export async function expectSamePicture(
   for (const w of at.leftOut ?? [])
     info.annotations.push({
       type: 'left out',
-      description: `${state} at ${String(w.width)}x${String(w.height)}@${String(w.scale)}: BACKLOG 180, the kit's watchBar`,
+      description: `${state} at ${String(w.width)}x${String(w.height)}@${String(w.scale)}: BACKLOG 180`,
     });
+  // Every window left out: nothing is drawn, the annotations say so.
+  if (windows.length === 0) return;
   const options = { sizes: windows, schemes: ['light'] as const };
   const live = await context.newPage();
   const open = async (page: Page): Promise<void> => {

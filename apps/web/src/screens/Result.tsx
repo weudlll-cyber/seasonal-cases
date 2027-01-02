@@ -2,23 +2,17 @@
  * @file   apps/web/src/screens/Result.tsx
  * @brief  The result page (`/results/<id>`) on the kit's result frame (CONCEPT §3.5, D22).
  *
- * Responsibility: the frame's headline "The winners", the winners as its placings (slot, label,
- *                 artifact, owner, case), the proof line "sealed at <time> · commitment <first 12
+ * Responsibility: the frame's headline "The winners", the winners as its placings (./WinnerPlaques.js: the kit's
+ *                 `Podium` prize plaques with slot, label, artifact, owner, case), the proof line "sealed at <time> · commitment <first 12
  *                 hex> · verified", the reveal of every case as its reveal part, and the full list
- *                 with the owners as `more`; each owner with their player figure (D128). The server checked the commitment; the client shows
+ *                 with the owners as `more` (the kit's `Ranking`, every row shown); each owner with their player figure (D128). The server checked the commitment; the client shows
  *                 its answer as it came. While the website's shared call is live, the kit's
  *                 "Back to the call" stands under the headline (D91).
  * Depends on:     @seasonal/kit/react, @sc/contracts, @sc/ui,
- *                 ../lib/base.js, ../lib/PlayerFigure.js, ../lib/PlayerName.js, ../stage/ArtifactEmblem.js
+ *                 ../lib/base.js, ../lib/PlayerFigure.js, ../lib/PlayerName.js, ../stage/ArtifactEmblem.js, ./WinnerPlaques.js
  */
-import { BackToCall, LoadState, ResultFrame, useLoad } from '@seasonal/kit/react';
-import {
-  ownerText,
-  prizeName,
-  winnerText,
-  type PublicShowView,
-  type ShowResult,
-} from '@sc/contracts';
+import { BackToCall, LoadState, Ranking, ResultFrame, useLoad } from '@seasonal/kit/react';
+import { ownerText, type PublicShowView, type ShowResult } from '@sc/contracts';
 import { formatTime, shortCommitment } from '@sc/ui';
 
 import { api } from '../lib/base.js';
@@ -31,24 +25,7 @@ import {
   artifactMarks,
   ArtifactName,
 } from '../stage/ArtifactEmblem.js';
-
-function Placings({ result }: { result: ShowResult }) {
-  return (
-    <ol className="result-winners">
-      {result.winners.map((w) => (
-        <li key={w.slot}>
-          <span className="result-slot">{prizeName(w.slot, w.label)}</span>
-          <ArtifactEmblem artifact={w.artifact} />
-          <span className="result-owner">
-            <PlayerFigure code={w.ownerFigure} name={winnerText(w.ownerName)} />
-            {winnerText(w.ownerName)}
-          </span>
-          <span className="result-case">case {w.caseNumber}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
+import { WinnerPlaques } from './WinnerPlaques.js';
 
 function Proof({ result }: { result: ShowResult }) {
   return (
@@ -88,18 +65,20 @@ function AllCases({ result }: { result: ShowResult }) {
   return (
     <section aria-label="All cases">
       <h2>All cases</h2>
-      <ol className="result-cases">
-        {result.cases.map((c) => (
-          <li key={c.number}>
-            <span className="result-number show-font">{c.number}</span>
-            <span className="result-case-owner">
-              <PlayerFigure code={c.ownerFigure} name={ownerText(c.ownerName)} />
-              <PlayerName name={ownerText(c.ownerName)} />
-            </span>
-            <ArtifactEmblem artifact={c.artifact} />
-          </li>
-        ))}
-      </ol>
+      <Ranking
+        label="All cases"
+        className="result-cases"
+        scroll={false}
+        rows={result.cases.map((c) => ({ key: String(c.number), place: null, c }))}
+        placeText={({ c }) => <span className="result-number show-font">{c.number}</span>}
+        renderRow={({ c }) => (
+          <span className="result-case-owner">
+            <PlayerFigure code={c.ownerFigure} name={ownerText(c.ownerName)} />
+            <PlayerName name={ownerText(c.ownerName)} />
+          </span>
+        )}
+        renderFigure={({ c }) => <ArtifactEmblem artifact={c.artifact} />}
+      />
     </section>
   );
 }
@@ -129,7 +108,7 @@ export function ResultView({ result, call }: { result: ShowResult; call: number 
         }
         proof={<Proof result={result} />}
         reveal={<Reveal result={result} />}
-        placings={<Placings result={result} />}
+        placings={<WinnerPlaques winners={result.winners} />}
         more={<AllCases result={result} />}
         signature={String(result.cases.length)}
       />

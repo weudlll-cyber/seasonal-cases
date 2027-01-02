@@ -39,18 +39,32 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-.board-scroll {
+/* The cases are the kit's Ranking with no place cell: its list is this board's grid of cards, its row only the card's
+   holder (the kit's divider, padding and least height give way). The box takes what the head and the table leave. */
+.board-cases {
   flex: 1;
-  overflow: auto;
 }
 
-.board-grid {
+.board-cases .sk-rank-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(max(9.5rem, calc(var(--fit, 1) * 11rem)), 1fr));
   gap: var(--sk-space-1);
-  margin: 0;
   padding: 2px;
-  list-style: none;
+}
+
+.board-cases .sk-rank-row {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+
+.board-cases .sk-rank-place {
+  display: none;
+}
+
+.board-cases .sk-rank-body {
+  height: 100%;
 }
 
 .board-case-body {
@@ -135,7 +149,10 @@ button.board-case-body:hover {
 }
 
 .artifact-table {
-  /* The prize legend stands whole: the cases box above it gives up room, never the legend (D189). */
+  /* The prize legend stands whole: the cases box above it gives up room, never the legend (D189). It is Cases' own,
+     not the kit's Panel: a Panel keeps its body at least three lines of text (the kit's css/panel.css `.sk-panel-body`),
+     which made this two-line legend 9 px taller and the board's fit smaller, and with that floor taken away the kit's
+     own probe reports the panel under its least (Sweep run 53176247664). */
   flex: none;
   padding: var(--sk-space-1) var(--sk-space-2);
   border: 1px solid var(--sk-color-border);
@@ -169,7 +186,7 @@ button.board-case-body:hover {
 }
 
 /* A phone: the lobby is a normal page that scrolls (CONCEPT §7), the board in its flow. */
-:root[data-sk-view='phone'] .board-scroll {
+:root[data-sk-view='phone'] .board-cases {
   flex: none;
   overflow: visible;
 }
