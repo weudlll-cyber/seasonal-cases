@@ -63,6 +63,12 @@
   box-shadow: 0 0 0 2px var(--sk-color-autumn);
 }
 
+/* The list of all cases sits on a page that scrolls as a whole (D214): its box never scrolls on its own (the played
+   match found a scrollbar on it with a long owner name); the cells are minmax(0) grid tracks, so nothing is wider. */
+.result-cases {
+  overflow: visible;
+}
+
 .result-cases .sk-rank-list {
   display: grid;
   width: 100%;
