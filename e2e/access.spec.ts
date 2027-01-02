@@ -28,6 +28,7 @@ import {
   OWN_PAGE,
   LID_WAIT_MS,
 } from './helpers.js';
+import { clearOfStrip } from './axeStrip.js';
 import { quickTestSealing } from './quickTestSealing.js';
 import { deleteMailTo } from './mail.js';
 import { viewOf } from './windows.js';
@@ -54,13 +55,21 @@ const axe = (page: Page) =>
     .options({ rules: { 'target-size': { enabled: true } } })
     .analyze();
 
-/** Runs axe on the page as it is now and keeps what it finds, named by screen, size and theme. */
+/**
+ * Runs axe on the page as a user sees it, the held chat strip included, and keeps what it finds, named by screen, size and
+ * theme. The strip is held over the window's foot by design (the kit's `otherPage`), so axe reads a control it half covers
+ * at this scroll position as a `target-size` finding (admin settings at 390x844: `.admin-setup > .admin-buttons` of
+ * SetupForm.tsx:151, run 53188648347). Such a finding is dropped only when it is gone once that control is scrolled clear of
+ * the strip and read again: the control can be reached and used by scrolling (./stripClear.spec.ts scrolls every control of
+ * every scrolling page clear of the strip and focuses it, at three windows). Every other finding stands.
+ */
 async function check(page: Page, label: string): Promise<void> {
   const result = await axe(page);
   const size = `${String(page.viewportSize()?.width)}x${String(page.viewportSize()?.height)}`;
   for (const v of result.violations) {
     for (const node of v.nodes) {
       const selector = node.target.join(' ');
+      if (v.id === 'target-size' && (await clearOfStrip(page, selector))) continue;
       found.push({
         impact: v.impact ?? 'minor',
         text: `${v.impact ?? '?'} ${v.id} | ${selector} | ${label} ${size}`,

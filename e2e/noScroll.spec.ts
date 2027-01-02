@@ -1,7 +1,7 @@
 /**
  * @file   e2e/noScroll.spec.ts
  * @brief  Asserts that the PC stage never scrolls: not the arena, not the page (SC-N31 piece 8, D120). The start
- *         screen's own test is ./startFits.spec.ts.
+ *         screen's own test is ./startScrolls.spec.ts.
  *
  * Responsibility: with the kit's chat dock and call place present (the e2e stack has them), at the three
  *                 PC sizes (1920x950, 1280x720, 1024x600) and 30 cases, in light and dark: the arena's

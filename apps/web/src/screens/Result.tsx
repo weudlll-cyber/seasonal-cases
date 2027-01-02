@@ -1,17 +1,17 @@
 /**
  * @file   apps/web/src/screens/Result.tsx
- * @brief  The result page (`/results/<id>`) on the kit's result frame (CONCEPT §3.5, D22).
+ * @brief  The result page (`/results/<id>`), a normal scrolling page (CONCEPT §3.5, D22).
  *
- * Responsibility: the frame's headline "The winners", the winners as its placings (./WinnerPlaques.js: the kit's
+ * Responsibility: one column, top down: the headline "The winners", the first three at the top (./WinnerPlaques.js: the kit's
  *                 `Podium` prize plaques with slot, label, artifact, owner, case), the proof line "sealed at <time> · commitment <first 12
- *                 hex> · verified", the reveal of every case as its reveal part, and the full list
- *                 with the owners as `more` (the kit's `Ranking`, every row shown); each owner with their player figure (D128). The server checked the commitment; the client shows
+ *                 hex> · verified", the reveal of every case in a kit `Panel`, and the full list
+ *                 with the owners (a `Panel` with the kit's `Ranking`, every row shown); each owner with their player figure (D128). The server checked the commitment; the client shows
  *                 its answer as it came. While the website's shared call is live, the kit's
  *                 "Back to the call" stands under the headline (D91).
  * Depends on:     @seasonal/kit/react, @sc/contracts, @sc/ui,
  *                 ../lib/base.js, ../lib/PlayerFigure.js, ../lib/PlayerName.js, ../stage/ArtifactEmblem.js, ./WinnerPlaques.js
  */
-import { BackToCall, LoadState, Ranking, ResultFrame, useLoad } from '@seasonal/kit/react';
+import { BackToCall, LoadState, Panel, Ranking, useLoad } from '@seasonal/kit/react';
 import { ownerText, type PublicShowView, type ShowResult } from '@sc/contracts';
 import { formatTime, shortCommitment } from '@sc/ui';
 
@@ -63,12 +63,10 @@ function Reveal({ result }: { result: ShowResult }) {
 
 function AllCases({ result }: { result: ShowResult }) {
   return (
-    <section aria-label="All cases">
-      <h2>All cases</h2>
+    <Panel title="All cases" level={2} look="plain">
       <Ranking
         label="All cases"
         className="result-cases"
-        scroll={false}
         rows={result.cases.map((c) => ({ key: String(c.number), place: null, c }))}
         placeText={({ c }) => <span className="result-number show-font">{c.number}</span>}
         renderRow={({ c }) => (
@@ -79,7 +77,7 @@ function AllCases({ result }: { result: ShowResult }) {
         )}
         renderFigure={({ c }) => <ArtifactEmblem artifact={c.artifact} />}
       />
-    </section>
+    </Panel>
   );
 }
 
@@ -97,21 +95,16 @@ function useRecordedResult(result: ShowResult, call: number | null): void {
 export function ResultView({ result, call }: { result: ShowResult; call: number | null }) {
   useRecordedResult(result, call);
   return (
-    <main className="page result-page" data-sk-game="cases">
-      <ResultFrame
-        headline="The winners"
-        lines={
-          <>
-            {result.name !== '' && <p className="result-show">{result.name}</p>}
-            <BackToCall callId={call} className="sk-btn result-call" />
-          </>
-        }
-        proof={<Proof result={result} />}
-        reveal={<Reveal result={result} />}
-        placings={<WinnerPlaques winners={result.winners} />}
-        more={<AllCases result={result} />}
-        signature={String(result.cases.length)}
-      />
+    <main className="page result-page" data-sk-game="cases" data-testid="result">
+      <h1>The winners</h1>
+      {result.name !== '' && <p className="result-show">{result.name}</p>}
+      <BackToCall callId={call} className="sk-btn result-call" />
+      <WinnerPlaques winners={result.winners} />
+      <Proof result={result} />
+      <Panel title="Every case" level={2} look="plain" className="result-reveal-panel">
+        <Reveal result={result} />
+      </Panel>
+      <AllCases result={result} />
     </main>
   );
 }

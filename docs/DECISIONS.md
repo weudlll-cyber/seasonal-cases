@@ -40,6 +40,8 @@ as they are; this list is a finding aid, not a decision.
   game's own (D212).
 - Cosmetic faults outside the game screen: "Cosmetic faults outside the game screen no longer hold a release; they are
   fixed together in the next version." (D213).
+- Pages outside the game screen (step B, branch `proto/step-b`): every other page is a normal page that scrolls only
+  where its content needs it, with flat panels and the first three before the full list (D214).
 
 ## 2026-12-22, task SC-N87: fewer rules, smaller project
 
@@ -125,3 +127,7 @@ as they are; this list is a finding aid, not a decision.
 ## 2026-12-29
 
 - **D213 — Cosmetic faults outside the game screen no longer hold a release (owner, 2026-12-29).** Cosmetic faults outside the game screen no longer hold a release; they are fixed together in the next version. For Cases the game screen is the show's stage while it runs; the start page, registration board, lobby and result page are other pages.
+
+## 2027-01-01
+
+- **D214 — Every page but the game screen is a normal page (owner, 2027-01-01, step B, all games).** The game screen (the show's stage while it runs) works without scrolling and is not touched. Every other page scrolls when its content needs it and does not scroll where the content fits the window; pages are laid out compactly and no shrinking fit serves them. Panels on those pages are flat, without a card frame (the kit's `Panel` look `plain`, the class `sk-panel--bare` on Cases' own boxes). A result page shows the first three before the full list. Where a page has settings and a list of players, the settings stand first (Cases has no such page). Built on the branch `proto/step-b` (draft PR #73) on the kit branch `proto/step-b`; it is not merged.

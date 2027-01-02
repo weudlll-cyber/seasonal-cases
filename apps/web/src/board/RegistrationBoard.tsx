@@ -6,15 +6,14 @@
  * Responsibility: render the conflict view and the player's standings exactly as the server
  *                 sent them; a player picks or changes a case with one click. After the close the
  *                 board shows no owner but the viewer's own, until a case's Owner step (D103). A holder's
- *                 player figure stands before their name (D128). The screen scales down evenly and keeps the
- *                 dock's height free (DECISIONS D7); the cases are the kit's Ranking, rows with no place, in its
- *                 named scroll box.
+ *                 player figure stands before their name (D128). The board is part of a scrolling page
+ *                 (no fit, no box of its own); the cases are the kit's Ranking, rows with no place.
  *                 A holder's name stands on one line and, where the card is too narrow, ends with "…" after its
  *                 first ten characters (../lib/PlayerName.tsx, D155, D203).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts (types), @sc/ui, ./ArtifactTable.js,
  *                 ../lib/PlayerFigure.js, ../lib/PlayerName.js, ../stage/ownerRule.js
  */
-import { ActionMessage, Ranking, StepBadges, useFitScale, useLeastRows } from '@seasonal/kit/react';
+import { ActionMessage, Ranking, StepBadges } from '@seasonal/kit/react';
 import {
   ownerText,
   type BoardCase,
@@ -156,10 +155,6 @@ function owners(show: PublicShowView, me: Me | null): Entry[] {
 }
 
 export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardProps) {
-  const fitRef = useFitScale<HTMLElement>(`${show.id}:${String(show.caseCount)}`, true);
-  // The kit's rule for a list (D211): the first three lines of cases stay whole, the rest scrolls in the ranking's box.
-  // The floor is read on the whole screen, so the head and the legend around the box count in the least height.
-  const floor = useLeastRows(3);
   const standings = new Map(personal?.standings.map((s) => [s.number, s.standing]) ?? []);
   const entries: Entry[] = show.board ?? owners(show, me);
   // A claim row is a kit ranking row with no place: its number is its own mark (C1).
@@ -173,29 +168,17 @@ export function RegistrationBoard({ show, me, personal, onClaim, error }: BoardP
     },
   }));
   return (
-    <section
-      className="board-screen"
-      data-sk-game="cases"
-      ref={(el) => {
-        fitRef.current = el;
-        return floor(el);
-      }}
-      aria-label="Registration board"
-    >
-      <header className="board-head" data-sk-fit-fixed>
+    <section className="board-screen" data-sk-game="cases" aria-label="Registration board">
+      <header className="board-head">
         <h2>{show.registrationOpen ? 'Pick a case' : 'The cases and their owners'}</h2>
         <PickLine personal={show.registrationOpen ? personal : null} />
         {error !== null && error !== undefined && (
           <ActionMessage tone="error">{error}</ActionMessage>
         )}
       </header>
-      {/* Not a fixed part of the fit: the cases scroll in the ranking's own box, which takes what the head and the
-          table leave, and what it holds beyond its box is no overflow of the screen. The first three cases stay whole
-          (D211): the floor is the screen's (`useLeastRows`, above), so the ranking's own floor is none. */}
       <Ranking
         label="Cases"
         className="board-cases"
-        leastRows={0}
         rows={rows}
         renderRow={(r) => (
           <CaseBody

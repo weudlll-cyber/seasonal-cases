@@ -62,19 +62,17 @@ describe('the start page', () => {
     expect(screen.getByText('There is no show yet.')).toBeTruthy();
   });
 
-  it('marks the top block of a guest, whose sign-in forms scroll with it', () => {
+  it('marks the top block of a guest, whose sign-in forms stand above the card', () => {
     vi.stubGlobal('fetch', () => Promise.resolve(Response.json([])));
     const { container } = render(page(undefined, null));
     expect(container.querySelector('.start-top.has-forms .account-entry')).not.toBeNull();
   });
 
-  it("draws no card in a guest's column beside the board on a PC, but does when no board is shown (D168)", () => {
+  it("draws the card above the board in a guest's column, whatever the view", () => {
     vi.stubGlobal('fetch', () => Promise.resolve(Response.json([])));
     const open = { ...liveView('idle'), state: 'registration' } as ShowFeed['show'];
-    const { container, rerender } = render(page('show-1', open));
+    const { container } = render(page('show-1', open));
     expect(container.querySelector('.account-entry')).not.toBeNull();
-    expect(container.querySelector('.sk-start-card')).toBeNull();
-    rerender(page('show-1', liveView('idle')));
     expect(container.querySelector('.sk-start-card')).not.toBeNull();
   });
 });

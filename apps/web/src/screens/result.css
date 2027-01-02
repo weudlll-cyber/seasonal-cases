@@ -1,11 +1,10 @@
 /**
  * @file   apps/web/src/screens/result.css
- * @brief  The result page's parts inside the kit's result frame: proof, reveal, list (the placings are ./winnerPlaques.css).
+ * @brief  The result page's parts: proof, reveal, list (the placings are ./winnerPlaques.css).
  *
- * Responsibility: the frame's layout is the kit's (`@seasonal/kit/frames.css`); these rules fill
- *                 its slots. Colours only from the kit's tokens; text never under the cases'
+ * Responsibility: the page is one plain column (the kit's `otherPage`); these rules fill it. Colours only from the kit's tokens; text never under the cases'
  *                 14 px floor.
- * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/frames.css, @seasonal/kit/fit.css (the cases floors)
+ * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/fit.css (the cases floors)
  */
 
 /* The page takes the content width: in the docked screen a centred page is otherwise only as wide
@@ -41,8 +40,7 @@
   grid-template-columns: repeat(auto-fill, minmax(min(5.25rem, 100%), 1fr));
   gap: var(--sk-space-1);
   margin: 0;
-  /* Room for a prize's 2 px ring: the kit's reveal box scrolls, and so clips what lies outside
-     (its .sk-result-reveal). */
+  /* Room for a prize's 2 px ring. */
   padding: 2px;
   list-style: none;
 }
@@ -63,6 +61,14 @@
 .result-reveal li.is-prize {
   background: var(--sk-color-surface);
   box-shadow: 0 0 0 2px var(--sk-color-autumn);
+}
+
+/* The list of all cases sits on a page that scrolls as a whole (D214): its box never scrolls on its own (the played
+   match found a scrollbar on it with a long owner name); the cells are grid tracks that cut a long name with an ellipsis,
+   so nothing is wider. The kit gives a Ranking on such a page `overflow-x: auto` (`css/page.css:30`, a wide table
+   scrolls sideways), which makes its y axis auto too; the selector is as specific as that rule's and one class more. */
+.sk-docked[data-sk-page='other'] .sk-ranking.result-cases {
+  overflow: visible;
 }
 
 .result-cases .sk-rank-list {

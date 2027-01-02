@@ -28,7 +28,7 @@ export function SignIn({ onSignIn }: { onSignIn: DevSignInFn }) {
   const action = useAction();
   return (
     <form
-      className="sk-panel sign-in"
+      className="sk-panel sk-panel--bare sign-in"
       aria-label="Development sign-in"
       onSubmit={(event) => {
         event.preventDefault();

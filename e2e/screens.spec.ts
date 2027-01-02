@@ -31,7 +31,6 @@
 import { appendFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { axeFinder, setTheme, sweep, type SweepScreen } from '@seasonal/kit/testing';
 
@@ -45,6 +44,7 @@ import {
   OWN_PAGE,
   LID_WAIT_MS,
 } from './helpers.js';
+import { AxeWithStrip } from './axeStrip.js';
 import { quickTestSealing } from './quickTestSealing.js';
 import { deleteMailTo } from './mail.js';
 import { ownFindings } from './measure.js';
@@ -64,7 +64,8 @@ const SIZES = [
 const PHONE_WIDTH = 700;
 const THEMES = ['light', 'dark'] as const;
 const findings: string[] = [];
-const axe = axeFinder(AxeBuilder);
+// Axe reads a control the held chat strip half covers as it is when scrolled clear of it (./axeStrip.ts).
+const axe = axeFinder(AxeWithStrip);
 
 /** The stage opened again: the show's state is the server's, so a reload shows the same step. */
 const onStage =

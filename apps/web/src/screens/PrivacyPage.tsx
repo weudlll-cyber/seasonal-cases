@@ -87,7 +87,7 @@ export function PrivacyPage({ website, contact }: PrivacyPageProps) {
   useRecordedScreen('privacy', { website, contact }, {}, []);
   return (
     <main className="page">
-      <section className="sk-panel privacy-page" aria-label="Privacy">
+      <section className="sk-panel sk-panel--bare privacy-page" aria-label="Privacy">
         <h1>Privacy</h1>
         {website ? <Website /> : <Standalone />}
         <h2>Contact</h2>

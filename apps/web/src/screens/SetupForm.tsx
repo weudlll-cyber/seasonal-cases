@@ -84,7 +84,7 @@ export function SetupForm({ busy, quick, onCreate, defaults = START }: SetupForm
   const setup = { name, cases, winners, labels: current, listed };
   return (
     <form
-      className="sk-panel admin-setup"
+      className="sk-panel sk-panel--bare admin-setup"
       aria-label="Show setup"
       onSubmit={(event) => {
         event.preventDefault();

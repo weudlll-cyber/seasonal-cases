@@ -24,7 +24,7 @@ export function RecoveryCodeList({
   onDone: () => void;
 }) {
   return (
-    <section className="sk-panel two-factor" aria-label="Recovery codes">
+    <section className="sk-panel sk-panel--bare two-factor" aria-label="Recovery codes">
       <h2>Your recovery codes</h2>
       <p>
         Keep these ten codes somewhere safe, away from your phone. Each one signs you in once
@@ -94,7 +94,7 @@ export function TwoFactorSetup({ onEnabled }: { onEnabled: () => void }) {
   const action = useAction();
   if (codes !== null) return <RecoveryCodeList codes={codes} onDone={onEnabled} />;
   return (
-    <section className="sk-panel two-factor" aria-label="Two-factor sign-in">
+    <section className="sk-panel sk-panel--bare two-factor" aria-label="Two-factor sign-in">
       <h2>Two-factor sign-in</h2>
       <p>An admin signs in with a password and a code from an authenticator app.</p>
       {setup === null ? (

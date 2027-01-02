@@ -10,7 +10,7 @@ import { CALL_SLOT, clockText, resolveTheme, storeTheme } from '@seasonal/kit';
 import {
   DockedScreen,
   GameBar,
-  ResultFrame,
+  Panel,
   StartCard,
   ThemeToggle,
   useFitScale,
@@ -39,7 +39,7 @@ describe('@seasonal/kit (pinned tag)', () => {
     const pieces = [
       DockedScreen,
       GameBar,
-      ResultFrame,
+      Panel,
       StartCard,
       ThemeToggle,
       useFitScale,

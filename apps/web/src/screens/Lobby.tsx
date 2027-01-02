@@ -6,9 +6,7 @@
  *                 stage follows the current show, so a sealed or live show links to the stage and
  *                 an ended one to its result. The current show's own row reads the same live view as the
  *                 start card, so both change together; the list is read again whenever that show changes. The list grows
- *                 with the shows, so it scrolls inside the body of the kit's Panel (D137), and the
- *                 start page keeps to its window; the panel is never lower than three of its rows (D211,
- *                 its `leastRows`; a half row at the box's edge is normal). A failed read of the list shows its sentence (`useApi`, D210).
+ *                 with the shows and the page scrolls with it (the kit's Panel is a plain box on such a page). A failed read of the list shows its sentence (`useApi`, D210).
  * Depends on:     react, @seasonal/kit/react, @sc/contracts, @sc/ui, ../lib/*
  */
 import { counted, type PublicShowView, type ShowSummary } from '@sc/contracts';
@@ -45,7 +43,7 @@ export function Lobby({ current }: { current: PublicShowView | null }) {
     );
   }
   return (
-    <Panel title="All shows" level={2} className="lobby" leastRows={3}>
+    <Panel title="All shows" level={2} look="plain" className="lobby">
       {error !== null && (
         <LoadState status="failed" onRetry={reload}>
           {error}

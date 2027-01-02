@@ -11,21 +11,14 @@
  *                 show is sealed, to the result once it has ended. A player's pick goes to the
  *                 server's claim. The card has no countdown: shows have no start time yet, so no
  *                 `opensIn` is passed. Everything shown comes from the feed; the lobby waits
- *                 for the current show. The top block is the kit's ScrollBox: on a PC with a board a
- *                 guest's column is the sign-in box and the lobby, the box whole (D165, ../shell/shell.css); the card
- *                 and the development form are not rendered there (D168).
+ *                 for the current show. The page is a normal scrolling page (the kit's `otherPage`, ../shell/Shell.tsx): one
+ *                 column, the top block, the board, the lobby.
  *                 The page offers the current show and the lobby's list to the screen recorder (`start`,
  *                 ../lib/gameRead.ts); the bench serves the list back.
  * Depends on:     @seasonal/kit/react, @sc/contracts, ../account/AccountEntry.js, ../lib/*,
  *                 ../board/*, ./BrandLogo.js, ./Lobby.js, ./SignIn.js
  */
-import {
-  ScrollBox,
-  StartCard,
-  useDockView,
-  useScrollTabStop,
-  LoadState,
-} from '@seasonal/kit/react';
+import { StartCard, LoadState } from '@seasonal/kit/react';
 import { counted, type Me, type PublicShowView } from '@sc/contracts';
 import { lazy, Suspense } from 'react';
 
@@ -131,27 +124,23 @@ function ShowCard({ show }: { show: PublicShowView }) {
 
 /**
  * The current show's card, the line that there is none, or "Loading…" while the server is still asked which show is
- * current (`showId` undefined); `hidden`: not rendered (D168).
+ * current (`showId` undefined).
  */
-function CurrentShow(props: {
-  show: PublicShowView | null;
-  showId: string | null | undefined;
-  hidden: boolean;
-}) {
-  const { show, showId, hidden } = props;
+function CurrentShow(props: { show: PublicShowView | null; showId: string | null | undefined }) {
+  const { show, showId } = props;
   return (
     <>
-      {showId === undefined && !hidden && (
-        <div className="sk-panel">
+      {showId === undefined && (
+        <div className="sk-panel sk-panel--bare">
           <LoadState status="loading" />
         </div>
       )}
       {showId === null && (
-        <div className="sk-panel">
+        <div className="sk-panel sk-panel--bare">
           <LoadState status="empty">There is no show yet.</LoadState>
         </div>
       )}
-      {show !== null && !hidden && <ShowCard show={show} />}
+      {show !== null && <ShowCard show={show} />}
     </>
   );
 }
@@ -170,7 +159,7 @@ function useClaim(me: Me | null, show: PublicShowView | null) {
 }
 
 /**
- * The sign-ins and the current show's card; on a PC with a board the left column (../shell/shell.css). Website mode
+ * The sign-ins and the current show's card, the top of the page's column. Website mode
  * signs in through the website (the header's link); local mode has its own accounts, and the development sign-in too
  * in development (DECISIONS D24).
  */
@@ -181,22 +170,16 @@ function TopBlock(
 ) {
   const { me, mode, show, showId, onSignIn, onEnter } = props;
   const localGuest = me === null && mode.mode === 'local';
-  // A guest's column beside the board holds the sign-in box and the lobby only (D168): the lobby's first row names
-  // the same show and the header has the development sign-in, so neither is drawn there. The same condition as the
-  // grid in ../shell/shell.css (a PC, the board shown while registration is open).
-  const besideBoard = useDockView() === 'desktop' && show?.state === 'registration';
-  const alone = localGuest && besideBoard;
-  const box = useScrollTabStop(undefined, 'Sign in and the show');
   return (
-    <ScrollBox className={localGuest ? 'start-top has-forms' : 'start-top'} boxRef={box}>
+    <div className={localGuest ? 'start-top has-forms' : 'start-top'}>
       {localGuest && (
         <>
           <AccountEntry onEnter={onEnter} />
-          {!alone && mode.dev && onSignIn !== undefined && <DevSignInForm onSignIn={onSignIn} />}
+          {mode.dev && onSignIn !== undefined && <DevSignInForm onSignIn={onSignIn} />}
         </>
       )}
-      <CurrentShow show={show} showId={showId} hidden={alone} />
-    </ScrollBox>
+      <CurrentShow show={show} showId={showId} />
+    </div>
   );
 }
 

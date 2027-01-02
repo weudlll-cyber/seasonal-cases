@@ -28,9 +28,9 @@ function Entry({ entry }: { entry: ChronicleEntry }) {
     <Panel
       title={title}
       level={2}
+      look="plain"
       aria-label={`Show of ${title}`}
       className="chronicle-entry"
-      scroll={false}
       foot={
         <p className="chronicle-proof">
           {entry.caseCount} cases · commitment {shortCommitment(entry.commitment)} ·{' '}

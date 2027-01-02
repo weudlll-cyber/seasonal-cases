@@ -164,10 +164,11 @@ function DownloadData() {
 
 export function AccountPage({ me, website, onGone }: AccountPageProps) {
   useRecordedScreen(me === null ? null : 'account', { website }, {}, namesOf(me?.name));
-  if (me === null) return <main className="page sk-panel">Sign in to see your account.</main>;
+  if (me === null)
+    return <main className="page sk-panel sk-panel--bare">Sign in to see your account.</main>;
   return (
     <main className="page">
-      <section className="sk-panel" aria-label="My account">
+      <section className="sk-panel sk-panel--bare" aria-label="My account">
         <h1>My account</h1>
         <p>
           {me.name} ({roleText(me)})

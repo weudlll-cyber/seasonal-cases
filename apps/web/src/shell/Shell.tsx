@@ -26,7 +26,7 @@ const ROOM = 'cases';
 const CHAT_STRIP = { '--sc-chat-full': `${String(CHAT_FULL)}px` } as CSSProperties;
 
 /**
- * Every route sits in the kit's DockedScreen, which marks the shell as its page (`markPage`, K325): with the chat where there is one (website mode, or development with a
+ * Every route sits in the kit's DockedScreen; every route but the stage is an `otherPage` (a normal scrolling page, only the chat strip held at the window's foot). The screen marks the shell as its page (`markPage`, K325): with the chat where there is one (website mode, or development with a
  * chat origin, D121), otherwise `withoutChat` (a standalone install): no dock, and the page still follows the phone's
  * keyboard. The dock's own bar ("line") shows the unread count; the show's row has no chat button (D106). Only where a
  * chat is docked does the dock hear the live shared call's id (`onSharedCall`); otherwise it frames no shared call.
@@ -34,9 +34,10 @@ const CHAT_STRIP = { '--sc-chat-full': `${String(CHAT_FULL)}px` } as CSSProperti
 function Screen(props: {
   readonly mode: ServerMode;
   readonly onSharedCall: ((callId: number | null) => void) | undefined;
+  readonly otherPage: boolean;
   readonly children: ReactNode;
 }) {
-  const { mode, onSharedCall, children } = props;
+  const { mode, onSharedCall, otherPage, children } = props;
   const docked = (chat: ReactNode) => (
     <DockedScreen
       chat={chat}
@@ -44,6 +45,7 @@ function Screen(props: {
       callId={null}
       onSharedCall={onSharedCall}
       markPage=".shell"
+      otherPage={otherPage}
     >
       {children}
     </DockedScreen>
@@ -51,7 +53,7 @@ function Screen(props: {
   if (mode.mode === 'website') return docked(<WebsiteChatFrame room={ROOM} />);
   if (mode.chatOrigin === null) {
     return (
-      <DockedScreen withoutChat markPage=".shell">
+      <DockedScreen withoutChat markPage=".shell" otherPage={otherPage}>
         {children}
       </DockedScreen>
     );
@@ -85,7 +87,7 @@ export function Shell(props: ShellProps) {
         onSignOut={onSignOut}
         onDevSignIn={onDevSignIn}
       />
-      <Screen mode={mode} onSharedCall={onSharedCall}>
+      <Screen mode={mode} onSharedCall={onSharedCall} otherPage={route !== 'stage'}>
         {children}
       </Screen>
     </div>

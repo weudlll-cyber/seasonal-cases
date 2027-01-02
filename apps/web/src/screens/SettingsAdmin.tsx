@@ -155,7 +155,7 @@ export function SettingsAdmin() {
   const problem = checked.success ? null : (checked.error.issues[0]?.message ?? 'not valid');
   return (
     <form
-      className="sk-panel settings-admin"
+      className="sk-panel sk-panel--bare settings-admin"
       aria-label="Settings"
       onSubmit={(event) => {
         event.preventDefault();

@@ -29,7 +29,7 @@ export function ResetPage() {
   if (done) {
     return (
       <main className="page">
-        <p className="sk-panel" role="status">
+        <p className="sk-panel sk-panel--bare" role="status">
           Your new password is set. <Link to="/">Sign in</Link>
         </p>
       </main>
@@ -38,7 +38,7 @@ export function ResetPage() {
   return (
     <main className="page">
       <form
-        className="sk-panel sign-in"
+        className="sk-panel sk-panel--bare sign-in"
         aria-label="Choose a new password"
         onSubmit={(event) => {
           event.preventDefault();

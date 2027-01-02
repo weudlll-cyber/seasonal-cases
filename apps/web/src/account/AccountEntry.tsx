@@ -220,7 +220,7 @@ export function AccountEntry({ onEnter }: { onEnter: (me: Me) => void }) {
   const [form, setForm] = useState<Form>('sign-in');
   const others = (Object.keys(TITLES) as Form[]).filter((f) => f !== form);
   return (
-    <section className="sk-panel sign-in account-entry" aria-label={TITLES[form]}>
+    <section className="sk-panel sk-panel--bare sign-in account-entry" aria-label={TITLES[form]}>
       <h2>{TITLES[form]}</h2>
       {form === 'sign-in' && <SignInForm onEnter={onEnter} />}
       {form === 'register' && <RegisterForm />}

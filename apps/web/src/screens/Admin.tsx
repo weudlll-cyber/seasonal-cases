@@ -61,7 +61,7 @@ interface ShowListProps {
 function ShowList({ shows, busy, act, dev }: ShowListProps) {
   const steps = dev ? [...STEPS.slice(0, 1), ...BOTS, ...STEPS.slice(1)] : STEPS;
   return (
-    <section className="sk-panel" aria-label="Shows">
+    <section className="sk-panel sk-panel--bare" aria-label="Shows">
       <h2>Shows</h2>
       {shows === null && <LoadState status="loading" />}
       {shows?.length === 0 && <LoadState status="empty">No show yet.</LoadState>}
@@ -199,7 +199,7 @@ export function Admin({ me, onShowChanged, dev }: AdminProps) {
       <h1>Admin</h1>
       {/* The form waits for the defaults: arriving later, they would replace what was typed. */}
       {defaults === undefined ? (
-        <div className="sk-panel">
+        <div className="sk-panel sk-panel--bare">
           <LoadState status="loading" />
         </div>
       ) : (

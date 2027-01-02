@@ -23,14 +23,10 @@
   flex: 1 1 auto;
 }
 
-/* On a desktop the app header already names the game and the card has the emblem: the logo and the title
-   are read out and not drawn, so the page keeps the room for the card and the board (D137, the screen fits). */
-:root[data-sk-view='desktop'] .start-brand {
-  display: contents;
-}
-
-:root[data-sk-view='desktop'] .start-brand .start-logo {
+.start-logo {
   display: none;
+  width: 64px;
+  height: auto;
 }
 
 /* The title itself is the 1 px box for screen readers (the kit's pattern): the kit's probe takes such a box
@@ -44,20 +40,7 @@
   white-space: nowrap;
 }
 
-.start-logo {
-  width: 64px;
-  height: auto;
-}
-
-/* The card keeps its content's height where what stands around it scrolls (the page on a phone, CONCEPT §7; a
-   guest's column, ../shell/shell.css), so it is never squeezed until it cuts its own icon and facts. */
-:root[data-sk-view='phone'] .start-page .start-top > .sk-start-card,
-.start-page .start-top.has-forms > .sk-start-card {
-  flex-shrink: 0;
-}
-
-/* The top block (sign-in forms, the card) takes part in the page's own layout; a PC with a board makes it a
-   column (../shell/shell.css). */
+/* The top block (sign-in forms, the card) takes part in the page's own column. */
 .start-top {
   display: contents;
 }
@@ -164,8 +147,7 @@
 /* A column that does not wrap: a wrapping column sized the form at a width where its button
    wraps and kept that height, an empty band under the heading (SC-N3 piece 8). */
 .account-entry {
-  flex-direction: column;
-  flex-wrap: nowrap;
+  flex-flow: column nowrap;
   align-items: stretch;
   /* The small spacing, never less than the room a link's 44 px target reaches past its words (../shell/shell.css
      `.link-button`), so a target never lies over the form above it: beside the board the whole box stands in the
@@ -200,6 +182,9 @@
 /* The lobby, "My matches" and the admin's accounts: one line per entry, wrapping on a phone. The show list's grid and
    gap are the kit's (`sk-dense-list`); only its own box is reset here. */
 .lobby-list {
+  /* One column no wider than the page: the grid's automatic column would grow to the widest row and push the page (and
+     the start card above the list) past the window at a 32 px root font. */
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;

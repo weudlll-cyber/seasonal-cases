@@ -29,7 +29,7 @@ export function ConfirmPage() {
   if (made !== null) {
     return (
       <main className="page">
-        <p className="sk-panel" role="status">
+        <p className="sk-panel sk-panel--bare" role="status">
           Your account {made} is ready. <Link to="/">Sign in</Link> with your name or e-mail and
           your password.
         </p>
@@ -38,7 +38,7 @@ export function ConfirmPage() {
   }
   return (
     <main className="page">
-      <section className="sk-panel sign-in" aria-label="Confirm your account">
+      <section className="sk-panel sk-panel--bare sign-in" aria-label="Confirm your account">
         <h2>Confirm your account</h2>
         <p>One press makes the account you registered.</p>
         <ActionButton

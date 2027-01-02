@@ -116,7 +116,7 @@ function AccountsAdmin({ me }: { me: Me }) {
     });
   };
   return (
-    <section className="sk-panel" aria-label="Accounts">
+    <section className="sk-panel sk-panel--bare" aria-label="Accounts">
       <h2>Accounts</h2>
       {rows === null && loadError === null && <LoadState status="loading" />}
       {loadError !== null && (

@@ -57,7 +57,7 @@ jobs:
   # What the change touches: docs only, and whether the image's files changed. No Markdown under
   # docs/ is read by the app or a test, so `not-docs` stays empty.
   changes:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@v0.70.0
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@28e1457948d9c3df9db4876c0312cb80f9480d82
 
   verify:
     needs: changes
@@ -246,7 +246,7 @@ jobs:
       - run: pnpm e2e --project=chromium
       # The start screen with a full board fits its window (D137): after the journeys, so their show is not the
       # current one. A new run, a new stack.
-      - run: pnpm e2e --project=screens e2e/startFits.spec.ts
+      - run: pnpm e2e --project=screens e2e/startScrolls.spec.ts e2e/stripClear.spec.ts
       # On a failure: the traces of the failed tests, for a week.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
