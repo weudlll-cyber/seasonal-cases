@@ -5,8 +5,8 @@
  * Responsibility: a placing is the same two lines for every prize and every name (D148): the slot and the artifact on the
  *                 first, the owner and the case on the second. The artifact's name wraps at its spaces inside its own
  *                 column, and the case keeps its place beside the owner, so no row gets a third line or a broken word. The
- *                 kit's name cells give way to the page's own slot and owner. Where the column is narrower than 17 rem (a
- *                 root font of 32 px on a phone) the artifact takes a line of its own. Colours and sizes from the kit's tokens.
+ *                 kit's name cells give way to the page's own slot and owner. Where the column is narrower than 19 rem (a
+ *                 root font of 32 px on a phone, or a 320 px window) the artifact takes a line of its own. Colours and sizes from the kit's tokens.
  * Depends on:     @seasonal/kit/tokens.css, @seasonal/kit/fit.css (the cases floors)
  */
 
@@ -44,9 +44,10 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* The slot wraps at its spaces: "Prize 1 · Golden Ticket" at a 32 px root font is wider than a 390 px window. */
 .winner-plaques .winner-slot {
   grid-area: slot;
-  white-space: nowrap;
+  min-width: 0;
 }
 
 .winner-plaques .winner-owner {
@@ -60,9 +61,10 @@
   white-space: nowrap;
 }
 
-/* Where the plaque is too narrow for its three columns (a large root font on a phone: 17 rem is the width the slot, the
-   artifact's words and the case need side by side), the artifact takes a line of its own, so no word is broken. */
-@container (max-width: 17rem) {
+/* Where the plaque is too narrow for its three columns (a large root font on a phone, or a 320 px window: 19 rem is the
+   width the slot, the artifact's words and the case need side by side), the artifact takes a line of its own, so no
+   word is broken. */
+@container (max-width: 19rem) {
   .winner-plaques .sk-prizes > li {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:

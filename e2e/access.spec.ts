@@ -28,6 +28,7 @@ import {
   OWN_PAGE,
   LID_WAIT_MS,
 } from './helpers.js';
+import { clearOfStrip } from './axeStrip.js';
 import { quickTestSealing } from './quickTestSealing.js';
 import { deleteMailTo } from './mail.js';
 import { viewOf } from './windows.js';
@@ -75,19 +76,6 @@ async function check(page: Page, label: string): Promise<void> {
       });
     }
   }
-}
-
-/** Whether axe's `target-size` is satisfied by this control once it is scrolled to the window's middle, clear of the strip. */
-async function clearOfStrip(page: Page, selector: string): Promise<boolean> {
-  const control = page.locator(selector).first();
-  await control.evaluate((el) => {
-    el.scrollIntoView({ block: 'center' });
-  });
-  const again = await new AxeBuilder({ page })
-    .include(selector)
-    .withRules(['target-size'])
-    .analyze();
-  return again.violations.length === 0;
 }
 
 /**
