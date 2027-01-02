@@ -39,10 +39,11 @@
 }
 
 /* The cases are the kit's Ranking with no place cell: its list is this board's grid of cards, its row only the card's
-   holder (the kit's divider, padding and least height give way). */
+   holder (the kit's divider, padding and least height give way). A card is at least 10 rem wide, so that two stand side by
+   side in a 390 px window at the normal root font (11 rem left one column there, a page twice as long, D214). */
 .board-cases .sk-rank-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: var(--sk-space-1);
   padding: 2px;
 }
