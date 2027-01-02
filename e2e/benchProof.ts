@@ -23,7 +23,7 @@ import { capture, parseRecording, RECORDING_VERSION } from '@seasonal/kit/testin
 // The owner's laptop window at 150 %, a phone (D160) and the small phone window of HOW-TO-CHECK (390x844, scale 1).
 export const LAPTOP = { width: 1280, height: 630, scale: 1.5 };
 export const PHONE = { width: 412, height: 915, scale: 2.625 };
-export const SMALL = { width: 390, height: 844, scale: 1 };
+const SMALL = { width: 390, height: 844, scale: 1 };
 const WINDOWS = [LAPTOP, PHONE, SMALL];
 
 /** What the page offers its recorder for `screen` now (apps/web/src/lib/gameRead.ts), as a recording of it. */
